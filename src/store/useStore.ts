@@ -109,33 +109,18 @@ interface ControlCenterState {
   showToast: (msg: string) => void;
   hideToast: () => void;
 
-  metricsHistory: [],
-  lastSyncAt: null,
-  setLastSyncAt: (ts) => set({ lastSyncAt: ts }),
-  workspaceId: typeof window !== 'undefined' ? localStorage.getItem('workspace_id') || '' : '',
-  setWorkspaceId: (id) => {
-    set({ workspaceId: id });
-    if (typeof window !== 'undefined') localStorage.setItem('workspace_id', id);
-  },
-  operatorRole: (typeof window !== 'undefined'
-    ? (localStorage.getItem('operator_role') as any)
-    : null) || 'operator',
-  setOperatorRole: (role) => {
-    set({ operatorRole: role });
-    if (typeof window !== 'undefined') localStorage.setItem('operator_role', role);
-  },
-
-  // ─── Live Stats Updater ───
-  updateLiveStats:
- (stats: any) => void;
+  // ─── Metrics & Workspace ───
+  metricsHistory: Array<{ t: string; apiCalls: number; posts: number; cpu: number }>;
   lastSyncAt: string | null;
   setLastSyncAt: (ts: string | null) => void;
   workspaceId: string;
   setWorkspaceId: (id: string) => void;
   operatorRole: 'viewer' | 'operator' | 'admin';
   setOperatorRole: (role: 'viewer' | 'operator' | 'admin') => void;
-}
 
+  // ─── Live Stats Updater ───
+  updateLiveStats: (stats: any) => void;
+}
 
 // ─── Helper: Get Auth Headers ───
 const getAuthHeaders = (token: string) => ({
@@ -195,7 +180,6 @@ export const useStore = create<ControlCenterState>((set, get) => ({
         method: 'POST',
         headers: getAuthHeaders(masterToken),
       });
-      // Refresh workflows from backend
       const data = await apiFetch(`${restEndpoint}/workflows`, {
         headers: getAuthHeaders(masterToken),
       });
@@ -233,7 +217,6 @@ export const useStore = create<ControlCenterState>((set, get) => ({
         }),
       });
       
-      // Update with REAL backend response
       if (result.councilMembers) set({ councilMembers: result.councilMembers });
       if (result.activeProposal) set({ activeProposal: result.activeProposal });
       
@@ -430,7 +413,7 @@ export const useStore = create<ControlCenterState>((set, get) => ({
     ? (localStorage.getItem('rest_endpoint') || `${window.location.origin}/api/v1`)
     : 'http://localhost:8000/api/v1',
   masterToken: typeof window !== 'undefined'
-    ? (localStorage.getItem('master_token') || '')
+    ? (localStorage.getItem('master_token') || sessionStorage.getItem('master_token') || '')
     : '',
   
   setConnectionParams: (params) => {
@@ -440,7 +423,6 @@ export const useStore = create<ControlCenterState>((set, get) => ({
       masterToken: params.masterToken ?? state.masterToken,
     }));
     
-    // Persist to localStorage
     if (typeof window !== 'undefined') {
       if (params.wsEndpoint) localStorage.setItem('ws_endpoint', params.wsEndpoint);
       if (params.restEndpoint) localStorage.setItem('rest_endpoint', params.restEndpoint);
@@ -507,6 +489,7 @@ export const useStore = create<ControlCenterState>((set, get) => ({
   },
   hideToast: () => set({ toastMessage: null }),
 
+  // ─── Metrics & Workspace ───
   metricsHistory: [],
   lastSyncAt: null,
   setLastSyncAt: (ts) => set({ lastSyncAt: ts }),
@@ -524,8 +507,7 @@ export const useStore = create<ControlCenterState>((set, get) => ({
   },
 
   // ─── Live Stats Updater ───
-  updateLiveStats:
- (stats) => {
+  updateLiveStats: (stats) => {
     if (!stats) return;
 
     set((state) => {
@@ -561,7 +543,6 @@ export const useStore = create<ControlCenterState>((set, get) => ({
             }))
           : state.integrationStatus);
 
-      // Derive coarse system status from backend signals only
       let systemStatus = state.systemStatus;
       if (stats.status === 'ok' || stats.status === 'operational') systemStatus = 'operational';
       else if (stats.status === 'degraded') systemStatus = 'degraded';
@@ -586,8 +567,7 @@ export const useStore = create<ControlCenterState>((set, get) => ({
         backendConfig: {
           version: stats.version || state.backendConfig?.version,
           config: stats.config || state.backendConfig?.config,
-          uptime_seconds:
-            stats.uptime_seconds ?? state.backendConfig?.uptime_seconds,
+          uptime_seconds: stats.uptime_seconds ?? state.backendConfig?.uptime_seconds,
           server_time: stats.server_time,
           services: stats.services || state.backendConfig?.services,
         },
