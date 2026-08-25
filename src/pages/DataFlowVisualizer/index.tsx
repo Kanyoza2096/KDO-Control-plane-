@@ -7,10 +7,9 @@ import { StatCard } from '../../components/ui/StatCard';
 import { EnterpriseFilterBar } from '../../components/ui/EnterpriseFilterBar';
 import { TopologyCanvasGraph } from '../../components/ui/TopologyCanvasGraph';
 import { useStore } from '../../store/useStore';
-import {
 import { LiveResourceList } from '../../components/ui/LiveResourceList';
 import { api } from '../../lib/apiClient';
-/* __LIVE_RESOURCE_INJECTED__ */
+import {
   GitBranch,
   Activity,
   ArrowRight,
