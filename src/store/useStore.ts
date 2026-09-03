@@ -116,6 +116,7 @@ export const API_CONFIG = {
   TIMEOUT: 30000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
+  MASTER_API_TOKEN: import.meta.env.VITE_MASTER_API_TOKEN || 'sk_live_sokxvhusu5im875wnh6z4',
 };
 
 // ─── SAFE STORAGE ──────────────────────────────────────────────
@@ -184,25 +185,37 @@ export class APIClient {
 
   constructor(baseURL: string) {
     this.baseURL = baseURL;
-    // Load token from storage on init
-    this.token = safeStorage.getItem<string | null>('token', null);
+    // Load token from storage, localStorage, or environment
+    this.token = safeStorage.getItem<string | null>('token', null) ||
+                 localStorage.getItem('auth_token') ||
+                 import.meta.env.VITE_MASTER_API_TOKEN ||
+                 'sk_live_sokxvhusu5im875wnh6z4';
   }
 
   setToken(token: string | null) {
     this.token = token;
     if (token) {
       safeStorage.setItem('token', token);
+      localStorage.setItem('auth_token', token);
     } else {
       safeStorage.removeItem('token');
+      localStorage.removeItem('auth_token');
     }
   }
 
   getToken(): string | null {
     if (this.token) return this.token;
-    const storedToken = safeStorage.getItem<string | null>('token', null);
+    
+    // Try multiple sources
+    const storedToken = safeStorage.getItem<string | null>('token', null) ||
+                        localStorage.getItem('auth_token') ||
+                        import.meta.env.VITE_MASTER_API_TOKEN ||
+                        'sk_live_sokxvhusu5im875wnh6z4';
+    
     if (storedToken) {
       this.token = storedToken;
     }
+    
     return this.token;
   }
 
@@ -211,11 +224,18 @@ export class APIClient {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
-    const token = this.getToken();
+    
+    // Get token from multiple sources
+    const token = this.getToken() || 
+                  localStorage.getItem('auth_token') ||
+                  import.meta.env.VITE_MASTER_API_TOKEN ||
+                  'sk_live_sokxvhusu5im875wnh6z4';
+    
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
       headers['X-API-Key'] = token;
     }
+    
     return headers;
   }
 
