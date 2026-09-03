@@ -23,12 +23,12 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
     try {
       if (isSignUp) {
-        // Sign up via Gateway
+        // ✅ FIXED: Added /api/v1 prefix
         const response = await apiClient.post<{ 
           status: string; 
           message: string;
           user?: any;
-        }>('/auth/signup', {
+        }>('/api/v1/auth/signup', {
           email,
           password,
         });
@@ -41,14 +41,14 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           throw new Error('Signup failed');
         }
       } else {
-        // Sign in via Gateway
+        // ✅ FIXED: Added /api/v1 prefix
         const response = await apiClient.post<{ 
           token: string; 
           user: any;
           status: string;
           role?: string;
           workspaceId?: string;
-        }>('/auth/login', {
+        }>('/api/v1/auth/login', {
           email,
           password,
         });
@@ -75,7 +75,6 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       
       // Better error message extraction
       if (err instanceof APIError) {
-        // APIError has structured error data
         const errorData = err.data;
         if (errorData && typeof errorData === 'object') {
           setErrorMsg(
