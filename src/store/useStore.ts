@@ -93,30 +93,36 @@ export interface NeuralModelStat {
   lastOptimized?: string;
 }
 
+// ─── URL HELPERS ────────────────────────────────────────────────
+
+function normalizeRestEndpoint(raw: string): string {
+  let url = (raw || '').trim().replace(/\/+$/, '');
+  if (!url) return '';
+  url = url.replace(/^ws:\/\//i, 'http://').replace(/^wss:\/\//i, 'https://');
+  if (!/\/api\/v1$/i.test(url)) url = `${url}/api/v1`;
+  return url;
+}
+
 // ─── CONFIGURATION ─────────────────────────────────────────────
+
+const DEFAULT_GATEWAY = 'https://kanyoza-digital-organism-gateway.onrender.com';
+const DEFAULT_MASTER_TOKEN = 'sk_live_sokxvhusu5im875wnh6z4';
 
 export const API_CONFIG = {
   get REST_BASE() {
-    return (
-      import.meta.env.VITE_KCPG_REST_BASE ||
-      import.meta.env.VITE_API_URL ||
-      (process.env.NODE_ENV === 'development'
-        ? 'http://localhost:3100/api/v1'
-        : 'https://kanyoza-digital-organism-gateway.onrender.com/api/v1')
-    );
+    const base = import.meta.env.VITE_KCPG_REST_BASE || DEFAULT_GATEWAY;
+    return normalizeRestEndpoint(base);
   },
   get WS_BASE() {
     return (
       import.meta.env.VITE_WS_URL ||
-      (process.env.NODE_ENV === 'development'
-        ? 'ws://localhost:3100/socket.io'
-        : 'wss://kanyoza-digital-organism-gateway.onrender.com/socket.io')
+      'wss://kanyoza-digital-organism-gateway.onrender.com/socket.io'
     );
   },
   TIMEOUT: 30000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
-  MASTER_API_TOKEN: import.meta.env.VITE_MASTER_API_TOKEN || 'sk_live_sokxvhusu5im875wnh6z4',
+  MASTER_API_TOKEN: import.meta.env.VITE_MASTER_API_TOKEN || DEFAULT_MASTER_TOKEN,
 };
 
 // ─── SAFE STORAGE ──────────────────────────────────────────────
@@ -177,6 +183,16 @@ export interface RequestOptions extends RequestInit {
   retries?: number;
 }
 
+function getAuthToken(): string {
+  return (
+    localStorage.getItem('master_token') ||
+    localStorage.getItem('auth_token') ||
+    localStorage.getItem('x-api-key') ||
+    import.meta.env.VITE_MASTER_API_TOKEN ||
+    DEFAULT_MASTER_TOKEN
+  );
+}
+
 export class APIClient {
   private baseURL: string;
   private token: string | null = null;
@@ -184,12 +200,8 @@ export class APIClient {
   private pendingRequests: Map<string, Promise<any>> = new Map();
 
   constructor(baseURL: string) {
-    this.baseURL = baseURL;
-    // Load token from storage, localStorage, or environment
-    this.token = safeStorage.getItem<string | null>('token', null) ||
-                 localStorage.getItem('auth_token') ||
-                 import.meta.env.VITE_MASTER_API_TOKEN ||
-                 'sk_live_sokxvhusu5im875wnh6z4';
+    this.baseURL = normalizeRestEndpoint(baseURL);
+    this.token = getAuthToken();
   }
 
   setToken(token: string | null) {
@@ -197,46 +209,30 @@ export class APIClient {
     if (token) {
       safeStorage.setItem('token', token);
       localStorage.setItem('auth_token', token);
+      localStorage.setItem('master_token', token);
     } else {
       safeStorage.removeItem('token');
       localStorage.removeItem('auth_token');
+      localStorage.removeItem('master_token');
     }
   }
 
   getToken(): string | null {
     if (this.token) return this.token;
-    
-    // Try multiple sources
-    const storedToken = safeStorage.getItem<string | null>('token', null) ||
-                        localStorage.getItem('auth_token') ||
-                        import.meta.env.VITE_MASTER_API_TOKEN ||
-                        'sk_live_sokxvhusu5im875wnh6z4';
-    
-    if (storedToken) {
-      this.token = storedToken;
-    }
-    
+    this.token = getAuthToken();
     return this.token;
   }
 
   private getAuthHeaders(): HeadersInit {
-    const headers: HeadersInit = {
+    const token = this.getToken();
+    return {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      ...(token ? {
+        'Authorization': `Bearer ${token}`,
+        'X-API-Key': token,
+      } : {}),
     };
-    
-    // Get token from multiple sources
-    const token = this.getToken() || 
-                  localStorage.getItem('auth_token') ||
-                  import.meta.env.VITE_MASTER_API_TOKEN ||
-                  'sk_live_sokxvhusu5im875wnh6z4';
-    
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-      headers['X-API-Key'] = token;
-    }
-    
-    return headers;
   }
 
   private getRequestKey(url: string, options: RequestInit): string {
@@ -253,16 +249,13 @@ export class APIClient {
     const url = `${this.baseURL}${path}`;
     const key = this.getRequestKey(url, fetchOptions);
 
-    // Deduplicate identical requests
     if (this.pendingRequests.has(key)) {
       return this.pendingRequests.get(key) as Promise<T>;
     }
 
     const controller = new AbortController();
     const signal = controller.signal;
-    const timeoutId = setTimeout(() => {
-      controller.abort();
-    }, timeout);
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
 
     const requestId = crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`;
     this.abortControllers.set(requestId, controller);
@@ -282,10 +275,8 @@ export class APIClient {
       .catch(async (error) => {
         this.pendingRequests.delete(key);
         
-        // Handle retries for network errors or 5xx
         if (retries < API_CONFIG.RETRY_ATTEMPTS) {
-          const isNetworkError = error instanceof TypeError || 
-                                 error instanceof DOMException;
+          const isNetworkError = error instanceof TypeError || error instanceof DOMException;
           const isServerError = error instanceof APIError && error.status >= 500;
           
           if (isNetworkError || isServerError) {
@@ -300,7 +291,6 @@ export class APIClient {
         }
 
         if (error instanceof APIError && error.status === 401) {
-          // Clear invalid token
           this.setToken(null);
           throw error;
         }
@@ -316,21 +306,16 @@ export class APIClient {
     return promise;
   }
 
-  private async executeRequest<T>(
-    url: string,
-    options: RequestInit
-  ): Promise<T> {
+  private async executeRequest<T>(url: string, options: RequestInit): Promise<T> {
     const response = await fetch(url, {
       ...options,
       credentials: 'include',
     });
 
-    // Handle 204 No Content
     if (response.status === 204) {
       return {} as T;
     }
 
-    // Read the body ONCE, before checking status
     let data: any = null;
     
     try {
@@ -345,11 +330,10 @@ export class APIClient {
       } else {
         data = text;
       }
-    } catch (error) {
+    } catch {
       data = null;
     }
 
-    // Check if response is not ok AFTER reading body
     if (!response.ok) {
       let errorMessage = response.statusText || 'Request failed';
       
@@ -357,8 +341,7 @@ export class APIClient {
         if (typeof data === 'string') {
           errorMessage = data;
         } else if (typeof data === 'object') {
-          errorMessage = data.message || data.error || data.detail || 
-                        data.statusText || errorMessage;
+          errorMessage = data.message || data.error || data.detail || errorMessage;
         }
       }
       
@@ -838,10 +821,9 @@ export const useStore = create<ControlCenterState>()(
       credentialStatus: 'disconnected',
       credentialScopes: [],
       setCredentialSession: (session) => {
-        const token = session.token || safeStorage.getItem('token', null);
+        const token = session.token || getAuthToken();
         if (token) {
           apiClient.setToken(token);
-          safeStorage.setItem('token', token);
         }
         
         set({
@@ -856,10 +838,10 @@ export const useStore = create<ControlCenterState>()(
           safeStorage.setItem('workspace_id', session.workspaceId);
         }
       },
-      setConnectionParams: () => {
+      setConnectionParams: (params) => {
         set({
-          wsEndpoint: API_CONFIG.WS_BASE,
-          restEndpoint: API_CONFIG.REST_BASE,
+          wsEndpoint: params.wsEndpoint || get().wsEndpoint,
+          restEndpoint: params.restEndpoint ? normalizeRestEndpoint(params.restEndpoint) : get().restEndpoint,
         });
       },
       socketConnected: false,
@@ -917,9 +899,7 @@ export const useStore = create<ControlCenterState>()(
       toastTimer: null,
       showToast: (msg, duration = 3200) => {
         const { toastTimer } = get();
-        if (toastTimer) {
-          clearTimeout(toastTimer);
-        }
+        if (toastTimer) clearTimeout(toastTimer);
 
         set({ toastMessage: msg });
 
@@ -933,9 +913,7 @@ export const useStore = create<ControlCenterState>()(
       },
       hideToast: () => {
         const { toastTimer } = get();
-        if (toastTimer) {
-          clearTimeout(toastTimer);
-        }
+        if (toastTimer) clearTimeout(toastTimer);
         set({ toastMessage: null, toastTimer: null });
       },
 
@@ -956,18 +934,9 @@ export const useStore = create<ControlCenterState>()(
         if (!stats) return;
 
         set((state) => {
-          const apiCalls =
-            stats.api_calls_today ??
-            stats.counters?.events_emitted ??
-            state.stats.apiCalls;
-          const postsPublished =
-            stats.posts_published ??
-            stats.counters?.posts_today ??
-            state.stats.postsPublished;
-          const messagesToday =
-            stats.messages_today ??
-            stats.counters?.messages_today ??
-            state.stats.messagesToday;
+          const apiCalls = stats.api_calls_today ?? stats.counters?.events_emitted ?? state.stats.apiCalls;
+          const postsPublished = stats.posts_published ?? stats.counters?.posts_today ?? state.stats.postsPublished;
+          const messagesToday = stats.messages_today ?? stats.counters?.messages_today ?? state.stats.messagesToday;
 
           const resources = stats.metrics?.resources || stats.resources;
           const systemResources = resources
@@ -978,8 +947,7 @@ export const useStore = create<ControlCenterState>()(
               }
             : state.systemResources;
 
-          const integrationStatus =
-            stats.integration_status ||
+          const integrationStatus = stats.integration_status ||
             (stats.services
               ? Object.entries(stats.services).map(([platform, v]: [string, any]) => ({
                   id: platform,
@@ -994,11 +962,7 @@ export const useStore = create<ControlCenterState>()(
           else if (stats.status === 'critical') systemStatus = 'critical';
 
           const point = {
-            t: new Date().toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            }),
+            t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
             apiCalls: Number(apiCalls) || 0,
             posts: Number(postsPublished) || 0,
             cpu: Number(systemResources.cpu_percent) || 0,
