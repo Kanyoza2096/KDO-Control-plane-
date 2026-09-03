@@ -1,6 +1,7 @@
 // src/pages/Auth/LoginPage.tsx
 import { useState, FormEvent } from 'react';
-import { apiClient, APIError } from '../../store/useStore';
+import { apiClient } from '../../store/useStore';
+import { supabase } from '../../lib/supabase';
 import { Shield, Sparkles, Lock, Mail, ArrowRight, Terminal } from 'lucide-react';
 
 interface LoginPageProps {
@@ -8,92 +9,67 @@ interface LoginPageProps {
 }
 
 export function LoginPage({ onLoginSuccess }: LoginPageProps) {
-  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const handleAuth = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
-    setInfoMsg(null);
 
     try {
-      if (isSignUp) {
-        // ✅ FIXED: Added /api/v1 prefix
-        const response = await apiClient.post<{ 
-          status: string; 
-          message: string;
-          user?: any;
-        }>('/api/v1/auth/signup', {
-          email,
-          password,
-        });
-        
-        if (response.status === 'success' || response.message) {
-          setInfoMsg(response.message || 'Account created! Please sign in.');
-          setIsSignUp(false);
-          setPassword('');
-        } else {
-          throw new Error('Signup failed');
-        }
-      } else {
-        // ✅ FIXED: Added /api/v1 prefix
-        const response = await apiClient.post<{ 
-          token: string; 
-          user: any;
-          status: string;
-          role?: string;
-          workspaceId?: string;
-        }>('/api/v1/auth/login', {
-          email,
-          password,
-        });
+      console.log('[Login] Attempting Supabase authentication...');
+      
+      // ✅ Direct Supabase authentication
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-        if (response.token) {
-          // Store token and user data
-          apiClient.setToken(response.token);
-          localStorage.setItem('auth_token', response.token);
-          if (response.user) {
-            localStorage.setItem('user', JSON.stringify(response.user));
-          }
-          if (response.workspaceId) {
-            localStorage.setItem('workspace_id', response.workspaceId);
-          }
-          
-          // Call success callback
-          onLoginSuccess();
-        } else {
-          throw new Error('No token returned from gateway');
+      if (error) {
+        console.error('[Login] Supabase error:', error.message);
+        throw new Error(error.message);
+      }
+
+      if (data?.session?.access_token) {
+        const token = data.session.access_token;
+        const user = data.session.user;
+
+        console.log('[Login] Supabase auth successful');
+        console.log('[Login] User:', user.email);
+        console.log('[Login] User ID:', user.id);
+
+        // Store token for API calls through gateway
+        apiClient.setToken(token);
+        localStorage.setItem('auth_token', token);
+        localStorage.setItem('supabase_token', token);
+        
+        // Store user info
+        localStorage.setItem('user', JSON.stringify({
+          id: user.id,
+          email: user.email,
+          role: 'operator',
+          name: user.email?.split('@')[0] || 'Operator',
+        }));
+
+        // Test connection to gateway (optional)
+        try {
+          const status = await apiClient.get('/status');
+          console.log('[Login] Gateway connection test:', status);
+        } catch (gatewayError) {
+          console.warn('[Login] Gateway test failed (non-critical):', gatewayError);
         }
+
+        // Success
+        onLoginSuccess();
+      } else {
+        throw new Error('No session returned from Supabase');
       }
     } catch (err: any) {
       console.error('[Login] Error:', err);
-      
-      // Better error message extraction
-      if (err instanceof APIError) {
-        const errorData = err.data;
-        if (errorData && typeof errorData === 'object') {
-          setErrorMsg(
-            errorData.message || 
-            errorData.error || 
-            errorData.detail || 
-            err.message || 
-            'Authentication failed'
-          );
-        } else if (typeof errorData === 'string') {
-          setErrorMsg(errorData);
-        } else {
-          setErrorMsg(err.message || 'Authentication failed');
-        }
-      } else if (err instanceof Error) {
-        setErrorMsg(err.message);
-      } else {
-        setErrorMsg('Authentication failed');
-      }
+      setErrorMsg(err.message || 'Authentication failed');
     } finally {
       setLoading(false);
     }
@@ -123,7 +99,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
         <div className="p-8 rounded-3xl bg-[#0d111b]/80 border border-slate-800 backdrop-blur-xl shadow-2xl space-y-6">
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
             <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
-              {isSignUp ? 'Create Account' : 'Secure Sign-In'}
+              Secure Sign-In
             </span>
             <Terminal className="w-4 h-4 text-cyan-400" />
           </div>
@@ -131,12 +107,6 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono">
               {typeof errorMsg === 'string' ? errorMsg : errorMsg?.message || 'Authentication failed'}
-            </div>
-          )}
-
-          {infoMsg && (
-            <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
-              {infoMsg}
             </div>
           )}
 
@@ -180,22 +150,14 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
                 <Sparkles className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  <span>{isSignUp ? 'Create Account' : 'Authenticate Session'}</span>
+                  <span>Authenticate Session</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="text-center pt-2">
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
-            >
-              {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Create one"}
-            </button>
-          </div>
+          {/* Removed Create Account link */}
         </div>
 
         {/* Footer info */}
