@@ -1,12 +1,63 @@
 // src/lib/supabase.ts
-// ⚠️ Supabase is NOT used directly - all auth goes through Gateway
+// Lightweight Supabase client using REST API
 
-export const isSupabaseConfigured = false;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://kfgutijhrywnxpsjjacd.supabase.co';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-// Mock client for components that might import it
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+// Simple auth using Supabase REST API
 export const supabase = {
   auth: {
-    getSession: async () => ({ data: { session: null }, error: null }),
+    signInWithPassword: async (email: string, password: string) => {
+      if (!isSupabaseConfigured) {
+        return { data: null, error: new Error('Supabase not configured') };
+      }
+
+      try {
+        const response = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabaseAnonKey,
+          },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          return { data: null, error: new Error(data.error_description || data.msg || 'Login failed') };
+        }
+
+        return {
+          data: {
+            session: {
+              access_token: data.access_token,
+              refresh_token: data.refresh_token,
+              user: data.user,
+            },
+          },
+          error: null,
+        };
+      } catch (error) {
+        return { data: null, error };
+      }
+    },
+
+    signOut: async () => {
+      // Clear local session
+      return { error: null };
+    },
+
+    getUser: async () => {
+      return { data: { user: null }, error: null };
+    },
+
+    getSession: async () => {
+      return { data: { session: null }, error: null };
+    },
+
     onAuthStateChange: () => ({
       data: {
         subscription: {
@@ -14,29 +65,36 @@ export const supabase = {
         },
       },
     }),
-    signInWithPassword: async () => ({
-      data: null,
-      error: new Error('Use Gateway API for auth'),
-    }),
-    signOut: async () => ({ error: null }),
   },
-  from: () => ({
-    select: () => ({
-      eq: () => ({
-        single: async () => ({ data: null, error: null }),
-        order: () => ({ limit: () => ({ data: [], error: null }) }),
+
+  from: (table: string) => ({
+    select: (columns: string = '*') => ({
+      eq: (column: string, value: any) => ({
+        single: async () => {
+          const response = await fetch(`${supabaseUrl}/rest/v1/${table}?select=${columns}&${column}=eq.${value}`, {
+            headers: {
+              'apikey': supabaseAnonKey,
+              'Authorization': `Bearer ${supabaseAnonKey}`,
+            },
+          });
+          const data = await response.json();
+          return { data: data[0] || null, error: null };
+        },
+      }),
+      order: (column: string) => ({
+        limit: async (limit: number) => {
+          const response = await fetch(`${supabaseUrl}/rest/v1/${table}?select=${columns}&order=${column}&limit=${limit}`, {
+            headers: {
+              'apikey': supabaseAnonKey,
+              'Authorization': `Bearer ${supabaseAnonKey}`,
+            },
+          });
+          const data = await response.json();
+          return { data, error: null };
+        },
       }),
     }),
-    insert: async () => ({ data: null, error: null }),
-    update: async () => ({ data: null, error: null }),
-    delete: async () => ({ data: null, error: null }),
   }),
-  channel: () => ({
-    on: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    subscribe: () => ({ unsubscribe: () => {} }),
-  }),
-  removeChannel: async () => {},
-  removeAllChannels: async () => {},
 };
 
 export default supabase;
