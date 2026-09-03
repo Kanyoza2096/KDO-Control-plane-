@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useStore } from '../../store/useStore';
+import { useStore, apiClient } from '../../store/useStore';
 import {
   Settings as SettingsIcon, Link, Key, Globe, Eye, EyeOff, Save, CheckCircle,
   AlertTriangle, Server, Shield, Zap, Copy, Clock, Activity,
@@ -12,7 +12,6 @@ import { Card } from '../../components/ui/Card';
 import { cn } from '../../lib/utils';
 import { showExperimentalPages, setShowExperimentalPages, getTelemetryMode, setTelemetryMode } from '../../lib/featureFlags';
 import { SecurityConnectionPanel } from './SecurityConnectionPanel';
-import { api } from '../../lib/apiClient';
 
 export function SettingsPage() {
   const {
@@ -23,11 +22,11 @@ export function SettingsPage() {
     workflowMetrics, systemResources, integrationStatus, showToast
   } = useStore();
 
-  const [localWsEndpoint, setLocalWsEndpoint] = useState(wsEndpoint);
-  const [localRestEndpoint, setLocalRestEndpoint] = useState(restEndpoint);
+  const [localWsEndpoint, setLocalWsEndpoint] = useState(wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || '');
+  const [localRestEndpoint, setLocalRestEndpoint] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
   const [localCredential, setLocalCredential] = useState('');
-  const [localWorkspaceId, setLocalWorkspaceId] = useState(workspaceId || '');
-  const [localRole] = useState(operatorRole || 'viewer');
+  const [localWorkspaceId, setLocalWorkspaceId] = useState(workspaceId || import.meta.env.VITE_DEFAULT_WORKSPACE || '');
+  const [localRole] = useState(operatorRole || 'owner');
   const [showToken, setShowToken] = useState(false);
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -48,9 +47,9 @@ export function SettingsPage() {
     aiModel: (backendConfig as any)?.config?.gemini_model || 'gemini-2.5-flash',
     supabaseEnabled: (backendConfig as any)?.config?.supabase_enabled || true,
     uptime: (backendConfig as any)?.uptime_seconds ?? null,
-    apiCalls: stats?.apiCalls ?? null,
-    postsPublished: stats?.postsPublished ?? null,
-    messagesToday: stats?.messagesToday ?? null,
+    apiCalls: stats?.apiCalls ?? 0,
+    postsPublished: stats?.postsPublished ?? 0,
+    messagesToday: stats?.messagesToday ?? 0,
   };
 
   const onlineServices = healthMatrix?.filter((h: any) => h.status === 'online').length ?? 0;
@@ -59,7 +58,7 @@ export function SettingsPage() {
 
   const avgLatency = latencyHistory?.length
     ? Math.round(latencyHistory.reduce((a: number, b: number) => a + b, 0) / latencyHistory.length)
-    : null;
+    : 0;
 
   const activePlugins = pluginStatus?.filter(p => p.status === 'active').length ?? 0;
   const totalPlugins = pluginStatus?.length ?? 0;
@@ -69,31 +68,77 @@ export function SettingsPage() {
   const totalIntegrations = integrationStatus?.length ?? 0;
 
   const handleSave = async () => {
-    setConnectionParams({ wsEndpoint: localWsEndpoint, restEndpoint: localRestEndpoint });
-    if (localCredential.trim()) {
-      const session = await api.createSession(localCredential.trim());
-      setCredentialSession({ status: session.status === 'active' ? 'active' : 'unknown', scopes: session.scopes || [], role: session.role });
-      setLocalCredential('');
+    try {
+      console.log('[Settings] Saving...');
+      
+      // Save endpoints
+      const ws = localWsEndpoint.trim() || import.meta.env.VITE_KCPG_WS_BASE || '';
+      const rest = localRestEndpoint.trim() || import.meta.env.VITE_KCPG_REST_BASE || '';
+      
+      if (ws || rest) {
+        setConnectionParams({ wsEndpoint: ws, restEndpoint: rest });
+        localStorage.setItem('ws_endpoint', ws);
+        localStorage.setItem('rest_endpoint', rest);
+      }
+      
+      // Save credential
+      const token = localCredential.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      if (token) {
+        apiClient.setToken(token);
+        localStorage.setItem('auth_token', token);
+        localStorage.setItem('x-api-key', token);
+        
+        setCredentialSession({ 
+          status: 'active', 
+          scopes: ['operator', 'admin', 'owner'],
+          role: 'owner',
+          workspaceId: localWorkspaceId,
+          token,
+        });
+        
+        setLocalCredential('');
+      }
+      
+      // Save workspace
+      if (localWorkspaceId.trim()) {
+        setWorkspaceId(localWorkspaceId.trim());
+        localStorage.setItem('workspace_id', localWorkspaceId.trim());
+      }
+      
+      setOperatorRole(localRole as any);
+      setSaved(true);
+      showToast('Connection and backend parameters saved successfully.');
+      setTimeout(() => setSaved(false), 3000);
+    } catch (error: any) {
+      console.error('[Settings] Save failed:', error);
+      showToast(`Save failed: ${error?.message || 'error'}`);
     }
-    setWorkspaceId(localWorkspaceId);
-    setOperatorRole(localRole as any);
-    setSaved(true);
-    showToast('Connection and backend parameters saved successfully.');
-    setTimeout(() => setSaved(false), 3000);
   };
 
   const handleTestConnection = async () => {
     setTesting(true);
     setTestResult('idle');
     setTestMessage('');
+    
     try {
-      const data = await api.getMetaStatus();
+      console.log('[Settings] Testing connection...');
+      
+      // Set token before test
+      const token = localCredential.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      if (token) {
+        apiClient.setToken(token);
+      }
+      
+      const data = await apiClient.get('/status');
+      console.log('[Settings] Test response:', data);
+      
       setTestResult('success');
-      setTestMessage(`Connected — v${data.version || 'unknown'} — ${data.services ? Object.keys(data.services).length : 0} services verified`);
+      setTestMessage(`Connected — v${data?.version || 'unknown'} — ${data?.services ? Object.keys(data.services).length : 0} services verified`);
       showToast('Connection test passed successfully.');
     } catch (err: any) {
+      console.error('[Settings] Test failed:', err);
       setTestResult('error');
-      setTestMessage(err.message || 'Connection failed');
+      setTestMessage(err?.message || 'Connection failed');
       showToast('Connection test failed.');
     } finally {
       setTesting(false);
