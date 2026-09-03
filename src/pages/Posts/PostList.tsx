@@ -1,0 +1,63 @@
+import { Card } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { PostItem } from './types';
+import { Share2, Eye, Heart, ExternalLink } from 'lucide-react';
+import { useStore } from '../../store/useStore';
+
+interface PostListProps {
+  posts: PostItem[];
+}
+
+export function PostList({ posts }: PostListProps) {
+  const { showToast } = useStore();
+
+  return (
+    <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">
+      <div className="flex items-center justify-between border-b border-white/5 pb-2">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+          <Share2 className="w-4 h-4 text-cyan-400" />
+          Broadcast Queue & Publication History ({posts.length})
+        </h2>
+        <Badge variant="cyan" size="sm">
+          DISPATCH ACTIVE
+        </Badge>
+      </div>
+
+      <div className="space-y-3">
+        {posts.map((post) => (
+          <div
+            key={post.id}
+            className="p-3.5 rounded-xl bg-white/5 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-white/10 transition-colors"
+          >
+            <div className="space-y-1.5 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-cyan-400 border border-white/5 font-semibold">
+                  {post.channel}
+                </span>
+                <Badge variant={post.status === 'published' ? 'success' : 'warning'} size="sm">
+                  {post.status.toUpperCase()}
+                </Badge>
+              </div>
+              <p className="font-semibold text-slate-200 text-sm">{post.title}</p>
+              <div className="flex items-center gap-4 text-[11px] text-slate-400">
+                <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 text-cyan-400" /> {post.impressions.toLocaleString()} views</span>
+                <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5 text-rose-400" /> {post.likes.toLocaleString()} likes</span>
+                <span>Scheduled: {post.scheduledTime}</span>
+              </div>
+            </div>
+
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => showToast(`Opening post ${post.id} details`)}
+              icon={<ExternalLink className="w-3 h-3" />}
+            >
+              Inspect
+            </Button>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}

@@ -1,0 +1,94 @@
+import { useMemo } from 'react';
+import { Activity, AlertTriangle, BrainCircuit, Command, Crosshair, Gauge, GitBranch, Radio, Shield, Sparkles, Terminal, Workflow, Zap } from 'lucide-react';
+import { useStore } from '../../store/useStore';
+import { cn } from '../../lib/utils';
+import { deriveTelemetryLink, formatAge, normalizeHealth } from '../../lib/observability';
+import { formatTimestamp } from '../../utils/formatters';
+
+function Signal({ live, tone = 'cyan' }: { live: boolean; tone?: 'cyan'|'emerald'|'amber'|'rose' }) {
+  const c = { cyan:'bg-cyan-300', emerald:'bg-emerald-300', amber:'bg-amber-300', rose:'bg-rose-300' }[tone];
+  return <span className="cd-signal"><span className={cn(c, live && 'cd-signal-pulse')} /><span className={cn(c, !live && 'opacity-30')} /></span>;
+}
+
+function Module({ name, meta, icon, state, tone }: { name:string; meta:string; icon:React.ReactNode; state:string; tone:'cyan'|'emerald'|'amber'|'rose' }) {
+  return <div className="cd-module">
+    <div className="cd-module-icon">{icon}</div>
+    <div className="min-w-0 flex-1"><div className="cd-module-name">{name}</div><div className="cd-module-meta">{meta}</div></div>
+    <div className="cd-module-state"><Signal live={state !== 'UNKNOWN'} tone={tone}/><span>{state}</span></div>
+  </div>;
+}
+
+export function CommandDeck() {
+  const live = useStore(s => s.isUsingLiveBackendData);
+  const ws = useStore(s => s.wsConnected);
+  const lastSyncAt = useStore(s => s.lastSyncAt);
+  const status = useStore(s => s.systemStatus);
+  const resources = useStore(s => s.systemResources);
+  const workflows = useStore(s => s.workflows);
+  const incidents = useStore(s => s.incidents);
+  const activities = useStore(s => s.activities);
+  const setCommandPaletteOpen = useStore(s => s.setCommandPaletteOpen);
+  const health = normalizeHealth(status === 'operational' ? 'healthy' : status);
+  const link = deriveTelemetryLink({ isConnected:Boolean(ws ?? live), isUsingLiveBackendData:live, lastSyncAt });
+  const active = workflows.filter(w => w.status === 'running').length;
+  const critical = incidents.filter(i => i.severity === 'critical' && i.status !== 'resolved').length;
+  const recent = useMemo(() => [...activities].sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0,5), [activities]);
+  const posture = health === 'healthy' ? 'NOMINAL' : health === 'unknown' ? 'UNKNOWN' : String(health).toUpperCase();
+
+  return <section className="cd-shell" aria-label="KDO elite command deck">
+    <div className="cd-noise" />
+    <div className="cd-scanline" />
+    <header className="cd-header">
+      <div>
+        <div className="cd-kicker"><span className="cd-kicker-mark"/> KDO / COMMAND DECK <span className="cd-version">CONTROL SURFACE 2.16.3</span></div>
+        <div className="cd-headline-row"><h2>Mission Command</h2><span className={cn('cd-posture', health === 'healthy' ? 'nominal' : health === 'unknown' ? 'unknown' : 'alert')}><Signal live={link === 'live'} tone={health === 'healthy' ? 'emerald' : 'amber'}/>{posture}</span></div>
+        <p>Observe the organism. Govern the system. Execute only through authoritative policy.</p>
+      </div>
+      <button className="cd-command" onClick={() => setCommandPaletteOpen(true)}><Command className="w-4 h-4"/><span>COMMAND</span><kbd>⌘ K</kbd></button>
+    </header>
+
+    <div className="cd-statusbar">
+      <div><span>FEED</span><b>{link === 'live' ? 'AUTHORITATIVE' : link.toUpperCase()}</b></div>
+      <div><span>LAST SYNC</span><b>{lastSyncAt ? formatAge(lastSyncAt) : '—'}</b></div>
+      <div><span>REALTIME</span><b className={ws ? 'ok' : ''}>{ws ? 'CONNECTED' : 'DISCONNECTED'}</b></div>
+      <div><span>CRITICAL</span><b className={critical ? 'danger' : ''}>{live || critical ? critical : '—'}</b></div>
+      <div><span>ACTIVE FLOWS</span><b>{workflows.length ? active : '—'}</b></div>
+    </div>
+
+    <div className="cd-grid">
+      <div className="cd-card cd-constellation">
+        <div className="cd-card-head"><div><span className="cd-label">SUBSYSTEM CONSTELLATION</span><h3>Organism posture</h3></div><Crosshair className="w-4 h-4 text-cyan-400"/></div>
+        <div className="cd-orbit">
+          <div className="cd-orbit-ring ring-a"/><div className="cd-orbit-ring ring-b"/><div className="cd-core"><BrainCircuit/><span>CORE</span><small>{live ? 'OBSERVED' : 'NO FEED'}</small></div>
+          <div className="cd-node n1"><Gauge/><span>DIRECTOR</span></div><div className="cd-node n2"><Shield/><span>GUARDIAN</span></div><div className="cd-node n3"><GitBranch/><span>COUNCIL</span></div><div className="cd-node n4"><Workflow/><span>DFMO</span></div>
+        </div>
+        <div className="cd-modules">
+          <Module name="Director" meta="decision orchestration" icon={<BrainCircuit/>} state={live ? 'ONLINE' : 'UNKNOWN'} tone="cyan"/>
+          <Module name="Guardian" meta="security posture" icon={<Shield/>} state={live ? (critical ? 'ATTENTION' : 'NOMINAL') : 'UNKNOWN'} tone={critical ? 'rose' : 'emerald'}/>
+          <Module name="Council" meta="governance" icon={<GitBranch/>} state={live ? 'READY' : 'UNKNOWN'} tone="cyan"/>
+          <Module name="DFMO" meta="circulation" icon={<Workflow/>} state={live ? 'OBSERVED' : 'UNKNOWN'} tone="emerald"/>
+        </div>
+      </div>
+
+      <div className="cd-card cd-command-card">
+        <div className="cd-card-head"><div><span className="cd-label">GOVERNANCE GATE</span><h3>Authorized actions</h3></div><Shield className="w-4 h-4 text-emerald-400"/></div>
+        <div className="cd-gate"><div className="cd-gate-icon"><Shield/></div><div><b>POLICY FIRST</b><span>AI proposes · policy decides · gateway executes</span></div></div>
+        <button className="cd-action" onClick={() => setCommandPaletteOpen(true)}><Terminal/><span><b>Open command palette</b><small>Inspect available governed commands</small></span><span>→</span></button>
+        <button className="cd-action" onClick={() => setCommandPaletteOpen(true)}><Zap/><span><b>Run diagnostics</b><small>Use backend-authoritative checks</small></span><span>→</span></button>
+        <div className="cd-footnote"><Radio/> No command is considered successful until backend verification is received.</div>
+      </div>
+
+      <div className="cd-card cd-telemetry">
+        <div className="cd-card-head"><div><span className="cd-label">RESOURCE TELEMETRY</span><h3>Observed signals</h3></div><Activity className="w-4 h-4 text-cyan-400"/></div>
+        <div className="cd-bars">
+          {[["CPU",resources?.cpu_percent],["MEMORY",resources?.memory_percent]].map(([label,value]) => <div className="cd-bar" key={String(label)}><div><span>{label}</span><b>{typeof value === 'number' ? `${value.toFixed(1)}%` : '—'}</b></div><div className="cd-track"><i style={{width:typeof value === 'number' ? `${Math.max(0,Math.min(100,value))}%` : '0%'}}/></div><small>{live ? 'backend observed' : 'awaiting authoritative telemetry'}</small></div>)}
+        </div>
+      </div>
+
+      <div className="cd-card cd-timeline">
+        <div className="cd-card-head"><div><span className="cd-label">DECISION TIMELINE</span><h3>Recent system activity</h3></div><Sparkles className="w-4 h-4 text-purple-400"/></div>
+        {recent.length ? <div className="cd-events">{recent.map(item => <div className="cd-event" key={item.id}><span className="cd-event-dot"/><div><div className="cd-event-top"><b>{item.type}</b><time>{formatTimestamp(item.timestamp)}</time></div><p>{item.message}</p></div></div>)}</div> : <div className="cd-empty"><AlertTriangle/><span>No authoritative activity events reported.</span></div>}
+      </div>
+    </div>
+  </section>;
+}

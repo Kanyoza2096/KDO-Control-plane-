@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const required=[
+ ['src/components/system/OperatorMissionCenter.tsx','mission center'],
+ ['src/lib/kcpgDomain.ts','typed KCPG domain'],
+ ['src/lib/kcpgTransport.ts','KCPG realtime transport'],
+ ['src/components/system/CommandConsole.tsx','governed command console'],
+];
+let failures=0;
+for (const [file,label] of required) {
+ const ok=fs.existsSync(file); console.log(`${ok?'PASS':'FAIL'} ${label}`); if(!ok) failures++;
+}
+const app=fs.readFileSync('src/App.tsx','utf8');
+const nav=fs.readFileSync('src/components/layout/Navbar.tsx','utf8');
+for (const [ok,label] of [[app.includes('<OperatorMissionCenter />'),'mission center mounted globally'],[nav.includes('setMissionCenterOpen(true)'),'mission center operator entry point'],[fs.readFileSync('src/lib/kcpgTransport.ts','utf8').includes("'/dashboard'"),'dashboard namespace'],[!fs.readFileSync('src/lib/kcpgTransport.ts','utf8').includes('VITE_ORGANISM') ,'no organism endpoint configuration in transport']]) { console.log(`${ok?'PASS':'FAIL'} ${label}`); if(!ok) failures++; }
+console.log(`Mission Center certification: ${failures ? 'FAIL' : 'PASS'}`); process.exitCode=failures?1:0;

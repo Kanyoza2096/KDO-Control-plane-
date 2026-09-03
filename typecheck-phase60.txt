@@ -1,0 +1,116 @@
+
+> kdo-control-plane@2.17.0 typecheck
+> tsc --noEmit
+
+src/lib/kcpgDomainContracts.ts(145,5): error TS2322: Type '{ required: boolean; status: "pending" | "verified" | "failed" | undefined; }' is not assignable to type '{ required?: boolean; status?: "verified" | "not_supported" | "awaiting_correlated_event"; }'.
+  Types of property 'status' are incompatible.
+    Type '"pending" | "failed" | "verified"' is not assignable to type '"verified" | "not_supported" | "awaiting_correlated_event"'.
+      Type '"pending"' is not assignable to type '"verified" | "not_supported" | "awaiting_correlated_event"'.
+src/pages/AIChat/index.tsx(114,59): error TS2322: Type '{ children: string; onClick: () => Promise<void>; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/AIEngine/InferenceOutput.tsx(47,9): error TS2322: Type '{ children: string; onClick: () => void; disabled: boolean; variant: "primary"; className: string; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/AIProfiles/index.tsx(48,94): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/APIManager/index.tsx(92,59): error TS2322: Type '{ children: string; onClick: () => Promise<void>; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/APIManager/index.tsx(122,19): error TS2322: Type '{ children: string; size: "sm"; variant: "outline"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/APIManager/index.tsx(139,19): error TS2322: Type '{ size: "sm"; variant: "danger"; onClick: () => Promise<void>; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/AutonomousLoop/CircuitBreakersGrid.tsx(48,17): error TS2322: Type '{ children: string; onClick: () => void; variant: "outline"; size: "sm"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Brands/index.tsx(48,100): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Circulation/BlockagesList.tsx(60,17): error TS2322: Type '{ children: string; onClick: () => void; variant: "outline"; size: "sm"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/CommunityCouncil/CommunityCouncilHeader.tsx(27,69): error TS2322: Type '{ children: string; variant: "primary"; size: "sm"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/CommunityCouncil/ProposalList.tsx(60,90): error TS2322: Type '{ children: (string | number)[]; size: "sm"; variant: "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/CommunityCouncil/ProposalList.tsx(63,89): error TS2322: Type '{ children: (string | number)[]; size: "sm"; variant: "primary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/ContentEngine/AITopicGeneratorCard.tsx(35,9): error TS2322: Type '{ children: string; onClick: () => void; disabled: boolean; variant: "primary"; className: string; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/ContentEngine/PublishingQueueTable.tsx(53,23): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; size: "sm"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/ContentEngine/TopicCandidatesList.tsx(60,15): error TS2322: Type '{ children: string; onClick: () => void; variant: "outline"; size: "sm"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Dreams/index.tsx(112,9): error TS2322: Type '{ dreamCount: number; lastDreamTime: string; insightsCount: number; memoryConsolidatedGb: string; }' is not assignable to type 'IntrinsicAttributes'.
+  Property 'dreamCount' does not exist on type 'IntrinsicAttributes'.
+src/pages/EmailService/EmailComposer.tsx(74,70): error TS2322: Type '{ children: string; type: "submit"; variant: "primary"; className: string; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/EventDashboard/EventGrid.tsx(49,15): error TS2322: Type '{ children: string; size: "sm"; variant: "primary" | "secondary"; className: string; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/EventDashboard/EventHeader.tsx(27,67): error TS2322: Type '{ children: string; variant: "primary"; size: "sm"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Features/index.tsx(59,95): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/GitHubConnector/GitHubHeader.tsx(29,62): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; size: "sm"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/GitHubConnector/GitHubHeader.tsx(32,109): error TS2322: Type '{ children: string; onClick: () => void; variant: "secondary"; size: "sm"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/GitHubConnector/RepoList.tsx(52,113): error TS2322: Type '{ children: string; size: "sm"; variant: "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/KnowledgeBase/index.tsx(54,91): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/LiveLogs/LiveLogsHeader.tsx(35,11): error TS2322: Type '{ children: string; size: "sm"; variant: "primary" | "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/LiveLogs/LiveLogsHeader.tsx(43,11): error TS2322: Type '{ children: string; size: "sm"; variant: "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/LiveLogs/LiveLogsHeader.tsx(51,11): error TS2322: Type '{ children: string; size: "sm"; variant: "danger"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/MISManager/index.tsx(43,35): error TS2322: Type '{ children: string; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Marketplace/index.tsx(90,17): error TS2322: Type '{ children: string; size: "sm"; variant: "primary" | "secondary"; className: string; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Messenger/index.tsx(133,60): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Notifications/index.tsx(62,65): error TS2322: Type '{ children: string; size: "sm"; variant: "danger"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/PDFMerger/PDFDocumentStack.tsx(48,15): error TS2322: Type '{ size: "sm"; variant: "danger"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/PDFMerger/PDFMergeControls.tsx(49,9): error TS2322: Type '{ children: string; variant: "primary"; className: string; onClick: () => void; disabled: boolean; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/PDFMerger/PDFMergeControls.tsx(65,13): error TS2322: Type '{ children: string; size: "sm"; variant: "secondary"; className: string; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/PayloadInspector/index.tsx(78,79): error TS2322: Type '{ children: string; size: "sm"; variant: "outline"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/PayloadInspector/index.tsx(81,79): error TS2322: Type '{ children: string; size: "sm"; variant: "primary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Posts/PostComposer.tsx(59,74): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; className: string; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Posts/PostList.tsx(54,15): error TS2322: Type '{ children: string; size: "sm"; variant: "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/PrometheusMetrics/index.tsx(65,66): error TS2322: Type '{ children: string; size: "sm"; variant: "primary"; onClick: () => Promise<void>; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Pulse/StagnatedSubsystems.tsx(50,17): error TS2322: Type '{ children: string; onClick: () => void; variant: "outline"; size: "sm"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Reflexes/LockdownStatusCard.tsx(80,11): error TS2322: Type '{ children: string; onClick: () => void; variant: "danger"; className: string; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Reflexes/LockdownStatusCard.tsx(89,11): error TS2322: Type '{ children: string; onClick: () => void; variant: "secondary"; className: string; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/RuleBuilder/RuleList.tsx(34,55): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/RuleBuilder/RuleList.tsx(74,17): error TS2322: Type '{ size: "sm"; variant: "danger"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/RuleBuilder/RuleSimulator.tsx(41,69): error TS2322: Type '{ children: string; size: "sm"; variant: "primary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Scheduler/index.tsx(55,91): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Scheduler/index.tsx(94,19): error TS2322: Type '{ children: string; size: "sm"; variant: "primary" | "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/ServiceDetail/index.tsx(30,92): error TS2322: Type '{ children: string; size: "sm"; variant: "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/SocialAccounts/index.tsx(48,105): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Tasks/index.tsx(48,100): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Tenants/index.tsx(50,97): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/Users/index.tsx(54,96): error TS2322: Type '{ children: string; onClick: () => void; variant: "primary"; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/WorkflowRuns/RunsList.tsx(54,86): error TS2322: Type '{ children: string; size: "sm"; variant: "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+src/pages/WorkflowRuns/WorkflowRunsHeader.tsx(29,67): error TS2322: Type '{ children: string; size: "sm"; variant: "secondary"; onClick: () => void; icon: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
+  Property 'icon' does not exist on type 'IntrinsicAttributes & Omit<ButtonProps, "ref"> & RefAttributes<HTMLButtonElement>'.
