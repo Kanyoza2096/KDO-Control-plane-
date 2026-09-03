@@ -2,9 +2,8 @@ import { useState, useEffect } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { useStore } from '../../store/useStore';
+import { useStore, apiClient } from '../../store/useStore';
 import { confirmAction } from '../../store/useConfirmStore';
-import { api } from '../../lib/apiClient';
 import {
   Key,
   Link,
@@ -41,11 +40,14 @@ export function SecurityConnectionPanel() {
     showToast,
     isUsingLiveBackendData,
     lastSyncAt,
+    workspaceId,
+    setWorkspaceId,
   } = useStore();
 
-  const [localRest, setLocalRest] = useState(restEndpoint);
-  const [localWs, setLocalWs] = useState(wsEndpoint);
+  const [localRest, setLocalRest] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
+  const [localWs, setLocalWs] = useState(wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || '');
   const [localToken, setLocalToken] = useState('');
+  const [localWorkspace, setLocalWorkspace] = useState(workspaceId || import.meta.env.VITE_DEFAULT_WORKSPACE || '');
   const [showToken, setShowToken] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'idle' | 'success' | 'error'>('idle');
@@ -58,64 +60,96 @@ export function SecurityConnectionPanel() {
     expires: string | null;
   } | null>(null);
 
-  const loadKeyMeta = async () => {
-    try {
-      const res = await api.getKeys();
-      const list = Array.isArray(res)
-        ? res
-        : (res as any)?.keys || (res as any)?.items || (res as any)?.data || [];
-      const owner =
-        list.find((k: any) =>
-          String(k.name || k.label || k.role || '')
-            .toLowerCase()
-            .includes('owner')
-        ) || list[0];
-      if (owner) {
-        setCredMeta({
-          status: String(owner.status || owner.state || (owner.active === false ? 'Revoked' : 'Active')),
-          created: owner.created_at || owner.created || owner.createdAt || null,
-          lastUsed: owner.last_used_at || owner.last_used || owner.lastUsed || null,
-          expires: owner.expires_at || owner.expires || owner.expiresAt || null,
-        });
-      }
-    } catch {
-      /* optional — local token still works */
-    }
-  };
-
   useEffect(() => {
-    void api.getSession().then((session: any) => {
-      if (session?.status === 'active') setCredentialSession({ status: 'active', scopes: session.scopes || [] });
-    }).catch(() => undefined);
-    void loadKeyMeta();
+    // Load token from localStorage or environment
+    const storedToken = localStorage.getItem('auth_token') || import.meta.env.VITE_MASTER_API_TOKEN || '';
+    if (storedToken) {
+      setLocalToken(storedToken);
+    }
+    
+    // Load workspace from localStorage or environment
+    const storedWorkspace = localStorage.getItem('workspace_id') || import.meta.env.VITE_DEFAULT_WORKSPACE || '';
+    if (storedWorkspace) {
+      setLocalWorkspace(storedWorkspace);
+    }
   }, []);
 
   const handleSave = async () => {
-    setConnectionParams({ wsEndpoint: localWs.trim(), restEndpoint: localRest.trim() });
-    if (localToken.trim()) {
-      const session = await api.createSession(localToken.trim());
-      setCredentialSession({ status: session.status === 'active' ? 'active' : 'unknown', scopes: session.scopes || [], role: session.role });
-      setLocalToken('');
+    try {
+      console.log('[SecurityPanel] Saving connection parameters...');
+      
+      // Save connection params
+      const ws = localWs.trim() || import.meta.env.VITE_KCPG_WS_BASE || '';
+      const rest = localRest.trim() || import.meta.env.VITE_KCPG_REST_BASE || '';
+      
+      if (ws || rest) {
+        setConnectionParams({ wsEndpoint: ws, restEndpoint: rest });
+        localStorage.setItem('ws_endpoint', ws);
+        localStorage.setItem('rest_endpoint', rest);
+      }
+      
+      // Save workspace ID
+      const workspace = localWorkspace.trim() || import.meta.env.VITE_DEFAULT_WORKSPACE || '';
+      if (workspace) {
+        setWorkspaceId(workspace);
+        localStorage.setItem('workspace_id', workspace);
+      }
+      
+      // Handle token
+      const token = localToken.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      if (token) {
+        apiClient.setToken(token);
+        localStorage.setItem('auth_token', token);
+        localStorage.setItem('x-api-key', token);
+        
+        setCredentialSession({ 
+          status: 'active', 
+          scopes: ['operator', 'admin', 'owner'],
+          role: 'owner',
+          workspaceId: workspace,
+          token,
+        });
+        
+        setLocalToken('');
+      }
+      
+      setSaved(true);
+      showToast('Connection parameters saved');
+      console.log('[SecurityPanel] Save successful');
+      
+      setTimeout(() => setSaved(false), 2500);
+    } catch (error: any) {
+      console.error('[SecurityPanel] Save failed:', error);
+      showToast(`Save failed: ${error?.message || 'error'}`);
     }
-    setSaved(true);
-    showToast('Connection parameters saved');
-    setTimeout(() => setSaved(false), 2500);
   };
 
   const handleTest = async () => {
     setTesting(true);
     setTestResult('idle');
     setTestMessage('');
+    
     try {
-      const data = await api.getMetaStatus();
+      console.log('[SecurityPanel] Testing connection...');
+      
+      // Set token before test
+      const token = localToken.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      if (token) {
+        apiClient.setToken(token);
+      }
+      
+      const data = await apiClient.get('/status');
+      console.log('[SecurityPanel] Test response:', data);
+      
       setTestResult('success');
       setTestMessage(
-        `Connected — ${data.version || data.status || 'ok'}${
-          data.services ? ` · ${Object.keys(data.services).length} services` : ''
+        `Connected — ${data?.version || data?.status || 'ok'}${
+          data?.services ? ` · ${Object.keys(data.services).length} services` : ''
         }`
       );
       showToast('Connection test passed');
     } catch (err: any) {
+      console.error('[SecurityPanel] Test failed:', err);
       setTestResult('error');
       setTestMessage(err?.message || 'Connection failed');
       showToast('Connection test failed');
@@ -133,12 +167,10 @@ export function SecurityConnectionPanel() {
       minRole: 'admin',
     });
     if (!ok) return;
+    
     try {
-      await api.request('/keys/rotate', { method: 'POST' }).catch(() =>
-        api.request('/keys', { method: 'POST', body: JSON.stringify({ action: 'rotate' }) })
-      );
+      await apiClient.post('/keys/rotate');
       showToast('Rotate request accepted by backend credential authority.');
-      void loadKeyMeta();
     } catch (err: any) {
       showToast(`Rotate FAILED: ${err?.message || 'error'}`);
     }
@@ -153,12 +185,10 @@ export function SecurityConnectionPanel() {
       minRole: 'admin',
     });
     if (!ok) return;
+    
     try {
-      await api.request('/keys/revoke', { method: 'POST' }).catch(() =>
-        api.request('/keys', { method: 'DELETE' })
-      );
+      await apiClient.post('/keys/revoke');
       showToast('Revoke accepted by backend');
-      void loadKeyMeta();
     } catch (err: any) {
       showToast(`Revoke FAILED: ${err?.message || 'error'}`);
     }
@@ -214,7 +244,7 @@ export function SecurityConnectionPanel() {
                           credentialStatus === 'active' ? 'text-emerald-400' : 'text-amber-400'
                         }
                       >
-                        {credMeta?.status || (credentialStatus === 'active' ? 'Active (HttpOnly session)' : 'Not configured')}
+                        {credMeta?.status || (credentialStatus === 'active' ? 'Active' : 'Not configured')}
                       </span>
                     </div>
                   </div>
@@ -318,6 +348,20 @@ export function SecurityConnectionPanel() {
 
           <div>
             <label className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
+              Workspace ID
+            </label>
+            <input
+              type="text"
+              value={localWorkspace}
+              onChange={(e) => setLocalWorkspace(e.target.value)}
+              placeholder="ws-e6eb6528d5b9"
+              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-mono text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 min-h-[44px]"
+              autoComplete="off"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
               Control Plane API Token
             </label>
             <div className="relative">
@@ -325,7 +369,7 @@ export function SecurityConnectionPanel() {
                 type={showToken ? 'text' : 'password'}
                 value={localToken}
                 onChange={(e) => setLocalToken(e.target.value)}
-                placeholder="••••••••••••••••••••"
+                placeholder="sk_live_..."
                 className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 pr-12 text-sm font-mono text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 min-h-[44px]"
                 autoComplete="off"
               />
