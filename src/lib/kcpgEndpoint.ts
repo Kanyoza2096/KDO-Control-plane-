@@ -16,30 +16,27 @@ function isHttpOrigin(value: string): boolean {
 }
 
 export function getKCPGOrigin(): string {
-  // ✅ Check for explicit gateway URL first
-  const gatewayUrl = import.meta.env.VITE_KCPG_REST_BASE;
-  if (gatewayUrl) {
+  // ✅ Priority 1: Use VITE_KCPG_REST_BASE (full URL with /api/v1)
+  const restBase = import.meta.env.VITE_KCPG_REST_BASE;
+  if (restBase) {
     try {
-      const url = new URL(gatewayUrl);
-      return url.origin; // Returns https://kanyoza-digital-organism-gateway.onrender.com
-    } catch {
-      // Invalid URL, continue to fallback
-    }
+      const url = new URL(restBase);
+      return url.origin;
+    } catch {}
   }
 
+  // ✅ Priority 2: Use VITE_KCPG_ORIGIN
   const configured = typeof import.meta.env.VITE_KCPG_ORIGIN === 'string'
     ? trimOrigin(import.meta.env.VITE_KCPG_ORIGIN)
     : '';
-  
-  if (configured && isHttpOrigin(configured)) {
-    return configured;
-  }
+  if (configured && isHttpOrigin(configured)) return configured;
 
-  // Fallback to hardcoded gateway URL
+  // ✅ Priority 3: Hardcoded gateway URL
   return 'https://kanyoza-digital-organism-gateway.onrender.com';
 }
 
 export function getKCPGRestBase(): string {
+  // ✅ Always include /api/v1
   return `${getKCPGOrigin()}/api/v1`;
 }
 
@@ -48,11 +45,14 @@ export function isAllowedKCPGUrl(value: string): boolean {
     const target = new URL(value, window.location.origin);
     const origin = new URL(getKCPGOrigin());
     
-    // Allow requests to the gateway origin
+    // Allow gateway origin
     if (target.origin === origin.origin) return true;
     
-    // Also allow requests to the frontend origin (for same-origin)
-    if (target.origin === window.location.origin) return true;
+    // Allow localhost for dev
+    if (target.hostname === 'localhost' || target.hostname === '127.0.0.1') return true;
+    
+    // Allow onrender.com domains
+    if (target.hostname.endsWith('.onrender.com')) return true;
     
     return false;
   } catch {
