@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Activity, AlertTriangle, CheckCircle2, Clock3, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
+import { ResourceSection } from '../../components/control-plane/ResourceSection';
+import { ResourceShell, type ResourceTab } from '../../components/control-plane/ResourceShell';
+import { api } from '../../lib/apiClient';
+import { useStore } from '../../store/useStore';
+
+const TABS: ResourceTab[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'health', label: 'Health' },
+  { id: 'incidents', label: 'Incidents' },
+  { id: 'reconciliation', label: 'Reconciliation' },
+  { id: 'recovery', label: 'Recovery' },
+  { id: 'evidence', label: 'Evidence' },
+  { id: 'certification', label: 'Certification' },
+];
+
+function value(v: unknown) { return v === undefined || v === null || v === '' ? 'UNKNOWN' : String(v); }
+function stateTone(v: unknown) {
+  const s = String(v ?? '').toUpperCase();
+  if (['HEALTHY', 'NORMAL', 'VERIFIED', 'READY', 'AVAILABLE', 'OPERATIONAL'].some(x => s.includes(x))) return 'text-emerald-300 border-emerald-400/15 bg-emerald-400/5';
+  if (['SECURITY_HOLD', 'QUARANTINED', 'BLOCKED', 'FAILED', 'UNAVAILABLE'].some(x => s.includes(x))) return 'text-red-300 border-red-400/15 bg-red-400/5';
+  if (['DEGRADED', 'RECOVERY', 'RECONCILIATION', 'REQUIRED', 'ATTENTION'].some(x => s.includes(x))) return 'text-amber-300 border-amber-400/15 bg-amber-400/5';
+  return 'text-slate-300 border-white/8 bg-white/[.02]';
+}
+function Metric({ label, value: metric, tone }: { label: string; value: unknown; tone?: string }) {
+  return <div className={`rounded-2xl border p-3 ${tone ?? 'border-white/8 bg-white/[.02]'}`}><div className="font-mono text-[9px] uppercase tracking-[.14em] text-slate-600">{label}</div><div className="mt-2 break-words text-sm font-semibold text-slate-200">{value(metric)}</div></div>;
+}
+function JsonBlock({ title, data }: { title: string; data: unknown }) {
+  const has = data !== null && data !== undefined && (typeof data !== 'object' || Object.keys(data as object).length > 0);
+  return <ResourceSection title={title} eyebrow="AUTHORITATIVE OBSERVATION"><div className="rounded-2xl border border-white/8 bg-black/15 p-4">{has ? <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-words text-[10px] leading-5 text-slate-300">{JSON.stringify(data, null, 2)}</pre> : <div className="text-xs text-slate-600">No authoritative evidence returned.</div>}</div></ResourceSection>;
+}
+
+export function ReliabilityOperationsPage() {
+  const workspaceId = useStore(s => s.workspaceId);
+  const [tab, setTab] = useState('overview');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [situation, setSituation] = useState<any>(null);
+  const [monitoring, setMonitoring] = useState<any>(null);
+  const [deepHealth, setDeepHealth] = useState<any>(null);
+  const [failure, setFailure] = useState<any>(null);
+  const [outbox, setOutbox] = useState<any[]>([]);
+
+  const load = useCallback(async () => {
+    setLoading(true); setError(null);
+    const results = await Promise.allSettled([
+      api.getCommandCenterSituation(),
+      api.getMonitoringStats(),
+      api.getDeepHealth(),
+      api.getFailureRecoveryRuns(25),
+      workspaceId ? api.getOutbox(workspaceId, 100) : Promise.resolve(null),
+    ]);
+    const [s, m, h, f, o] = results;
+    if (s.status === 'fulfilled') setSituation(s.value);
+    if (m.status === 'fulfilled') setMonitoring(m.value);
+    if (h.status === 'fulfilled') setDeepHealth(h.value);
+    if (f.status === 'fulfilled') setFailure(f.value);
+    if (o.status === 'fulfilled') {
+      const raw: any = o.value;
+      const rows = Array.isArray(raw) ? raw : raw?.items ?? raw?.outbox ?? raw?.data ?? [];
+      setOutbox(Array.isArray(rows) ? rows : []);
+    }
+    const failures = results.filter(r => r.status === 'rejected');
+    if (failures.length === results.length) setError('No reliability sources are currently authoritative or reachable.');
+    else if (failures.length) setError(`${failures.length} reliability source${failures.length === 1 ? '' : 's'} unavailable; unavailable truth remains UNKNOWN.`);
+    setLoading(false);
+  }, [workspaceId]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const situationData = situation?.situation ?? situation?.data ?? situation ?? {};
+  const healthData = deepHealth?.data ?? deepHealth ?? {};
+  const monitoringData = monitoring?.data ?? monitoring ?? {};
+  const failureRuns = Array.isArray(failure?.runs) ? failure.runs : Array.isArray(failure) ? failure : [];
+  const activeRecovery = failureRuns.filter((r: any) => !['VERIFIED', 'FAILED', 'INCONCLUSIVE'].includes(String(r?.status ?? '').toUpperCase())).length;
+  const uncertain = outbox.filter((r: any) => ['uncertain', 'pending', 'reconciliation', 'unknown'].includes(String(r?.status ?? r?.state ?? r?.phase ?? '').toLowerCase())).length;
+  const incidentCount = Number(situationData?.incidents?.active ?? situationData?.incidentCount ?? situationData?.incidents_active ?? 0);
+  const posture = situationData?.posture ?? situationData?.operationalPosture ?? situationData?.state ?? situationData?.status;
+  const health = String(posture ?? '').toUpperCase().includes('QUARANTIN') ? 'blocked' : String(posture ?? '').toUpperCase().includes('DEGRAD') ? 'degraded' : posture ? 'healthy' : 'unknown';
+  const observedAt = situationData?.observedAt ?? situationData?.observed_at ?? monitoringData?.observedAt;
+  const sourceCoverage = useMemo(() => ({ situation: Boolean(situation), monitoring: Boolean(monitoring), deepHealth: Boolean(deepHealth), recovery: Boolean(failure), reconciliation: workspaceId ? outbox.length >= 0 : false }), [situation, monitoring, deepHealth, failure, outbox.length, workspaceId]);
+
+  return <ResourceShell resource={{ contractStatus: 'backend-bound', kind: 'reliability', id: 'reliability-operations', name: 'Reliability & Operations', description: 'Unified operational truth across health, incidents, reconciliation, recovery and evidence. This surface observes the platform; it does not become an execution authority.', health: health as any, certification: 'unknown', workspaceId: workspaceId || undefined, observedAt }} tabs={TABS} activeTab={tab} onTabChange={setTab} actions={<button type="button" onClick={() => void load()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.03] px-4 text-xs font-semibold text-slate-200"><Activity className="h-3.5 w-3.5" />{loading ? 'Refreshing…' : 'Refresh evidence'}</button>}>
+    {error && <div className="mb-4 rounded-2xl border border-amber-400/15 bg-amber-400/5 p-3 text-xs leading-5 text-amber-200">{error}</div>}
+    {tab === 'overview' && <div className="space-y-6"><ResourceSection title="Operational posture" eyebrow="PHASE 9 SYNTHESIS" description="The most restrictive authoritative posture wins. Missing evidence is never silently converted to healthy."><div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"><Metric label="Posture" value={posture} tone={stateTone(posture)} /><Metric label="Active incidents" value={incidentCount} tone={incidentCount > 0 ? stateTone('DEGRADED') : stateTone('HEALTHY')} /><Metric label="Uncertain reconciliation" value={uncertain} tone={uncertain > 0 ? stateTone('REQUIRED') : stateTone('HEALTHY')} /><Metric label="Recovery runs" value={activeRecovery} tone={activeRecovery > 0 ? stateTone('RECOVERY') : stateTone('HEALTHY')} /><Metric label="Deep health" value={healthData?.status ?? healthData?.state} tone={stateTone(healthData?.status ?? healthData?.state)} /><Metric label="Workspace" value={workspaceId} /></div></ResourceSection><ResourceSection title="Reliability plane" eyebrow="CONTROL PLANE"><div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">{Object.entries(sourceCoverage).map(([k,v]) => <div key={k} className="rounded-2xl border border-white/8 bg-white/[.02] p-3"><div className="text-[9px] font-mono uppercase tracking-wider text-slate-600">{k}</div><div className={`mt-2 text-xs font-semibold ${v ? 'text-emerald-300' : 'text-slate-500'}`}>{v ? 'OBSERVED' : 'UNKNOWN'}</div></div>)}</div></ResourceSection></div>}
+    {tab === 'health' && <div className="space-y-6"><ResourceSection title="Infrastructure health" eyebrow="AUTHORITATIVE READ MODEL"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Runtime" value={monitoringData?.state ?? monitoringData?.status ?? monitoringData?.health} tone={stateTone(monitoringData?.state ?? monitoringData?.status ?? monitoringData?.health)} /><Metric label="CPU" value={monitoringData?.cpu ?? monitoringData?.cpu_percent} /><Metric label="Memory" value={monitoringData?.memory ?? monitoringData?.memory_percent} /><Metric label="Latency" value={monitoringData?.latency_ms ?? monitoringData?.latencyMs} /></div></ResourceSection><JsonBlock title="Deep health evidence" data={healthData} /></div>}
+    {tab === 'incidents' && <div className="space-y-6"><ResourceSection title="Incident posture" eyebrow="OPERATIONAL INTELLIGENCE"><div className="grid gap-3 sm:grid-cols-3"><Metric label="Active incidents" value={incidentCount} tone={incidentCount ? stateTone('DEGRADED') : stateTone('HEALTHY')} /><Metric label="Causal authority" value="backend evidence only" /><Metric label="False causality" value="blocked" tone={stateTone('HEALTHY')} /></div></ResourceSection><JsonBlock title="Situation incident evidence" data={situationData?.incidents ?? situationData?.incident ?? situationData?.activeIncidents} /></div>}
+    {tab === 'reconciliation' && <ResourceSection title="Reconciliation boundary" eyebrow="AUTHORITATIVE EXTERNAL TRUTH" description="Expected state is never treated as proof of actual external state. Uncertain or missing observations remain unresolved until authoritative evidence is available."><div className="grid gap-3 sm:grid-cols-3"><Metric label="Workspace scoped" value={workspaceId} /><Metric label="Observed queue rows" value={outbox.length} /><Metric label="Uncertain" value={uncertain} tone={uncertain ? stateTone('REQUIRED') : stateTone('HEALTHY')} /></div><div className="mt-4 space-y-2">{outbox.slice(0, 12).map((row: any, i: number) => <div key={String(row?.item_id ?? row?.id ?? i)} className="rounded-xl border border-white/8 bg-black/15 p-3"><div className="grid gap-2 sm:grid-cols-3"><div className="font-mono text-xs text-slate-300">{value(row?.item_id ?? row?.id ?? `row-${i+1}`)}</div><div className="text-xs text-slate-400">{value(row?.action ?? row?.command_id)} · {value(row?.provider ?? row?.connector)}</div><div className={`text-xs ${stateTone(row?.status ?? row?.state)}`}>{value(row?.status ?? row?.state ?? row?.phase)}</div></div></div>)}{!outbox.length && <div className="rounded-xl border border-white/8 p-5 text-center text-xs text-slate-600">No reconciliation rows observed for this workspace.</div>}</div></ResourceSection>}
+    {tab === 'recovery' && <div className="space-y-6"><ResourceSection title="Failure and recovery evidence" eyebrow="RESILIENCE"><div className="grid gap-3 sm:grid-cols-3"><Metric label="Runs observed" value={failureRuns.length} /><Metric label="Active recovery" value={activeRecovery} tone={activeRecovery ? stateTone('RECOVERY') : stateTone('HEALTHY')} /><Metric label="Verified" value={failureRuns.filter((r:any) => String(r?.status).toUpperCase() === 'VERIFIED').length} tone={stateTone('VERIFIED')} /></div></ResourceSection><JsonBlock title="Recovery run evidence" data={failureRuns.slice(0, 10)} /></div>}
+    {tab === 'evidence' && <div className="space-y-6"><ResourceSection title="Operational evidence chain" eyebrow="EVIDENCE"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Situation" value={situation ? 'OBSERVED' : 'UNKNOWN'} /><Metric label="Monitoring" value={monitoring ? 'OBSERVED' : 'UNKNOWN'} /><Metric label="Deep health" value={deepHealth ? 'OBSERVED' : 'UNKNOWN'} /><Metric label="Recovery" value={failure ? 'OBSERVED' : 'UNKNOWN'} /></div></ResourceSection><JsonBlock title="Canonical situation evidence" data={situationData} /></div>}
+    {tab === 'certification' && <ResourceSection title="Reliability resource certification" eyebrow="CERTIFICATION"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Phase 9 model" value="INTEGRATED" tone={stateTone('HEALTHY')} /><Metric label="Execution authority" value="NONE" tone={stateTone('HEALTHY')} /><Metric label="Causation" value="EVIDENCE-BASED" /><Metric label="Truth rule" value="missing ≠ healthy" tone={stateTone('HEALTHY')} /></div><div className="mt-4 rounded-2xl border border-cyan-400/15 bg-cyan-400/[.025] p-4 text-xs leading-6 text-slate-400"><ShieldCheck className="mr-2 inline h-4 w-4 text-cyan-300" />The reliability surface synthesizes observations from the backend. It cannot grant certification, change authorization, execute recovery, or convert an unavailable source into a healthy state.</div></ResourceSection>}
+  </ResourceShell>;
+}

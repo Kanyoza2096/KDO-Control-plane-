@@ -1,0 +1,73 @@
+/* KDO Visual Excellence typography — compact enterprise density. */
+/* Readable on phones without turning the command center into a large-text UI. */
+
+@media (max-width: 900px) {
+  .kdo-app-shell {
+    --kdo-mobile-body-size: 13px;
+    --kdo-mobile-label-size: 10px;
+    --kdo-mobile-meta-size: 10px;
+    --kdo-mobile-value-size: 15px;
+    --kdo-mobile-section-size: 17px;
+  }
+
+  .kdo-sync-strip, .kdo-telemetry-alert { font-size: 11px; line-height: 1.35; }
+  .kdo-command-title { font-size: clamp(1.25rem, 5vw, 1.55rem); line-height: 1.15; }
+  .kdo-command-subtitle { font-size: 12px; line-height: 1.45; }
+  .kdo-mobile-page span { font-size: 9px !important; line-height: 1.2; }
+  .kdo-mobile-page strong { font-size: 12px !important; line-height: 1.2; }
+
+  .authority-label, .authority-source span, .authority-source small,
+  .command-authority-status span, .command-authority-meta { font-size: 10px; }
+  .authority-value { font-size: 13px; line-height: 1.35; }
+  .authority-source b, .command-authority-status b { font-size: 12px; }
+  .command-authority-status small { font-size: 10px; }
+
+  .mc-eyebrow, .mc-label, .mc-source-status, .mc-source-latency,
+  .mc-detail, .mc-history-card span, .mc-history-card small { font-size: 10px; line-height: 1.35; }
+  .mc-subtitle { font-size: 12px; line-height: 1.5; }
+  .mc-chip { font-size: 10px; }
+  .mc-authority strong { font-size: 15px; }
+  .mc-authority small { font-size: 10px; line-height: 1.4; }
+  .mc-alert span { font-size: 12px; line-height: 1.4; }
+  .mc-value { font-size: 22px; }
+  .mc-panel h2 { font-size: 17px; }
+  .mc-topology-core { font-size: 12px; }
+  .mc-topology-core small, .mc-node div, .mc-source-path, .mc-fetching { font-size: 10px; }
+  .mc-node { font-size: 11px; line-height: 1.3; }
+  .mc-mini-note, .mc-footer { font-size: 10px; line-height: 1.45; }
+  .mc-source-name { font-size: 12px; }
+
+  .kdo-op-metric span, .kdo-op-mini span, .kdo-op-facts span { font-size: 9px; }
+  .kdo-op-metric strong, .kdo-op-mini strong { font-size: 16px; }
+  .kdo-op-metric small, .kdo-op-facts b { font-size: 10px; }
+  .kdo-op-alert strong { font-size: 10px; }
+  .kdo-op-alert span { font-size: 11px; line-height: 1.4; }
+  .kdo-op-chain-head h2, .kdo-op-panel h2 { font-size: 17px; }
+  .kdo-op-chain-step span { font-size: 9px; }
+  .kdo-op-chain-step b, .kdo-op-list-row, .kdo-op-empty { font-size: 11px; }
+  .kdo-op-list-row { line-height: 1.35; }
+  .kdo-op-boundary { font-size: 10px; line-height: 1.45; }
+  .kdo-op-worker strong { font-size: 11px; }
+  .kdo-op-worker span, .kdo-op-worker em, .kdo-op-source { font-size: 9px; }
+  .kdo-op-evidence div { font-size: 10px; }
+
+  .ow-truthbar span, .ow-unavailable span, .ow-metric span,
+  .ow-mini-list > div, .ow-empty, .ow-incident-row span { font-size: 10px; }
+  .ow-truthbar b, .ow-incident-row strong { font-size: 11px; }
+  .ow-unavailable strong, .ow-mini-list b { font-size: 10px; }
+  .ow-metric strong { font-size: 17px; }
+
+  .operator-breadcrumb { font-size: 12px; }
+  .operator-breadcrumb-level, .operator-context-command kbd { font-size: 10px; }
+
+  /* Controls stay touchable by dimensions, not by oversized typography. */
+  .kdo-app-shell button, .kdo-app-shell a { font-size: 12px; }
+  .kdo-app-shell input, .kdo-app-shell select, .kdo-app-shell textarea { font-size: 13px; }
+}
+
+@media (max-width: 520px) {
+  .kdo-mobile-page strong { max-width: 46vw; }
+  .kdo-command-title { font-size: clamp(1.2rem, 5.5vw, 1.45rem); }
+  .mc-title { font-size: 1.45rem !important; line-height: 1.12; }
+  .cc-activation-title { font-size: 1.4rem !important; }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "KDO Control Center",
+  "description": "Next-generation elite-tier AI governance, real-time command plane, and mission-critical orchestrator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ],
+  "version": "2.25.0"
+}

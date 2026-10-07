@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const root = process.cwd();
+const required = ['src/lib/kcpgEndpoint.ts','src/lib/kcpgTransport.ts','src/lib/apiClient.ts','src/hooks/useWebSocket.ts'];
+const failures=[];
+for (const f of required) if(!fs.existsSync(path.join(root,f))) failures.push(`missing ${f}`);
+const api=fs.readFileSync(path.join(root,'src/lib/apiClient.ts'),'utf8');
+const transport=fs.readFileSync(path.join(root,'src/lib/kcpgTransport.ts'),'utf8');
+const endpoint=fs.readFileSync(path.join(root,'src/lib/kcpgEndpoint.ts'),'utf8');
+if(!api.includes('X-Correlation-ID')) failures.push('REST correlation header missing');
+if(!api.includes('X-Workspace-ID')) failures.push('workspace header missing');
+if(!api.includes("credentials: 'include'")) failures.push('cookie credentials missing');
+if(!api.includes('/auth/control-login')) failures.push('KCPG control login missing');
+if(!transport.includes("socket.io-client")) failures.push('Socket.IO client missing');
+if(!transport.includes("path: '/socket.io'")) failures.push('Socket.IO /socket.io path missing');
+if(!transport.includes("'/dashboard'")) failures.push('dashboard namespace missing');
+if(!transport.includes("'/system'")) failures.push('system namespace missing');
+if(!transport.includes("'/council'")) failures.push('council namespace missing');
+if(!endpoint.includes('VITE_KCPG_WS_BASE')) failures.push('explicit realtime endpoint configuration missing');
+if(/VITE_MASTER_API_TOKEN|VITE_PYTHON_SERVICE_TOKEN|VITE_REMOTE_BACKEND_CREDENTIAL/.test(api+transport)) failures.push('privileged browser credential remains');
+if(failures.length){console.error('KCPG contract certification FAILED'); failures.forEach(f=>console.error('- '+f)); process.exit(1);}
+console.log('KCPG contract certification PASSED');

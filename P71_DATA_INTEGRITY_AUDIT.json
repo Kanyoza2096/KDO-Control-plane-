@@ -1,0 +1,2001 @@
+{
+  "schema": "kdo.data-integrity-audit/v1",
+  "generatedAt": "2026-10-07T18:37:33.779Z",
+  "scope": "src/pages",
+  "fileCount": 284,
+  "summary": {
+    "lexicalMockHits": 15,
+    "staticArrayPages": 5,
+    "backendSignalPages": 129
+  },
+  "rows": [
+    {
+      "file": "src/pages/DataFlowVisualizer/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 2,
+      "staticArrays": 1,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Council/DecisionPipeline.tsx",
+      "liveSignals": 0,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dashboard/DashboardCharts.tsx",
+      "liveSignals": 0,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/LiveLogs/LogViewer.tsx",
+      "liveSignals": 0,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/MetaEngine/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Analytics/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/AIFabric/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/AuditLogs/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Brands/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AutonomousLoop/index.tsx",
+      "liveSignals": 4,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Dashboard/ObservabilityWall.tsx",
+      "liveSignals": 4,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ConditionEngine/index.tsx",
+      "liveSignals": 5,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConnectorFabric/index.tsx",
+      "liveSignals": 5,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "liveSignals": 6,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Director/DirectorOperationalPanels.tsx",
+      "liveSignals": 8,
+      "mockSignals": 1,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIBrain/NeuralNetworkViz.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 1,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/SystemSituation/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 1,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ExecutionDetail/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 1,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/SocialAccounts/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 1,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIBrain/AIBrainHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/AIBrain/ModelPerformance.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIBrain/TrainingProgress.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIBrain/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIChat/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIControlPlane/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/AIEngine/AIEngineHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIEngine/InferenceControls.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIEngine/InferenceOutput.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIEngine/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ApiAnalytics/ApiAnalyticsHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ApiAnalytics/EndpointsTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ApiAnalytics/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ApiAnalytics/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AutonomousLoop/AutonomousHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/AutonomousLoop/CircuitBreakersGrid.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AutonomousLoop/OODALoopVisualizer.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AutonomousLoop/PatternsLearnedList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AutonomousLoop/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Circulation/BlockagesList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Circulation/CirculationHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Circulation/CirculationHistoryChart.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Circulation/FlowScoreGauge.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Circulation/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ClaimProvenance/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/CommunityCouncil/CommunityCouncilHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/CommunityCouncil/ProposalList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/CommunityCouncil/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Competitors/CompetitorListTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Competitors/CompetitorsHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Competitors/ContentGapsCard.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Competitors/OpportunitiesFeed.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Competitors/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/ActiveExperimentsTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/BrandHealthScores.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/ConditionHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/DecisionHistoryLog.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/EngagementBaselines.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentEngine/AITopicGeneratorCard.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentEngine/ContentHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentEngine/PublishingQueueTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentEngine/TopicCandidatesList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentEngine/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentQuality/DimensionBreakdownCard.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentQuality/PostQualityTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentQuality/QualityHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentQuality/SuggestionsAndWarnings.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentQuality/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ControlPlaneConvergence/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Council/ConsensusMeter.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Council/CouncilMemberGrid.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Council/DissentPanel.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Council/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dashboard/CommandCenterOverview.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Dashboard/CommandDeck.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Dashboard/DashboardActivity.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dashboard/DashboardResourceDonut.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dashboard/DashboardStats.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dashboard/DashboardWorkflowsTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dashboard/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/DecisionContext/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Director/HealthMetrics.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Director/SolarSystemOrbit.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Director/SubsystemStatusGrid.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Dreams/DreamsHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dreams/InsightsGeneratedList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dreams/LearningHistoryChart.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dreams/PatternDiscoveriesGrid.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dreams/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EmailService/EmailComposer.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EmailService/EmailDeliveryLogs.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EmailService/EmailServiceHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EmailService/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EventDashboard/EventGrid.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EventDashboard/EventHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EventDashboard/FeaturedSummit.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EventDashboard/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EvidenceLineage/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/FinalPlatformCertification/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/GitHubConnector/GitHubHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/GitHubConnector/RepoList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/GitHubConnector/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/GovernanceHandoff/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/GovernanceOutcome/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Guardian/IncidentCards.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Guardian/SecurityTimeline.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Guardian/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Heartbeat/HeartbeatHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Heartbeat/HeartbeatHistoryGraph.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Heartbeat/LiveHeartbeatPulse.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Heartbeat/ServicesRespondingTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Heartbeat/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentCenterHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/IncidentCenter/ResponseTimeMetrics.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/IncidentCenter/SeverityMatrix.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/IncidentCenter/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/LiveLogs/FilterPanel.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/LiveLogs/LiveLogsHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/LiveLogs/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/MasterArchitecture/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/MetaEngine/MetaEngineHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PDFMerger/PDFDocumentStack.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PDFMerger/PDFDropzone.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PDFMerger/PDFMergeControls.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PDFMerger/PDFMergerHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PDFMerger/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PDFMerger/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PayloadInspector/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PayloadInspector/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PlatformBoundary/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Posts/PostComposer.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Posts/PostList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Posts/PostsHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Posts/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Predictions/BestPostingTimesMatrix.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Predictions/ConfidenceRadarCard.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Predictions/PredictionsHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Predictions/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/AlertHistory.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/PulseHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/StagnatedSubsystems.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/StagnationThresholds.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/SystemPulseBanner.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/TableActivityTable.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Reflexes/BlockedActionsList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Reflexes/InstantResponseLog.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Reflexes/LockdownStatusCard.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Reflexes/ReflexTriggerHistory.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Reflexes/ReflexesHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Reflexes/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/RuleBuilderHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/RuleEngineMetrics.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/RuleList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/RuleSimulator.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/SurfaceAuthority/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ToolGovernance/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/TruthAssembly/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/TruthDecisionReadiness/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/UniversalSwitch/LoadBalancer.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/UniversalSwitch/PowerGridCanvas.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/UniversalSwitch/SwitchMatrix.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/UniversalSwitch/UniversalSwitchHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/UniversalSwitch/index.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/RunsList.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/WorkflowRunsHeader.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/types.ts",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/registry.tsx",
+      "liveSignals": 0,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIEngine/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/AIProfiles/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Auth/LoginPage.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/CapabilityTestLab/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/CommunityCouncil/QuorumOverview.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/CommunityCouncil/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Dashboard/DashboardHeader.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Director/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/EmailService/EmailTemplateList.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EmailService/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EventDashboard/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ExecutionLedger/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ExecutionOperations/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Features/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/GitHubConnector/CIPipelineStatus.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/GitHubConnector/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/GovernanceOperations/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Guardian/GuardianHeader.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Guardian/IPBlocklistMatrix.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Guardian/ZeroTrustControls.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentFeed.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/IntelligenceLearningOperations/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/LiveLogs/eBPFStreamPanel.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/MISManager/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Marketplace/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Messenger/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Notifications/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Scheduler/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ServiceDetail/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/SystemArchitecture/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Tasks/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Tenants/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Users/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/DAGLatencyChart.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/WorkforceOperations/index.tsx",
+      "liveSignals": 1,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/AIBrain/BrainStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIEngine/AIEngineStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/APIManager/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ApiAnalytics/ApiAnalyticsStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ApiAnalytics/LatencyPercentilesChart.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Capabilities/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/CommunityCouncil/CommunityStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Competitors/CompetitiveAnalysisMatrix.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/TrendAnalysisChart.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentQuality/QualityHistoryChart.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ContentQuality/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Council/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Dashboard/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/DeploymentTopology/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Dreams/DreamsStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EmailService/EmailServiceStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/EventDashboard/EventStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ExecutionEvidence/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/FailureRecoveryLab/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/GitHubConnector/GitHubStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Guardian/LiveLogStreaming.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Guardian/ThreatGauge.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/LiveLogs/LiveLogsStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/MetaEngine/BottleneckDetection.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/MetaEngine/MetaIncidentDesk.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/MetaEngine/OrchestrationTopology.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/MetaEngine/ResourceHeatmap.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Monitoring/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/PDFMerger/PDFMergerStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PlatformCertification/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Posts/ChannelPerformance.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Posts/PostsStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Posts/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Predictions/EngagementPredictionsChart.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/PrometheusMetrics/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ReconciliationDesk/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/RuleBuilder/RuleBuilderStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Settings/SecurityConnectionPanel.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Settings/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Traces/index.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/UniversalSwitch/UniversalSwitchStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/WorkflowRunsStats.tsx",
+      "liveSignals": 2,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/AIWorkforce/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Circulation/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ContentEngine/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Council/CouncilHeader.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Director/DirectorHeader.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Execution/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/FleetIntelligence/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/KnowledgeBase/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/PromotionOperations/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/SectorPlatform/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/WorkflowRuns/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Workflows/index.tsx",
+      "liveSignals": 3,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Competitors/index.tsx",
+      "liveSignals": 4,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Council/CouncilStats.tsx",
+      "liveSignals": 4,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Director/DirectorStats.tsx",
+      "liveSignals": 4,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Guardian/GuardianStats.tsx",
+      "liveSignals": 4,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Heartbeat/index.tsx",
+      "liveSignals": 4,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Reflexes/index.tsx",
+      "liveSignals": 4,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/ResourceCatalog/index.tsx",
+      "liveSignals": 4,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Dreams/index.tsx",
+      "liveSignals": 5,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/LiveLogs/index.tsx",
+      "liveSignals": 5,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/Pulse/index.tsx",
+      "liveSignals": 5,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/ReliabilityOperations/index.tsx",
+      "liveSignals": 5,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/CertificationOperations/index.tsx",
+      "liveSignals": 6,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Integrations/index.tsx",
+      "liveSignals": 6,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/MetaEngine/EngineStats.tsx",
+      "liveSignals": 6,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/OperationalCommandSurface/index.tsx",
+      "liveSignals": 6,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Workspaces/index.tsx",
+      "liveSignals": 6,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/BackendIntegrityOperations/index.tsx",
+      "liveSignals": 7,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Predictions/index.tsx",
+      "liveSignals": 7,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/SecurityGovernance/index.tsx",
+      "liveSignals": 7,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/SystemCommandCenter/index.tsx",
+      "liveSignals": 8,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Security/index.tsx",
+      "liveSignals": 14,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    },
+    {
+      "file": "src/pages/BusinessOperatingControl/index.tsx",
+      "liveSignals": 18,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": true
+    },
+    {
+      "file": "src/pages/Director/DirectorContractCoverage.tsx",
+      "liveSignals": 37,
+      "mockSignals": 0,
+      "staticArrays": 0,
+      "truthSafeEmptyState": false
+    }
+  ]
+}

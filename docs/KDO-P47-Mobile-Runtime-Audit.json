@@ -1,0 +1,18 @@
+{
+  "phase": "P47",
+  "pages_scanned": 243,
+  "checks": {
+    "page_inventory": "PASS",
+    "mobile_page_scroll_override": "PASS",
+    "mobile_shell_no_overflow_trap": "PASS",
+    "desktop_scroll_preserved": "PASS",
+    "mobile_topbar_flow": "PASS",
+    "no_mobile_bottom_nav_component": "PASS",
+    "mobile_touch_scroll_not_forced_nested": "PASS",
+    "reduced_motion": "PASS",
+    "page_fixed_count_bounded": "PASS",
+    "no_page_sticky": "PASS",
+    "no_page_height_trap": "PASS"
+  },
+  "result": "PASS"
+}
