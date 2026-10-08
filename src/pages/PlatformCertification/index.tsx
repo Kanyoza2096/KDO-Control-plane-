@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BadgeCheck, CircleAlert, RefreshCw, ShieldCheck } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
-import { ResourceSection, ResourceShell, type ResourceCertification, type ResourceHealth } from '../../components/control-plane/ResourceShell';
+import { ResourceSection } from '../../components/control-plane/ResourceSection';
+import { ResourceShell, type ResourceCertification, type ResourceHealth } from '../../components/control-plane/ResourceShell';
 import { api } from '../../lib/apiClient';
 import { buildFinalPlatformGate, type FinalPlatformGate } from '../../contracts/finalPlatformCertification';
 
 function value(v: unknown) { return v === null || v === undefined || v === '' ? 'UNKNOWN' : String(v); }
-function healthOf(v: any): ResourceHealth { const s = String(v?.state ?? v?.status ?? v?.overall ?? '').toLowerCase(); if (/healthy|live|ok|ready/.test(s)) return 'healthy'; if (/degraded|warning/.test(s)) return 'degraded'; if (/unavailable|down|error/.test(s)) return 'unavailable'; return 'unknown'; }
+function healthOf(v: any): ResourceHealth { const s = String(v?.state ?? v?.status ?? v?.overall ?? '').toLowerCase(); if (/healthy|live|ok|ready/.test(s)) return 'healthy'; if (/degraded|warning/.test(s)) return 'degraded'; if (/unavailable|down|error|blocked/.test(s)) return 'blocked'; return 'unknown'; }
 function certOf(_gate: FinalPlatformGate): ResourceCertification { return 'unknown'; }
 
 export function PlatformCertificationPage() {
