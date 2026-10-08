@@ -4,8 +4,7 @@ import { evaluateAutonomy } from './autonomyPolicy';
 import { reconcileAuthoritativeTransaction, reconcileCommand } from './commandReconciliation';
 import { awaitCommandResult } from './commandEventReconciliation';
 import { normalizeCommandDispatch, normalizeCommandTransaction, normalizeCommandDescriptor } from './kcpgDomainContracts';
-import { isEvidenceFresh } from './frontendResilience';
-
+import { classifyFreshness } from './frontendResilience';
 export type ControlCommandRisk = 'safe' | 'caution' | 'dangerous';
 export type ControlCommandLifecycle = 'authorizing' | 'dispatching' | 'acknowledged' | 'verifying' | 'completed' | 'failed' | 'uncertain' | 'cancelled';
 
@@ -244,7 +243,7 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
     if (liveDefinition.observedAt) {
       const observedMs = Date.parse(liveDefinition.observedAt);
       const maxAgeMs = def.risk === 'dangerous' ? 60_000 : 300_000;
-      if (!Number.isFinite(observedMs) || !isEvidenceFresh(observedMs, Date.now(), maxAgeMs)) {
+      if (!Number.isFinite(observedMs) || classifyFreshness(observedMs, Date.now(), maxAgeMs) !== 'fresh') {
         return { ok: false, message: `${def.id}: live command evidence is stale or invalid; re-observation required`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
       }
     }
