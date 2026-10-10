@@ -27,6 +27,7 @@ import {
   type ResourceHealth,
   type ResourceTab,
 } from '../../components/control-plane/ResourceShell';
+import { ResourceSection } from '../../components/control-plane/ResourceSection';
 
 import {
   AI_CONTROL_PLANE_CONTRACT,
@@ -106,9 +107,8 @@ const kinds: Array<{
  *   DEGRADED   → degraded
  *   STALE      → stale
  *   UNKNOWN    → unknown   (table not reachable, or first fetch in flight)
- *   CONFLICTED → degraded  (we know something is wrong; surface it as
- *                           degraded rather than blocked, because the
- *                           projection itself did not fail)
+ *   CONFLICTED → degraded  (something is wrong, but the projection itself
+ *                           did not fail — surface as degraded, not blocked)
  */
 function toResourceHealth(truth: AITruthState | undefined): ResourceHealth {
   switch (truth) {
@@ -305,46 +305,34 @@ function ResourceDetail({ selected, snapshot }: ResourceDetailProps) {
             ? 'run'
             : selected.kind === 'decision'
               ? 'governance'
-              : selected.kind === 'policy'
+              : selected.kind === 'policy' || selected.kind === 'budget'
                 ? 'authorization'
-                : selected.kind === 'budget'
-                  ? 'authorization'
-                  : selected.kind === 'team'
-                    ? 'identity'
-                    : 'agent';
+                : selected.kind === 'team'
+                  ? 'identity'
+                  : 'agent';
       return x.toLowerCase().includes(needle);
     }) ?? AI_CONTROL_PLANE_INVARIANTS[0];
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
-        <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-400/15 bg-cyan-400/5 text-cyan-300">
-            <Icon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-3">
-              <h2 className="text-base font-semibold text-slate-100">
-                {selected.label}
-              </h2>
-              <span
-                className={
-                  state === 'UNKNOWN'
-                    ? 'rounded-md border border-amber-400/20 bg-amber-400/5 px-2 py-0.5 font-mono text-[10px] text-amber-300'
-                    : 'rounded-md border border-cyan-400/20 bg-cyan-400/5 px-2 py-0.5 font-mono text-[10px] text-cyan-300'
-                }
-              >
-                {state}
-              </span>
-            </div>
-            <p className="mt-1 text-sm text-slate-500">
-              {selected.description}
-            </p>
-          </div>
-        </div>
-
+    <div className="space-y-6">
+      <ResourceSection
+        eyebrow={selected.kind.toUpperCase()}
+        title={selected.label}
+        description={selected.description}
+        actions={
+          <span
+            className={
+              state === 'UNKNOWN'
+                ? 'kdo-vx-status border-amber-400/20 bg-amber-400/5 text-amber-300'
+                : 'kdo-vx-status border-cyan-400/20 bg-cyan-400/5 text-cyan-300'
+            }
+          >
+            {state}
+          </span>
+        }
+      >
         {records.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-white/8 bg-slate-950/35 p-4">
+          <div className="rounded-xl border border-white/8 bg-slate-950/35 p-4">
             <div className="font-mono text-[10px] uppercase tracking-wider text-slate-600">
               AUTHORITATIVE READ MODEL
             </div>
@@ -366,7 +354,7 @@ function ResourceDetail({ selected, snapshot }: ResourceDetailProps) {
             </div>
           </div>
         ) : (
-          <ul className="mt-6 space-y-2">
+          <ul className="space-y-2">
             {records.map((r) => (
               <li
                 key={r.id}
@@ -387,14 +375,17 @@ function ResourceDetail({ selected, snapshot }: ResourceDetailProps) {
             ))}
           </ul>
         )}
-      </section>
+      </ResourceSection>
 
-      <section className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
-          Governance invariant
+      <ResourceSection
+        eyebrow="GOVERNANCE"
+        title="Invariant"
+        description="The boundary AI cannot cross."
+      >
+        <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4 text-sm leading-6 text-slate-400">
+          {invariant}
         </div>
-        <p className="mt-2 text-sm leading-6 text-slate-400">{invariant}</p>
-      </section>
+      </ResourceSection>
     </div>
   );
 }
