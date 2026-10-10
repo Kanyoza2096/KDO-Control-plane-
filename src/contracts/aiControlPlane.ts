@@ -4,17 +4,44 @@
  */
 export const AI_CONTROL_PLANE_CONTRACT = 'kdo.ai-control-plane/v1' as const;
 
-export type AIResourceKind = 'agent' | 'team' | 'model' | 'tool' | 'policy' | 'budget' | 'run' | 'decision' | 'worker';
+/**
+ * The seven kinds the backend projection currently exposes.
+ *   agent    → agent_identities
+ *   team     → agent_coordination_requests
+ *   tool     → agent_capability_permissions
+ *   policy   → agent_plans
+ *   budget   → agent_budgets
+ *   run      → agent_autonomous_runs
+ *   decision → agent_evaluations
+ *
+ * `model` and `worker` are deliberately excluded until authoritative V71
+ * tables exist for them. Adding a kind here without a corresponding backend
+ * table would cause the UI to render a permanent UNKNOWN row.
+ */
+export type AIResourceKind =
+  | 'agent'
+  | 'team'
+  | 'tool'
+  | 'policy'
+  | 'budget'
+  | 'run'
+  | 'decision';
+
 export type AITruthState = 'OBSERVED' | 'DEGRADED' | 'UNKNOWN' | 'CONFLICTED' | 'STALE';
 
-export interface AIResourceRef { kind: AIResourceKind; id: string; workspaceId?: string; }
+export interface AIResourceRef {
+  kind: AIResourceKind;
+  id: string;
+  workspaceId?: string;
+}
 
 export interface AIResourceRecord extends AIResourceRef {
   name: string;
   state: AITruthState;
   certification?: 'NOT_BOUND' | 'BOUND' | 'CERTIFIED' | 'ACTIVE' | 'REVOKED' | 'UNKNOWN';
-  observedAt?: string;
+  observedAt?: string | null;
   provenance?: string;
+  rawState?: string;
 }
 
 export interface AIControlPlaneSnapshot {
@@ -23,6 +50,13 @@ export interface AIControlPlaneSnapshot {
   authority: 'projection-only';
   executionAuthority: 'action-kernel';
   resources: AIResourceRecord[];
+  /**
+   * Per-kind reachability. `OBSERVED` = the table was reachable.
+   * `UNKNOWN` = the table could not be read (missing, RLS-blocked, or the
+   * workspace scoping query failed). This is distinct from "the table was
+   * reachable but empty" — an empty table reports `OBSERVED` with zero rows.
+   */
+  kindStatus?: Record<AIResourceKind, AITruthState>;
   invariants: readonly string[];
 }
 
@@ -37,6 +71,16 @@ export const AI_CONTROL_PLANE_INVARIANTS = [
   'Workspace scope is contextual and must agree with authoritative session state.',
 ] as const;
 
+export const AI_RESOURCE_KINDS: readonly AIResourceKind[] = [
+  'agent',
+  'team',
+  'tool',
+  'policy',
+  'budget',
+  'run',
+  'decision',
+] as const;
+
 export function emptyAIControlPlaneSnapshot(): AIControlPlaneSnapshot {
   return {
     contract: AI_CONTROL_PLANE_CONTRACT,
@@ -44,6 +88,15 @@ export function emptyAIControlPlaneSnapshot(): AIControlPlaneSnapshot {
     authority: 'projection-only',
     executionAuthority: 'action-kernel',
     resources: [],
+    kindStatus: {
+      agent: 'UNKNOWN',
+      team: 'UNKNOWN',
+      tool: 'UNKNOWN',
+      policy: 'UNKNOWN',
+      budget: 'UNKNOWN',
+      run: 'UNKNOWN',
+      decision: 'UNKNOWN',
+    },
     invariants: AI_CONTROL_PLANE_INVARIANTS,
   };
 }
