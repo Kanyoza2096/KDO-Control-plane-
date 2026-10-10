@@ -289,6 +289,18 @@ export const api = {
     return { capabilities, packs, source: 'sector_pack_portfolio' };
   },
   getAIConfig: () => request('/ai/config'),
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // AI Control Plane — read-only projection over the V71 workforce tables.
+  // Never executes; never grants authority. Missing tables report UNKNOWN
+  // rather than fabricated state. Invariants match src/contracts/aiControlPlane.ts.
+  // ─────────────────────────────────────────────────────────────────────────
+  getAIControlPlaneSnapshot: () => request('/ai-control-plane/snapshot'),
+  getAIControlPlaneKind: (kind: string, limit = 200) =>
+    request(
+      `/ai-control-plane/kind/${encodeURIComponent(kind)}?limit=${Math.min(Math.max(limit, 1), 500)}`
+    ),
+
   // Failure & Recovery Lab
   getFailureRecoveryContract: () => request('/failure-recovery/contract'),
   getFailureRecoveryRuns: (limit = 50) => request(`/failure-recovery/runs?limit=${limit}`),
@@ -338,7 +350,6 @@ export const api = {
     };
   },
   getSystemHealth: () => request('/system/health'),
-  getSystemConnectors: () => request('/system/connectors'),
   getGatewayObservability: () => request('/control-plane/gateway/observability'),
   getGatewaySlo: (availabilityTarget = 0.995, latencyTargetSeconds = 0.5) =>
     request(
@@ -594,7 +605,6 @@ export const api = {
   getSLOPlatform: () => request('/slo/platform'),
   getTopology: () => request('/topology'),
   getTracesRecent: () => request('/traces/recent'),
-  getAIConfig: () => request('/ai/config'),
   getPersona: () => request('/persona'),
   getAIPersona: () => request('/ai/persona'),
   getRepos: () => request('/repos'),
