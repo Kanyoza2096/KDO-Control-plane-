@@ -63,7 +63,8 @@ export function AIFabricPage() {
   const layers = Array.isArray(workforceData?.layers) ? workforceData.layers : [];
   const runtimeState = stateFrom(workforce?.status ?? workforce?.health ?? workforceData?.status);
   const canonical = workforce?.canonical === true || workforce?.execution_canonical === true;
-  const explicitCertification = workforce?.certificationStatus ?? workforce?.certification_status ?? readModelPayload?.certificationStatus ?? readModelPayload?.certification_status;
+  // FIX: readModelPayload is scoped to load(); readModel is the state value in scope here.
+  const explicitCertification = workforce?.certificationStatus ?? workforce?.certification_status ?? readModel?.certificationStatus ?? readModel?.certification_status;
   const certification = String(explicitCertification ?? '').toLowerCase() === 'certified' ? 'certified' : 'unknown';
 
   const tabs: ResourceTab[] = [
