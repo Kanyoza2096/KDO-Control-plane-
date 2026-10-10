@@ -613,11 +613,63 @@ export const api = {
   getMetabolismStatus: () => request('/metabolism/status'),
   getMetabolismPlans: () => request('/metabolism/plans'),
   getRateLimits: () => request('/rate-limits'),
-  getProviderCatalog: () => request('/proxy/api/web/providers'),
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Provider / integration catalog.
+  //
+  // `/proxy/api/web/providers` does not exist on this backend (404). The
+  // canonical integration catalog is `/integrations`, which returns the
+  // connected/disconnected state of every provider, platform, and
+  // infrastructure dependency in one payload:
+  //
+  //   { ok, connected: 4,
+  //     integrations: [{ id, connected }, ...] }
+  //
+  // We adapt that shape to `{ providers: [...] }` so callers that expect a
+  // providers array (SectorPlatform, twitter status, etc.) keep working.
+  // Each entry is decorated with a derived `status`/`state` alias so that
+  // filters looking for status='active' still match.
+  // ─────────────────────────────────────────────────────────────────────────
+  getProviderCatalog: async () => {
+    try {
+      const payload: any = await request('/integrations');
+      const integrations = Array.isArray(payload?.integrations) ? payload.integrations : [];
+      const providers = integrations.map((entry: any) => {
+        const connected = entry?.connected === true;
+        return {
+          id: String(entry?.id ?? 'unknown'),
+          connected,
+          status: connected ? 'active' : 'inactive',
+          state: connected ? 'active' : 'inactive',
+        };
+      });
+      return {
+        providers,
+        connected: Number(payload?.connected ?? providers.filter((p) => p.connected).length),
+        source: 'integrations_catalog',
+      };
+    } catch {
+      // Fail soft: the Sector Platform page treats an empty providers array
+      // as UNKNOWN rather than an error.
+      return { providers: [], connected: 0, source: 'integrations_catalog_unavailable' };
+    }
+  },
+
   getTwitterProviderStatus: async () => {
-    const payload: any = await request('/proxy/api/web/providers');
-    const providers = Array.isArray(payload) ? payload : (payload?.providers || payload?.items || payload?.data || []);
-    return { provider: 'twitter', available: providers.some((p: any) => String(p?.name || p?.id || p).toLowerCase() === 'twitter' && (p?.available ?? p?.healthy ?? true)), providers };
+    try {
+      const payload: any = await request('/integrations');
+      const integrations = Array.isArray(payload?.integrations) ? payload.integrations : [];
+      const twitter = integrations.find(
+        (entry: any) => String(entry?.id ?? '').toLowerCase() === 'twitter'
+      );
+      return {
+        provider: 'twitter',
+        available: twitter?.connected === true,
+        providers: integrations,
+      };
+    } catch {
+      return { provider: 'twitter', available: false, providers: [] };
+    }
   },
 
   // Autonomy / governance — reads go direct to backend; mutations flow through KCPG
