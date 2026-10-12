@@ -1,6 +1,7 @@
 // frontend/src/features/director/routes.tsx
 import { Route, Routes } from 'react-router-dom';
 import { DirectorPage } from './DirectorPage';
+import { SystemPage } from './system/SystemPage';
 import { DirectorTabs } from './DirectorTabs';
 import { PageContainer } from '../../components/layout/PageContainer';
 
@@ -21,27 +22,12 @@ function Placeholder({ title, detail }: { title: string; detail: string }) {
 export function DirectorRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<DirectorPage />} />
-      <Route
-        path="/system"
-        element={<Placeholder title="System" detail="Read-only. Sub-page not built yet." />}
-      />
-      <Route
-        path="/activity"
-        element={<Placeholder title="Activity" detail="Read-only. Sub-page not built yet." />}
-      />
-      <Route
-        path="/learning"
-        element={<Placeholder title="Learning" detail="Read-only. Sub-page not built yet." />}
-      />
-      <Route
-        path="/capabilities"
-        element={<Placeholder title="Capabilities" detail="Read + governed writes. Sub-page not built yet." />}
-      />
-      <Route
-        path="/diagnostics"
-        element={<Placeholder title="Diagnostics" detail="Read-only. Sub-page not built yet." />}
-      />
+      <Route path="/director" element={<DirectorPage />} />
+      <Route path="/director/system" element={<SystemPage />} />
+      <Route path="/director/activity" element={<Placeholder title="Activity" detail="Read-only. Sub-page not built yet." />} />
+      <Route path="/director/learning" element={<Placeholder title="Learning" detail="Read-only. Sub-page not built yet." />} />
+      <Route path="/director/capabilities" element={<Placeholder title="Capabilities" detail="Read + governed writes. Sub-page not built yet." />} />
+      <Route path="/director/diagnostics" element={<Placeholder title="Diagnostics" detail="Read-only. Sub-page not built yet." />} />
     </Routes>
   );
 }
