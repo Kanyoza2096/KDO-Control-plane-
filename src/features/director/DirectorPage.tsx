@@ -18,7 +18,6 @@ export function DirectorPage() {
           observedAt={snap.observedAt}
           freshnessBudgetMs={snap.freshnessBudgetMs}
         />
-
         <DirectorTabs />
 
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -27,40 +26,36 @@ export function DirectorPage() {
             conclusion={snap.system.conclusion}
             status={snap.system.status}
             facts={snap.system.facts}
-            href="/director/system"
+            to="/director/system"
           />
-
           <DirectorCard
             question="What's it doing?"
             conclusion={snap.activity.conclusion}
             status={snap.activity.status}
             facts={snap.activity.facts}
-            href="/director/activity"
+            to="/director/activity"
           />
-
           <DirectorCard
             question="What has it learned?"
             conclusion={snap.learning.conclusion}
             status={snap.learning.status}
             facts={snap.learning.facts}
-            href="/director/learning"
+            to="/director/learning"
           />
-
           <DirectorCard
             question="Can I change anything?"
             conclusion={snap.capabilities.conclusion}
             status={snap.capabilities.status}
             facts={snap.capabilities.facts}
-            href="/director/capabilities"
+            to="/director/capabilities"
           />
-
           <DirectorCard
             span="full"
             question="Anything broken?"
             conclusion={snap.diagnostics.conclusion}
             status={snap.diagnostics.status}
             facts={snap.diagnostics.facts}
-            href="/director/diagnostics"
+            to="/director/diagnostics"
           />
         </div>
 
@@ -73,5 +68,3 @@ export function DirectorPage() {
     </PageContainer>
   );
 }
-
-export default DirectorPage;
