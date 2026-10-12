@@ -3,26 +3,68 @@ import { Button } from '../../components/ui/Button';
 import { useStore } from '../../store/useStore';
 import { api } from '../../lib/apiClient';
 import { Radio, RefreshCw } from 'lucide-react';
-import {
-  deriveTelemetryLink,
-  formatAge,
-  telemetryLabel,
-} from '../../lib/observability';
+import { formatAge } from '../../lib/observability';
 
-export function DirectorHeader() {
+type HeaderPosture = 'healthy' | 'degraded' | 'critical' | 'unknown' | 'idle';
+
+type Props = {
+  /**
+   * Overall posture, derived from the page's evidence.
+   * If not passed, the header falls back to transport state only.
+   * When passed, the header and the page can never disagree.
+   */
+  posture?: HeaderPosture;
+  /** When the evidence behind `posture` was last observed. */
+  observedAt?: number | null;
+  /** What "fresh" means for this page, in milliseconds. */
+  freshnessBudgetMs?: number;
+};
+
+function postureToBadgeVariant(p: HeaderPosture): 'success' | 'warning' | 'danger' | 'default' {
+  switch (p) {
+    case 'healthy': return 'success';
+    case 'degraded': return 'warning';
+    case 'critical': return 'danger';
+    case 'idle': return 'default';
+    default: return 'default';
+  }
+}
+
+function postureToLabel(p: HeaderPosture): string {
+  switch (p) {
+    case 'healthy': return 'HEALTHY';
+    case 'degraded': return 'DEGRADED';
+    case 'critical': return 'CRITICAL';
+    case 'idle': return 'IDLE';
+    default: return 'UNKNOWN';
+  }
+}
+
+export function DirectorHeader({
+  posture,
+  observedAt,
+  freshnessBudgetMs = 60_000,
+}: Props = {}) {
   const showToast = useStore((s) => s.showToast);
   const setSubsystems = useStore((s) => s.setSubsystems);
-  const isLive = useStore((s) => s.isUsingLiveBackendData);
-  const lastSyncAt = useStore((s) => s.lastSyncAt);
-  const wsConnected = useStore((s) => s.wsConnected);
   const subsystems = useStore((s) => s.subsystems);
 
-  const link = deriveTelemetryLink({
-    isConnected: Boolean(wsConnected ?? isLive),
-    isUsingLiveBackendData: isLive,
-    lastSyncAt,
-    forceDemo: false,
-  });
+  // ── Posture: prefer the derived value passed in.
+  // If not provided, fall back to UNKNOWN — never claim LIVE from transport alone.
+  const effectivePosture: HeaderPosture = posture ?? 'unknown';
+
+  // Age of the evidence behind the posture, not age of last sync.
+  const evidenceAgeMs =
+    observedAt != null ? Date.now() - observedAt : null;
+  const evidenceStale =
+    evidenceAgeMs != null && evidenceAgeMs > freshnessBudgetMs;
+
+  const badgeVariant = postureToBadgeVariant(effectivePosture);
+  const badgeLabel = postureToLabel(effectivePosture);
+  const badgeSuffix =
+    evidenceAgeMs != null && effectivePosture !== 'unknown'
+      ? ` · ${formatAge(new Date(observedAt!).toISOString())}${evidenceStale ? ' · STALE' : ''}`
+      : '';
 
   const handleRefresh = async () => {
     try {
@@ -31,6 +73,9 @@ export function DirectorHeader() {
         api.getDirectorTasks(),
         api.getDirectorBriefing(),
       ]);
+
+      let updatedSubsystemCount = 0;
+
       if (status.status === 'fulfilled' && status.value) {
         const nodes =
           (status.value as any)?.subsystems ||
@@ -69,16 +114,22 @@ export function DirectorHeader() {
                     : null,
             }))
           );
+          updatedSubsystemCount = nodes.length;
         }
       }
+
       const taskCount =
         tasks.status === 'fulfilled'
           ? Array.isArray(tasks.value)
             ? tasks.value.length
-            : (tasks.value as any)?.tasks?.length ?? (tasks.value as any)?.items?.length ?? 0
+            : (tasks.value as any)?.tasks?.length ??
+              (tasks.value as any)?.items?.length ??
+              0
           : 0;
+
+      // Report what we actually observed, not what the store happened to hold.
       showToast(
-        `Director refreshed — ${subsystems.length || '—'} subsystems · ${taskCount} tasks` +
+        `Director refreshed — ${updatedSubsystemCount || 'no'} subsystems reported · ${taskCount} tasks` +
           (briefing.status === 'fulfilled' ? ' · briefing ok' : '')
       );
     } catch (err: any) {
@@ -94,17 +145,9 @@ export function DirectorHeader() {
             <Radio className="w-6 h-6 text-cyan-400" />
             DIRECTOR
           </h1>
-          <Badge
-            variant={
-              link === 'live'
-                ? 'success'
-                : link === 'stale' || link === 'degraded'
-                  ? 'warning'
-                  : 'default'
-            }
-            liveDot={link === 'live'}
-          >
-            {link === 'live' ? `LIVE · ${formatAge(lastSyncAt)}` : telemetryLabel(link)}
+          <Badge variant={badgeVariant} liveDot={effectivePosture === 'healthy'}>
+            {badgeLabel}
+            {badgeSuffix}
           </Badge>
           <Badge variant="cyan" size="sm">
             {subsystems.length ? `${subsystems.length} subsystems` : '— subsystems'}
