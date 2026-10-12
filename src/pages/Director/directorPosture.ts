@@ -1,5 +1,3 @@
-// frontend/src/features/director/directorPosture.ts
-
 export type Posture = 'healthy' | 'degraded' | 'critical' | 'unknown' | 'idle';
 
 export const POSTURE_LABEL: Record<Posture, string> = {
@@ -25,3 +23,11 @@ export const POSTURE_TEXT_CLASS: Record<Posture, string> = {
   unknown: 'text-zinc-400',
   idle: 'text-blue-400',
 };
+
+export function worstPosture(postures: Posture[]): Posture {
+  if (postures.includes('critical')) return 'critical';
+  if (postures.includes('degraded')) return 'degraded';
+  if (postures.every((p) => p === 'unknown')) return 'unknown';
+  if (postures.includes('healthy')) return 'healthy';
+  return 'idle';
+}
