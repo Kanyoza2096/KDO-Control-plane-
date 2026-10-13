@@ -73,13 +73,13 @@ export function GovernanceCockpit() {
     </div>
 
     <div className="gc-chain" aria-label="Governance chain">
-      {[
+      {([
         ['OBJECTIVE', 'intent', Target],
         ['POLICY', policyState.toLowerCase(), LockKeyhole],
         ['APPROVAL', approvalRequired ? 'human gate' : 'not required', ShieldCheck],
         ['ACTION KERNEL', latest?.verification?.actionIntentId ? 'bound' : 'not bound', GitBranch],
         ['PROOF', evidenceCount ? `${evidenceCount} observed` : 'awaiting', FileCheck2],
-      ].map(([label, value, Icon], index) => <div className="gc-chain-step" key={String(label)}><div className="gc-chain-icon"><Icon /></div><span>{label}</span><b>{String(value).toUpperCase()}</b>{index < 4 && <i>→</i>}</div>)}
+      ] as Array<[string, string, typeof Target]>).map(([label, value, Icon], index) => <div className="gc-chain-step" key={String(label)}><div className="gc-chain-icon"><Icon /></div><span>{label}</span><b>{String(value).toUpperCase()}</b>{index < 4 && <i>→</i>}</div>)}
     </div>
 
     {error && <div className="gc-error"><XCircle className="h-4 w-4" /><span>{error}</span></div>}

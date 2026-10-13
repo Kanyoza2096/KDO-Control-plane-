@@ -30,8 +30,17 @@ export interface ActivityEvent {
 export interface WorkflowItem {
   id: string;
   name: string;
-  status: 'active' | 'paused' | 'stopped' | 'error';
-  type: string;
+  status: 'active' | 'paused' | 'stopped' | 'error' | 'idle' | 'running' | 'completed' | 'queued' | 'failed';
+  type?: string;
+  category?: string;
+  runtime?: string;
+  healthScore?: number | null;
+  throughput?: string;
+  latencyMs?: number | null;
+  lastExecuted?: string | null;
+  activeExecutions?: number;
+  failureRate?: number | null;
+  p95Ms?: number | null;
   lastRun?: string;
   nextRun?: string;
   description?: string;
@@ -41,64 +50,101 @@ export interface CouncilMember {
   id: string;
   name: string;
   role: string;
-  status: 'active' | 'inactive';
+  status: 'active' | 'inactive' | 'voted_approve' | 'voted_reject' | 'deliberating' | 'abstained' | 'abstain' | 'pending' | 'idle' | 'unknown';
   voteStatus?: 'voted_approve' | 'voted_reject' | 'abstain' | 'pending';
   avatar?: string;
+  reputationScore?: number;
+  confidence?: number;
+  latency?: string;
+  comment?: string;
 }
 
 export interface ProposalItem {
   id: string;
   title: string;
-  description: string;
-  status: 'pending' | 'approved' | 'rejected' | 'quarantined' | 'executed';
-  votes: {
-    for: number;
-    against: number;
-    abstain: number;
-  };
-  createdBy: string;
-  createdAt: string;
+  status: 'pending' | 'approved' | 'rejected' | 'quarantined' | 'executed' | 'deliberating' | 'unknown';
+  description?: string;
+  votes?: { for: number; against: number; abstain: number };
+  createdBy?: string;
+  createdAt?: string;
   expiresAt?: string;
+  protocol?: string;
+  riskScore?: number;
+  costImpact?: string;
+  latencyDelta?: string;
+  proposedBy?: string;
+  timeRemainingSec?: number;
+  totalVotes?: number;
+  approvalPercentage?: number;
+  dissentPoints?: string[];
 }
 
 export interface SubsystemNode {
   id: string;
   name: string;
-  status: 'online' | 'degraded' | 'offline' | 'recovering';
-  type: string;
-  health: number;
+  status: 'online' | 'degraded' | 'offline' | 'recovering' | 'maintenance' | 'nominal' | 'active' | 'warning' | 'unknown';
+  type?: string;
+  health?: number | null;
   metrics?: Record<string, any>;
   children?: SubsystemNode[];
+  code?: string;
+  orbitRadius?: number;
+  speed?: number;
+  loadPercentage?: number | null;
+  temperatureC?: number | null;
+  connections?: number | null;
+  latencyMs?: number | null;
 }
 
 export interface PowerSwitchNode {
   id: string;
   name: string;
-  status: 'on' | 'off' | 'error' | 'transitioning';
-  type: string;
+  status: 'on' | 'off' | 'error' | 'transitioning' | 'active' | 'standby' | 'isolated' | 'overload' | 'unknown';
+  type?: string;
   lastToggled?: string;
-  enabled: boolean;
+  enabled?: boolean;
+  state?: 'active' | 'standby' | 'isolated' | 'overload' | 'on' | 'off' | 'error' | 'transitioning' | 'unknown';
+  gridZone?: string;
+  voltageKv?: number;
+  loadCurrentA?: number;
+  frequencyHz?: number;
+  failoverReady?: boolean;
+  priority?: 'p1' | 'p2' | 'p3';
 }
 
 export interface SecurityIncident {
   id: string;
-  type: string;
+  type?: string;
+  title?: string;
   severity: 'low' | 'medium' | 'high' | 'critical';
-  status: 'open' | 'investigating' | 'neutralized' | 'resolved';
-  description: string;
+  status: 'open' | 'investigating' | 'neutralized' | 'resolved' | 'mitigating' | 'escalated';
+  description?: string;
   detectedAt: string;
   resolvedAt?: string;
   source?: string;
+  vector?: string;
+  affectedNodes?: number;
+  mttr?: string;
+  threatActor?: string;
+  aiSuggestedAction?: string;
+  correlationId?: string;
 }
 
 export interface NeuralModelStat {
   id: string;
   name: string;
-  status: 'active' | 'training' | 'error' | 'optimizing' | 'inactive';
-  accuracy: number;
-  latency: number;
-  version: string;
+  status: 'active' | 'training' | 'error' | 'optimizing' | 'inactive' | 'healthy' | 'fine-tuning' | 'degraded' | 'unknown';
+  accuracy?: number;
+  latency?: number;
+  version?: string;
   lastOptimized?: string;
+  parameters?: string;
+  quantization?: string;
+  evalLoss?: number;
+  tokensPerSec?: number;
+  vramUsageGb?: number;
+  activeContextTokens?: number;
+  inferenceDrift?: number;
 }
 
 // ─── URL HELPERS ────────────────────────────────────────────────

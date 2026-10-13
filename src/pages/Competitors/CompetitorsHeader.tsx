@@ -1,6 +1,8 @@
 import { Badge } from '../../components/ui/Badge';
 import { Search } from 'lucide-react';
 
+interface CompetitorsHeaderProps { count?: number; }
+
 export function CompetitorsHeader({ count = 0 }: CompetitorsHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

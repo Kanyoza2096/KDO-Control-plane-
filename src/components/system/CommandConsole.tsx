@@ -168,7 +168,7 @@ export function CommandConsole() {
     });
     addActivity({
       source: 'owner',
-      type: next.commandId,
+      type: next.ok ? 'success' : next.lifecycle === 'uncertain' ? 'warning' : 'error',
       message: next.message,
       status: next.ok ? 'success' : next.lifecycle === 'uncertain' ? 'warning' : 'error',
       correlationId: next.correlationId,

@@ -195,7 +195,7 @@ export const api = {
     return request(`/outbox/${encodeURIComponent(activeWorkspaceId)}?limit=${Math.min(Math.max(limit, 1), 100)}`);
   },
   getOutboxItem: (workspaceId: string, itemId: string) => {
-    const activeWorkspaceId = requireWorkspaceContext(useStore.getState(), workspaceId);
+    const activeWorkspaceId = requireActiveWorkspaceContext(workspaceId);
     return request(`/outbox/${encodeURIComponent(activeWorkspaceId)}/item/${encodeURIComponent(itemId)}`);
   },
   reconcileOutboxItem: (workspaceId: string, itemId: string, body: Record<string, unknown> = {}) =>
