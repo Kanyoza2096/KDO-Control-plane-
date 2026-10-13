@@ -52,7 +52,7 @@ export interface TransactionPollOptions {
 }
 
 /** Polls the authoritative KCPG transaction endpoint; HTTP acceptance is never completion. */
-export async function reconcileAuthoritativeTransaction<T extends { phase?: string; verification?: { outcome?: string } }>(
+export async function reconcileAuthoritativeTransaction<T extends { phase?: string; verification?: { outcome?: string; evidence?: unknown[] } }>(
   fetchTransaction: () => Promise<T>,
   options: TransactionPollOptions = {},
 ): Promise<{ state: ReconciliationState; authoritative: boolean; transaction?: T; evidence: ReconciliationEvidence }> {

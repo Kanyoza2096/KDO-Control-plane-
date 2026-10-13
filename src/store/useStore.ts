@@ -22,6 +22,9 @@ export interface ActivityEvent {
   source?: string;
   timestamp: string;
   metadata?: Record<string, any>;
+  status?: 'success' | 'warning' | 'error' | 'info';
+  correlationId?: string;
+  traceId?: string;
 }
 
 export interface WorkflowItem {

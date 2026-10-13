@@ -1,11 +1,12 @@
 import { io, type Socket } from 'socket.io-client';
 import { useStore } from '../store/useStore';
 import { normalizeKCPGEvent } from './kcpgDomain';
+import type { KCPGEventEnvelope } from './kcpgDomainContracts';
 import { getKCPGOrigin } from './kcpgEndpoint';
 
 export const KCPG_NAMESPACES = Object.freeze({ dashboard: '/dashboard', system: '/system', council: '/council' });
 
-export type KCPGEvent = { type: string; ts?: string; workspaceId?: string; correlationId?: string; transactionId?: string; data?: unknown; raw: unknown };
+export type KCPGEvent = KCPGEventEnvelope<unknown>;
 
 const DEFAULT_EVENT_TYPES = [
   'system.health.changed','autonomy.state.changed','director.decision.created','council.deliberation.started',

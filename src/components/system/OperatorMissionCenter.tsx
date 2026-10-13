@@ -78,7 +78,7 @@ export function OperatorMissionCenter() {
 
               <section className="rounded-2xl border border-white/10 bg-white/[.02] p-4">
                 <div className="mb-3 flex items-center justify-between"><div><p className="font-mono text-[9px] tracking-[.18em] text-slate-500">COMMAND SURFACE</p><h3 className="mt-1 text-sm font-semibold text-white">Available through KCPG</h3></div><Command className="h-4 w-4 text-cyan-300" aria-hidden="true" /></div>
-                {error && <p className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200">{typeof error === 'string' ? error : error?.message || 'An error occurred'}</p>}
+                {error && <p className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200">{error || 'An error occurred'}</p>}
                 <div className="space-y-2">
                   {(visibleCommands.length ? visibleCommands : fallbackCommands.map((c) => ({ id: c.id, description: c.description, minRole: c.requiredRole, risk: c.risk, scopes: c.scopes, workspaceRequired: c.workspaceRequired }))).slice(0, 8).map((command) => (
                     <button key={command.id} type="button" onClick={() => { openCommandConsole(command.id); setOpen(false); }} className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-black/20 p-3 text-left hover:border-cyan-400/20 hover:bg-cyan-400/[.03] focus:outline-none focus:ring-2 focus:ring-cyan-400/40">
