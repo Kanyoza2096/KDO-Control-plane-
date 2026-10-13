@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -7,8 +7,6 @@ import { confirmAction } from '../../store/useConfirmStore';
 import {
   Key,
   Link,
-  Eye,
-  EyeOff,
   Shield,
   RefreshCw,
   Trash2,
@@ -22,12 +20,6 @@ import { cn } from '../../lib/utils';
  * The Gateway session is authoritative for identity, workspace, role and scopes.
  * Compatibility credentials stay in memory only; this panel cannot grant operator authority.
  */
-
-function maskToken(token: string) {
-  if (!token) return '—';
-  if (token.length <= 8) return '••••••••';
-  return `${'•'.repeat(Math.min(20, token.length - 4))}${token.slice(-4)}`;
-}
 
 export function SecurityConnectionPanel() {
   const {
@@ -44,8 +36,6 @@ export function SecurityConnectionPanel() {
 
   const [localRest, setLocalRest] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
   const [localWs, setLocalWs] = useState(wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || '');
-  const [localToken, setLocalToken] = useState('');
-  const [showToken, setShowToken] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'idle' | 'success' | 'error'>('idle');
   const [testMessage, setTestMessage] = useState('');
@@ -56,11 +46,6 @@ export function SecurityConnectionPanel() {
     lastUsed: string | null;
     expires: string | null;
   } | null>(null);
-
-  useEffect(() => {
-    // Credentials are intentionally not restored from browser storage.
-    
-  }, []);
 
   const handleSave = async () => {
     try {
@@ -78,14 +63,7 @@ export function SecurityConnectionPanel() {
       
       // Workspace membership is assigned by the Gateway session, not this panel.
       
-      // Handle token
-      const token = localToken.trim();
-      if (token) {
-        apiClient.setToken(token);
-        // The Gateway remains authoritative for identity, workspace, role and scopes.
-        
-        setLocalToken('');
-      }
+      // Credentials and scopes are managed by the Gateway session.
       
       setSaved(true);
       showToast('Connection parameters saved');
@@ -106,11 +84,7 @@ export function SecurityConnectionPanel() {
     try {
       console.log('[SecurityPanel] Testing connection...');
       
-      // Set token before test
-      const token = localToken.trim();
-      if (token) {
-        apiClient.setToken(token);
-      }
+      // Test the configured endpoint using the current Gateway session.
       
       const data = await apiClient.get('/status');
       console.log('[SecurityPanel] Test response:', data);
@@ -334,33 +308,8 @@ export function SecurityConnectionPanel() {
             />
           </div>
 
-          <div>
-            <label className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
-              Control Plane API Token
-            </label>
-            <div className="relative">
-              <input
-                type={showToken ? 'text' : 'password'}
-                value={localToken}
-                onChange={(e) => setLocalToken(e.target.value)}
-                placeholder="sk_live_..."
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 pr-12 text-sm font-mono text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 min-h-[44px]"
-                autoComplete="off"
-              />
-              <button
-                type="button"
-                onClick={() => setShowToken((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label={showToken ? 'Hide token' : 'Show token'}
-              >
-                {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {!showToken && localToken && (
-              <p className="mt-1 text-[10px] font-mono text-slate-600">
-                Preview: {maskToken(localToken)}
-              </p>
-            )}
+          <div className="rounded-xl border border-cyan-500/15 bg-cyan-500/[.04] p-3 text-xs leading-5 text-slate-400">
+            <Shield className="mr-2 inline h-4 w-4 text-cyan-300" />Privileged credentials are not entered in this panel. Sign-in establishes the Gateway session; the Gateway supplies identity, workspace, role and scopes.
           </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
