@@ -67,9 +67,12 @@ export function CommandDeck() {
     <div className="cd-grid">
       <div className="cd-card cd-constellation">
         <div className="cd-card-head"><div><span className="cd-label">SUBSYSTEM CONSTELLATION</span><h3>Organism posture</h3></div><Crosshair className="w-4 h-4 text-cyan-400"/></div>
-        <div className="cd-orbit">
-          <div className="cd-orbit-ring ring-a"/><div className="cd-orbit-ring ring-b"/><div className="cd-core"><BrainCircuit/><span>CORE</span><small>{live ? 'OBSERVED' : 'NO FEED'}</small></div>
-          <div className="cd-node n1"><Gauge/><span>DIRECTOR</span></div><div className="cd-node n2"><Shield/><span>GUARDIAN</span></div><div className="cd-node n3"><GitBranch/><span>COUNCIL</span></div><div className="cd-node n4"><Workflow/><span>DFMO</span></div>
+        <div className="cd-orbit" aria-label="Backend-observed service topology">
+          <div className="cd-orbit-ring ring-a"/><div className="cd-orbit-ring ring-b"/><div className="cd-core"><BrainCircuit/><span>CORE</span><small>{healthMatrix.length ? `${healthMatrix.length} SERVICES` : 'NO INVENTORY'}</small></div>
+          {healthMatrix.slice(0, 4).map((item, index) => {
+            const icons = [<Gauge key="gauge"/>, <Shield key="shield"/>, <GitBranch key="branch"/>, <Workflow key="workflow"/>];
+            return <div className={`cd-node n${index + 1}`} key={item.service} title={`${item.service}: ${item.status}`}><span className="cd-node-icon">{icons[index]}</span><span>{item.service}</span></div>;
+          })}
         </div>
         <div className="cd-modules">
           <Module name="Director" meta="decision orchestration" icon={<BrainCircuit/>} state={observedServiceState(['director'])} tone="cyan"/>
