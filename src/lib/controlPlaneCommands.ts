@@ -50,7 +50,7 @@ export interface CommandRunResult {
 
 function roleRank(role: string) { return ({ viewer: 1, operator: 2, admin: 3, owner: 3 } as Record<string, number>)[role] || 0; }
 
-export async function runControlCommand(def: ControlCommandDefinition): Promise<CommandRunResult> {
+export async function runControlCommand(def: ControlCommandDefinition, rationale?: string): Promise<CommandRunResult> {
   const state = (await import('../store/useStore')).useStore.getState();
   const role = state.operatorRole;
   const scopes = new Set(state.credentialScopes);
@@ -76,7 +76,11 @@ export async function runControlCommand(def: ControlCommandDefinition): Promise<
   }
 
   try {
-    const response = await api.executeControlCommand(def.id, def.id === 'publish.dry_run' ? { topic: 'control-plane verification' } : undefined);
+    const reason = rationale?.trim();
+    const payload: Record<string, unknown> | undefined = def.id === 'publish.dry_run'
+      ? { topic: 'control-plane verification', ...(reason ? { operator_reason: reason } : {}) }
+      : reason ? { operator_reason: reason } : undefined;
+    const response = await api.executeControlCommand(def.id, payload);
     const transactionId = response?.transaction_id || response?.transactionId || response?.command_id || response?.transaction?.transactionId;
     const backendOk = response?.ok !== false;
     const verified = backendOk && (
