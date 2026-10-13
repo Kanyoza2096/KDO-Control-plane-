@@ -182,10 +182,9 @@ export interface RequestOptions extends RequestInit {
 }
 
 function getAuthToken(): string {
-  // Never ship or synthesize a privileged credential in browser code.
-  // The Gateway session cookie is preferred. No privileged token is embedded
-  // or read from Vite environment variables in browser code.
-  return localStorage.getItem('auth_token') || '';
+  // Authentication is carried by the Gateway's HttpOnly session cookie.
+  // Never restore bearer credentials from browser storage.
+  return '';
 }
 
 export class APIClient {
@@ -200,17 +199,12 @@ export class APIClient {
   }
 
   setToken(token: string | null) {
+    // Compatibility credentials are memory-only; session auth uses HttpOnly cookies.
     this.token = token;
-    if (token) {
-      safeStorage.setItem('token', token);
-      localStorage.setItem('auth_token', token);
-      localStorage.removeItem('master_token');
-    } else {
-      safeStorage.removeItem('token');
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('master_token');
-      localStorage.removeItem('x-api-key');
-    }
+    safeStorage.removeItem('token');
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('master_token');
+    localStorage.removeItem('x-api-key');
   }
 
   getToken(): string | null {
