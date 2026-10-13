@@ -183,7 +183,12 @@ export interface RequestOptions extends RequestInit {
 
 function getAuthToken(): string {
   // Authentication is carried by the Gateway's HttpOnly session cookie.
-  // Never restore bearer credentials from browser storage.
+  // Remove legacy browser-held credentials and never restore them.
+  if (typeof window !== 'undefined') {
+    for (const key of ['auth_token', 'master_token', 'x-api-key']) {
+      try { localStorage.removeItem(key); } catch { /* storage may be unavailable */ }
+    }
+  }
   return '';
 }
 
