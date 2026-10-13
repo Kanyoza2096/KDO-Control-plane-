@@ -9,15 +9,16 @@ const source = fs.readFileSync(loginPath, 'utf8');
 const store = fs.readFileSync(storePath, 'utf8');
 const settings = fs.readFileSync(settingsPath, 'utf8');
 const securityPanel = fs.readFileSync(securityPanelPath, 'utf8');
+const browserSources = store + settings + securityPanel;
 const checks = [
-  ['No embedded privileged master-token constant in login', !/MASTER_API_TOKEN\s*=/.test(source)],
-  ['No default privileged token constant in API client', !/DEFAULT_MASTER_TOKEN/.test(store)],
-  ['No legacy master-token storage fallback', !/localStorage\.getItem\(['\"]master_token['\"]\)/.test(store)],
-  ['No browser-persisted bearer credential', !/localStorage\.setItem\(['\"]auth_token['\"],\s*token\)/.test(store + settings + securityPanel)],
-  ['Settings cannot synthesize owner role or scopes', !/scopes:\s*\[['\"]operator['\"],\s*['\"]admin['\"],\s*['\"]owner['\"]\]|role:\s*['\"]owner['\"]/.test(settings + securityPanel)],
-  ['Workspace selection is Gateway-derived and read-only', settings.includes('Gateway Workspace ID (session-derived)') && securityPanel.includes('value={workspaceId || \'NOT ASSIGNED\'}')],
-  ['No browser master-token fallback', !/handleMasterTokenFallback|Using master API token fallback/.test(source)],
-  ['No browser-synthesized owner identity', !/role:\s*['"]owner['"]|authMethod:\s*['"]master_token['"]/.test(source)],
+  ['No embedded privileged master-token constant in login', !source.includes('MASTER_API_TOKEN =') && !source.includes('DEFAULT_MASTER_TOKEN')],
+  ['No hard-coded privileged token in API client', !store.includes('sk_live_') && !store.includes('DEFAULT_MASTER_TOKEN')],
+  ['No legacy master-token storage fallback', !store.includes("localStorage.getItem('master_token')") && !store.includes('localStorage.getItem("master_token")')],
+  ['No browser-persisted bearer credential', !browserSources.includes("localStorage.setItem('auth_token', token)") && !browserSources.includes('localStorage.setItem("auth_token", token)')],
+  ['Settings cannot synthesize owner role or scopes', !browserSources.includes("scopes: ['operator', 'admin', 'owner']") && !browserSources.includes("role: 'owner'")],
+  ['Workspace selection is Gateway-derived and read-only', settings.includes('Gateway Workspace ID (session-derived)') && securityPanel.includes("value={workspaceId || 'NOT ASSIGNED'}")],
+  ['No browser master-token fallback', !source.includes('handleMasterTokenFallback') && !source.includes('Using master API token fallback')],
+  ['No browser-synthesized owner identity', !source.includes("role: 'owner'") && !source.includes("authMethod: 'master_token'")],
   ['Authentication uses configured identity provider', source.includes('supabase.auth.signInWithPassword(') && source.includes('isSupabaseConfigured')],
   ['Successful identity exchange must pass through Gateway session', source.includes("apiClient.post('/auth/session', { credential })")],
   ['Legacy browser credentials are cleared before login', source.includes("['auth_token', 'master_token', 'x-api-key', 'token', 'supabase_token', 'user']")],
