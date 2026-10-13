@@ -19,8 +19,8 @@ import { cn } from '../../lib/utils';
 
 /**
  * SECURITY + API CONNECTION — credentials and endpoints for the control plane.
- * Credential is exchanged for an HttpOnly gateway session; raw values never enter browser storage.
- * 🧬 Organism cue: this is owner control-plane identity, not a marketing vault.
+ * The Gateway session is authoritative for identity, workspace, role and scopes.
+ * Compatibility credentials stay in memory only; this panel cannot grant operator authority.
  */
 
 function maskToken(token: string) {
