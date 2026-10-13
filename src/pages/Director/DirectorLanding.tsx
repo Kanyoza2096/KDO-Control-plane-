@@ -12,8 +12,6 @@ export function DirectorLanding() {
       <div className="elite-specialist-page elite-director-page">
         <DirectorHeader
           posture={snap.overallPosture}
-          version={snap.version}
-          uptimeHours={snap.uptimeHours}
           observedAt={snap.observedAt}
           freshnessBudgetMs={snap.freshnessBudgetMs}
         />

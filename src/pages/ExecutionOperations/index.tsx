@@ -29,7 +29,7 @@ export function ExecutionOperationsPage() {
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => { setLoading(true); setError(null); try { const raw = await api.getExecutionOperationsSources(); const next = buildExecutionOperationsSnapshot(raw); if (!raw.readModel && !raw.execution && !raw.connectors) throw new Error('No authoritative execution source is available.'); setSnapshot(next); } catch (e) { setSnapshot(null); setError(e instanceof Error ? e.message : 'Execution operations are unavailable.'); } finally { setLoading(false); } }, []);
   useEffect(() => { void load(); const id = window.setInterval(() => void load(), 15000); return () => window.clearInterval(id); }, [load]);
-  const metrics = useMemo(() => [
+  const metrics = useMemo<Array<[string, unknown, string]>>(() => [
     ['POSTURE', snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN'), 'authoritative snapshot'],
     ['INTENTS', snapshot?.actionIntents.length ?? 'NOT EXPOSED', 'governed intent records'],
     ['OUTBOX', snapshot?.outbox.length ?? 'NOT EXPOSED', 'durable handoff'],

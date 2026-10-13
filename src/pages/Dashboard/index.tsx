@@ -53,6 +53,7 @@ function EvidenceCard({ label, value, detail, icon: Icon, tone = 'neutral', onCl
     <div className="mt-3 mc-value">{value}</div>
     <div className="mt-1 mc-detail">{detail}</div>
   </div>;
+  return content;
 }
 
 function SourceRow({ name, item }: { name: string; item: CommandCenterSource | null }) {

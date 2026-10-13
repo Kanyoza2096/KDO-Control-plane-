@@ -4,6 +4,7 @@ import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { useStore } from '../../store/useStore';
 import api from '../../lib/apiClient';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
+import { extractAssistantResponse } from '../../lib/assistantResponse';
 import { AIEngineHeader } from './AIEngineHeader';
 import { AIEngineStats } from './AIEngineStats';
 import { InferenceControls } from './InferenceControls';
@@ -61,7 +62,7 @@ export function AIEnginePage() {
     try {
       const result = await runGovernedCommand('ai.chat', { message: prompt, model: selectedModel, temperature, top_p: topP, max_tokens: maxTokens });
       if (!result.ok) throw new Error(result.message);
-      const reply = result?.reply ?? result?.data?.reply ?? result?.message;
+      const reply = extractAssistantResponse(result.data);
       if (!reply) throw new Error('Backend returned no inference output');
       setOutput(String(reply));
       showToast('Inference completed by backend.');

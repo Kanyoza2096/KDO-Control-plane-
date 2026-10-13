@@ -8,6 +8,7 @@ import { useStore } from '../../store/useStore';
 import { Bot, Send, Sparkles, User } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
+import { extractAssistantResponse } from '../../lib/assistantResponse';
 
 interface ChatMsg {
   id: string;
@@ -33,10 +34,12 @@ export function AIChatPage() {
     try {
       const response = await runGovernedCommand('ai.chat', { message: userMsgText });
       if (!response.ok) throw new Error(response.message);
+      const reply = extractAssistantResponse(response.data);
+      if (!reply) throw new Error('The governed AI command returned no assistant text; outcome remains unresolved.');
       const aiMsg: ChatMsg = {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: response?.reply || response?.message || response?.data?.reply || 'The backend returned no assistant response.',
+        text: reply,
         timestamp: 'Just now'
       };
       setMessages((prev) => [...prev, aiMsg]);
