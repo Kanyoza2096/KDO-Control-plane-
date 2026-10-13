@@ -23,7 +23,7 @@ export function AwaitingTelemetry({
       <Radio className={cn('w-5 h-5', error ? 'text-rose-400' : 'text-slate-500 animate-pulse')} />
       <p className="font-mono text-xs text-slate-400 tracking-wide uppercase">{error ? 'Backend unreachable' : label}</p>
       {(detail || error) && (
-        <p className="font-mono text-[11px] text-slate-600 max-w-md">{typeof error === 'string' ? error : error?.message || detail}</p>
+        <p className="font-mono text-[11px] text-slate-600 max-w-md">{error || detail}</p>
       )}
     </div>
   );
