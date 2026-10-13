@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const loginPath = path.join(process.cwd(), 'src/pages/Auth/LoginPage.tsx');
+const storePath = path.join(process.cwd(), 'src/store/useStore.ts');
 const source = fs.readFileSync(loginPath, 'utf8');
+const store = fs.readFileSync(storePath, 'utf8');
 const checks = [
   ['No embedded privileged master-token constant', !/MASTER_API_TOKEN\s*=/.test(source)],
   ['No browser master-token fallback', !/handleMasterTokenFallback|Using master API token fallback/.test(source)],
