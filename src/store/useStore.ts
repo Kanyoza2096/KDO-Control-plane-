@@ -121,7 +121,6 @@ export const API_CONFIG = {
   TIMEOUT: 30000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
-  MASTER_API_TOKEN: import.meta.env.VITE_MASTER_API_TOKEN || '',
 };
 
 // ─── SAFE STORAGE ──────────────────────────────────────────────
@@ -184,9 +183,9 @@ export interface RequestOptions extends RequestInit {
 
 function getAuthToken(): string {
   // Never ship or synthesize a privileged credential in browser code.
-  // The Gateway session cookie is preferred; an explicitly configured
-  // VITE token remains a deployment-time compatibility path, not a secret.
-  return localStorage.getItem('auth_token') || import.meta.env.VITE_MASTER_API_TOKEN || '';
+  // The Gateway session cookie is preferred. No privileged token is embedded
+  // or read from Vite environment variables in browser code.
+  return localStorage.getItem('auth_token') || '';
 }
 
 export class APIClient {
