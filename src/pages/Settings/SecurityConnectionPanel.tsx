@@ -47,7 +47,6 @@ export function SecurityConnectionPanel() {
   const [localRest, setLocalRest] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
   const [localWs, setLocalWs] = useState(wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || '');
   const [localToken, setLocalToken] = useState('');
-  const [localWorkspace, setLocalWorkspace] = useState(workspaceId || import.meta.env.VITE_DEFAULT_WORKSPACE || '');
   const [showToken, setShowToken] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'idle' | 'success' | 'error'>('idle');
@@ -67,11 +66,6 @@ export function SecurityConnectionPanel() {
       setLocalToken(storedToken);
     }
     
-    // Load workspace from localStorage or environment
-    const storedWorkspace = localStorage.getItem('workspace_id') || import.meta.env.VITE_DEFAULT_WORKSPACE || '';
-    if (storedWorkspace) {
-      setLocalWorkspace(storedWorkspace);
-    }
   }, []);
 
   const handleSave = async () => {
@@ -338,9 +332,9 @@ export function SecurityConnectionPanel() {
             </label>
             <input
               type="text"
-              value={localWorkspace}
+              value={workspaceId || 'NOT ASSIGNED'}
               readOnly
-              placeholder="ws-e6eb6528d5b9"
+              placeholder="Assigned by Gateway session"
               className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-mono text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 min-h-[44px]"
               autoComplete="off"
             />
