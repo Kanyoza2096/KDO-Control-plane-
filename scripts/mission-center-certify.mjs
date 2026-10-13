@@ -22,5 +22,8 @@ for (const [ok,label] of [
  [consoleSource.includes("result.lifecycle === 'verifying' ? 'Acknowledged — verification pending'"),'acknowledgement is not displayed as completion'],
  [commandSource.includes("response?.verification?.status === 'verified'"),'nested KCPG verification status is recognized'],
  [commandSource.includes('ok: verified'),'command success requires verification'],
+ [consoleSource.includes('const hasRationale = command.risk === \'safe\' || Boolean(reason.trim())'),'mutating commands require operator rationale in console'],
+ [commandSource.includes('operator_reason: reason') && commandSource.includes('operator rationale is required'),'operator rationale is enforced and sent with dispatch'],
+ [fs.readFileSync('src/components/system/OperatorMissionCenter.tsx','utf8').includes('filteredCommands'),'mission center command catalog is searchable'],
 ]) { console.log(`${ok?'PASS':'FAIL'} ${label}`); if(!ok) failures++; }
 console.log(`Mission Center certification: ${failures ? 'FAIL' : 'PASS'}`); process.exitCode=failures?1:0;
