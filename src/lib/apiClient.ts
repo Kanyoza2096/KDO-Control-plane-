@@ -126,6 +126,8 @@ export const api = {
 
   // KCPG public control-plane contracts
   getControlCommands: () => request('/commands'),
+  getCommandTransaction: (commandId: string, transactionId: string) =>
+    request(`/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}`),
   getJob: (jobId: string) => request(`/jobs/${encodeURIComponent(jobId)}`),
   getJobs: () => request('/jobs'),
 
