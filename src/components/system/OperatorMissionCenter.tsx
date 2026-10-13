@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Activity, BriefcaseBusiness, CheckCircle2, Command, RefreshCw, ShieldCheck, X, Zap } from 'lucide-react';
+import { Activity, BriefcaseBusiness, CheckCircle2, Command, RefreshCw, Search, ShieldCheck, X, Zap } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useOperatorWorkspaceStore } from '../../store/useOperatorWorkspaceStore';
 import { listKCPGCommands, getKCPGJobs } from '../../lib/kcpgDomain';
@@ -25,6 +25,7 @@ export function OperatorMissionCenter() {
   const [jobs, setJobs] = useState<KCPGJobSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [commandSearch, setCommandSearch] = useState('');
 
   const refresh = useCallback(async () => {
     setLoading(true); setError(null);
@@ -48,6 +49,11 @@ export function OperatorMissionCenter() {
 
   const visibleCommands = useMemo(() => commands.filter((c) => roleRank(operatorRole) >= roleRank(c.minRole)), [commands, operatorRole]);
   const fallbackCommands = useMemo(() => CONTROL_COMMANDS.filter((c) => roleRank(operatorRole) >= roleRank(c.requiredRole)), [operatorRole]);
+  const commandCatalog = useMemo(() => visibleCommands.length ? visibleCommands : fallbackCommands.map((c) => ({ id: c.id, description: c.description, minRole: c.requiredRole, risk: c.risk, scopes: c.scopes, workspaceRequired: c.workspaceRequired })), [visibleCommands, fallbackCommands]);
+  const filteredCommands = useMemo(() => {
+    const query = commandSearch.trim().toLowerCase();
+    return commandCatalog.filter((command) => !query || `${command.id} ${command.description}`.toLowerCase().includes(query)).slice(0, 8);
+  }, [commandCatalog, commandSearch]);
   const recentEvents = activities.slice(0, 6);
 
   return (
@@ -78,16 +84,17 @@ export function OperatorMissionCenter() {
               </div>
 
               <section className="rounded-2xl border border-white/10 bg-white/[.02] p-4">
-                <div className="mb-3 flex items-center justify-between"><div><p className="font-mono text-[9px] tracking-[.18em] text-slate-500">COMMAND SURFACE</p><h3 className="mt-1 text-sm font-semibold text-white">Available through KCPG</h3></div><Command className="h-4 w-4 text-cyan-300" aria-hidden="true" /></div>
+                <div className="mb-3 flex items-center justify-between"><div><p className="font-mono text-[9px] tracking-[.18em] text-slate-500">COMMAND SURFACE</p><h3 className="mt-1 text-sm font-semibold text-white">Discover capabilities</h3></div><Command className="h-4 w-4 text-cyan-300" aria-hidden="true" /></div>
+                <label className="mb-3 flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 focus-within:border-cyan-400/30"><Search className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" /><span className="sr-only">Search available commands</span><input value={commandSearch} onChange={(event) => setCommandSearch(event.target.value)} placeholder="Filter by command ID or description…" className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600" /></label>
                 {error && <p className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200">{typeof error === 'string' ? error : error?.message || 'An error occurred'}</p>}
                 <div className="space-y-2">
-                  {(visibleCommands.length ? visibleCommands : fallbackCommands.map((c) => ({ id: c.id, description: c.description, minRole: c.requiredRole, risk: c.risk, scopes: c.scopes, workspaceRequired: c.workspaceRequired }))).slice(0, 8).map((command) => (
+                  {filteredCommands.map((command) => (
                     <button key={command.id} type="button" onClick={() => { openCommandConsole(command.id); setOpen(false); }} className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-black/20 p-3 text-left hover:border-cyan-400/20 hover:bg-cyan-400/[.03] focus:outline-none focus:ring-2 focus:ring-cyan-400/40">
                       <span className="min-w-0"><span className="block truncate font-mono text-[10px] font-semibold text-cyan-200">{command.id}</span><span className="mt-1 block truncate text-xs text-slate-500">{command.description}</span></span>
                       <span className="flex shrink-0 flex-col items-end gap-1"><span className="rounded-lg border border-white/10 px-2 py-1 font-mono text-[9px] uppercase text-slate-400">{command.risk ?? 'safe'}</span><span className={cn('rounded-lg border px-2 py-1 font-mono text-[8px] uppercase tracking-wide', CONTROL_COMMANDS.some((item) => item.id === command.id) ? 'border-cyan-400/20 bg-cyan-400/[.04] text-cyan-200' : 'border-amber-400/20 bg-amber-400/[.04] text-amber-200')}>{CONTROL_COMMANDS.some((item) => item.id === command.id) ? 'REVIEWABLE' : 'DISCOVERY ONLY'}</span></span>
                     </button>
                   ))}
-                  {!visibleCommands.length && !fallbackCommands.length && <p className="py-4 text-center text-xs text-slate-600">No commands are available for the current authority.</p>}
+                  {!filteredCommands.length && <p className="py-4 text-center text-xs text-slate-600">{commandSearch.trim() ? 'No command matches this filter.' : error ? 'Command catalog unavailable. Refresh to retry.' : 'No commands are available for the current authority.'}</p>}
                 </div>
               </section>
 
