@@ -19,7 +19,7 @@ for (const [ok,label] of [
  [!consoleSource.includes('?? CONTROL_COMMANDS[0]'),'unknown command cannot fall back to first local command'],
  [consoleSource.includes('if (!commandSupported || !canReview) return;'),'unsupported command dispatch is blocked'],
  [consoleSource.includes('&& isUsingLiveBackendData && wsConnected'),'dispatch requires live feed and realtime link'],
- [consoleSource.includes("result.lifecycle === 'verifying' ? 'Acknowledged — verification pending'"),'acknowledgement is not displayed as completion'],
+ [consoleSource.includes('Acknowledged — verification pending') && consoleSource.includes('Acknowledged — verification unavailable'),'acknowledgement and unavailable verification are not displayed as completion'],
  [commandSource.includes("response?.verification?.status === 'verified'"),'nested KCPG verification status is recognized'],
  [commandSource.includes('ok: verified'),'command success requires verification'],
  [consoleSource.includes('const hasRationale = command.risk === \'safe\' || Boolean(reason.trim())'),'mutating commands require operator rationale in console'],
