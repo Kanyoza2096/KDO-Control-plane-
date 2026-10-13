@@ -136,7 +136,8 @@ export function CommandConsole() {
   const hasRole = rank(operatorRole) >= rank(command.requiredRole);
   const hasScopes = credentialScopes.includes('*') || command.scopes.every((scope) => credentialScopes.includes(scope));
   const hasWorkspace = !command.workspaceRequired || Boolean(workspaceId);
-  const canReview = commandSupported && hasRole && hasScopes && hasWorkspace && isUsingLiveBackendData && wsConnected;
+  const hasRationale = command.risk === 'safe' || Boolean(reason.trim());
+  const canReview = commandSupported && hasRole && hasScopes && hasWorkspace && hasRationale && isUsingLiveBackendData && wsConnected;
 
   useEffect(() => {
     if (!commandConsoleOpen) {
@@ -165,7 +166,7 @@ export function CommandConsole() {
       commandId: command.id,
     });
 
-    const next = await runControlCommand(command);
+    const next = await runControlCommand(command, reason);
     setResult(next);
     setPhase(phaseFor(next));
     setLastCommand({
@@ -252,6 +253,7 @@ export function CommandConsole() {
                     <Precondition label="Operator role" value={`${operatorRole.toUpperCase()} / requires ${command.requiredRole.toUpperCase()}`} ok={hasRole} />
                     <Precondition label="Required scopes" value={command.scopes.join(', ')} ok={hasScopes} />
                     <Precondition label="Workspace context" value={command.workspaceRequired ? (workspaceId || 'MISSING') : 'NOT REQUIRED'} ok={hasWorkspace} />
+                    <Precondition label="Operator rationale" value={command.risk === 'safe' ? 'OPTIONAL FOR READ-ONLY' : hasRationale ? 'PROVIDED' : 'REQUIRED FOR MUTATION'} ok={hasRationale} />
                     <Precondition label="Authoritative feed" value={isUsingLiveBackendData ? 'LIVE' : 'UNAVAILABLE'} ok={isUsingLiveBackendData} />
                     <Precondition label="Realtime link" value={wsConnected ? 'CONNECTED' : 'DISCONNECTED'} ok={wsConnected} />
                   </div>
@@ -269,7 +271,7 @@ export function CommandConsole() {
                       onChange={(event) => setReason(event.target.value)}
                       maxLength={500}
                       rows={3}
-                      placeholder="Optional operator rationale…"
+                      placeholder={command.risk === 'safe' ? 'Optional operator rationale…' : 'Required: why is this command needed?…'}
                       className="w-full resize-none rounded-xl border border-white/10 bg-black/20 p-3 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40 focus:ring-2 focus:ring-cyan-400/10"
                     />
                   </label>
