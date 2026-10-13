@@ -20,7 +20,7 @@ export const CONTROL_COMMANDS: ControlCommandDefinition[] = [
     id: 'autonomy.pause',
     label: 'Pause autonomy / workflow scheduling',
     description: 'Dispatches the authoritative autonomy.pause command through KCPG.',
-    risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'autonomy.write'], workspaceRequired: true,
+    risk: 'dangerous', requiredRole: 'operator', scopes: ['control.write', 'autonomy.write'], workspaceRequired: true,
     expectedEvent: 'command.result',
   },
   {
@@ -34,7 +34,7 @@ export const CONTROL_COMMANDS: ControlCommandDefinition[] = [
     id: 'director.hands',
     label: 'Inspect Director capability bindings',
     description: 'Reads the authoritative Director hands/capability binding surface.',
-    risk: 'safe', requiredRole: 'owner', scopes: ['control.read', 'diagnostics.read'], workspaceRequired: false,
+    risk: 'safe', requiredRole: 'owner', scopes: ['control.read', 'diagnostics.read'], workspaceRequired: true,
   },
 ];
 
