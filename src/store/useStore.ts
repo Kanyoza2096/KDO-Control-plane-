@@ -106,7 +106,6 @@ function normalizeRestEndpoint(raw: string): string {
 // ─── CONFIGURATION ─────────────────────────────────────────────
 
 const DEFAULT_GATEWAY = 'https://kanyoza-digital-organism-gateway.onrender.com';
-const DEFAULT_MASTER_TOKEN = 'sk_live_sokxvhusu5im875wnh6z4';
 
 export const API_CONFIG = {
   get REST_BASE() {
@@ -122,7 +121,7 @@ export const API_CONFIG = {
   TIMEOUT: 30000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
-  MASTER_API_TOKEN: import.meta.env.VITE_MASTER_API_TOKEN || DEFAULT_MASTER_TOKEN,
+  MASTER_API_TOKEN: import.meta.env.VITE_MASTER_API_TOKEN || '',
 };
 
 // ─── SAFE STORAGE ──────────────────────────────────────────────
@@ -184,13 +183,10 @@ export interface RequestOptions extends RequestInit {
 }
 
 function getAuthToken(): string {
-  return (
-    localStorage.getItem('master_token') ||
-    localStorage.getItem('auth_token') ||
-    localStorage.getItem('x-api-key') ||
-    import.meta.env.VITE_MASTER_API_TOKEN ||
-    DEFAULT_MASTER_TOKEN
-  );
+  // Never ship or synthesize a privileged credential in browser code.
+  // The Gateway session cookie is preferred; an explicitly configured
+  // VITE token remains a deployment-time compatibility path, not a secret.
+  return localStorage.getItem('auth_token') || import.meta.env.VITE_MASTER_API_TOKEN || '';
 }
 
 export class APIClient {
@@ -209,11 +205,12 @@ export class APIClient {
     if (token) {
       safeStorage.setItem('token', token);
       localStorage.setItem('auth_token', token);
-      localStorage.setItem('master_token', token);
+      localStorage.removeItem('master_token');
     } else {
       safeStorage.removeItem('token');
       localStorage.removeItem('auth_token');
       localStorage.removeItem('master_token');
+      localStorage.removeItem('x-api-key');
     }
   }
 
