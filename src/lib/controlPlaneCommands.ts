@@ -81,7 +81,8 @@ export async function runControlCommand(def: ControlCommandDefinition): Promise<
     const verified = response?.verification === 'verified' || response?.verified === true;
     const backendOk = response?.ok !== false;
     return {
-      ok: backendOk,
+      // `ok` means verified completion, not merely HTTP acceptance.
+      ok: verified,
       message: verified ? `${def.id}: verified by backend` : backendOk ? `${def.id}: acknowledged — awaiting authoritative verification` : `${def.id}: backend rejected the command`,
       lifecycle: verified ? 'completed' : backendOk ? 'verifying' : 'failed',
       commandId: def.id,
