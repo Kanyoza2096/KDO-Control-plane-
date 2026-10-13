@@ -90,15 +90,17 @@ export async function runControlCommand(def: ControlCommandDefinition, rationale
       response?.verification === 'verified' ||
       response?.verification?.status === 'verified' ||
       response?.verification?.outcome === 'confirmed' ||
+      response?.transaction?.phase === 'completed' ||
       response?.transaction?.verification?.outcome === 'confirmed' ||
       response?.verified === true
     );
     const verificationUnsupported = response?.verification?.status === 'not_supported';
+    const uncertain = response?.uncertain === true || response?.transaction?.phase === 'uncertain';
     return {
       // `ok` means verified completion, not merely HTTP acceptance.
       ok: verified,
-      message: verified ? `${def.id}: verified by backend` : backendOk ? `${def.id}: acknowledged — ${verificationUnsupported ? 'authoritative verification is not supported' : 'awaiting authoritative verification'}` : `${def.id}: backend rejected the command`,
-      lifecycle: verified ? 'completed' : backendOk ? 'verifying' : 'failed',
+      message: verified ? `${def.id}: verified by backend` : uncertain ? `${def.id}: result uncertain — inspect the durable transaction before retrying` : backendOk ? `${def.id}: acknowledged — ${verificationUnsupported ? 'authoritative verification is not supported' : 'awaiting authoritative verification'}` : `${def.id}: backend rejected the command`,
+      lifecycle: verified ? 'completed' : uncertain ? 'uncertain' : backendOk ? 'verifying' : 'failed',
       commandId: def.id,
       correlationId: response?.correlation_id || response?.correlationId || response?.transaction?.correlationId,
       transactionId,
