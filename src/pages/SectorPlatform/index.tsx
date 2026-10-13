@@ -60,14 +60,15 @@ export function SectorPlatformPage() {
     setHealth(h.status === 'fulfilled' ? h.value : null);
 
     const hp = h.status === 'fulfilled' ? h.value : null;
+    const healthRecord = hp && typeof hp === 'object' && !Array.isArray(hp) ? hp as Record<string, unknown> : null;
+    const capabilityRecord = c.status === 'fulfilled' && c.value && typeof c.value === 'object' && !Array.isArray(c.value)
+      ? c.value as Record<string, unknown> : null;
+    const providerRecord = p.status === 'fulfilled' && p.value && typeof p.value === 'object' && !Array.isArray(p.value)
+      ? p.value as Record<string, unknown> : null;
     const observed =
-      hp?.observedAt ?? hp?.observed_at ?? hp?.timestamp ??
-      (c.status === 'fulfilled'
-        ? c.value?.observedAt ?? c.value?.observed_at ?? c.value?.timestamp
-        : null) ??
-      (p.status === 'fulfilled'
-        ? p.value?.observedAt ?? p.value?.observed_at ?? p.value?.timestamp
-        : null);
+      healthRecord?.observedAt ?? healthRecord?.observed_at ?? healthRecord?.timestamp ??
+      capabilityRecord?.observedAt ?? capabilityRecord?.observed_at ?? capabilityRecord?.timestamp ??
+      providerRecord?.observedAt ?? providerRecord?.observed_at ?? providerRecord?.timestamp;
     setObservedAt(typeof observed === 'string' ? observed : undefined);
     setLoading(false);
   };

@@ -15,7 +15,7 @@ import {
   Play,
   Search,
 } from 'lucide-react';
-import type { SecurityIncident } from '../../types';
+import type { SecurityIncident } from '../../store/useStore';
 
 /**
  * Incident triage with explicit remediation lifecycle:
@@ -61,7 +61,7 @@ export function IncidentFeed() {
       setStep(incident.id, 'ready');
       addActivity({
         source: 'guardian',
-        type: 'incident.diagnose',
+        type: 'info',
         message: `Diagnosed ${incident.id}`,
         status: 'info',
       });
@@ -124,7 +124,7 @@ export function IncidentFeed() {
       setStep(incident.id, 'done');
       addActivity({
         source: 'owner',
-        type: 'incident.remediate',
+        type: 'success',
         message: `Incident resolution command executed for ${incident.id}`,
         status: 'success',
       });
@@ -133,7 +133,7 @@ export function IncidentFeed() {
       showToast(`Resolution FAILED: ${err?.message || 'error'}`);
       addActivity({
         source: 'owner',
-        type: 'incident.remediate',
+        type: 'error',
         message: `Incident resolution failed for ${incident.id}`,
         status: 'error',
       });

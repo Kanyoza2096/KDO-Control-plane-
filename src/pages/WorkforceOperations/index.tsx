@@ -39,7 +39,14 @@ export function WorkforceOperationsPage() {
 
   useEffect(() => { void load(); const id = window.setInterval(() => void load(), 20000); return () => window.clearInterval(id); }, [load]);
 
-  const workforce = snapshot?.readModel?.sections?.workforce?.data ?? snapshot?.readModel?.sources?.workforce ?? snapshot?.readModel?.workforce ?? {};
+  const readModel = snapshot?.readModel;
+  const sections = readModel?.sections && typeof readModel.sections === 'object' ? readModel.sections as Record<string, unknown> : null;
+  const sources = readModel?.sources && typeof readModel.sources === 'object' ? readModel.sources as Record<string, unknown> : null;
+  const sectionWorkforce = sections?.workforce && typeof sections.workforce === 'object'
+    ? (sections.workforce as Record<string, unknown>).data : null;
+  const workforceCandidate = sectionWorkforce ?? sources?.workforce ?? readModel?.workforce;
+  const workforce = workforceCandidate && typeof workforceCandidate === 'object' && !Array.isArray(workforceCandidate)
+    ? workforceCandidate as Record<string, unknown> : {};
   const workers = Array.isArray(workforce?.workers) ? workforce.workers : Array.isArray(workforce?.worker_roster) ? workforce.worker_roster : [];
   const delegations = Array.isArray(workforce?.delegations) ? workforce.delegations : [];
   const plans = Array.isArray(workforce?.plans) ? workforce.plans : [];
@@ -61,7 +68,7 @@ export function WorkforceOperationsPage() {
         <div className="kdo-ops-hero-glow" aria-hidden="true" />
         <div className="kdo-ops-hero-copy">
           <div className="kdo-op-eyebrow kdo-op-eyebrow-bright"><Bot className="h-3.5 w-3.5" /> KDO / COMMAND CENTER / WORKFORCE</div>
-          <div className="kdo-ops-title-row"><h1>Workforce Operations</h1><span className={`kdo-op-state ${snapshot?.state === 'LIVE' ? 'live' : snapshot?.state === 'DEGRADED' ? 'warn' : 'unknown'}`}><span />{snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')}</span></div>
+          <div className="kdo-ops-title-row"><h1>Workforce Operations</h1><span className={`kdo-op-state ${snapshot?.state === 'HEALTHY' ? 'live' : snapshot?.state === 'DEGRADED' ? 'warn' : 'unknown'}`}><span />{snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')}</span></div>
           <p>Observe the AI workforce as a governed runtime—workers, runs, coordination, authority, evidence and autonomy—without creating a second execution plane.</p>
         </div>
         <button onClick={() => void load()} disabled={loading} className="kdo-op-command"><RefreshCw className={loading ? 'animate-spin' : ''} size={14} /> Refresh runtime</button>

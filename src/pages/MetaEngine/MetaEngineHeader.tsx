@@ -24,13 +24,11 @@ export function MetaEngineHeader() {
       const res: any = result;
       addActivity({
         source: 'metaengine',
-        type: 'META_HEAL',
+        type: 'success',
         message: 'Meta heal executed via control plane',
         status: 'success',
       });
-      showToast(
-        `MetaEngine: ${(res as any)?.actions?.join?.(', ') || (res as any)?.message || 'heal completed'}`
-      );
+      showToast(`MetaEngine command ${result.lifecycle}: ${result.message}`);
     } catch (err: any) {
       showToast(`Rebalance failed: ${err.message}`);
     }

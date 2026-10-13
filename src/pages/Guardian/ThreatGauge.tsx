@@ -16,7 +16,7 @@ export function ThreatGauge() {
   const executeSweep = async () => {
     try {
       const result = await runGovernedCommand('guardian.scan');
-      showToast(`Deep threat sweep completed: ${result?.status || 'backend result received'}.`);
+      showToast(`Deep threat sweep ${result.lifecycle.toUpperCase()} — verification ${result.verification ?? 'unknown'}.`);
     } catch (error: any) {
       showToast(`Deep threat sweep failed: ${error?.message || 'backend error'}`);
     }
