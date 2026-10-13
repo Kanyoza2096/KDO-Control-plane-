@@ -1,10 +1,15 @@
 {
   "schema": "KDORouteManifest/v1",
-  "generatedFrom": "api-client-static-analysis",
+  "generatedFrom": "api-client-balanced-call-parser",
   "routes": [
     {
-      "method": "POST",
-      "path": "/ai/chat",
+      "method": "GET",
+      "path": "/ai-control-plane/kind/{kind}",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/ai-control-plane/snapshot",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -58,11 +63,6 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/auth/control-login",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "DELETE",
       "path": "/auth/session",
       "source": "src/lib/apiClient.ts"
@@ -73,23 +73,23 @@
       "source": "src/lib/apiClient.ts"
     },
     {
+      "method": "POST",
+      "path": "/auth/session",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/session/workspace",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
       "method": "GET",
       "path": "/autonomy/circuit-breakers",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/autonomy/circuit-breakers/{breaker_id}/reset",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
       "path": "/autonomy/loop",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/autonomy/loop/step",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -108,18 +108,33 @@
       "source": "src/lib/apiClient.ts"
     },
     {
+      "method": "POST",
+      "path": "/business-activation/agent/answer",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/extractions",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/facts/current",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/knowledge/read",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/review/re-extract",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
       "method": "GET",
       "path": "/circulation/blockages",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/circulation/check",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/circulation/heal/{blockage_id}",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -144,7 +159,17 @@
     },
     {
       "method": "GET",
-      "path": "/command-center/investigations/correlation/{correlationId}",
+      "path": "/command-center/executions/{execution_id}",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/command-center/investigations/correlation/{correlation_id}",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/command-center/investigations/executions/{execution_id}",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -224,22 +249,27 @@
     },
     {
       "method": "GET",
-      "path": "/content/candidates",
+      "path": "/connectors/fabric/",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/content/candidates",
+      "method": "GET",
+      "path": "/connectors/fabric/evidence-coverage",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/content/candidates/{candidate_id}/publish",
+      "method": "GET",
+      "path": "/content/candidates",
       "source": "src/lib/apiClient.ts"
     },
     {
       "method": "GET",
       "path": "/content/queue",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/control-plane/action-intents/{intent_id}/evidence",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -268,18 +298,28 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/council/vote",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
       "path": "/dashboard/live",
       "source": "src/lib/apiClient.ts"
     },
     {
       "method": "GET",
+      "path": "/decisions/{decision_id}",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
       "path": "/decisions/{decision_id}/execution-evidence",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/alerts",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/allocation",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -294,7 +334,197 @@
     },
     {
       "method": "GET",
+      "path": "/director/capabilities",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/correlations",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/daily-briefing",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/decisions",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/diagnostics",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/diagnostics/cascading",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/diagnostics/impact",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/diagnostics/recovery-plans",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/diagnostics/root-cause",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/engines",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/health",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/initiatives",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/learning/capability/{capability}",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/learning/contexts",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/learning/failures",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/learning/report",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/learning/slowest",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/learning/time-patterns",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/alerts",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/cascading",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/engine/{engine}",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/impact",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/incidents",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/learning/engine/{engine}",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/learning/report",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/recovery-plans",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/root-cause",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/status",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/meta/topology",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/ooda/action-preferences",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/ooda/causal-insights",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/ooda/intelligence-report",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/ooda/learner-report",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/ooda/priorities",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/ooda/state",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/ooda/world-model",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/outlook",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
       "path": "/director/status",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/summary",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -305,11 +535,6 @@
     {
       "method": "GET",
       "path": "/dreams/insights",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/dreams/insights/{insight_id}/apply",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -334,6 +559,16 @@
     },
     {
       "method": "GET",
+      "path": "/failure-recovery/contract",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/failure-recovery/runs",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
       "path": "/features",
       "source": "src/lib/apiClient.ts"
     },
@@ -343,23 +578,8 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/guardian/blocklist",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "DELETE",
-      "path": "/guardian/blocklist/{ip}",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
       "path": "/guardian/issues",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/guardian/scan",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -388,13 +608,13 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/image/generate",
+      "method": "GET",
+      "path": "/integrations",
       "source": "src/lib/apiClient.ts"
     },
     {
       "method": "GET",
-      "path": "/integrations",
+      "path": "/integrations/status",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -408,22 +628,7 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/keys",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "DELETE",
-      "path": "/keys/{key_id}",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
-      "path": "/knowledge",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
       "path": "/knowledge",
       "source": "src/lib/apiClient.ts"
     },
@@ -448,11 +653,6 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/meta/diagnose",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
       "path": "/meta/diagnoses",
       "source": "src/lib/apiClient.ts"
@@ -463,18 +663,8 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/meta/heal",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
       "path": "/meta/incidents",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/meta/resolve/{incident_id}",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -549,17 +739,17 @@
     },
     {
       "method": "GET",
-      "path": "/owner/autonomy",
+      "path": "/outbox/{workspace_id}",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/owner/autonomy",
+      "method": "GET",
+      "path": "/outbox/{workspace_id}/item/{item_id}",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/owner/lockdown",
+      "method": "GET",
+      "path": "/owner/autonomy",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -578,16 +768,6 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/posts",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "DELETE",
-      "path": "/posts/{post_id}",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
       "path": "/predictions/confidence",
       "source": "src/lib/apiClient.ts"
@@ -600,11 +780,6 @@
     {
       "method": "GET",
       "path": "/predictions/optimal-times",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "GET",
-      "path": "/proxy/api/web/providers",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -625,16 +800,6 @@
     {
       "method": "GET",
       "path": "/pulse/tables",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "PUT",
-      "path": "/pulse/thresholds",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/quality/analyze",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -683,8 +848,8 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/security/scan",
+      "method": "GET",
+      "path": "/sector-packs/",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -700,11 +865,6 @@
     {
       "method": "GET",
       "path": "/slo/platform",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/social-accounts/{account_id}/health-check",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -739,12 +899,12 @@
     },
     {
       "method": "GET",
-      "path": "/workflow/history",
+      "path": "/website-integrations/",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/workflow/pause",
+      "method": "GET",
+      "path": "/workflow/history",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -753,17 +913,7 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/workflow/trigger",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
-      "path": "/workspaces",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
       "path": "/workspaces",
       "source": "src/lib/apiClient.ts"
     },
@@ -773,27 +923,12 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/workspaces/{workspace_id}/ai-profiles",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
       "path": "/workspaces/{workspace_id}/brands",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/workspaces/{workspace_id}/brands",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "GET",
-      "path": "/workspaces/{workspace_id}/social-accounts",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "POST",
       "path": "/workspaces/{workspace_id}/social-accounts",
       "source": "src/lib/apiClient.ts"
     }
@@ -803,6 +938,8 @@
     "/commands",
     "/control-plane",
     "/command-center",
-    "/director"
+    "/director",
+    "/jobs",
+    "/proxy"
   ]
 }

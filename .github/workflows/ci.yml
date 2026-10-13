@@ -15,7 +15,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - name: Verify route manifest and backend contract
+        run: |
+          node scripts/phase67-route-manifest.mjs
+          git diff --exit-code -- src/contracts/route-manifest.v1.json
+          node scripts/phase67-route-drift-certify.mjs
+          node scripts/phase78-causality-certify.mjs
       - run: npm run test:auth
+      - run: npm run test:kcpg-contract
       - run: npm run build
       - run: npm run test:contracts
       - run: npm run test:kcpg-domain

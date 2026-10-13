@@ -6,9 +6,12 @@ const workspace = fs.readFileSync(path.join(root, 'src/components/system/Investi
 const store = fs.readFileSync(path.join(root, 'src/store/useInvestigationWorkspaceStore.ts'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'src/lib/apiClient.ts'), 'utf8');
 const dashboard = fs.readFileSync(path.join(root, 'src/pages/Dashboard/index.tsx'), 'utf8');
-const manifestPath = fs.existsSync(path.join(root, '../gateway/contracts/kanyoza-route-manifest.v1.json'))
-  ? path.join(root, '../gateway/contracts/kanyoza-route-manifest.v1.json')
-  : path.join(root, 'src/contracts/kanyoza-route-manifest.v1.json');
+const override = process.env.KDO_BACKEND_ROUTE_MANIFEST ? path.resolve(root, process.env.KDO_BACKEND_ROUTE_MANIFEST) : null;
+const manifestPath = override && fs.existsSync(override) ? override : path.join(root, 'src/contracts/backend-route-manifest.v1.json');
+if (!fs.existsSync(manifestPath)) {
+  console.error('Backend route manifest unavailable; refusing to certify causality against a frontend-generated route list.');
+  process.exit(2);
+}
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const routes = manifest.routes ?? [];
 const hasRoute = (method, p) => routes.some((r) => r.method === method && r.path === p);
