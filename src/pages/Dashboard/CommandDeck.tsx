@@ -76,8 +76,24 @@ export function CommandDeck() {
         <div className="cd-orbit" aria-label="Backend-observed service topology">
           <div className="cd-orbit-ring ring-a"/><div className="cd-orbit-ring ring-b"/><div className="cd-core"><BrainCircuit/><span>CORE</span><small>{healthMatrix.length ? `${healthMatrix.length} SERVICES` : 'NO INVENTORY'}</small></div>
           {healthMatrix.slice(0, 4).map((item, index) => {
-            const icons = [<Gauge key="gauge"/>, <Shield key="shield"/>, <GitBranch key="branch"/>, <Workflow key="workflow"/>];
-            return <div className={`cd-node n${index + 1}`} key={item.service} title={`${item.service}: ${item.status}`}><span className="cd-node-icon">{icons[index]}</span><span>{item.service}</span></div>;
+            const name = String(item.service || 'Unknown service');
+            const normalizedName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const state = String(item.status || 'UNKNOWN').toUpperCase();
+            const tone = toneForState(state, 'cyan');
+            const healthy = ['HEALTHY', 'UP', 'OPERATIONAL', 'ONLINE', 'READY', 'AVAILABLE'].includes(state);
+            const Icon = normalizedName.includes('director') ? BrainCircuit
+              : normalizedName.includes('guardian') || normalizedName.includes('security') ? Shield
+              : normalizedName.includes('council') ? GitBranch
+              : normalizedName.includes('workflow') || normalizedName.includes('circulation') || normalizedName.includes('dfmo') ? Workflow
+              : normalizedName.includes('metric') || normalizedName.includes('telemetry') ? Activity
+              : normalizedName.includes('gateway') ? Radio : Gauge;
+            return <div className={`cd-node n${index + 1}`} key={name} title={`${name}: ${state}`}>
+              <span className="cd-node-icon"><Icon aria-hidden="true"/></span>
+              <span className="cd-node-name">{name}</span>
+              <span className={cn('cd-node-state', tone === 'emerald' ? 'text-emerald-300' : tone === 'amber' ? 'text-amber-200' : tone === 'rose' ? 'text-rose-300' : 'text-cyan-200')}>
+                <Signal live={healthy} tone={tone}/>{state}
+              </span>
+            </div>;
           })}
         </div>
         <div className="cd-modules">
