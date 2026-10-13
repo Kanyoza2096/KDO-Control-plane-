@@ -420,3 +420,10 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .kdo-investigation-noise * { animation: none !important; transition: none !important; }
 }
+
+
+/* Command constellation: keep observed service identity and health legible. */
+.cd-node-name{display:block;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.cd-node-state{display:flex;max-width:104px;align-items:center;justify-content:center;gap:4px;overflow:hidden;white-space:nowrap;font-size:6px;letter-spacing:.04em}
+.cd-node-state .cd-signal{transform:scale(.62);transform-origin:center}
+@media(max-width:640px){.cd-node-name{max-width:70px}.cd-node-state{max-width:76px;font-size:5px}.cd-node-state .cd-signal{display:none}}
