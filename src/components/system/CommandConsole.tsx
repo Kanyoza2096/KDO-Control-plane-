@@ -119,16 +119,24 @@ export function CommandConsole() {
   const [result, setResult] = useState<CommandRunResult | null>(null);
   const [reason, setReason] = useState('');
 
-  const command = useMemo(
-    () => CONTROL_COMMANDS.find((item) => item.id === commandConsoleCommandId) ?? CONTROL_COMMANDS[0],
+  const selectedCommand = useMemo(
+    () => CONTROL_COMMANDS.find((item) => item.id === commandConsoleCommandId) ?? null,
     [commandConsoleCommandId],
   );
+  const commandSupported = Boolean(selectedCommand);
+  // A backend-advertised command is not automatically enabled in the frontend.
+  // It needs a reviewed policy definition before this console can dispatch it.
+  const command: ControlCommandDefinition = selectedCommand ?? {
+    id: commandConsoleCommandId ?? 'unselected',
+    label: 'Command not enabled in this console',
+    description: 'This command has no reviewed frontend policy definition. Dispatch is disabled until its risk, scopes, workspace requirements and verification contract are implemented.',
+    risk: 'caution', requiredRole: 'owner', scopes: ['unsupported.command'], workspaceRequired: true,
+  };
 
   const hasRole = rank(operatorRole) >= rank(command.requiredRole);
   const hasScopes = credentialScopes.includes('*') || command.scopes.every((scope) => credentialScopes.includes(scope));
   const hasWorkspace = !command.workspaceRequired || Boolean(workspaceId);
-  const authorityReady = isUsingLiveBackendData && wsConnected && commandConsoleOpen;
-  const canReview = hasRole && hasScopes && hasWorkspace;
+  const canReview = commandSupported && hasRole && hasScopes && hasWorkspace && isUsingLiveBackendData;
 
   useEffect(() => {
     if (!commandConsoleOpen) {
@@ -148,7 +156,7 @@ export function CommandConsole() {
   }, [commandConsoleOpen, closeCommandConsole]);
 
   const dispatch = async () => {
-    if (!canReview) return;
+    if (!commandSupported || !canReview) return;
     setPhase('running');
     setResult({
       ok: false,
@@ -205,8 +213,9 @@ export function CommandConsole() {
                   <Command className="h-3.5 w-3.5" aria-hidden="true" />
                   GOVERNED COMMAND CONSOLE
                 </div>
-                <h2 id="command-console-title" className="mt-1 text-lg font-semibold text-white">{command.label}</h2>
+                <h2 id="command-console-title" className="mt-1 text-lg font-semibold text-white">{commandSupported ? command.label : `Unavailable command: ${command.id}`}</h2>
                 <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">{command.description}</p>
+                {!commandSupported && <p className="mt-3 rounded-xl border border-amber-400/25 bg-amber-400/[.06] p-3 text-xs leading-5 text-amber-200">This command may be advertised by KCPG, but it is not enabled for dispatch in this frontend. No substitute command will be run.</p>}
               </div>
               <button
                 type="button"
@@ -279,7 +288,7 @@ export function CommandConsole() {
                        result.lifecycle === 'uncertain' ? <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-300" aria-hidden="true" /> :
                        <XCircle className="mt-0.5 h-5 w-5 text-rose-300" aria-hidden="true" />}
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white">{result.ok ? 'Command completed' : result.lifecycle === 'uncertain' ? 'Result uncertain' : 'Command not completed'}</p>
+                        <p className="text-sm font-semibold text-white">{result.lifecycle === 'completed' ? 'Command verified complete' : result.lifecycle === 'verifying' ? 'Acknowledged — verification pending' : result.lifecycle === 'uncertain' ? 'Result uncertain' : result.lifecycle === 'cancelled' ? 'Dispatch cancelled' : 'Command not completed'}</p>
                         <p className="mt-1 break-words font-mono text-[10px] leading-5 text-slate-400">{result.message}</p>
                         {result.correlationId && <p className="mt-2 font-mono text-[9px] text-slate-600">correlation: {result.correlationId}</p>}
                         {result.transactionId && <p className="font-mono text-[9px] text-slate-600">transaction: {result.transactionId}</p>}
