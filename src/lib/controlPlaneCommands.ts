@@ -63,6 +63,9 @@ export async function runControlCommand(def: ControlCommandDefinition, rationale
   if (def.workspaceRequired && !state.workspaceId) {
     return { ok: false, message: 'DENIED — workspace context is required', lifecycle: 'failed', commandId: def.id };
   }
+  if (def.risk !== 'safe' && !rationale?.trim()) {
+    return { ok: false, message: 'DENIED — operator rationale is required for mutating commands', lifecycle: 'failed', commandId: def.id };
+  }
 
   if (def.risk !== 'safe') {
     const approved = await confirmAction({
