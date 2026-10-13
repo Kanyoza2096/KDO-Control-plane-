@@ -7,10 +7,13 @@ for (const f of required) if(!fs.existsSync(path.join(root,f))) failures.push(`m
 const api=fs.readFileSync(path.join(root,'src/lib/apiClient.ts'),'utf8');
 const transport=fs.readFileSync(path.join(root,'src/lib/kcpgTransport.ts'),'utf8');
 const endpoint=fs.readFileSync(path.join(root,'src/lib/kcpgEndpoint.ts'),'utf8');
+const login=fs.readFileSync(path.join(root,'src/pages/Auth/LoginPage.tsx'),'utf8');
 if(!api.includes('X-Correlation-ID')) failures.push('REST correlation header missing');
 if(!api.includes('X-Workspace-ID')) failures.push('workspace header missing');
 if(!api.includes("credentials: 'include'")) failures.push('cookie credentials missing');
-if(!api.includes('/auth/control-login')) failures.push('KCPG control login missing');
+if(!api.includes('/auth/session')) failures.push('Gateway session exchange missing');
+if(!login.includes('signInForGateway') || !/apiClient\.post\(['\"]\/auth\/session['\"]/.test(login)) failures.push('identity-provider session exchange is not wired');
+if(api.includes('/auth/control-login')) failures.push('retired control-login route is still referenced');
 if(!transport.includes("socket.io-client")) failures.push('Socket.IO client missing');
 if(!transport.includes("path: '/socket.io'")) failures.push('Socket.IO /socket.io path missing');
 if(!transport.includes("'/dashboard'")) failures.push('dashboard namespace missing');
