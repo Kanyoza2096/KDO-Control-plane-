@@ -67,7 +67,7 @@ export async function runControlCommand(def: ControlCommandDefinition, rationale
   if (def.risk !== 'safe') {
     const approved = await confirmAction({
       title: def.label,
-      body: `${def.description}\n\nRisk: ${def.risk.toUpperCase()}\nWorkspace: ${state.workspaceId || 'not required'}\n\nDispatch acknowledgement is not proof of completion. The UI will remain explicit about verification.`,
+      body: `${def.description}\n\nRisk: ${def.risk.toUpperCase()}\nWorkspace: ${state.workspaceId || 'not required'}\nOperator rationale: ${rationale?.trim() || 'not provided'}\n\nDispatch acknowledgement is not proof of completion. The UI will remain explicit about verification.`,
       confirmLabel: 'DISPATCH COMMAND',
       danger: def.risk === 'dangerous',
       minRole: def.requiredRole === 'owner' ? 'admin' : def.requiredRole,
