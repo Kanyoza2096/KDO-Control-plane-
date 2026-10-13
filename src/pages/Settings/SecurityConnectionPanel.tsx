@@ -100,15 +100,7 @@ export function SecurityConnectionPanel() {
       if (token) {
         apiClient.setToken(token);
         localStorage.setItem('auth_token', token);
-        localStorage.setItem('x-api-key', token);
-        
-        setCredentialSession({ 
-          status: 'active', 
-          scopes: ['operator', 'admin', 'owner'],
-          role: 'owner',
-          workspaceId: workspace,
-          token,
-        });
+        // The Gateway remains authoritative for identity, workspace, role and scopes.
         
         setLocalToken('');
       }
