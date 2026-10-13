@@ -88,12 +88,7 @@ export function SecurityConnectionPanel() {
         localStorage.setItem('rest_endpoint', rest);
       }
       
-      // Save workspace ID
-      const workspace = localWorkspace.trim() || import.meta.env.VITE_DEFAULT_WORKSPACE || '';
-      if (workspace) {
-        setWorkspaceId(workspace);
-        localStorage.setItem('workspace_id', workspace);
-      }
+      // Workspace membership is assigned by the Gateway session, not this panel.
       
       // Handle token
       const token = localToken.trim();
