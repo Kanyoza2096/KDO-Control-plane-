@@ -62,7 +62,7 @@ export function SecurityConnectionPanel() {
 
   useEffect(() => {
     // Load token from localStorage or environment
-    const storedToken = localStorage.getItem('auth_token') || import.meta.env.VITE_MASTER_API_TOKEN || '';
+    const storedToken = localStorage.getItem('auth_token') || '';
     if (storedToken) {
       setLocalToken(storedToken);
     }
@@ -96,7 +96,7 @@ export function SecurityConnectionPanel() {
       }
       
       // Handle token
-      const token = localToken.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      const token = localToken.trim();
       if (token) {
         apiClient.setToken(token);
         localStorage.setItem('auth_token', token);
