@@ -7,7 +7,7 @@ import { formatTimestamp } from '../../utils/formatters';
 
 function Signal({ live, tone = 'cyan' }: { live: boolean; tone?: 'cyan'|'emerald'|'amber'|'rose' }) {
   const c = { cyan:'bg-cyan-300', emerald:'bg-emerald-300', amber:'bg-amber-300', rose:'bg-rose-300' }[tone];
-  return <span className="cd-signal"><span className={cn(c, live && 'cd-signal-pulse')} /><span className={cn(c, !live && 'opacity-30')} /></span>;
+  return <span className="cd-signal"><span className={cn(c, live ? 'cd-signal-pulse' : 'opacity-40')} /><span className={cn(c, !live && 'opacity-30')} /></span>;
 }
 
 function Module({ name, meta, icon, state, tone }: { name:string; meta:string; icon:React.ReactNode; state:string; tone:'cyan'|'emerald'|'amber'|'rose' }) {
@@ -43,6 +43,12 @@ export function CommandDeck() {
     });
     return match?.status ? String(match.status).toUpperCase() : 'UNKNOWN';
   };
+  const toneForState = (state: string, fallback: 'cyan'|'emerald'|'amber'|'rose') => {
+    if (['HEALTHY', 'UP', 'OPERATIONAL', 'ONLINE', 'READY', 'AVAILABLE'].includes(state)) return 'emerald' as const;
+    if (['DEGRADED', 'WARNING', 'STALE', 'UNKNOWN', 'NOT REPORTED'].includes(state)) return 'amber' as const;
+    if (['CRITICAL', 'DOWN', 'UNHEALTHY', 'OFFLINE', 'ERROR', 'ATTENTION'].includes(state)) return 'rose' as const;
+    return fallback;
+  };
 
   return <section className="cd-shell" aria-label="KDO elite command deck">
     <div className="cd-noise" />
@@ -75,10 +81,10 @@ export function CommandDeck() {
           })}
         </div>
         <div className="cd-modules">
-          <Module name="Director" meta="decision orchestration" icon={<BrainCircuit/>} state={observedServiceState(['director'])} tone="cyan"/>
-          <Module name="Guardian" meta="security posture" icon={<Shield/>} state={critical ? 'ATTENTION' : observedServiceState(['guardian', 'security'])} tone={critical ? 'rose' : 'emerald'}/>
-          <Module name="Council" meta="governance" icon={<GitBranch/>} state={observedServiceState(['council'])} tone="cyan"/>
-          <Module name="DFMO" meta="circulation" icon={<Workflow/>} state={observedServiceState(['dfmo', 'circulation'])} tone="emerald"/>
+          <Module name="Director" meta="decision orchestration" icon={<BrainCircuit/>} state={observedServiceState(['director'])} tone={toneForState(observedServiceState(['director']), 'cyan')}/>
+          <Module name="Guardian" meta="security posture" icon={<Shield/>} state={critical ? 'ATTENTION' : observedServiceState(['guardian', 'security'])} tone={toneForState(critical ? 'ATTENTION' : observedServiceState(['guardian', 'security']), 'emerald')}/>
+          <Module name="Council" meta="governance" icon={<GitBranch/>} state={observedServiceState(['council'])} tone={toneForState(observedServiceState(['council']), 'cyan')}/>
+          <Module name="DFMO" meta="circulation" icon={<Workflow/>} state={observedServiceState(['dfmo', 'circulation'])} tone={toneForState(observedServiceState(['dfmo', 'circulation']), 'emerald')}/>
         </div>
       </div>
 
