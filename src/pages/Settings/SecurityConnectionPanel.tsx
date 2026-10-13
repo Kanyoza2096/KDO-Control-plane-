@@ -35,13 +35,11 @@ export function SecurityConnectionPanel() {
     restEndpoint,
     credentialStatus,
     credentialScopes,
-    setCredentialSession,
     setConnectionParams,
     showToast,
     isUsingLiveBackendData,
     lastSyncAt,
     workspaceId,
-    setWorkspaceId,
   } = useStore();
 
   const [localRest, setLocalRest] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
