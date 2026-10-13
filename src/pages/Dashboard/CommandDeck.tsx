@@ -11,10 +11,11 @@ function Signal({ live, tone = 'cyan' }: { live: boolean; tone?: 'cyan'|'emerald
 }
 
 function Module({ name, meta, icon, state, tone }: { name:string; meta:string; icon:React.ReactNode; state:string; tone:'cyan'|'emerald'|'amber'|'rose' }) {
+  const confirmedHealthy = ['HEALTHY', 'UP', 'OPERATIONAL', 'ONLINE', 'READY', 'AVAILABLE'].includes(state);
   return <div className="cd-module">
     <div className="cd-module-icon">{icon}</div>
     <div className="min-w-0 flex-1"><div className="cd-module-name">{name}</div><div className="cd-module-meta">{meta}</div></div>
-    <div className="cd-module-state"><Signal live={state !== 'UNKNOWN'} tone={tone}/><span>{state}</span></div>
+    <div className="cd-module-state"><Signal live={confirmedHealthy} tone={tone}/><span>{state}</span></div>
   </div>;
 }
 
@@ -24,6 +25,7 @@ export function CommandDeck() {
   const lastSyncAt = useStore(s => s.lastSyncAt);
   const status = useStore(s => s.systemStatus);
   const resources = useStore(s => s.systemResources);
+  const healthMatrix = useStore(s => s.healthMatrix);
   const workflows = useStore(s => s.workflows);
   const incidents = useStore(s => s.incidents);
   const activities = useStore(s => s.activities);
@@ -34,6 +36,13 @@ export function CommandDeck() {
   const critical = incidents.filter(i => i.severity === 'critical' && i.status !== 'resolved').length;
   const recent = useMemo(() => [...activities].sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0,5), [activities]);
   const posture = health === 'healthy' ? 'NOMINAL' : health === 'unknown' ? 'UNKNOWN' : String(health).toUpperCase();
+  const observedServiceState = (terms: string[]) => {
+    const match = healthMatrix.find(item => {
+      const name = String(item.service || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      return terms.some(term => name.includes(term));
+    });
+    return match?.status ? String(match.status).toUpperCase() : 'UNKNOWN';
+  };
 
   return <section className="cd-shell" aria-label="KDO elite command deck">
     <div className="cd-noise" />
@@ -63,10 +72,10 @@ export function CommandDeck() {
           <div className="cd-node n1"><Gauge/><span>DIRECTOR</span></div><div className="cd-node n2"><Shield/><span>GUARDIAN</span></div><div className="cd-node n3"><GitBranch/><span>COUNCIL</span></div><div className="cd-node n4"><Workflow/><span>DFMO</span></div>
         </div>
         <div className="cd-modules">
-          <Module name="Director" meta="decision orchestration" icon={<BrainCircuit/>} state={live ? 'ONLINE' : 'UNKNOWN'} tone="cyan"/>
-          <Module name="Guardian" meta="security posture" icon={<Shield/>} state={live ? (critical ? 'ATTENTION' : 'NOMINAL') : 'UNKNOWN'} tone={critical ? 'rose' : 'emerald'}/>
-          <Module name="Council" meta="governance" icon={<GitBranch/>} state={live ? 'READY' : 'UNKNOWN'} tone="cyan"/>
-          <Module name="DFMO" meta="circulation" icon={<Workflow/>} state={live ? 'OBSERVED' : 'UNKNOWN'} tone="emerald"/>
+          <Module name="Director" meta="decision orchestration" icon={<BrainCircuit/>} state={observedServiceState(['director'])} tone="cyan"/>
+          <Module name="Guardian" meta="security posture" icon={<Shield/>} state={critical ? 'ATTENTION' : observedServiceState(['guardian', 'security'])} tone={critical ? 'rose' : 'emerald'}/>
+          <Module name="Council" meta="governance" icon={<GitBranch/>} state={observedServiceState(['council'])} tone="cyan"/>
+          <Module name="DFMO" meta="circulation" icon={<Workflow/>} state={observedServiceState(['dfmo', 'circulation'])} tone="emerald"/>
         </div>
       </div>
 
@@ -74,7 +83,7 @@ export function CommandDeck() {
         <div className="cd-card-head"><div><span className="cd-label">GOVERNANCE GATE</span><h3>Authorized actions</h3></div><Shield className="w-4 h-4 text-emerald-400"/></div>
         <div className="cd-gate"><div className="cd-gate-icon"><Shield/></div><div><b>POLICY FIRST</b><span>AI proposes · policy decides · gateway executes</span></div></div>
         <button className="cd-action" onClick={() => setCommandPaletteOpen(true)}><Terminal/><span><b>Open command palette</b><small>Inspect available governed commands</small></span><span>→</span></button>
-        <button className="cd-action" onClick={() => setCommandPaletteOpen(true)}><Zap/><span><b>Run diagnostics</b><small>Use backend-authoritative checks</small></span><span>→</span></button>
+        <button className="cd-action" onClick={() => setCommandPaletteOpen(true)}><Zap/><span><b>Inspect available actions</b><small>Review the commands exposed to this session</small></span><span>→</span></button>
         <div className="cd-footnote"><Radio/> No command is considered successful until backend verification is received.</div>
       </div>
 
