@@ -8,7 +8,6 @@ interface LoginPageProps {
   onLoginSuccess: () => void;
 }
 
-const MASTER_API_TOKEN = 'sk_live_sokxvhusu5im875wnh6z4';
 
 export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [email, setEmail] = useState('');
@@ -16,164 +15,41 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSupabaseAuth = async (email: string, password: string): Promise<boolean> => {
-    if (!isSupabaseConfigured || !supabase) {
-      console.log('[Login] Supabase not configured, skipping');
-      return false;
-    }
-
-    try {
-      console.log('[Login] Attempting Supabase authentication...');
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        console.warn('[Login] Supabase error:', error.message);
-        return false;
-      }
-
-      if (data?.session?.access_token) {
-        const token = data.session.access_token;
-        const user = data.session.user;
-
-        console.log('[Login] Supabase auth successful');
-        console.log('[Login] User:', user.email);
-
-        // Store Supabase token
-        apiClient.setToken(token);
-        localStorage.setItem('auth_token', token);
-        localStorage.setItem('supabase_token', token);
-        localStorage.setItem('user', JSON.stringify({
-          id: user.id,
-          email: user.email,
-          role: 'operator',
-          name: user.email?.split('@')[0] || 'Operator',
-          authMethod: 'supabase',
-        }));
-
-        return true;
-      }
-
-      return false;
-    } catch (supabaseError) {
-      console.warn('[Login] Supabase auth failed:', supabaseError);
-      return false;
-    }
-  };
-
-  const handleGatewayAuth = async (email: string, password: string): Promise<boolean> => {
-    try {
-      console.log('[Login] Attempting Gateway authentication...');
-      const response = await apiClient.post<{ 
-        token: string; 
-        user: any;
-      }>('/auth/login', {
-        email,
-        password,
-      });
-
-      if (response.token) {
-        console.log('[Login] Gateway auth successful');
-        
-        apiClient.setToken(response.token);
-        localStorage.setItem('auth_token', response.token);
-        if (response.user) {
-          localStorage.setItem('user', JSON.stringify({
-            ...response.user,
-            authMethod: 'gateway',
-          }));
-        }
-        return true;
-      }
-
-      return false;
-    } catch (gatewayError) {
-      console.warn('[Login] Gateway auth failed:', gatewayError);
-      return false;
-    }
-  };
-
-  const handleMasterTokenFallback = (email: string): boolean => {
-    console.log('[Login] Using master API token fallback');
-    
-    apiClient.setToken(MASTER_API_TOKEN);
-    localStorage.setItem('auth_token', MASTER_API_TOKEN);
-    localStorage.setItem('x-api-key', MASTER_API_TOKEN);
-    localStorage.setItem('user', JSON.stringify({
-      id: 'kanyoza-operator',
-      email: email || 'operator@kanyoza.internal',
-      role: 'owner',
-      name: 'Kanyoza Operator',
-      authMethod: 'master_token',
-    }));
-
-    return true;
-  };
-
   const handleAuth = async (e: FormEvent) => {
     e.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !password) {
+      setErrorMsg('Email and password are required');
+      return;
+    }
+
     setLoading(true);
     setErrorMsg(null);
 
+    // Remove any credentials left by older client versions before attempting
+    // authentication. The browser must never synthesize an identity or role.
+    for (const key of ['auth_token', 'master_token', 'x-api-key', 'token', 'supabase_token', 'user']) {
+      try { localStorage.removeItem(key); } catch { /* storage may be unavailable */ }
+    }
+
     try {
-      console.log('=== LOGIN ATTEMPT ===');
-      console.log('[Login] Email:', email);
-      console.log('[Login] Supabase configured:', isSupabaseConfigured);
-
-      // ✅ Try 1: Supabase authentication
-      if (email && password) {
-        const supabaseSuccess = await handleSupabaseAuth(email, password);
-        if (supabaseSuccess) {
-          console.log('=== LOGIN SUCCESS (Supabase) ===');
-          onLoginSuccess();
-          return;
-        }
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error('Identity provider is not configured');
       }
 
-      // ✅ Try 2: Gateway authentication
-      if (email && password) {
-        const gatewaySuccess = await handleGatewayAuth(email, password);
-        if (gatewaySuccess) {
-          console.log('=== LOGIN SUCCESS (Gateway) ===');
-          onLoginSuccess();
-          return;
-        }
+      const { data, error } = await supabase.auth.signInWithPassword(normalizedEmail, password);
+      const credential = data?.session?.access_token;
+      if (error || !credential) {
+        throw new Error(error?.message || 'Authentication failed');
       }
 
-      // ✅ Try 3: Master API token (always works)
-      const masterSuccess = handleMasterTokenFallback(email);
-      if (masterSuccess) {
-        console.log('=== LOGIN SUCCESS (Master Token) ===');
-        
-        // Show info about fallback
-        if (email && password) {
-          console.log('[Login] Used master token because Supabase/Gateway auth failed');
-        }
-        
-        onLoginSuccess();
-        return;
-      }
-
-      // Should never reach here
-      throw new Error('All authentication methods failed');
-
+      // The Gateway is authoritative for session creation, workspace
+      // membership, roles and scopes. Never fall back to a browser-held
+      // privileged token if identity or Gateway authentication fails.
+      await apiClient.post('/auth/session', { credential });
+      await onLoginSuccess();
     } catch (err: any) {
-      console.error('=== LOGIN FAILED ===');
-      console.error('[Login] Error:', err);
-      
-      let errorMessage = 'Authentication failed';
-      
-      if (err?.message) {
-        errorMessage = err.message;
-      } else if (err?.error?.message) {
-        errorMessage = err.error.message;
-      } else if (typeof err === 'string') {
-        errorMessage = err;
-      }
-      
-      setErrorMsg(errorMessage);
+      setErrorMsg(err?.message || 'Authentication failed');
     } finally {
       setLoading(false);
     }
