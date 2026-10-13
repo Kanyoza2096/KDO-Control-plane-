@@ -16,7 +16,7 @@ function expressionName(node) {
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
   if (ts.isElementAccessExpression(node)) return expressionName(node.expression);
   if (ts.isCallExpression(node) && node.arguments.length) return expressionName(node.arguments[0]);
-  const ids = node.getText(source).match(/[A-Za-z_$][\\w$]*/g) || [];
+  const ids = node.getText(source).match(/[A-Za-z_$][\w$]*/g) || [];
   return ids.at(-1) || 'param';
 }
 function literalPath(node) {
@@ -49,7 +49,7 @@ function visit(node) {
     } else {
       const methodNode = optionProperty(node.arguments[1], 'method');
       const method = methodNode && ts.isStringLiteralLike(methodNode) ? methodNode.text.toUpperCase() : 'GET';
-      const endpoint = route.split('?')[0].replace(/\\/{2,}/g, '/');
+      const endpoint = route.split('?')[0].replace(/\/{2,}/g, '/');
       routes.set(method + ' ' + endpoint, { method, path: endpoint, source: 'src/lib/apiClient.ts' });
     }
   }
