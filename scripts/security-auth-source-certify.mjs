@@ -15,6 +15,8 @@ const checks = [
   ['No hard-coded privileged token in API client', !store.includes('sk_live_') && !store.includes('DEFAULT_MASTER_TOKEN')],
   ['No legacy master-token storage fallback', !store.includes("localStorage.getItem('master_token')") && !store.includes('localStorage.getItem("master_token")')],
   ['No browser-persisted bearer credential', !browserSources.includes("localStorage.setItem('auth_token', token)") && !browserSources.includes('localStorage.setItem("auth_token", token)')],
+  ['No manual privileged token entry in Settings', !settings.includes('sk_live_') && !securityPanel.includes('sk_live_')],
+  ['Settings cannot bypass session flow with direct token injection', !settings.includes('apiClient.setToken(') && !securityPanel.includes('apiClient.setToken(')],
   ['Settings cannot synthesize owner role or scopes', !browserSources.includes("scopes: ['operator', 'admin', 'owner']") && !browserSources.includes("role: 'owner'")],
   ['Workspace selection is Gateway-derived and read-only', settings.includes('Gateway Workspace ID (session-derived)') && securityPanel.includes("value={workspaceId || 'NOT ASSIGNED'}")],
   ['No browser master-token fallback', !source.includes('handleMasterTokenFallback') && !source.includes('Using master API token fallback')],
