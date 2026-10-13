@@ -77,18 +77,25 @@ export async function runControlCommand(def: ControlCommandDefinition): Promise<
 
   try {
     const response = await api.executeControlCommand(def.id, def.id === 'publish.dry_run' ? { topic: 'control-plane verification' } : undefined);
-    const transactionId = response?.transaction_id || response?.transactionId || response?.command_id;
-    const verified = response?.verification === 'verified' || response?.verified === true;
+    const transactionId = response?.transaction_id || response?.transactionId || response?.command_id || response?.transaction?.transactionId;
     const backendOk = response?.ok !== false;
+    const verified = backendOk && (
+      response?.verification === 'verified' ||
+      response?.verification?.status === 'verified' ||
+      response?.verification?.outcome === 'confirmed' ||
+      response?.transaction?.verification?.outcome === 'confirmed' ||
+      response?.verified === true
+    );
+    const verificationUnsupported = response?.verification?.status === 'not_supported';
     return {
       // `ok` means verified completion, not merely HTTP acceptance.
       ok: verified,
-      message: verified ? `${def.id}: verified by backend` : backendOk ? `${def.id}: acknowledged — awaiting authoritative verification` : `${def.id}: backend rejected the command`,
+      message: verified ? `${def.id}: verified by backend` : backendOk ? `${def.id}: acknowledged — ${verificationUnsupported ? 'authoritative verification is not supported' : 'awaiting authoritative verification'}` : `${def.id}: backend rejected the command`,
       lifecycle: verified ? 'completed' : backendOk ? 'verifying' : 'failed',
       commandId: def.id,
-      correlationId: response?.correlation_id || response?.correlationId,
+      correlationId: response?.correlation_id || response?.correlationId || response?.transaction?.correlationId,
       transactionId,
-      verification: verified ? 'verified' : 'pending',
+      verification: verified ? 'verified' : verificationUnsupported ? 'not_supported' : 'pending',
     };
   } catch (error) {
     const message = error instanceof ApiError ? `HTTP ${error.status}: ${error.message}` : error instanceof Error ? error.message : 'Command dispatch failed';
