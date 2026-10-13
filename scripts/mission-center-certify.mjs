@@ -14,6 +14,7 @@ const app=fs.readFileSync('src/App.tsx','utf8');
 const nav=fs.readFileSync('src/components/layout/Navbar.tsx','utf8');
 const consoleSource=fs.readFileSync('src/components/system/CommandConsole.tsx','utf8');
 const commandSource=fs.readFileSync('src/lib/controlPlaneCommands.ts','utf8');
+const apiSource=fs.readFileSync('src/lib/apiClient.ts','utf8');
 for (const [ok,label] of [[app.includes('<OperatorMissionCenter />'),'mission center mounted globally'],[nav.includes('setMissionCenterOpen(true)'),'mission center operator entry point'],[fs.readFileSync('src/lib/kcpgTransport.ts','utf8').includes("'/dashboard'"),'dashboard namespace'],[!fs.readFileSync('src/lib/kcpgTransport.ts','utf8').includes('VITE_ORGANISM') ,'no organism endpoint configuration in transport']]) { console.log(`${ok?'PASS':'FAIL'} ${label}`); if(!ok) failures++; }
 for (const [ok,label] of [
  [!consoleSource.includes('?? CONTROL_COMMANDS[0]'),'unknown command cannot fall back to first local command'],
@@ -25,5 +26,7 @@ for (const [ok,label] of [
  [consoleSource.includes('const hasRationale = command.risk === \'safe\' || Boolean(reason.trim())'),'mutating commands require operator rationale in console'],
  [commandSource.includes('operator_reason: reason') && commandSource.includes('operator rationale is required'),'operator rationale is enforced and sent with dispatch'],
  [fs.readFileSync('src/components/system/OperatorMissionCenter.tsx','utf8').includes('filteredCommands'),'mission center command catalog is searchable'],
+ [apiSource.includes('getCommandTransaction') && apiSource.includes('/transactions/${encodeURIComponent(transactionId)}'),'durable command recovery endpoint is wired'],
+ [consoleSource.includes('RECOVER DURABLE TRANSACTION') && consoleSource.includes('Do not retry blindly'),'uncertain commands expose recovery and no-blind-retry guidance'],
 ]) { console.log(`${ok?'PASS':'FAIL'} ${label}`); if(!ok) failures++; }
 console.log(`Mission Center certification: ${failures ? 'FAIL' : 'PASS'}`); process.exitCode=failures?1:0;
