@@ -335,12 +335,12 @@ export function SecurityConnectionPanel() {
 
           <div>
             <label className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
-              Workspace ID
+              Gateway Workspace ID (session-derived)
             </label>
             <input
               type="text"
               value={localWorkspace}
-              onChange={(e) => setLocalWorkspace(e.target.value)}
+              readOnly
               placeholder="ws-e6eb6528d5b9"
               className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-mono text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 min-h-[44px]"
               autoComplete="off"
