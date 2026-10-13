@@ -26,7 +26,7 @@ export function SettingsPage() {
   const [localRestEndpoint, setLocalRestEndpoint] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
   const [localCredential, setLocalCredential] = useState('');
   const [localWorkspaceId, setLocalWorkspaceId] = useState(workspaceId || import.meta.env.VITE_DEFAULT_WORKSPACE || '');
-  const [localRole] = useState(operatorRole || 'owner');
+  const [localRole] = useState(operatorRole || 'UNVERIFIED');
   const [showToken, setShowToken] = useState(false);
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
