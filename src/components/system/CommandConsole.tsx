@@ -180,7 +180,7 @@ export function CommandConsole() {
       source: 'owner',
       type: next.commandId,
       message: next.message,
-      status: next.ok ? 'success' : next.lifecycle === 'uncertain' ? 'warning' : 'error',
+      status: next.lifecycle === 'completed' ? 'success' : next.lifecycle === 'uncertain' || next.lifecycle === 'verifying' ? 'warning' : 'error',
       correlationId: next.correlationId,
     });
     showToast(next.message);
@@ -288,7 +288,7 @@ export function CommandConsole() {
                        result.lifecycle === 'uncertain' ? <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-300" aria-hidden="true" /> :
                        <XCircle className="mt-0.5 h-5 w-5 text-rose-300" aria-hidden="true" />}
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white">{result.lifecycle === 'completed' ? 'Command verified complete' : result.lifecycle === 'verifying' ? 'Acknowledged — verification pending' : result.lifecycle === 'uncertain' ? 'Result uncertain' : result.lifecycle === 'cancelled' ? 'Dispatch cancelled' : 'Command not completed'}</p>
+                        <p className="text-sm font-semibold text-white">{result.lifecycle === 'completed' ? 'Command verified complete' : result.lifecycle === 'verifying' ? (result.verification === 'not_supported' ? 'Acknowledged — verification unavailable' : 'Acknowledged — verification pending') : result.lifecycle === 'uncertain' ? 'Result uncertain' : result.lifecycle === 'cancelled' ? 'Dispatch cancelled' : 'Command not completed'}</p>
                         <p className="mt-1 break-words font-mono text-[10px] leading-5 text-slate-400">{result.message}</p>
                         {result.correlationId && <p className="mt-2 font-mono text-[9px] text-slate-600">correlation: {result.correlationId}</p>}
                         {result.transactionId && <p className="font-mono text-[9px] text-slate-600">transaction: {result.transactionId}</p>}
