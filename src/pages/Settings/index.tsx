@@ -85,7 +85,6 @@ export function SettingsPage() {
       const token = localCredential.trim();
       if (token) {
         apiClient.setToken(token);
-        localStorage.setItem('auth_token', token);
         // Credential possession never grants a client-selected role or scope.
         
         setLocalCredential('');
