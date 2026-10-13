@@ -15,7 +15,7 @@ import { SecurityConnectionPanel } from './SecurityConnectionPanel';
 
 export function SettingsPage() {
   const {
-    wsEndpoint, restEndpoint, setConnectionParams, setCredentialSession, workspaceId, setWorkspaceId, operatorRole, setOperatorRole,
+    wsEndpoint, restEndpoint, setConnectionParams, workspaceId, operatorRole,
     socketConnected, socketTransport, isUsingLiveBackendData, backendConfig,
     stats, healthMatrix, latencyHistory,
     dataChannelStatus, pluginStatus, aiProviderHealth,
@@ -25,7 +25,6 @@ export function SettingsPage() {
   const [localWsEndpoint, setLocalWsEndpoint] = useState(wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || '');
   const [localRestEndpoint, setLocalRestEndpoint] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
   const [localCredential, setLocalCredential] = useState('');
-  const [localWorkspaceId, setLocalWorkspaceId] = useState(workspaceId || import.meta.env.VITE_DEFAULT_WORKSPACE || '');
   const [localRole] = useState(operatorRole || 'UNVERIFIED');
   const [showToken, setShowToken] = useState(false);
   const [saved, setSaved] = useState(false);
