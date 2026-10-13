@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useStore, apiClient } from '../../store/useStore';
+import { useStore } from '../../store/useStore';
 import {
-  Settings as SettingsIcon, Link, Key, Globe, Eye, EyeOff, Save, CheckCircle,
-  AlertTriangle, Server, Shield, Zap, Copy, Clock, Activity,
+  Settings as SettingsIcon, Link, Globe, Save, CheckCircle,
+  AlertTriangle, Server, Shield, Zap, Clock, Activity,
   BrainCircuit, HardDrive, RefreshCw, Terminal, FileText,
   Cpu, Plug, Radio, GitBranch, BarChart3, Database, Sliders,
 } from 'lucide-react';
@@ -24,9 +24,7 @@ export function SettingsPage() {
 
   const [localWsEndpoint, setLocalWsEndpoint] = useState(wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || '');
   const [localRestEndpoint, setLocalRestEndpoint] = useState(restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || '');
-  const [localCredential, setLocalCredential] = useState('');
   const [localRole] = useState(operatorRole || 'UNVERIFIED');
-  const [showToken, setShowToken] = useState(false);
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'idle' | 'success' | 'error'>('idle');
@@ -80,14 +78,7 @@ export function SettingsPage() {
         localStorage.setItem('rest_endpoint', rest);
       }
       
-      // Save credential
-      const token = localCredential.trim();
-      if (token) {
-        apiClient.setToken(token);
-        // Credential possession never grants a client-selected role or scope.
-        
-        setLocalCredential('');
-      }
+      // Authentication is managed by the Gateway session established at sign-in.
       
       // Save workspace
       // Workspace membership and operator role are supplied by the Gateway session.
@@ -108,11 +99,7 @@ export function SettingsPage() {
     try {
       console.log('[Settings] Testing connection...');
       
-      // Set token before test
-      const token = localCredential.trim();
-      if (token) {
-        apiClient.setToken(token);
-      }
+      // Test the configured Gateway endpoint using the current session.
       
       const data = await apiClient.get('/status');
       console.log('[Settings] Test response:', data);
@@ -229,28 +216,8 @@ export function SettingsPage() {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Control Plane Credential</label>
-                    <div className="relative">
-                      <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                      <input type={showToken ? 'text' : 'password'} value={localCredential} onChange={e => setLocalCredential(e.target.value)}
-                        className="w-full bg-slate-950/80 border border-white/10 rounded-xl pl-10 pr-20 py-2.5 text-xs text-cyan-300 focus:outline-none focus:border-cyan-400 transition-all"
-                        placeholder="sk_live_..." />
-                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                        <button type="button" onClick={() => setShowToken(!showToken)}
-                          className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors cursor-pointer">
-                          {showToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        </button>
-                        <button type="button" onClick={() => { navigator.clipboard.writeText(localCredential); showToast('Control Plane Credential copied for one-time use.'); }}
-                          className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors cursor-pointer">
-                          <Copy className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-amber-400/80 mt-1.5 flex items-start gap-1">
-                      <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-                      Credential is exchanged once for an HttpOnly gateway session; it is never stored in browser storage.
-                    </p>
+                  <div className="rounded-xl border border-cyan-500/15 bg-cyan-500/[.04] p-3 text-[11px] text-slate-400">
+                    <Shield className="mr-2 inline h-3.5 w-3.5 text-cyan-300" />Operator identity, role and scopes are supplied by the authenticated Gateway session. API tokens are not entered or stored on this page.
                   </div>
                 </div>
 
@@ -515,7 +482,7 @@ export function SettingsPage() {
                   Preferences
                 </h2>
                 <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-[11px] font-mono text-emerald-300">
-                  Credentials are session-only: the raw Control Plane Credential is exchanged for an HttpOnly Secure cookie and is never persisted by React.
+                  Authentication is session-managed by the Gateway. This page does not accept or persist privileged API tokens.
                 </div>
                 <label className="flex items-center justify-between gap-3 text-xs font-mono text-slate-300 min-h-[44px]">
                   <span>Show experimental pages</span>
