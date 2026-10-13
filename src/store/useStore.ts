@@ -185,7 +185,7 @@ function getAuthToken(): string {
   // Authentication is carried by the Gateway's HttpOnly session cookie.
   // Remove legacy browser-held credentials and never restore them.
   if (typeof window !== 'undefined') {
-    for (const key of ['auth_token', 'master_token', 'x-api-key']) {
+    for (const key of ['auth_token', 'master_token', 'x-api-key', 'token']) {
       try { localStorage.removeItem(key); } catch { /* storage may be unavailable */ }
     }
   }
