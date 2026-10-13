@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Activity, AlertTriangle, Clock3, Database, Gauge, Radio, RefreshCw, Server, ShieldCheck, WifiOff } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
@@ -25,7 +25,6 @@ export function ObservabilityWall() {
   const workflows = useStore(s => s.workflowMetrics);
   const resources = useStore(s => s.systemResources);
   const lastSyncAt = useStore(s => s.lastSyncAt);
-  const [window, setWindow] = useState<'15m' | '1h' | '6h' | '24h'>('1h');
   const gatewayQuery = useBackendQuery(['gateway-observability'], () => api.getGatewayObservability(), { enabled: live, staleTime: 5000 });
   const gateway = (gatewayQuery.data as any)?.data;
   const sloQuery = useBackendQuery(['gateway-slo'], () => api.getGatewaySlo(), { enabled: live, staleTime: 5000 });
@@ -50,13 +49,9 @@ export function ObservabilityWall() {
         <div>
           <div className="ow-kicker"><Activity className="w-3.5 h-3.5" /> OBSERVABILITY // UNIFIED SIGNAL PLANE</div>
           <h2>System Telemetry Wall</h2>
-          <p>Backend-observed health, latency, capacity and execution posture. No synthetic samples.</p>
+          <p>Backend-observed health, latency, capacity and execution posture. Historical ranges are withheld until the backend exposes range-scoped samples.</p>
         </div>
-        <div className="ow-window" role="group" aria-label="Telemetry window">
-          {(['15m', '1h', '6h', '24h'] as const).map(w => (
-            <button key={w} type="button" onClick={() => setWindow(w)} className={cn(window === w && 'active')}>{w}</button>
-          ))}
-        </div>
+        <div className="ow-window" aria-label="Telemetry scope"><span className="px-3 py-2 text-[9px] font-mono font-bold tracking-[.12em] text-cyan-200">CURRENT SNAPSHOT</span></div>
       </header>
 
       <div className="ow-truthbar">
@@ -64,7 +59,7 @@ export function ObservabilityWall() {
         <div><span>SYNC</span><b>{syncAge}</b></div>
         <div><span>REALTIME</span><b>{ws ? 'CONNECTED' : 'DISCONNECTED'}</b></div>
         <div><span>POSTURE</span><b>{String(status || 'UNKNOWN').toUpperCase()}</b></div>
-        <div><span>WINDOW</span><b>{window.toUpperCase()}</b></div>
+        <div><span>SCOPE</span><b>CURRENT SNAPSHOT</b></div>
       </div>
 
       {!live && (
