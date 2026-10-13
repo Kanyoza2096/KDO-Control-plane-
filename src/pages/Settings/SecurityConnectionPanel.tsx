@@ -94,7 +94,6 @@ export function SecurityConnectionPanel() {
       const token = localToken.trim();
       if (token) {
         apiClient.setToken(token);
-        localStorage.setItem('auth_token', token);
         // The Gateway remains authoritative for identity, workspace, role and scopes.
         
         setLocalToken('');
