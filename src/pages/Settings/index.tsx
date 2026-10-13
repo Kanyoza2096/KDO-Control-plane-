@@ -82,30 +82,17 @@ export function SettingsPage() {
       }
       
       // Save credential
-      const token = localCredential.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      const token = localCredential.trim();
       if (token) {
         apiClient.setToken(token);
         localStorage.setItem('auth_token', token);
-        localStorage.setItem('x-api-key', token);
-        
-        setCredentialSession({ 
-          status: 'active', 
-          scopes: ['operator', 'admin', 'owner'],
-          role: 'owner',
-          workspaceId: localWorkspaceId,
-          token,
-        });
+        // Credential possession never grants a client-selected role or scope.
         
         setLocalCredential('');
       }
       
       // Save workspace
-      if (localWorkspaceId.trim()) {
-        setWorkspaceId(localWorkspaceId.trim());
-        localStorage.setItem('workspace_id', localWorkspaceId.trim());
-      }
-      
-      setOperatorRole(localRole as any);
+      // Workspace membership and operator role are supplied by the Gateway session.
       setSaved(true);
       showToast('Connection and backend parameters saved successfully.');
       setTimeout(() => setSaved(false), 3000);
@@ -124,7 +111,7 @@ export function SettingsPage() {
       console.log('[Settings] Testing connection...');
       
       // Set token before test
-      const token = localCredential.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      const token = localCredential.trim();
       if (token) {
         apiClient.setToken(token);
       }
