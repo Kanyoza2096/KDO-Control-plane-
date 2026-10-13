@@ -74,7 +74,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono">
-              {typeof errorMsg === 'string' ? errorMsg : errorMsg?.message || 'Authentication failed'}
+              {errorMsg || 'Authentication failed'}
             </div>
           )}
 

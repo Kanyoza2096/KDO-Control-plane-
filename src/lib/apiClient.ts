@@ -20,6 +20,14 @@ export interface ApiResponse<T = any> {
   [key: string]: any;
 }
 
+function requireActiveWorkspaceContext(requestedWorkspaceId?: string): string {
+  const state = useStore.getState();
+  return requireWorkspaceContext({
+    authenticated: state.credentialStatus === 'active',
+    workspaceId: state.workspaceId,
+  }, requestedWorkspaceId);
+}
+
 const KCPG_BASE = getKCPGRestBase();
 
 function correlationId(): string {
@@ -175,7 +183,7 @@ export const api = {
   },
   getRecentCommandTransactions: (limit = 20) => request(`/commands/transactions/recent?limit=${Math.min(Math.max(limit, 1), 100)}`),
   approveCommandTransaction: (commandId: string, transactionId: string, workspaceId: string) => {
-    const activeWorkspaceId = requireWorkspaceContext(useStore.getState(), workspaceId);
+    const activeWorkspaceId = requireActiveWorkspaceContext(workspaceId);
     return request(`/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/approve`, {
       method: 'POST', body: JSON.stringify({ workspace_id: activeWorkspaceId }),
     });

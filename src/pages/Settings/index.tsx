@@ -21,7 +21,7 @@ export function SettingsPage() {
     socketConnected, socketTransport, isUsingLiveBackendData, backendConfig,
     stats, healthMatrix, latencyHistory,
     dataChannelStatus, pluginStatus, aiProviderHealth,
-    workflowMetrics, systemResources, integrationStatus, showToast
+    workflowMetrics, systemResources, integrationStatus, showToast, setCredentialSession
   } = useStore();
 
   const [localWorkspaceId, setLocalWorkspaceId] = useState(workspaceId || import.meta.env.VITE_DEFAULT_WORKSPACE || '');
@@ -94,7 +94,7 @@ export function SettingsPage() {
     try {
       console.log('[Settings] Testing connection...');
       
-      const data = await apiClient.get('/status');
+      const data = await api.request<{ version?: string; status?: string; services?: Record<string, unknown> }>('/status');
       console.log('[Settings] Test response:', data);
       
       setTestResult('success');

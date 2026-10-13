@@ -838,12 +838,6 @@ export const useStore = create<ControlCenterState>()(
         });
       },
     }),
-    {
-      name: 'control-center-storage',
-      // Security context is deliberately never persisted. Workspace, role and scopes
-      // belong to the current authoritative gateway session only.
-      partialize: () => ({}),
-    }
-  ),
-  { name: 'ControlCenterStore' }
+    { name: 'ControlCenterStore' }
+  )
 );
