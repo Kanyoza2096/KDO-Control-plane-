@@ -125,7 +125,7 @@ export function SecurityConnectionPanel() {
       console.log('[SecurityPanel] Testing connection...');
       
       // Set token before test
-      const token = localToken.trim() || import.meta.env.VITE_MASTER_API_TOKEN || '';
+      const token = localToken.trim();
       if (token) {
         apiClient.setToken(token);
       }
