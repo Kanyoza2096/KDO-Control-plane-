@@ -1,6 +1,6 @@
 {
   "schema": "KDORouteManifest/v1",
-  "generatedFrom": "api-client-balanced-call-parser",
+  "generatedFrom": "typescript-ast-api-client-analysis",
   "routes": [
     {
       "method": "GET",
