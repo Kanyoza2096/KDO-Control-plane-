@@ -12,5 +12,14 @@ for (const [file,label] of required) {
 }
 const app=fs.readFileSync('src/App.tsx','utf8');
 const nav=fs.readFileSync('src/components/layout/Navbar.tsx','utf8');
+const consoleSource=fs.readFileSync('src/components/system/CommandConsole.tsx','utf8');
+const commandSource=fs.readFileSync('src/lib/controlPlaneCommands.ts','utf8');
 for (const [ok,label] of [[app.includes('<OperatorMissionCenter />'),'mission center mounted globally'],[nav.includes('setMissionCenterOpen(true)'),'mission center operator entry point'],[fs.readFileSync('src/lib/kcpgTransport.ts','utf8').includes("'/dashboard'"),'dashboard namespace'],[!fs.readFileSync('src/lib/kcpgTransport.ts','utf8').includes('VITE_ORGANISM') ,'no organism endpoint configuration in transport']]) { console.log(`${ok?'PASS':'FAIL'} ${label}`); if(!ok) failures++; }
+for (const [ok,label] of [
+ [!consoleSource.includes('?? CONTROL_COMMANDS[0]'),'unknown command cannot fall back to first local command'],
+ [consoleSource.includes('if (!commandSupported || !canReview) return;'),'unsupported command dispatch is blocked'],
+ [consoleSource.includes("result.lifecycle === 'verifying' ? 'Acknowledged — verification pending'"),'acknowledgement is not displayed as completion'],
+ [commandSource.includes("response?.verification?.status === 'verified'"),'nested KCPG verification status is recognized'],
+ [commandSource.includes('ok: verified'),'command success requires verification'],
+]) { console.log(`${ok?'PASS':'FAIL'} ${label}`); if(!ok) failures++; }
 console.log(`Mission Center certification: ${failures ? 'FAIL' : 'PASS'}`); process.exitCode=failures?1:0;
