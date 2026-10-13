@@ -1,11 +1,11 @@
-import { MemoryRouter } from 'react-router-dom';
+import { DirectorNavigationProvider } from './directorNavigation';
 import { DirectorRoutes } from './routes';
 
 export function DirectorRoot() {
   return (
-    <MemoryRouter initialEntries={['/director']}>
+    <DirectorNavigationProvider>
       <DirectorRoutes />
-    </MemoryRouter>
+    </DirectorNavigationProvider>
   );
 }
 
