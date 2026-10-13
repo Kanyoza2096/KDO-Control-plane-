@@ -6,7 +6,9 @@ const storePath = path.join(process.cwd(), 'src/store/useStore.ts');
 const source = fs.readFileSync(loginPath, 'utf8');
 const store = fs.readFileSync(storePath, 'utf8');
 const checks = [
-  ['No embedded privileged master-token constant', !/MASTER_API_TOKEN\s*=/.test(source)],
+  ['No embedded privileged master-token constant in login', !/MASTER_API_TOKEN\s*=/.test(source)],
+  ['No default privileged token constant in API client', !/DEFAULT_MASTER_TOKEN/.test(store)],
+  ['No legacy master-token storage fallback', !/localStorage\.getItem\(['\"]master_token['\"]\)/.test(store)],
   ['No browser master-token fallback', !/handleMasterTokenFallback|Using master API token fallback/.test(source)],
   ['No browser-synthesized owner identity', !/role:\s*['"]owner['"]|authMethod:\s*['"]master_token['"]/.test(source)],
   ['Authentication uses configured identity provider', source.includes('supabase.auth.signInWithPassword(') && source.includes('isSupabaseConfigured')],
