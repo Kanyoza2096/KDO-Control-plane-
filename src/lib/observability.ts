@@ -146,3 +146,56 @@ export function healthTone(status: HealthStatus): 'emerald' | 'amber' | 'red' | 
       return 'slate';
   }
 }
+
+
+/** Resolve one service's explicit state. Explicit failure wins over contradictory positive flags. */
+export function normalizeServiceHealth(value: unknown): HealthStatus {
+  if (typeof value === 'boolean') return value ? 'healthy' : 'unhealthy';
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return 'unknown';
+  const record = value as Record<string, unknown>;
+  const rawStatus = record.status ?? record.state ?? record.health;
+  if (rawStatus !== undefined && rawStatus !== null && String(rawStatus).trim()) {
+    return normalizeHealth(rawStatus);
+  }
+  if (record.ok === false || record.healthy === false) return 'unhealthy';
+  if (record.ok === true || record.healthy === true) return 'healthy';
+  return 'unknown';
+}
+
+/**
+ * Derive an overall health label only from a fresh sample and an explicit service inventory.
+ * A successful endpoint response or a cached "operational" flag alone is insufficient.
+ */
+export function deriveSystemHealth(
+  rawStatus: unknown,
+  services: unknown,
+  freshness: { sampleAgeMs: number | null; refreshFailed?: boolean; staleAfterMs?: number } 
+): HealthStatus {
+  const staleAfterMs = freshness.staleAfterMs ?? 45_000;
+  if (freshness.refreshFailed) {
+    return freshness.sampleAgeMs !== null && freshness.sampleAgeMs > staleAfterMs ? 'stale' : 'unknown';
+  }
+  if (freshness.sampleAgeMs === null || !Number.isFinite(freshness.sampleAgeMs)) return 'unknown';
+  if (freshness.sampleAgeMs > staleAfterMs) return 'stale';
+
+  const overall = normalizeHealth(rawStatus);
+  if (overall === 'critical' || overall === 'unhealthy' || overall === 'offline') return overall;
+  if (overall === 'degraded' || overall === 'warning' || overall === 'stale') return overall;
+
+  const values = Array.isArray(services)
+    ? services
+    : services && typeof services === 'object'
+      ? Object.values(services as Record<string, unknown>)
+      : [];
+  if (values.length === 0) return 'unknown';
+
+  const statuses = values.map(normalizeServiceHealth);
+  const healthyCount = statuses.filter((status) => status === 'healthy').length;
+  if (statuses.some((status) => status === 'critical' || status === 'unhealthy' || status === 'offline')) {
+    return healthyCount === 0 ? 'critical' : 'degraded';
+  }
+  if (statuses.some((status) => status === 'degraded' || status === 'warning')) return 'degraded';
+  if (statuses.some((status) => status === 'stale')) return 'stale';
+  if (statuses.some((status) => status === 'unknown')) return 'unknown';
+  return healthyCount === statuses.length ? 'healthy' : 'unknown';
+}

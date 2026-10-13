@@ -34,7 +34,7 @@ import { useStore } from '../../store/useStore';
 import { getVisiblePages, LEVEL_LABELS, type PageLevel, type PageDef } from '../../pages/registry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
-import { normalizeHealth } from '../../lib/observability';
+import { deriveSystemHealth, normalizeServiceHealth } from '../../lib/observability';
 
 const PAGE_ICONS: Record<string, ReactNode> = {
   dashboard: <LayoutDashboard />,
@@ -76,9 +76,9 @@ const SECTION_META: Record<string, { code: string; tone: string }> = {
   governance: { code: '05', tone: 'text-rose-300' },
 };
 
-function NeuralSyncIndicator({ online }: { online: boolean }) {
+function NeuralSyncIndicator({ state }: { state: 'live' | 'warn' | 'down' | 'stale' | 'unknown' }) {
   return (
-    <span className="kdo-health-orb" data-state={online ? 'live' : 'down'} aria-hidden="true">
+    <span className="kdo-health-orb" data-state={state} aria-hidden="true">
       <span />
     </span>
   );
@@ -89,8 +89,6 @@ export function Sidebar() {
   const setMobileNavOpen = useStore((s) => s.setMobileNavOpen);
   const currentPage = useStore((s) => s.currentPage);
   const setCurrentPage = useStore((s) => s.setCurrentPage);
-  const backendConfig = useStore((s) => s.backendConfig);
-  const systemStatus = useStore((s) => s.systemStatus);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
     command: true,
     intelligence: true,
@@ -113,25 +111,28 @@ export function Sidebar() {
     refetchInterval: 20_000,
     retry: 0,
   });
-  const services = (healthQuery.data as any)?.services;
-  const entries = services && typeof services === 'object' && !Array.isArray(services) ? Object.entries(services) : [];
+  const healthData = healthQuery.data && typeof healthQuery.data === 'object' && !Array.isArray(healthQuery.data)
+    ? healthQuery.data as Record<string, unknown> : null;
+  const services = healthData?.services;
+  const entries = services && typeof services === 'object' && !Array.isArray(services) ? Object.entries(services as Record<string, unknown>) : [];
   const servicesTotal = entries.length;
-  const servicesHealthy = entries.filter(([, value]) => {
-    if (typeof value === 'boolean') return value;
-    if (!value || typeof value !== 'object') return false;
-    if ((value as any).ok === true || (value as any).healthy === true) return true;
-    return ['healthy', 'ok', 'operational', 'alive', 'running', 'nominal'].includes(String((value as any).status || '').toLowerCase());
-  }).length;
-
-  const authorityEvidence = useStore.getState().authorityState as any;
-  const organismEvidence = authorityEvidence?.organism;
-  const health = normalizeHealth(
-    organismEvidence === 'healthy' || organismEvidence === 'alive' ? 'healthy' :
-    organismEvidence === 'degraded' || organismEvidence === 'stopped' ? 'degraded' :
-    systemStatus === 'operational' ? 'healthy' : (healthQuery.data as any)?.status || systemStatus,
-  );
+  const servicesHealthy = entries.filter(([, value]) => normalizeServiceHealth(value) === 'healthy').length;
+  const sampleAgeMs = healthQuery.dataUpdatedAt > 0 ? Math.max(0, Date.now() - healthQuery.dataUpdatedAt) : null;
+  const health = deriveSystemHealth(healthData?.status ?? healthData?.health, services, {
+    sampleAgeMs,
+    refreshFailed: healthQuery.isError,
+  });
+  const freshSample = Boolean(healthData && !healthQuery.isError && sampleAgeMs !== null && sampleAgeMs <= 45_000 && health !== 'unknown' && health !== 'stale');
   const online = health === 'healthy';
   const degraded = ['degraded', 'warning', 'stale'].includes(health);
+  const critical = ['critical', 'unhealthy', 'offline'].includes(health);
+  const healthLabel = healthQuery.isLoading && !healthData ? 'SYNCING'
+    : online ? 'HEALTHY'
+    : critical ? 'CRITICAL'
+    : health === 'stale' ? 'STALE'
+    : degraded ? 'DEGRADED'
+    : 'UNKNOWN';
+  const healthTone = online ? 'live' : critical ? 'down' : degraded ? 'warn' : health === 'stale' ? 'stale' : 'unknown';
 
   const navigate = (id: string) => {
     setCurrentPage(id);
@@ -197,13 +198,13 @@ export function Sidebar() {
 
           <div className="kdo-sidebar-dock">
             <div className="kdo-dock-head">
-              <span><NeuralSyncIndicator online={online} /> SYSTEM LINK</span>
-              <b className={online ? 'live' : degraded ? 'warn' : 'down'}>{healthQuery.isLoading ? 'SYNCING' : online ? 'LIVE' : degraded ? 'DEGRADED' : 'UNKNOWN'}</b>
+              <span><NeuralSyncIndicator state={healthTone} /> SYSTEM HEALTH</span>
+              <b className={healthTone}>{healthLabel}</b>
             </div>
             <div className="kdo-dock-grid">
-              <div><span>Services</span><strong>{servicesTotal ? `${servicesHealthy}/${servicesTotal}` : '—'}</strong></div>
-              <div><span>Uptime</span><strong>{formatUptime((healthQuery.data as any)?.uptime_seconds ?? backendConfig?.uptime_seconds)}</strong></div>
-              <div><span>Truth</span><strong>{online ? 'LIVE' : degraded ? 'STALE' : 'UNKNOWN'}</strong></div>
+              <div><span>Services</span><strong>{servicesTotal ? `${servicesHealthy}/${servicesTotal}` : 'UNKNOWN'}</strong></div>
+              <div><span>Uptime</span><strong>{freshSample && typeof healthData?.uptime_seconds === 'number' ? formatUptime(healthData.uptime_seconds) : '—'}</strong></div>
+              <div><span>Freshness</span><strong>{freshSample ? 'FRESH' : health === 'stale' ? 'STALE' : 'UNKNOWN'}</strong></div>
             </div>
           </div>
         </div>

@@ -17,6 +17,7 @@
     "test:contract": "node scripts/kcpg-contract-smoke.mjs",
     "test:kcpg-contract": "node scripts/kcpg-contract-certify.mjs",
     "test:kcpg-domain": "node scripts/kcpg-domain-certify.mjs",
+    "test:observability": "tsx scripts/observability-certify.ts",
     "test:mission": "node scripts/mission-center-certify.mjs",
     "test:contracts": "npm run test:contract",
     "test:auth": "node scripts/auth-certify.mjs",
