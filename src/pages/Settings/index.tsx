@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useStore } from '../../store/useStore';
+import { useStore, apiClient } from '../../store/useStore';
 import {
   Settings as SettingsIcon, Link, Globe, Save, CheckCircle,
   AlertTriangle, Server, Shield, Zap, Clock, Activity,
