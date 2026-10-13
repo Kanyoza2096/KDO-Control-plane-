@@ -58,11 +58,7 @@ export function SecurityConnectionPanel() {
   } | null>(null);
 
   useEffect(() => {
-    // Load token from localStorage or environment
-    const storedToken = localStorage.getItem('auth_token') || '';
-    if (storedToken) {
-      setLocalToken(storedToken);
-    }
+    // Credentials are intentionally not restored from browser storage.
     
   }, []);
 
