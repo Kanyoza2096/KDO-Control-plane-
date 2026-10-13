@@ -136,7 +136,7 @@ export function CommandConsole() {
   const hasRole = rank(operatorRole) >= rank(command.requiredRole);
   const hasScopes = credentialScopes.includes('*') || command.scopes.every((scope) => credentialScopes.includes(scope));
   const hasWorkspace = !command.workspaceRequired || Boolean(workspaceId);
-  const canReview = commandSupported && hasRole && hasScopes && hasWorkspace && isUsingLiveBackendData;
+  const canReview = commandSupported && hasRole && hasScopes && hasWorkspace && isUsingLiveBackendData && wsConnected;
 
   useEffect(() => {
     if (!commandConsoleOpen) {
