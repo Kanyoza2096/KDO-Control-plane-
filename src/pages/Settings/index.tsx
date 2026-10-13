@@ -258,8 +258,8 @@ export function SettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                   <label className="block space-y-1">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono">Workspace ID</span>
-                    <input className="w-full bg-[#05060b] border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-100" value={localWorkspaceId} onChange={(e) => setLocalWorkspaceId(e.target.value)} placeholder="optional multi-tenant workspace" />
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono">Gateway Workspace ID (session-derived)</span>
+                    <input readOnly className="w-full bg-[#05060b] border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-500" value={workspaceId || 'NOT ASSIGNED'} placeholder="Provided by Gateway session" />
                   </label>
                   <label className="block space-y-1">
                     <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono">Operator role (display)</span>
