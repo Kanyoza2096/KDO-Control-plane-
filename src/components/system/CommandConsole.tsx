@@ -20,6 +20,7 @@ import {
   type CommandRunResult,
 } from '../../lib/controlPlaneCommands';
 import { cn } from '../../lib/utils';
+import { api } from '../../lib/apiClient';
 
 type Phase = 'review' | 'running' | 'result';
 
@@ -118,6 +119,7 @@ export function CommandConsole() {
   const [phase, setPhase] = useState<Phase>('review');
   const [result, setResult] = useState<CommandRunResult | null>(null);
   const [reason, setReason] = useState('');
+  const [recovering, setRecovering] = useState(false);
 
   const selectedCommand = useMemo(
     () => CONTROL_COMMANDS.find((item) => item.id === commandConsoleCommandId) ?? null,
@@ -185,6 +187,64 @@ export function CommandConsole() {
       correlationId: next.correlationId,
     });
     showToast(next.message);
+  };
+
+  const recoverTransaction = async () => {
+    if (!result?.transactionId || recovering) return;
+    setRecovering(true);
+    try {
+      const response = await api.getCommandTransaction(result.commandId, result.transactionId);
+      const transaction = response?.transaction ?? response?.data?.transaction;
+      if (!transaction || typeof transaction.phase !== 'string') {
+        throw new Error('Gateway returned no valid durable transaction');
+      }
+      const transactionPhase = String(transaction.phase).toLowerCase();
+      const verified = transactionPhase === 'completed' || transaction?.verification?.outcome === 'confirmed';
+      const lifecycle: CommandRunResult['lifecycle'] = verified ? 'completed'
+        : transactionPhase === 'failed' ? 'failed'
+        : transactionPhase === 'uncertain' ? 'uncertain'
+        : transactionPhase === 'cancelled' ? 'cancelled'
+        : 'verifying';
+      const recovered: CommandRunResult = {
+        ok: verified,
+        commandId: result.commandId,
+        transactionId: transaction.transactionId || result.transactionId,
+        correlationId: transaction.correlationId || result.correlationId,
+        lifecycle,
+        verification: verified ? 'verified' : 'pending',
+        message: verified
+          ? `${result.commandId}: durable transaction confirms completion`
+          : lifecycle === 'uncertain'
+            ? `${result.commandId}: durable transaction remains uncertain; do not retry blindly`
+            : lifecycle === 'failed'
+              ? `${result.commandId}: durable transaction reports failure`
+              : `${result.commandId}: durable transaction is ${transactionPhase}; verification is not complete`,
+      };
+      setResult(recovered);
+      setPhase('result');
+      setLastCommand({
+        id: recovered.commandId,
+        lifecycle: recovered.lifecycle,
+        message: recovered.message,
+        at: new Date().toISOString(),
+        transactionId: recovered.transactionId,
+        correlationId: recovered.correlationId,
+      });
+      addActivity({
+        source: 'owner',
+        type: `${recovered.commandId}.recovery`,
+        message: recovered.message,
+        status: recovered.lifecycle === 'completed' ? 'success' : recovered.lifecycle === 'verifying' || recovered.lifecycle === 'uncertain' ? 'warning' : 'error',
+        correlationId: recovered.correlationId,
+      });
+      showToast(recovered.message);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Transaction recovery failed';
+      setResult((current) => current ? { ...current, message: `${current.message} Recovery lookup failed: ${message}` } : current);
+      showToast(`Transaction recovery failed: ${message}`);
+    } finally {
+      setRecovering(false);
+    }
   };
 
   return (
@@ -294,6 +354,8 @@ export function CommandConsole() {
                         <p className="mt-1 break-words font-mono text-[10px] leading-5 text-slate-400">{result.message}</p>
                         {result.correlationId && <p className="mt-2 font-mono text-[9px] text-slate-600">correlation: {result.correlationId}</p>}
                         {result.transactionId && <p className="font-mono text-[9px] text-slate-600">transaction: {result.transactionId}</p>}
+                        {result.lifecycle === 'uncertain' && result.transactionId && <button type="button" onClick={() => void recoverTransaction()} disabled={recovering} className="mt-3 min-h-10 rounded-lg border border-amber-400/30 bg-amber-400/[.06] px-3 font-mono text-[9px] font-bold tracking-[.1em] text-amber-100 hover:bg-amber-400/10 disabled:opacity-50">{recovering ? 'RECOVERING TRANSACTION…' : 'RECOVER DURABLE TRANSACTION'}</button>}
+                        {result.lifecycle === 'uncertain' && !result.transactionId && <p className="mt-3 text-xs leading-5 text-amber-200">No transaction ID was returned. Do not retry blindly; reconcile the command through the backend before dispatching again.</p>}
                       </div>
                     </div>
                   </section>
