@@ -65,7 +65,7 @@ export function GovernanceCockpit() {
     </div>
 
     <div className="gc-gates">
-      <Gate icon={ShieldCheck} label="AUTHORITY" state={authority.authorized ? 'READY' : 'BLOCKED'} detail={`${authority.commandAuthority} · ${authority.workspaceId || workspaceId || 'workspace unknown'}`} />
+      <Gate icon={ShieldCheck} label="AUTHORITY" state={authority.authorized ? 'READY' : 'BLOCKED'} detail={`${authority.commandAuthority} · ${workspaceId || 'workspace unknown'}`} />
       <Gate icon={LockKeyhole} label="POLICY" state={policyState} detail={risk ? `latest risk = ${risk.toUpperCase()}` : live ? 'no risk decision reported' : 'authoritative backend required'} />
       <Gate icon={ShieldAlert} label="APPROVAL" state={approvalState} detail={approvalRequired ? 'human approval is required' : 'no approval gate reported'} />
       <Gate icon={Workflow} label="EXECUTION" state={executionState} detail={latest ? `${latest.phase.toUpperCase()} · ${latest.commandId}` : 'no governed transaction observed'} />

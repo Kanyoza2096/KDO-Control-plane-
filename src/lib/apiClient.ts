@@ -191,7 +191,7 @@ export const api = {
   getCommandTransactionEvidence: (commandId: string, transactionId: string, limit = 20) =>
     request(`/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/evidence?limit=${Math.min(Math.max(limit, 1), 100)}`),
   getOutbox: (workspaceId: string, limit = 100) => {
-    const activeWorkspaceId = requireWorkspaceContext(useStore.getState(), workspaceId);
+    const activeWorkspaceId = requireActiveWorkspaceContext(workspaceId);
     return request(`/outbox/${encodeURIComponent(activeWorkspaceId)}?limit=${Math.min(Math.max(limit, 1), 100)}`);
   },
   getOutboxItem: (workspaceId: string, itemId: string) => {

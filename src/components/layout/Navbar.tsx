@@ -15,7 +15,7 @@ export function Navbar() {
   const mobileNavOpen = useStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useStore((s) => s.setMobileNavOpen);
   const workspaceId = useStore((s) => s.workspaceId);
-  const role = useStore((s) => s.credentialRole);
+  const role = useStore((s) => s.operatorRole);
   const { isConnected, isPaused, togglePause } = useWebSocket();
 
   const pageId = resolvePageId(currentPage);
