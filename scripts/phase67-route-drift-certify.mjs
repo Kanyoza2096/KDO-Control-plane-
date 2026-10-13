@@ -24,6 +24,6 @@ for (const route of frontend) {
   failures.push({ type: 'frontend-route-with-no-backend', method: route.method, path: route.path });
 }
 const report = { schema: 'KDORouteDriftReport/v1', backendManifest: path.relative(root, manifestPath), backendCount: backend.length, frontendCount: frontend.length, failures, warnings };
-fs.writeFileSync(path.join(root, 'PHASE67_ROUTE_DRIFT_REPORT.json'), JSON.stringify(report, null, 2) + '\\n');
+fs.writeFileSync(path.join(root, 'PHASE67_ROUTE_DRIFT_REPORT.json'), JSON.stringify(report, null, 2) + '\n');
 console.log('backend=' + backend.length + ' frontend=' + frontend.length + ' failures=' + failures.length + ' warnings=' + warnings.length);
 if (failures.length) { console.error(JSON.stringify(failures, null, 2)); process.exit(2); }

@@ -66,5 +66,5 @@ const payload = {
   routes: [...routes.values()].sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method)),
   gatewayNativePrefixes: ['/auth', '/commands', '/control-plane', '/command-center', '/director', '/jobs', '/proxy'],
 };
-fs.writeFileSync(outputPath, JSON.stringify(payload, null, 2) + '\\n');
+fs.writeFileSync(outputPath, JSON.stringify(payload, null, 2) + '\n');
 console.log('Frontend route manifest: ' + payload.routes.length + ' routes');
