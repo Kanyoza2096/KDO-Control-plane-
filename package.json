@@ -45,7 +45,8 @@
     "test:p74": "node scripts/p74-operational-command-surface-certify.mjs",
     "test:p75": "node scripts/p75-command-center-release-gate.mjs",
     "test:control-launchpad": "node scripts/control-launchpad-certify.mjs",
-    "test:admin-control-surface": "node scripts/admin-control-surface-certify.mjs"
+    "test:admin-control-surface": "node scripts/admin-control-surface-certify.mjs",
+    "test:command-center-transformation": "node scripts/command-center-transformation-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
