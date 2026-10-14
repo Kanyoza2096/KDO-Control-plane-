@@ -252,101 +252,157 @@ export function SystemCommandCenterPage() {
   const diagnosticsState = snapshot.diagnostics?.state ?? snapshot.diagnostics?.status ?? null;
 
   return (
-    <PageContainer>
-      <div className="kdo-control-shell">
-        <header className="kdo-command-header">
-          <div>
-            <div className="kdo-kicker"><span className="kdo-mark" /> KDO // SYSTEM COMMAND CENTER</div>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <h1 className="kdo-command-title">System intelligence & operational control</h1>
-              <span className={cn('kdo-state-pill', stateTone(snapshot.sourceState))}>
-                <span className="kdo-state-dot" /> {text(snapshot.sourceState)} BACKEND
-              </span>
+    <PageContainer className="kdo-command-center-v2-page">
+      <div className="kdo-cc-v2">
+        <header className="kdo-cc-hero">
+          <div className="kdo-cc-hero-copy">
+            <div className="kdo-cc-eyebrow"><span className="kdo-cc-live-mark" /> KANYOZA CORE <span className="kdo-cc-slash">/</span> OPERATIONS</div>
+            <div className="kdo-cc-title-row">
+              <div>
+                <h1>Command Center</h1>
+                <p>One operational picture. Evidence-led decisions. Verified outcomes.</p>
+              </div>
+              <span className={cn('kdo-cc-state', snapshot.sourceState)}><span />{text(snapshot.sourceState)} SOURCE STATE</span>
             </div>
-            <p className="kdo-command-subtitle">Internal owner/operator surface. Evidence comes from the real Control Plane; absence remains visible.</p>
+            <div className="kdo-cc-context">
+              <span><Activity size={14} /> {snapshot.refreshedAt ? `Last observation ${new Date(snapshot.refreshedAt).toLocaleTimeString()}` : 'Waiting for first observation'}</span>
+              <span><ShieldCheck size={14} /> Unknown is never treated as healthy</span>
+            </div>
           </div>
-          <button type="button" onClick={() => void load()} disabled={loading} className="kdo-refresh">
+          <button type="button" onClick={() => void load()} disabled={loading} className="kdo-cc-refresh">
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-            Refresh evidence
+            {loading ? 'Refreshing…' : 'Refresh platform'}
           </button>
         </header>
 
-        {error && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>{error}</span></div>}
+        {error && <div className="kdo-cc-alert"><AlertTriangle size={18} /><div><strong>Evidence needs attention</strong><span>{error}</span></div></div>}
+        {snapshot.truthConflict && snapshot.truthConflict.severity !== 'NONE' && <div className="kdo-cc-alert is-critical"><AlertTriangle size={18} /><div><strong>Conflicting platform evidence</strong><span>{snapshot.truthConflict.detail} Sources: {snapshot.truthConflict.conflictingSources.join(', ')}. Values: {snapshot.truthConflict.values.join(' vs ')}.</span></div></div>}
 
-        <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
-          {Object.entries(sourceAvailability).map(([name, available]) => (
-            <div key={name} className={cn('rounded-xl border px-3 py-2 text-[9px] font-mono uppercase tracking-[.12em]', available ? 'border-emerald-300/10 bg-emerald-300/[.025] text-emerald-200/70' : 'border-amber-300/10 bg-amber-300/[.025] text-amber-200/70')}>
-              <div>{name}</div><div className="mt-1">{available ? ((sourceFreshness as any)[name] ?? 'OBSERVED').toUpperCase() : 'UNAVAILABLE'}</div>
-            </div>
-          ))}
+        <section className="kdo-cc-overview" aria-label="Operational summary">
+          <article className="kdo-cc-overview-card is-state">
+            <span className="kdo-cc-card-label">Platform posture</span>
+            <strong>{text(systemState)}</strong>
+            <span className="kdo-cc-card-foot">{sourceSummary.successful ?? '—'} of {sourceSummary.total ?? '—'} sources responding</span>
+          </article>
+          <button type="button" className="kdo-cc-overview-card" onClick={() => go('incident')}>
+            <span className="kdo-cc-card-label">Critical incidents</span>
+            <strong>{attention.incidents === null ? '—' : attention.incidents}</strong>
+            <span className="kdo-cc-card-foot">Open incident workspace <ArrowRight size={13} /></span>
+          </button>
+          <button type="button" className="kdo-cc-overview-card" onClick={() => go('council')}>
+            <span className="kdo-cc-card-label">Pending approvals</span>
+            <strong>{attention.approvals === null ? '—' : attention.approvals}</strong>
+            <span className="kdo-cc-card-foot">Review governed actions <ArrowRight size={13} /></span>
+          </button>
+          <button type="button" className="kdo-cc-overview-card" onClick={() => go('execution-operations')}>
+            <span className="kdo-cc-card-label">Failed / uncertain</span>
+            <strong>{attention.failed === null && attention.uncertain === null ? '—' : (attention.failed ?? 0) + (attention.uncertain ?? 0)}</strong>
+            <span className="kdo-cc-card-foot">Inspect execution outcomes <ArrowRight size={13} /></span>
+          </button>
         </section>
 
-        {snapshot.truthConflict && snapshot.truthConflict.severity !== 'NONE' && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>TRUTH CONFLICT: {snapshot.truthConflict.detail} Sources: {snapshot.truthConflict.conflictingSources.join(', ')}. Values: {snapshot.truthConflict.values.join(' vs ')}.</span></div>}
-        {evidenceChain.length > 0 && <section className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><div className="mb-2 flex items-center justify-between"><div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Evidence chain</div><div className="text-[9px] uppercase text-slate-600">projection only</div></div><div className="grid gap-2 md:grid-cols-3">{evidenceChain.map((link) => <div key={link.id} className="rounded-lg border border-white/[0.06] bg-black/10 p-2"><div className="flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-wide text-slate-500">{link.kind}</span><span className={cn('rounded border px-1.5 py-0.5 text-[9px] uppercase', link.status === 'VERIFIED' ? 'border-emerald-400/20 text-emerald-300' : link.status === 'CONFLICTED' ? 'border-rose-400/20 text-rose-300' : link.status === 'MISSING' ? 'border-amber-400/20 text-amber-300' : 'border-white/10 text-slate-400')}>{link.status}</span></div><div className="mt-1 truncate text-[10px] text-slate-300">{link.source}</div><div className="mt-1 text-[9px] text-slate-500">{link.detail}</div>{link.observedAt && <div className="text-[9px] text-slate-600">observed: {link.observedAt}</div>}</div>)}</div></section>}
-        <section className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Truth certification</div><div className="mt-1 text-[9px] text-slate-600">Traceability status only — never platform certification or execution authority.</div></div><span className={cn('rounded border px-2 py-1 text-[9px] font-semibold uppercase', truthCertification.status === 'CERTIFIED' ? 'text-emerald-300 border-emerald-400/20' : truthCertification.status === 'CONFLICTED' ? 'text-red-300 border-red-400/20' : truthCertification.status === 'DEGRADED' ? 'text-amber-300 border-amber-400/20' : 'text-slate-400 border-white/10')}>{truthCertification.status}</span></div><div className="mt-2 grid grid-cols-2 gap-2 text-[9px] text-slate-500 sm:grid-cols-4"><span>required: {truthCertification.requiredEvidence}</span><span>usable: {truthCertification.usableEvidence}</span><span>stale: {truthCertification.staleEvidence}</span><span>unknown: {truthCertification.unknownEvidence}</span></div>{truthCertification.reasons.length > 0 && <div className="mt-2 text-[9px] leading-5 text-slate-600">{truthCertification.reasons.join(' · ')}</div>}</section>
-        {snapshot.provenance.length > 0 && <section className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Truth provenance</div><div className="grid gap-2 md:grid-cols-4">{snapshot.provenance.map((item) => <div key={item.source} className="rounded-lg border border-white/[0.06] bg-black/10 p-2"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-medium uppercase tracking-wide text-slate-300">{item.source}</span><span className={cn('rounded border px-1.5 py-0.5 text-[9px] uppercase', item.freshness === 'FRESH' ? 'text-emerald-300 border-emerald-400/20' : item.freshness === 'STALE' ? 'text-amber-300 border-amber-400/20' : 'text-slate-400 border-white/10')}>{item.freshness}</span></div><div className="mt-1 text-[9px] text-slate-500">authority: {item.authority}</div><div className="text-[9px] text-slate-500">observed: {item.observedAt ?? 'UNKNOWN'}</div><div className="truncate text-[9px] text-slate-600">evidence: {item.evidenceFingerprint ?? 'NOT_PROVIDED'}</div></div>)}</div></section>}
+        <div className="kdo-cc-main-grid">
+          <div className="kdo-cc-primary-column">
+            <section className="kdo-cc-panel kdo-cc-posture">
+              <div className="kdo-cc-panel-heading">
+                <div><span className="kdo-cc-section-kicker">LIVE OPERATING PICTURE</span><h2>Platform posture</h2><p>Signals from the backend, not inferred success.</p></div>
+                <span className={cn('kdo-cc-state-mini', snapshot.sourceState)}>{snapshot.sourceState === 'live' ? 'OBSERVED' : snapshot.sourceState.toUpperCase()}</span>
+              </div>
+              <div className="kdo-cc-signal-grid">
+                <StateSignal label="Intelligence" value={snapshot.situation ? text(snapshot.situation.state) : 'UNKNOWN'} icon={<BrainCircuit />} />
+                <StateSignal label="Workforce" value={workforceRuns === null ? 'UNKNOWN' : `${workforceRuns} ACTIVE RUNS`} icon={<Bot />} />
+                <StateSignal label="Governance" value={governanceState === null ? 'UNKNOWN' : text(governanceState)} icon={<ShieldCheck />} />
+                <StateSignal label="Execution" value={diagnosticsState === null ? 'UNKNOWN' : text(diagnosticsState)} icon={<Workflow />} />
+                <StateSignal label="Connectors" value={connectorCount === null ? 'UNKNOWN' : `${connectorCount} OBSERVED`} icon={<GitBranch />} />
+                <StateSignal label="Autonomy" value={bridgeState === null ? 'UNKNOWN' : text(bridgeState)} icon={<Network />} />
+              </div>
+              <div className="kdo-cc-source-footer">
+                <span><span className="kdo-cc-source-dot" /> {sourceSummary.successful ?? 0} sources responding</span>
+                <span>{sourceSummary.failed ?? 0} unavailable</span>
+                <span>{sourceSummary.critical ?? 0} critical source failures</span>
+              </div>
+            </section>
 
-        <section className="kdo-state-panel">
-          <div className="kdo-section-head">
-            <div><span className="kdo-label">SYSTEM STATE</span><h2>{text(systemState)}</h2></div>
-            <span className="kdo-source">{snapshot.refreshedAt ? `REFRESHED ${new Date(snapshot.refreshedAt).toLocaleTimeString()}` : 'NO REFRESH'}</span>
+            <section className="kdo-cc-panel">
+              <div className="kdo-cc-panel-heading">
+                <div><span className="kdo-cc-section-kicker">CONTROL LIFECYCLE</span><h2>From signal to verified outcome</h2><p>Each stage must have evidence before the next is trusted.</p></div>
+                <Command size={20} />
+              </div>
+              <div className="kdo-cc-lifecycle">
+                <FlowNode label="01 · SIGNAL" value={snapshot.situation ? 'OBSERVED' : 'UNKNOWN'} active={Boolean(snapshot.situation)} />
+                <FlowLine />
+                <FlowNode label="02 · DECISION" value={snapshot.readModel ? 'OBSERVED' : 'UNKNOWN'} active={Boolean(snapshot.readModel)} />
+                <FlowLine />
+                <FlowNode label="03 · GOVERNANCE" value={governanceState ? text(governanceState) : 'UNKNOWN'} active={Boolean(governanceState)} />
+                <FlowLine />
+                <FlowNode label="04 · ACTION" value={capabilityCount === null ? 'NOT ADVERTISED' : `${capabilityCount} COMMANDS`} active={capabilityCount !== null} />
+              </div>
+              <div className="kdo-cc-integrity-note"><ShieldCheck size={16} /><span>This lifecycle is an evidence projection. It does not claim that an action ran or that recovery succeeded.</span></div>
+            </section>
+
+            <section className="kdo-cc-panel">
+              <div className="kdo-cc-panel-heading">
+                <div><span className="kdo-cc-section-kicker">OPERATIONAL WORKSPACES</span><h2>Control domains</h2><p>Open the focused workspace for the operation you need to manage.</p></div>
+              </div>
+              <div className="kdo-cc-domain-grid">
+                <DomainNode title="CAPABILITIES" description="Runtime inventory, lifecycle, tests and certification." metric={capabilityCount} icon={<Layers3 />} onClick={() => go('capabilities')} />
+                <DomainNode title="WORKFORCE" description="Workers, runs, permissions, autonomy and evidence." metric={workforceRuns} icon={<Bot />} onClick={() => go('workforce')} />
+                <DomainNode title="GOVERNANCE" description="Policy, risk, Council, approvals and authority." metric={governanceState} icon={<ShieldCheck />} onClick={() => go('governance-operations')} />
+                <DomainNode title="EXECUTION & RECEIPTS" description="Intents, durable work, receipts, verification and reconciliation." metric={executionSection?.state ?? attention.failed} icon={<Workflow />} onClick={() => go('execution-evidence')} />
+                <DomainNode title="INTELLIGENCE" description="Signals, decisions, evidence and confirmed learning." metric={snapshot.situation ? 1 : null} icon={<BrainCircuit />} onClick={() => go('intelligence-learning-operations')} />
+                <DomainNode title="TEST & RECOVERY" description="Scenario tests, bounded recovery and failure evidence." metric={null} icon={<TestTube2 />} onClick={() => go('capability-test-lab')} />
+              </div>
+            </section>
+
+            <section className="kdo-cc-panel">
+              <div className="kdo-cc-panel-heading">
+                <div><span className="kdo-cc-section-kicker">EVIDENCE & TRUST</span><h2>Source confidence</h2><p>Freshness, authority and conflicting evidence remain visible.</p></div>
+                <span className={cn('kdo-cc-certification', truthCertification.status.toLowerCase())}>{truthCertification.status}</span>
+              </div>
+              <div className="kdo-cc-evidence-stats">
+                <div><span>Required evidence</span><strong>{truthCertification.requiredEvidence}</strong></div>
+                <div><span>Usable evidence</span><strong>{truthCertification.usableEvidence}</strong></div>
+                <div><span>Stale evidence</span><strong>{truthCertification.staleEvidence}</strong></div>
+                <div><span>Unknown evidence</span><strong>{truthCertification.unknownEvidence}</strong></div>
+              </div>
+              {truthCertification.reasons.length > 0 && <p className="kdo-cc-evidence-reasons">{truthCertification.reasons.join(' · ')}</p>}
+              <details className="kdo-cc-evidence-details">
+                <summary>Inspect evidence chain and source provenance</summary>
+                {evidenceChain.length > 0 && <div className="kdo-cc-chain-grid">{evidenceChain.map((link) => <div key={link.id} className="kdo-cc-chain-item"><div><span>{link.kind}</span><b>{link.status}</b></div><strong>{link.source}</strong><p>{link.detail}</p>{link.observedAt && <small>Observed {link.observedAt}</small>}</div>)}</div>}
+                {snapshot.provenance.length > 0 && <div className="kdo-cc-provenance-grid">{snapshot.provenance.map((item) => <div key={item.source}><strong>{item.source}</strong><span>{item.freshness} · {item.authority}</span><small>Observed: {item.observedAt ?? 'UNKNOWN'}</small><small>Fingerprint: {item.evidenceFingerprint ?? 'NOT PROVIDED'}</small></div>)}</div>}
+              </details>
+            </section>
           </div>
-          <div className="kdo-state-grid">
-            <StateSignal label="Intelligence" value={snapshot.situation ? text(snapshot.situation?.state) : 'UNKNOWN'} icon={<BrainCircuit />} />
-            <StateSignal label="Workforce" value={workforceRuns === null ? 'UNKNOWN' : `${workforceRuns} ACTIVE RUNS`} icon={<Bot />} />
-            <StateSignal label="Governance" value={governanceState === null ? 'UNKNOWN' : text(governanceState)} icon={<ShieldCheck />} />
-            <StateSignal label="Execution" value={diagnosticsState === null ? 'UNKNOWN' : text(diagnosticsState)} icon={<Workflow />} />
-            <StateSignal label="Connectors" value={connectorCount === null ? 'UNKNOWN' : `${connectorCount} OBSERVED`} icon={<GitBranch />} />
-            <StateSignal label="Autonomy" value={bridgeState === null ? 'UNKNOWN' : text(bridgeState)} icon={<Network />} />
-          </div>
-        </section>
 
-        <section className="kdo-operating-grid">
-          <div className="kdo-flow-panel">
-            <div className="kdo-section-head">
-              <div><span className="kdo-label">OPERATING FLOW</span><h2>Signal → Decision → Governance → Action</h2></div>
-              <Activity className="h-5 w-5 text-cyan-300" />
-            </div>
-            <div className="kdo-flow">
-              <FlowNode label="SIGNAL" value={snapshot.situation ? 'OBSERVED' : 'UNKNOWN'} active={Boolean(snapshot.situation)} />
-              <FlowLine />
-              <FlowNode label="DECISION" value={snapshot.readModel ? 'OBSERVED' : 'UNKNOWN'} active={Boolean(snapshot.readModel)} />
-              <FlowLine />
-              <FlowNode label="GOVERNANCE" value={governanceState ? text(governanceState) : 'UNKNOWN'} active={Boolean(governanceState)} />
-              <FlowLine />
-              <FlowNode label="ACTION" value={capabilityCount === null ? 'UNKNOWN' : `${capabilityCount} COMMANDS`} active={capabilityCount !== null} />
-            </div>
-            <div className="kdo-flow-note"><CircleDashed className="h-3.5 w-3.5" /> The flow shows evidence availability, not inferred execution success.</div>
-          </div>
+          <aside className="kdo-cc-rail">
+            <section className="kdo-cc-panel kdo-cc-attention">
+              <div className="kdo-cc-panel-heading">
+                <div><span className="kdo-cc-section-kicker">OPERATOR PRIORITIES</span><h2>Needs attention</h2><p>Open queues backed by the current read model.</p></div>
+                <AlertTriangle size={19} />
+              </div>
+              <AttentionItem label="Failed actions" value={attention.failed} page="execution-operations" go={go} danger />
+              <AttentionItem label="Uncertain executions" value={attention.uncertain} page="execution-operations" go={go} />
+              <AttentionItem label="Pending approvals" value={attention.approvals} page="council" go={go} />
+              <AttentionItem label="Critical incidents" value={attention.incidents} page="incident" go={go} danger />
+              <div className="kdo-cc-rail-foot">A dash means no authoritative count was observed — it does not mean zero.</div>
+            </section>
 
-          <div className="kdo-attention-panel">
-            <div className="kdo-section-head"><div><span className="kdo-label">ATTENTION</span><h2>Operator queue</h2></div><AlertTriangle className="h-5 w-5 text-amber-300" /></div>
-            <AttentionItem label="Failed actions" value={attention.failed} page="execution-operations" go={go} danger />
-            <AttentionItem label="Uncertain executions" value={attention.uncertain} page="execution-operations" go={go} />
-            <AttentionItem label="Pending approvals" value={attention.approvals} page="council" go={go} />
-            <AttentionItem label="Critical incidents" value={attention.incidents} page="incident" go={go} danger />
-          </div>
-        </section>
+            <section className="kdo-cc-panel kdo-cc-shortcuts">
+              <div className="kdo-cc-panel-heading"><div><span className="kdo-cc-section-kicker">QUICK ACCESS</span><h2>Operator tools</h2></div></div>
+              <QuickLink label="System Situation" detail="Canonical read model" onClick={() => go('system-situation')} />
+              <QuickLink label="Execution Ledger" detail="Durable transaction evidence" onClick={() => go('execution-ledger')} />
+              <QuickLink label="Receipt Propagation" detail="Intent → receipt → verification" onClick={() => go('execution-evidence')} />
+              <QuickLink label="Reconciliation Desk" detail="Resolve uncertain external truth" onClick={() => go('reconciliation-desk')} />
+              <QuickLink label="Connector Fabric" detail="Provider inventory and health" onClick={() => go('connector-fabric')} />
+            </section>
 
-        <section className="grid gap-3 sm:grid-cols-3"><QuickLink label="System Situation" detail="Canonical read model" onClick={() => go('system-situation')} /><QuickLink label="Receipt Propagation" detail="Intent → receipt → verification" onClick={() => go('execution-evidence')} /><QuickLink label="Execution Ledger" detail="Durable transaction evidence" onClick={() => go('execution-ledger')} /><QuickLink label="Reconciliation Desk" detail="Uncertain external truth" onClick={() => go('reconciliation-desk')} /><QuickLink label="Connector Fabric" detail="Provider inventory & health" onClick={() => go('connector-fabric')} /></section>
-
-        <section className="kdo-domain-grid">
-          <DomainNode title="CAPABILITIES" description="Runtime inventory, lifecycle, tests and certification." metric={capabilityCount} icon={<Layers3 />} onClick={() => go('capabilities')} />
-          <DomainNode title="WORKFORCE" description="Workers, runs, permissions, autonomy and evidence." metric={workforceRuns} icon={<Bot />} onClick={() => go('workforce')} />
-          <DomainNode title="GOVERNANCE" description="Policy, risk, Council, approvals and authority." metric={governanceState} icon={<ShieldCheck />} onClick={() => go('governance-operations')} />
-          <DomainNode title="EXECUTION" description="ActionIntent, durable work, receipts, verification and reconciliation." metric={executionSection?.state ?? attention.failed} icon={<Workflow />} onClick={() => go('execution-evidence')} />
-          <DomainNode title="INTELLIGENCE" description="Signals, decisions, evidence and learning." metric={snapshot.situation ? 1 : null} icon={<BrainCircuit />} onClick={() => go('intelligence-learning-operations')} />
-          <DomainNode title="TEST / RECOVERY" description="Real scenarios, failure injection and recovery evidence." metric={null} icon={<TestTube2 />} onClick={() => go('capability-test-lab')} />
-        </section>
-
-        <section className="kdo-evidence-strip">
-          <EvidenceMetric label="Sources" value={sourceSummary.total} />
-          <EvidenceMetric label="Healthy sources" value={sourceSummary.successful} />
-          <EvidenceMetric label="Failed sources" value={sourceSummary.failed} />
-          <EvidenceMetric label="Critical source failures" value={sourceSummary.critical} />
-          <div className="kdo-evidence-rule" />
-          <div className="kdo-truth-note"><CheckCircle2 className="h-4 w-4 text-cyan-300" /><span>Real backend evidence only. Unknown is a valid operational state.</span></div>
-        </section>
+            <section className="kdo-cc-panel kdo-cc-source-panel">
+              <div className="kdo-cc-panel-heading"><div><span className="kdo-cc-section-kicker">OBSERVABILITY</span><h2>Source availability</h2></div></div>
+              <div className="kdo-cc-source-list">{Object.entries(sourceAvailability).map(([name, available]) => <div key={name}><span className={available ? 'is-available' : 'is-unavailable'} /><span>{name.replace(/([A-Z])/g, ' $1')}</span><strong>{available ? ((sourceFreshness as any)[name] ?? 'OBSERVED').toUpperCase() : 'UNAVAILABLE'}</strong></div>)}</div>
+              <p className="kdo-cc-rail-foot">Projection only · backend authority remains the source of truth.</p>
+            </section>
+          </aside>
+        </div>
       </div>
     </PageContainer>
   );
