@@ -240,3 +240,42 @@ The gateway has a real governance foundation, but **the exposed governed-command
 3. Map each supported operation to an allowlisted gateway command; reject UI-only operations and ungoverned direct BFF mutations for high-risk lifecycle actions.
 4. Add tests for viewer/operator/owner boundaries, missing scopes, workspace spoofing, conflicting workspace headers/body/query, idempotency replay, duplicate concurrent dispatch, upstream timeout/uncertain result, verification event matching, and audit evidence.
 5. Prove all gates in CI before marking any domain operationally authoritative.
+
+
+## Phase 1 follow-up — inventory endpoint trace and backend source blocker
+
+**Evidence checked:** frontend `src/lib/apiClient.ts`, workforce snapshot contract `src/contracts/workforceOperations.ts`, gateway `src/routes/commands.js`, `src/routes/bff.js`, `src/routes/controlPlane.js`, and `src/contracts/commands.js`.
+
+### Actual workforce read path
+
+The Workforce Operations page obtains three independent read attempts through `getWorkforceOperationsSources()`:
+
+- `GET /runtime/workforce-execution`
+- `GET /runtime/autonomous-workforce-bridge`
+- `GET /command-center/read-model`
+
+The client uses `Promise.allSettled` and converts failed sources to `null`. This is useful for partial availability, but the current snapshot contract does **not** establish a canonical inventory API, a cursor/page token, a server-authoritative total, cross-source deduplication, or an all-source completeness proof. The UI can search/filter the workers returned by the read model; it cannot claim it has enumerated every worker/agent in the system.
+
+The frontend API client also exposes `GET /ai-control-plane/snapshot` and `GET /ai-control-plane/kind/:kind?limit=...`. The latter clamps the requested limit to 1–500. This is a bounded read, not proof of complete enumeration: no cursor is exposed by this client method, and the returned contract must be inspected before treating its results as a full roster.
+
+### Core-service location status
+
+The accessible repository search identified `Kanyoza2096/Kanyoza-systems-Bot` and `Kanyoza2096/Kanyoza-systems-Bot-v5`, but their default-branch README files only identify the project name and do not document a running API, route map, or endpoint schemas. Repository code search did not locate an authoritative worker inventory route in those candidates. This is **not** proof that no such service exists; it means the actual Python core/runtime source and deployed version remain unverified from the evidence currently located.
+
+### Updated acceptance gate — no inventory completeness claim yet
+
+| Test / invariant | Required pass condition | Current status |
+|---|---|---|
+| Canonical list endpoint | A documented gateway endpoint returns stable IDs and typed resource kinds | **BLOCKED** — not identified |
+| Pagination | Cursor/page traversal reaches the end without silent cap or skipped records | **BLOCKED** — no verified cursor contract |
+| Count reconciliation | Server total equals distinct IDs enumerated, with explicit partial-source semantics | **BLOCKED** — no authoritative total contract |
+| Multi-source deduplication | Stable identity and precedence rules prevent duplicate worker/agent rows | **BLOCKED** — no identity contract |
+| Freshness | Every source includes observed-at and freshness/staleness state | **PARTIAL** — timestamp candidates exist, but source-level guarantees are not established |
+| Empty vs missing | Empty array is 0; missing/unavailable source is NOT EXPOSED/UNAVAILABLE | **IMPLEMENTED IN UI / SOURCE CERTIFICATION** |
+| Search and status filter | Filtering applies to every record in the received set without dropping detail fields | **IMPLEMENTED FOR RECEIVED SET**; not runtime-wide completeness |
+| Action authority | Every lifecycle mutation maps to a server-allowlisted command with role/scope/risk/idempotency/audit and outcome verification | **BLOCKED** — current command registry has three commands only |
+| Release evidence | Typecheck, build and relevant integration tests pass on the same commit | **BLOCKED** — latest reported typecheck failed; downstream sequential jobs were skipped |
+
+### Next implementation decision
+
+Do not add a frontend-only pagination control, invent a total count, infer an agent from a task, or route lifecycle mutations directly through the generic BFF to simulate authority. First locate the deployed Python core repository/service and its version, then add or verify a canonical gateway-owned inventory contract. If that source cannot be located, the UI must continue to label system-wide completeness **NOT PROVEN**.
