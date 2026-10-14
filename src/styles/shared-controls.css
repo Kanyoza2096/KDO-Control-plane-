@@ -1,0 +1,40 @@
+/* Shared control affordances: slightly larger hit areas without changing layout. */
+.kdo-app-shell button,
+.kdo-app-shell a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kdo-app-shell input,
+.kdo-app-shell select,
+.kdo-app-shell textarea {
+  min-height: 2.5rem;
+  border-radius: 0.65rem;
+}
+
+.kdo-app-shell input::placeholder,
+.kdo-app-shell textarea::placeholder {
+  color: #475569;
+}
+
+.kdo-app-shell button:disabled {
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .kdo-sync-strip {
+    min-height: 30px;
+    padding-inline: 0.7rem;
+    gap: 0.3rem 0.7rem;
+  }
+  .kdo-sync-strip > span:last-child {
+    width: 100%;
+    margin-left: 0;
+  }
+  .kdo-page-stage::before { height: 6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kdo-page-stage::before,
+  .kdo-command-palette,
+  .kdo-mobile-bottom-nav { scroll-behavior: auto; }
+}

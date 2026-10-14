@@ -1,0 +1,174 @@
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { useStore } from '../../store/useStore';
+import { api } from '../../lib/apiClient';
+import { Radio, RefreshCw } from 'lucide-react';
+import { formatAge } from '../../lib/observability';
+
+type HeaderPosture = 'healthy' | 'degraded' | 'critical' | 'unknown' | 'idle';
+
+type Props = {
+  /**
+   * Overall posture, derived from the page's evidence.
+   * If not passed, the header falls back to transport state only.
+   * When passed, the header and the page can never disagree.
+   */
+  posture?: HeaderPosture;
+  /** When the evidence behind `posture` was last observed. */
+  observedAt?: number | null;
+  /** What "fresh" means for this page, in milliseconds. */
+  freshnessBudgetMs?: number;
+};
+
+function postureToBadgeVariant(p: HeaderPosture): 'success' | 'warning' | 'danger' | 'default' {
+  switch (p) {
+    case 'healthy': return 'success';
+    case 'degraded': return 'warning';
+    case 'critical': return 'danger';
+    case 'idle': return 'default';
+    default: return 'default';
+  }
+}
+
+function postureToLabel(p: HeaderPosture): string {
+  switch (p) {
+    case 'healthy': return 'HEALTHY';
+    case 'degraded': return 'DEGRADED';
+    case 'critical': return 'CRITICAL';
+    case 'idle': return 'IDLE';
+    default: return 'UNKNOWN';
+  }
+}
+
+export function DirectorHeader({
+  posture,
+  observedAt,
+  freshnessBudgetMs = 60_000,
+}: Props = {}) {
+  const showToast = useStore((s) => s.showToast);
+  const setSubsystems = useStore((s) => s.setSubsystems);
+  const subsystems = useStore((s) => s.subsystems);
+
+  // ── Posture: prefer the derived value passed in.
+  // If not provided, fall back to UNKNOWN — never claim LIVE from transport alone.
+  const effectivePosture: HeaderPosture = posture ?? 'unknown';
+
+  // Age of the evidence behind the posture, not age of last sync.
+  const evidenceAgeMs =
+    observedAt != null ? Date.now() - observedAt : null;
+  const evidenceStale =
+    evidenceAgeMs != null && evidenceAgeMs > freshnessBudgetMs;
+
+  const badgeVariant = postureToBadgeVariant(effectivePosture);
+  const badgeLabel = postureToLabel(effectivePosture);
+  const badgeSuffix =
+    evidenceAgeMs != null && effectivePosture !== 'unknown'
+      ? ` · ${formatAge(new Date(observedAt!).toISOString())}${evidenceStale ? ' · STALE' : ''}`
+      : '';
+
+  const handleRefresh = async () => {
+    try {
+      const [status, tasks, briefing] = await Promise.allSettled([
+        api.getDirectorStatus(),
+        api.getDirectorTasks(),
+        api.getDirectorBriefing(),
+      ]);
+
+      let updatedSubsystemCount = 0;
+
+      if (status.status === 'fulfilled' && status.value) {
+        const nodes =
+          (status.value as any)?.subsystems ||
+          (status.value as any)?.nodes ||
+          (status.value as any)?.components ||
+          [];
+        if (Array.isArray(nodes) && nodes.length) {
+          setSubsystems(
+            nodes.map((n: any, i: number) => ({
+              id: String(n.id ?? n.name ?? i),
+              name: String(n.name ?? n.id ?? `node-${i}`),
+              code: String(n.code ?? n.kind ?? n.type ?? ''),
+              orbitRadius: Number(n.orbitRadius ?? 40 + i * 12),
+              speed: Number(n.speed ?? 1),
+              status: (n.status ?? 'unknown') as any,
+              loadPercentage:
+                typeof n.loadPercentage === 'number'
+                  ? n.loadPercentage
+                  : typeof n.load === 'number'
+                    ? n.load
+                    : null,
+              temperatureC:
+                typeof n.temperatureC === 'number'
+                  ? n.temperatureC
+                  : typeof n.temp === 'number'
+                    ? n.temp
+                    : null,
+              connections:
+                typeof n.connections === 'number' ? n.connections : null,
+              health: typeof n.health === 'number' ? n.health : null,
+              latencyMs:
+                typeof n.latencyMs === 'number'
+                  ? n.latencyMs
+                  : typeof n.latency_ms === 'number'
+                    ? n.latency_ms
+                    : null,
+            }))
+          );
+          updatedSubsystemCount = nodes.length;
+        }
+      }
+
+      const taskCount =
+        tasks.status === 'fulfilled'
+          ? Array.isArray(tasks.value)
+            ? tasks.value.length
+            : (tasks.value as any)?.tasks?.length ??
+              (tasks.value as any)?.items?.length ??
+              0
+          : 0;
+
+      // Report what we actually observed, not what the store happened to hold.
+      showToast(
+        `Director refreshed — ${updatedSubsystemCount || 'no'} subsystems reported · ${taskCount} tasks` +
+          (briefing.status === 'fulfilled' ? ' · briefing ok' : '')
+      );
+    } catch (err: any) {
+      showToast(`Director refresh FAILED: ${err?.message || 'error'}`);
+    }
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
+      <div>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white font-mono flex items-center gap-2">
+            <Radio className="w-6 h-6 text-cyan-400" />
+            DIRECTOR
+          </h1>
+          <Badge variant={badgeVariant} liveDot={effectivePosture === 'healthy'}>
+            {badgeLabel}
+            {badgeSuffix}
+          </Badge>
+          <Badge variant="cyan" size="sm">
+            {subsystems.length ? `${subsystems.length} subsystems` : '— subsystems'}
+          </Badge>
+        </div>
+        <p className="text-xs text-slate-400 font-mono mt-0.5">
+          Executive brain — status, tasks, briefing from backend
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        <Button
+          variant="cyber"
+          size="sm"
+          onClick={handleRefresh}
+          leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+          className="text-xs font-mono"
+        >
+          Refresh Director
+        </Button>
+      </div>
+    </div>
+  );
+}

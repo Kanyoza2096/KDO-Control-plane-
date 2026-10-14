@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@import "./styles/base.css";
+@import "./styles/glassmorphism.css";
+@import "./styles/status-indicators.css";
+@import "./styles/animations.css";
+@import "./styles/scrollbars.css";
+@import "./styles/mobile.css";
+@import "./styles/components.css";
+@import "./styles/visual-excellence.css";
+@import "./styles/shared-controls.css";
+@import "./styles/mobile-convergence.css";
+@import "./styles/typography.css";
+
+@import "./styles/command-environment-upgrade.css";

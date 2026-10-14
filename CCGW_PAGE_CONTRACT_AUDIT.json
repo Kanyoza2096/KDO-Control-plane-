@@ -1,0 +1,1195 @@
+{
+  "schema": "CCGWPageContractAudit/v1",
+  "pageSourceFiles": 268,
+  "networkedPages": 129,
+  "commandRegistryCount": 46,
+  "unknownCommands": [],
+  "pages": [
+    {
+      "file": "src/pages/AIBrain/BrainStats.tsx",
+      "apis": [
+        "getOrganismMind"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AIChat/index.tsx",
+      "apis": [
+        "aiChat"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AIEngine/AIEngineStats.tsx",
+      "apis": [
+        "getAIConfig"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AIEngine/index.tsx",
+      "apis": [
+        "getAIConfig",
+        "aiChat"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AIFabric/index.tsx",
+      "apis": [
+        "getAIProfiles",
+        "getWorkforceExecutionStatus",
+        "getCommandCenterReadModel"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AIProfiles/index.tsx",
+      "apis": [
+        "getAIProfiles"
+      ],
+      "commands": [
+        "ai_profile.create"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AIWorkforce/index.tsx",
+      "apis": [
+        "getWorkforceExecutionStatus",
+        "getAutonomousWorkforceBridgeStatus",
+        "getCommandCenterReadModel"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/APIManager/index.tsx",
+      "apis": [
+        "getKeys"
+      ],
+      "commands": [
+        "api_key.generate",
+        "api_key.revoke"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Analytics/index.tsx",
+      "apis": [
+        "getAnalyticsPerformance"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ApiAnalytics/ApiAnalyticsStats.tsx",
+      "apis": [
+        "getMetrics"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ApiAnalytics/LatencyPercentilesChart.tsx",
+      "apis": [
+        "getAnalyticsPerformance"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AuditLogs/index.tsx",
+      "apis": [
+        "getAuditLogs"
+      ],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/Auth/LoginPage.tsx",
+      "apis": [],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/AutonomousLoop/AutonomousHeader.tsx",
+      "apis": [],
+      "commands": [
+        "autonomy.mode.set"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/AutonomousLoop/index.tsx",
+      "apis": [
+        "getAutonomyStatus",
+        "getAutonomousLoop",
+        "getCircuitBreakers",
+        "getLearnedPatterns"
+      ],
+      "commands": [
+        "autonomy.circuit_breaker.reset"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/BackendIntegrityOperations/index.tsx",
+      "apis": [
+        "getSystemHealth",
+        "getDeepHealth",
+        "getCommandCenterReadModel",
+        "getControlCommands",
+        "getSystemConnectors",
+        "getWorkforceOperationsSources",
+        "getAutonomousWorkforceBridgeStatus"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Brands/index.tsx",
+      "apis": [
+        "getBrands"
+      ],
+      "commands": [
+        "brand.create"
+      ],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "apis": [
+        "getBusinessActivationReadiness",
+        "understandBusiness",
+        "planBusiness",
+        "provisionBusiness",
+        "activateBusiness"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Capabilities/index.tsx",
+      "apis": [
+        "getControlCommands",
+        "getCommandCenterReadModel"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/CapabilityTestLab/index.tsx",
+      "apis": [
+        "request"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/CertificationOperations/index.tsx",
+      "apis": [
+        "getCommandCenterReadModel",
+        "getControlCommands",
+        "getFailureRecoveryContract",
+        "getGovernanceOperationsSources",
+        "getExecutionOperationsSources",
+        "getIntelligenceLearningSources"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Circulation/index.tsx",
+      "apis": [
+        "getCirculationSnapshot",
+        "getCirculationBlockages",
+        "getCirculationHistory"
+      ],
+      "commands": [
+        "circulation.heal",
+        "circulation.check"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/CommunityCouncil/CommunityStats.tsx",
+      "apis": [
+        "getCouncilStats"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/CommunityCouncil/QuorumOverview.tsx",
+      "apis": [
+        "getCouncilStats"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/CommunityCouncil/index.tsx",
+      "apis": [
+        "getCouncilHistory"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Competitors/CompetitiveAnalysisMatrix.tsx",
+      "apis": [
+        "getCompetitorsList"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Competitors/index.tsx",
+      "apis": [
+        "getCompetitorsList",
+        "getCompetitorGaps",
+        "getCompetitorOpportunities"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/TrendAnalysisChart.tsx",
+      "apis": [
+        "getConditionDecisions"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ConditionEngine/index.tsx",
+      "apis": [
+        "getConditionHealth",
+        "getConditionBaselines",
+        "getConditionExperiments",
+        "getConditionDecisions"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ConnectorFabric/index.tsx",
+      "apis": [
+        "getSystemConnectors",
+        "getIntegrationsStatus",
+        "getAIConfig",
+        "getConnectorFabricReadModel",
+        "getConnectorFabricEvidenceCoverage"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ContentEngine/index.tsx",
+      "apis": [
+        "getContentCandidates",
+        "getContentQueue",
+        "getBotStatus"
+      ],
+      "commands": [
+        "content.candidate.stage"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ContentQuality/QualityHistoryChart.tsx",
+      "apis": [
+        "getQualityHistory"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ContentQuality/index.tsx",
+      "apis": [
+        "getQualityPosts"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Council/CouncilHeader.tsx",
+      "apis": [
+        "getCouncilMembers",
+        "getCouncilStats",
+        "getCouncilHistory"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Council/CouncilStats.tsx",
+      "apis": [
+        "getCouncilStats",
+        "getCouncilMembers"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Council/index.tsx",
+      "apis": [
+        "getCouncilMembers",
+        "getCouncilHistory"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Dashboard/DashboardHeader.tsx",
+      "apis": [
+        "getDashboardLive"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Dashboard/ObservabilityWall.tsx",
+      "apis": [
+        "getGatewayObservability",
+        "getGatewaySlo"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Dashboard/index.tsx",
+      "apis": [
+        "getCommandCenterSituation"
+      ],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/DataFlowVisualizer/index.tsx",
+      "apis": [
+        "getOrganismBody"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/DeploymentTopology/index.tsx",
+      "apis": [
+        "getSystemTopology",
+        "getDeepHealth"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "apis": [
+        "getDirectorCapabilities"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Director/DirectorHeader.tsx",
+      "apis": [
+        "getDirectorStatus",
+        "getDirectorTasks",
+        "getDirectorBriefing"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Director/DirectorOperationalPanels.tsx",
+      "apis": [
+        "getDirectorSummary",
+        "getDirectorAlerts",
+        "getDirectorDiagnostics",
+        "getDirectorCapabilities"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Director/DirectorStats.tsx",
+      "apis": [
+        "getDirectorStatus",
+        "getDirectorTasks"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Director/index.tsx",
+      "apis": [
+        "getDirectorStatus"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Dreams/DreamsStats.tsx",
+      "apis": [
+        "getOrganismSleep"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Dreams/index.tsx",
+      "apis": [
+        "getDreamsStatus",
+        "getDreamInsights",
+        "getDreamLearningCurve",
+        "getDreamPatterns",
+        "getOrganismSleep"
+      ],
+      "commands": [
+        "dreams.insight.apply"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/EmailService/EmailServiceStats.tsx",
+      "apis": [
+        "getMessages"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/EmailService/EmailTemplateList.tsx",
+      "apis": [
+        "getMessages"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/EmailService/index.tsx",
+      "apis": [
+        "getMessages"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/EventDashboard/EventStats.tsx",
+      "apis": [
+        "getEvents"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/EventDashboard/index.tsx",
+      "apis": [
+        "getEvents"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Execution/index.tsx",
+      "apis": [
+        "getExecutionOperationsSources",
+        "getExecutionDetail",
+        "getOperatorInvestigation"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ExecutionDetail/index.tsx",
+      "apis": [
+        "getExecutionDetail",
+        "getOperatorInvestigation"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ExecutionEvidence/index.tsx",
+      "apis": [
+        "getActionIntentExecutionEvidence",
+        "getDecisionExecutionEvidence"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ExecutionLedger/index.tsx",
+      "apis": [
+        "getRecentCommandTransactions"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ExecutionOperations/index.tsx",
+      "apis": [
+        "getExecutionOperationsSources"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/FailureRecoveryLab/index.tsx",
+      "apis": [
+        "getFailureRecoveryContract",
+        "getFailureRecoveryRuns"
+      ],
+      "commands": [
+        "failure.scenario.execute",
+        "failure.run.recover",
+        "failure.run.verify"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Features/index.tsx",
+      "apis": [
+        "getFeatures"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/FleetIntelligence/index.tsx",
+      "apis": [
+        "getAIProfiles",
+        "getAIConfig",
+        "getCapabilities"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/GitHubConnector/CIPipelineStatus.tsx",
+      "apis": [
+        "getRepos"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/GitHubConnector/GitHubStats.tsx",
+      "apis": [
+        "getRepos"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/GitHubConnector/index.tsx",
+      "apis": [
+        "getRepos"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/GovernanceOperations/index.tsx",
+      "apis": [
+        "getGovernanceOperationsSources"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Guardian/GuardianHeader.tsx",
+      "apis": [
+        "getGuardianStatus"
+      ],
+      "commands": [
+        "guardian.lockdown",
+        "guardian.security_scan"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Guardian/GuardianStats.tsx",
+      "apis": [
+        "getGuardianStatus",
+        "getGuardianIssues"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Guardian/IPBlocklistMatrix.tsx",
+      "apis": [
+        "getGuardianBlocklist"
+      ],
+      "commands": [
+        "guardian.blocklist.add",
+        "guardian.blocklist.remove"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Guardian/LiveLogStreaming.tsx",
+      "apis": [
+        "getRecentLogs"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Guardian/ThreatGauge.tsx",
+      "apis": [
+        "getGuardianStatus"
+      ],
+      "commands": [
+        "guardian.scan"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Guardian/ZeroTrustControls.tsx",
+      "apis": [
+        "getGuardianStatus"
+      ],
+      "commands": [
+        "guardian.lockdown"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Heartbeat/index.tsx",
+      "apis": [
+        "getHeartbeatStatus",
+        "getHeartbeatServices",
+        "getHeartbeatHistory",
+        "getOrganismVitals"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentFeed.tsx",
+      "apis": [
+        "getMetaIncidents"
+      ],
+      "commands": [
+        "meta.diagnose",
+        "meta.incident.resolve"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentStats.tsx",
+      "apis": [
+        "getGuardianIssues"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Integrations/index.tsx",
+      "apis": [
+        "getIntegrations",
+        "getPlugins",
+        "getWebsiteIntegrations"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/IntelligenceLearningOperations/index.tsx",
+      "apis": [
+        "getIntelligenceLearningSources"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/KnowledgeBase/index.tsx",
+      "apis": [
+        "getKnowledge"
+      ],
+      "commands": [
+        "knowledge.create"
+      ],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/LiveLogs/LiveLogsStats.tsx",
+      "apis": [
+        "getLogStats"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/LiveLogs/eBPFStreamPanel.tsx",
+      "apis": [
+        "getRecentLogs"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/LiveLogs/index.tsx",
+      "apis": [
+        "getRecentLogs",
+        "getTracesRecent"
+      ],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/MISManager/index.tsx",
+      "apis": [
+        "getPlugins"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Marketplace/index.tsx",
+      "apis": [
+        "getPlugins"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Messenger/index.tsx",
+      "apis": [
+        "getMessages"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/MetaEngine/BottleneckDetection.tsx",
+      "apis": [
+        "getMetaDiagnoses"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/MetaEngine/EngineStats.tsx",
+      "apis": [
+        "getMetaStatus",
+        "getMetaEngines",
+        "getMetaIncidents"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/MetaEngine/MetaEngineHeader.tsx",
+      "apis": [],
+      "commands": [
+        "meta.heal",
+        "meta.diagnose"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/MetaEngine/MetaIncidentDesk.tsx",
+      "apis": [
+        "getMetaIncidents"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/MetaEngine/OrchestrationTopology.tsx",
+      "apis": [
+        "getMetaDependencyGraph"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/MetaEngine/ResourceHeatmap.tsx",
+      "apis": [
+        "getMetaEngines"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Monitoring/index.tsx",
+      "apis": [
+        "getMonitoringStats"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Notifications/index.tsx",
+      "apis": [
+        "getNotifications"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/PDFMerger/PDFMergerStats.tsx",
+      "apis": [
+        "getPlugins"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/PlatformCertification/index.tsx",
+      "apis": [
+        "getCommandCenterReadModel",
+        "getDeepHealth"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Posts/ChannelPerformance.tsx",
+      "apis": [
+        "getPostsPerformance"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Posts/PostList.tsx",
+      "apis": [],
+      "commands": [
+        "posts.delete",
+        "posts.retry"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Posts/PostsStats.tsx",
+      "apis": [
+        "getPosts"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Posts/index.tsx",
+      "apis": [
+        "getPosts",
+        "getBrands"
+      ],
+      "commands": [
+        "posts.create_draft"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Predictions/EngagementPredictionsChart.tsx",
+      "apis": [
+        "getEngagementForecast"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Predictions/index.tsx",
+      "apis": [
+        "getEngagementForecast",
+        "getPredictionConfidence"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/PrometheusMetrics/index.tsx",
+      "apis": [
+        "queryMetrics",
+        "getMetrics"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/PromotionOperations/index.tsx",
+      "apis": [
+        "getCommandCenterReadModel",
+        "getControlCommands",
+        "getSystemConnectors"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Pulse/index.tsx",
+      "apis": [
+        "getPulseTables",
+        "getPulseStatus",
+        "getPulseStagnated",
+        "getPulseAlerts"
+      ],
+      "commands": [
+        "pulse.thresholds.update"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ReconciliationDesk/index.tsx",
+      "apis": [
+        "getOutbox",
+        "getOutboxItem",
+        "reconcileOutboxItem"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Reflexes/index.tsx",
+      "apis": [
+        "getGuardianStatus",
+        "getGuardianIssues",
+        "getReflexTriggers",
+        "getOrganismHands"
+      ],
+      "commands": [
+        "autonomy.mode.set"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ReliabilityOperations/index.tsx",
+      "apis": [
+        "getCommandCenterSituation",
+        "getMonitoringStats",
+        "getDeepHealth",
+        "getFailureRecoveryRuns",
+        "getOutbox"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/RuleBuilderStats.tsx",
+      "apis": [
+        "getRules"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/RuleBuilder/index.tsx",
+      "apis": [
+        "getRules"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Scheduler/index.tsx",
+      "apis": [
+        "getSchedule"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/SectorPlatform/index.tsx",
+      "apis": [
+        "getCapabilities",
+        "getProviderCatalog",
+        "getDeepHealth"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Security/index.tsx",
+      "apis": [
+        "getSystemHealth",
+        "getDeepHealth",
+        "getKeys",
+        "getAlerts",
+        "getRateLimits"
+      ],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/SecurityGovernance/index.tsx",
+      "apis": [
+        "getDeepHealth",
+        "getGovernanceOperationsSources",
+        "getWorkspaces",
+        "getTenants",
+        "getUsers",
+        "getKeys",
+        "getAlerts"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/ServiceDetail/index.tsx",
+      "apis": [
+        "getServices"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Settings/SecurityConnectionPanel.tsx",
+      "apis": [
+        "switchWorkspace"
+      ],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/Settings/index.tsx",
+      "apis": [
+        "switchWorkspace"
+      ],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/SocialAccounts/index.tsx",
+      "apis": [
+        "getSocialAccounts",
+        "getTwitterProviderStatus"
+      ],
+      "commands": [
+        "social_account.create",
+        "social_account.health_check"
+      ],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/SystemArchitecture/index.tsx",
+      "apis": [
+        "getCommandCenterSituation"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/SystemCommandCenter/index.tsx",
+      "apis": [
+        "getCommandCenterSituation",
+        "getCommandCenterReadModel",
+        "getSystemHealth",
+        "getControlCommands",
+        "getWorkforceExecutionStatus",
+        "getAutonomousWorkforceBridgeStatus",
+        "getSystemConnectors",
+        "getRuntimeDiagnostics"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/SystemSituation/index.tsx",
+      "apis": [
+        "getCommandCenterReadModel"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Tasks/index.tsx",
+      "apis": [
+        "getDirectorTasks"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Tenants/index.tsx",
+      "apis": [
+        "getTenants"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Traces/index.tsx",
+      "apis": [
+        "getTracesRecent"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/UniversalSwitch/UniversalSwitchStats.tsx",
+      "apis": [
+        "getOrganismHands"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Users/index.tsx",
+      "apis": [
+        "getUsers"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/DAGLatencyChart.tsx",
+      "apis": [
+        "getWorkflowHistory"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/WorkflowRunsStats.tsx",
+      "apis": [
+        "getWorkflowHistory"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/WorkflowRuns/index.tsx",
+      "apis": [
+        "getWorkflowHistory"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Workflows/index.tsx",
+      "apis": [
+        "getWorkflows"
+      ],
+      "commands": [],
+      "rawTransport": true
+    },
+    {
+      "file": "src/pages/WorkforceOperations/index.tsx",
+      "apis": [
+        "getWorkforceOperationsSources"
+      ],
+      "commands": [],
+      "rawTransport": false
+    },
+    {
+      "file": "src/pages/Workspaces/index.tsx",
+      "apis": [
+        "getWorkspaces",
+        "switchWorkspace"
+      ],
+      "commands": [
+        "workspace.create"
+      ],
+      "rawTransport": true
+    }
+  ]
+}

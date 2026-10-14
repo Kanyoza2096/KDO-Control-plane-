@@ -1,0 +1,356 @@
+{
+  "pages_scanned": 243,
+  "flagged_pages": 58,
+  "rows": [
+    {
+      "page": "src/pages/AIEngine/index.tsx",
+      "signals": {
+        "hardcoded_runtime": 3
+      }
+    },
+    {
+      "page": "src/pages/AIFabric/index.tsx",
+      "signals": {
+        "mock_words": 2
+      }
+    },
+    {
+      "page": "src/pages/AIProfiles/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/APIManager/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Analytics/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/ApiAnalytics/LatencyPercentilesChart.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/AuditLogs/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Auth/LoginPage.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/AutonomousLoop/index.tsx",
+      "signals": {
+        "mock_words": 3
+      }
+    },
+    {
+      "page": "src/pages/Brands/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/BusinessActivation/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/CommunityCouncil/QuorumOverview.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Competitors/CompetitiveAnalysisMatrix.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Competitors/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/ConditionEngine/TrendAnalysisChart.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/ConditionEngine/index.tsx",
+      "signals": {
+        "mock_words": 2
+      }
+    },
+    {
+      "page": "src/pages/ConnectorFabric/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/ContentEngine/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/ContentQuality/QualityHistoryChart.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/ContentQuality/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Council/DecisionPipeline.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Dashboard/DashboardCharts.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Dashboard/ObservabilityWall.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Dashboard/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/DataFlowVisualizer/index.tsx",
+      "signals": {
+        "mock_words": 3
+      }
+    },
+    {
+      "page": "src/pages/Director/DirectorOperationalPanels.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Dreams/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/EmailService/EmailTemplateList.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/EmailService/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/EventDashboard/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Features/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/GitHubConnector/CIPipelineStatus.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/GitHubConnector/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Guardian/LiveLogStreaming.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Heartbeat/index.tsx",
+      "signals": {
+        "hardcoded_runtime": 2,
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/IncidentCenter/IncidentFeed.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Integrations/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/KnowledgeBase/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/LiveLogs/LogViewer.tsx",
+      "signals": {
+        "mock_words": 2
+      }
+    },
+    {
+      "page": "src/pages/LiveLogs/eBPFStreamPanel.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/MISManager/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Marketplace/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Messenger/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Notifications/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Predictions/EngagementPredictionsChart.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Predictions/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/PrometheusMetrics/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Pulse/index.tsx",
+      "signals": {
+        "hardcoded_runtime": 2,
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Reflexes/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/RuleBuilder/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Scheduler/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/ServiceDetail/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Settings/SecurityConnectionPanel.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Tasks/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Tenants/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Traces/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/Users/index.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    },
+    {
+      "page": "src/pages/WorkflowRuns/DAGLatencyChart.tsx",
+      "signals": {
+        "mock_words": 1
+      }
+    }
+  ]
+}

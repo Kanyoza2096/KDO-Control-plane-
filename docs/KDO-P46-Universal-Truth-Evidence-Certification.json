@@ -1,0 +1,64 @@
+{
+  "phase": "P46",
+  "name": "Universal Truth & Evidence Certification",
+  "checks": {
+    "truth_certification_utility": true,
+    "projection_only_boundary": true,
+    "conflict_precedence": true,
+    "stale_degrades": true,
+    "missing_evidence_not_certified": true,
+    "provenance_reused": true,
+    "provenance_builder_preserved": true,
+    "evidence_chain_preserved": true,
+    "resource_shell_present": true,
+    "canonical_pages_dispatched_only_through_governed_boundary": true,
+    "canonical_pages_have_resource_shell": true,
+    "canonical_pages_expose_observation_context": true,
+    "no_known_hardcoded_certification_claims": true
+  },
+  "canonical_pages": {
+    "Execution": {
+      "exists": true,
+      "resource_shell": true,
+      "observed_at": true,
+      "no_local_dispatcher": true
+    },
+    "ConnectorFabric": {
+      "exists": true,
+      "resource_shell": true,
+      "observed_at": true,
+      "no_local_dispatcher": true
+    },
+    "AIFabric": {
+      "exists": true,
+      "resource_shell": true,
+      "observed_at": true,
+      "no_local_dispatcher": true
+    },
+    "ReliabilityOperations": {
+      "exists": true,
+      "resource_shell": true,
+      "observed_at": true,
+      "no_local_dispatcher": true
+    },
+    "SecurityGovernance": {
+      "exists": true,
+      "resource_shell": true,
+      "observed_at": true,
+      "no_local_dispatcher": true
+    },
+    "SectorPlatform": {
+      "exists": true,
+      "resource_shell": true,
+      "observed_at": true,
+      "no_local_dispatcher": true
+    },
+    "PlatformCertification": {
+      "exists": true,
+      "resource_shell": true,
+      "observed_at": true,
+      "no_local_dispatcher": true
+    }
+  },
+  "pages_scanned": 243
+}

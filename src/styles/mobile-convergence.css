@@ -1,0 +1,123 @@
+/* KDO Mobile-First Convergence — normal document flow on phones. */
+.kdo-app-shell { overflow: hidden; overscroll-behavior: none; }
+.kdo-topbar { position: relative; flex: 0 0 auto; }
+.kdo-content-frame { flex: 1 1 0%; min-height: 0; overflow: hidden; }
+.kdo-page-host { flex: 1 1 0%; min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
+.kdo-page-scroll { flex: 1 1 0%; min-width: 0; min-height: 0; height: 100%; max-height: 100%; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; overscroll-behavior-x: none; touch-action: pan-y; scrollbar-gutter: stable; }
+.kdo-mobile-menu-button,.kdo-mobile-brand,.kdo-mobile-page,.kdo-mobile-realtime { display: none; }
+.kdo-topbar-center,.kdo-desktop-breadcrumb,.kdo-desktop-action,.kdo-desktop-detail { display: flex; }
+@media (max-width: 900px) {
+  .kdo-topbar { height: 60px; min-height: 60px; padding: 0 9px; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; }
+  .kdo-mobile-menu-button,.kdo-mobile-brand,.kdo-mobile-realtime { display: flex !important; }
+  .kdo-mobile-brand { align-items: center; gap: 7px; min-width: 0; }
+  .kdo-mobile-brand strong { font: 900 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing: .16em; }
+  .kdo-desktop-breadcrumb,.kdo-topbar-center,.kdo-desktop-action,.kdo-desktop-detail { display: none !important; }
+  .kdo-mobile-page { display: flex !important; min-width: 0; flex-direction: column; gap: 3px; }
+  .kdo-mobile-page span { font-size: 9px; }
+  .kdo-mobile-page strong { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdo-topbar-right { gap: 6px; }
+  .kdo-connection-pill { height: 32px; padding: 0 8px; }
+  .kdo-connection-pill span { display: none; }
+  .kdo-mobile-realtime { width: 36px; min-height: 36px; }
+  .kdo-topbar-left { min-width: 0; }
+  .kdo-content-frame { min-height: 0; }
+  .kdo-page-host { min-height: 0; height: 100%; }
+  .kdo-page-scroll { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important; }
+  .kdo-control-shell { padding-bottom: 1.25rem; }
+  .kdo-command-header { gap: .8rem; padding: .85rem 0; }
+  .kdo-command-title { font-size: clamp(1.25rem, 5vw, 1.55rem); }
+  .kdo-command-subtitle { font-size: .72rem; }
+  .kdo-refresh { min-height: 40px; }
+  .kdo-state-panel,.kdo-flow-panel,.kdo-attention-panel { border-radius: .9rem; }
+}
+@media (max-width: 520px) {
+  .kdo-topbar { height: 56px; min-height: 56px; }
+  .kdo-topbar-brand .kdo-brand-mark.small { width: 30px; height: 30px; }
+  .kdo-mobile-page strong { max-width: 42vw; }
+  .kdo-page-scroll { padding-inline: 0 !important; }
+  .kdo-control-shell { padding-top: 0; }
+  .kdo-command-header { padding-top: .7rem; }
+  .kdo-state-panel { margin-top: .7rem; padding: .75rem; }
+  .kdo-state-grid { gap: .4rem; }
+  .kdo-state-signal { padding: .6rem .5rem; }
+  .kdo-flow-panel,.kdo-attention-panel { padding: .75rem; }
+  .kdo-domain-node { min-height: 8.25rem; padding: .8rem; }
+}
+
+/* P11 Visual Excellence — compact enterprise density. */
+@media (max-width: 900px) {
+  .mc-title { font-size: clamp(22px, 7vw, 28px); }
+  .mc-subtitle { font-size: 11px; }
+  .mc-value { font-size: 20px; }
+  .mc-panel h2 { font-size: 15px; }
+  .kdo-command-title { font-size: clamp(1.25rem, 5vw, 1.55rem); }
+  .kdo-command-subtitle { font-size: .72rem; }
+}
+@media (max-width: 640px) {
+  .mc-title { font-size: 24px; }
+  .mc-panel { padding: 13px; }
+  .mc-evidence { min-height: 92px; padding: 12px; }
+  .mc-value { font-size: 19px; }
+  .mc-source-name { font-size: 10px; }
+  .mc-alert span { font-size: 10px; }
+}
+
+/* Canonical resource pages: readable hierarchy without oversized mobile headings. */
+@media (max-width: 640px) {
+  [data-resource-kind] h1 { font-size: 19px !important; line-height: 1.15; }
+  [data-resource-kind] header p { font-size: 12px !important; line-height: 1.5; }
+  [data-resource-kind] .min-h-11 { min-height: 40px; }
+  [data-resource-kind] nav button { font-size: 11px; }
+  [data-resource-kind] header { background: rgba(2, 6, 23, .55); }
+}
+
+/* Preserve compact desktop typography while preventing legacy oversized mobile hero classes. */
+@media (max-width: 640px) {
+  .mc-page .mc-title { font-size: 24px; }
+}
+
+/* P12 final mobile authority: normal document flow is the canonical phone layout.
+   Keep transient overlays separate; never turn the page itself into a nested scroll region. */
+@media (max-width: 767px) {
+  .kdo-app-shell,
+  .kdo-content-frame,
+  .kdo-page-host,
+  .kdo-page-scroll {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .kdo-page-scroll {
+    display: block !important;
+    overscroll-behavior: auto !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: auto !important;
+    scrollbar-gutter: auto !important;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .kdo-content-frame {
+    display: block !important;
+  }
+
+  .kdo-page-host {
+    display: block !important;
+  }
+
+  .kdo-nav-item > span:nth-child(2) {
+    font-size: 10.5px !important;
+    line-height: 1.2;
+  }
+
+  .kdo-nav-section-head i {
+    font-size: 8px !important;
+  }
+
+  .kdo-topbar {
+    position: relative !important;
+    height: 56px;
+    min-height: 56px;
+  }
+}
