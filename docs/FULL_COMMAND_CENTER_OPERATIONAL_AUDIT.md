@@ -214,3 +214,29 @@ The first targeted implementation is now committed on the draft PR branch:
 | Governed worker actions | **NOT IMPLEMENTED / NOT VERIFIED** | No new start/stop/retry controls were added without a verified gateway command contract and server-side authorization evidence. |
 
 This is a partial implementation, not the final workforce gate. The next required work is to identify the authoritative gateway repository/service, document its inventory and command contracts, and test server-side authorization, idempotency, audit, and verified outcomes before exposing consequential controls.
+
+
+## Gateway repository audit — command authority boundary
+
+**Gateway repository:** `Kanyoza2096/KCPG-Gateway`, branch `kcpg-gateway`.
+
+### Confirmed from gateway source
+
+- `src/routes/commands.js` exposes an allowlisted command registry and sends POST requests through `executeCommand`.
+- `src/services/commandPolicy.js` performs server-side principal, minimum-role, required-scope, workspace authorization, transaction creation, idempotency lookup, upstream dispatch and outcome-state handling.
+- `src/services/commandTransaction.js` persists transactions to Redis when required/available and otherwise has a process-local in-memory fallback in non-production. Production configuration is intended to require durable Redis.
+- `src/routes/controlPlane.js` exposes a desired-state resource API (`GET /state/:kind/:id`, `PUT /state/:kind/:id/spec`, and reconciliation reads). A desired-state write is not proof that the controller actually converged; observed state and provenance remain separate.
+- `src/routes/bff.js` is an explicit allowlist BFF with workspace checks and broad operator `control.write` gating for mutations, plus an owner-only list for sensitive mutation prefixes. This generic surface must be reviewed route-by-route before presenting every upstream mutation as equally governed.
+- The command registry currently contains only three entries in `src/contracts/commands.js`: `autonomy.pause`, `publish.dry_run`, and `director.hands`. These are not a full worker/agent lifecycle command set.
+
+### Consequence
+
+The gateway has a real governance foundation, but **the exposed governed-command allowlist is not broad enough to substantiate full operational authority over every worker, agent, schedule, workflow, model, connector, or service**. We should not create pretend start/stop/retry buttons or silently route around the allowlist. Each additional command must be grounded in a real upstream capability and defined with resource/workspace scope, minimum role, required scopes, risk, idempotency, expected event/result, verification mode, timeout/uncertainty handling, and tests for denied as well as successful paths.
+
+### Next backend acceptance gates
+
+1. Inventory actual Python-core endpoints and data schemas for workers/agents, schedules, jobs, workflows, services, models, connectors and executions.
+2. For each resource type, define canonical list/detail contracts with pagination/cursor, authoritative total, source provenance, observed timestamp and completeness semantics.
+3. Map each supported operation to an allowlisted gateway command; reject UI-only operations and ungoverned direct BFF mutations for high-risk lifecycle actions.
+4. Add tests for viewer/operator/owner boundaries, missing scopes, workspace spoofing, conflicting workspace headers/body/query, idempotency replay, duplicate concurrent dispatch, upstream timeout/uncertain result, verification event matching, and audit evidence.
+5. Prove all gates in CI before marking any domain operationally authoritative.
