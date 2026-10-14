@@ -25,6 +25,8 @@ export function WorkforceOperationsPage() {
   const [snapshot, setSnapshot] = useState<WorkforceOperationsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [workerQuery, setWorkerQuery] = useState('');
+  const [workerStatus, setWorkerStatus] = useState('ALL');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -40,7 +42,15 @@ export function WorkforceOperationsPage() {
   useEffect(() => { void load(); const id = window.setInterval(() => void load(), 20000); return () => window.clearInterval(id); }, [load]);
 
   const workforce = snapshot?.readModel?.sections?.workforce?.data ?? snapshot?.readModel?.sources?.workforce ?? snapshot?.readModel?.workforce ?? {};
-  const workers = Array.isArray(workforce?.workers) ? workforce.workers : Array.isArray(workforce?.worker_roster) ? workforce.worker_roster : [];
+  const workerRosterObserved = Array.isArray(workforce?.workers) || Array.isArray(workforce?.worker_roster);
+  const workers: any[] = Array.isArray(workforce?.workers) ? workforce.workers : Array.isArray(workforce?.worker_roster) ? workforce.worker_roster : [];
+  const filteredWorkers = workers.filter((worker: any) => {
+    const query = workerQuery.trim().toLowerCase();
+    const status = String(worker?.status ?? worker?.state ?? worker?.health ?? 'UNKNOWN').toLowerCase();
+    const matchesQuery = !query || JSON.stringify(worker).toLowerCase().includes(query);
+    const matchesStatus = workerStatus === 'ALL' || status === workerStatus.toLowerCase();
+    return matchesQuery && matchesStatus;
+  });
   const delegations = Array.isArray(workforce?.delegations) ? workforce.delegations : [];
   const plans = Array.isArray(workforce?.plans) ? workforce.plans : [];
   const decisions = Array.isArray(workforce?.decisions) ? workforce.decisions : [];
@@ -50,10 +60,10 @@ export function WorkforceOperationsPage() {
   const metrics = useMemo(() => [
     ['STATE', snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')],
     ['ACTIVE RUNS', snapshot?.activeRuns ?? 'UNKNOWN'],
-    ['WORKERS', workers.length || 'NOT EXPOSED'],
-    ['DELEGATIONS', delegations.length || 'NOT EXPOSED'],
+    ['WORKERS', workerRosterObserved ? workers.length : 'NOT EXPOSED'],
+    ['DELEGATIONS', Array.isArray(workforce?.delegations) ? delegations.length : 'NOT EXPOSED'],
     ['CERTIFICATION', snapshot?.certification ?? 'NOT PROVEN'],
-  ], [snapshot, loading, workers.length, delegations.length]);
+  ], [snapshot, loading, workerRosterObserved, workers.length, workforce?.delegations, delegations.length]);
 
   return <PageContainer>
     <div className="kdo-ops-page">
@@ -89,8 +99,52 @@ export function WorkforceOperationsPage() {
           <div className="kdo-op-boundary"><LockKeyhole size={14} /><span>Observation does not grant authority. Pause, resume, takeover, budget change and emergency stop require explicit governed commands.</span></div>
         </Panel>
 
-        <Panel title="Workers & Teams" eyebrow="WORKFORCE ROSTER" icon={<Users size={17} />}>
-          {workers.length ? <div className="kdo-op-worker-list">{workers.map((worker: any, i: number) => <div className="kdo-op-worker" key={i}><div className="kdo-op-worker-mark"><Users size={14} /></div><div className="min-w-0"><strong>{value(worker.name ?? worker.worker_id ?? worker.id)}</strong><span>{value(worker.role ?? worker.specialization ?? worker.capability)}</span></div><em>{value(worker.status ?? worker.state)}</em></div>)}</div> : <div className="kdo-op-empty">The authoritative read model does not expose a worker roster. No workers are fabricated here.</div>}
+        <Panel title="Workers & Teams" eyebrow="WORKFORCE ROSTER" icon={<Users size={17} />} wide>
+          <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_12rem]">
+            <label className="block text-xs text-slate-400">
+              Search all returned worker fields
+              <input aria-label="Search workers" value={workerQuery} onChange={(event) => setWorkerQuery(event.target.value)} placeholder="Name, ID, capability, status…" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400" />
+            </label>
+            <label className="block text-xs text-slate-400">
+              Status filter
+              <select aria-label="Filter workers by status" value={workerStatus} onChange={(event) => setWorkerStatus(event.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+                <option value="ALL">All statuses</option>
+                <option value="active">Active</option>
+                <option value="running">Running</option>
+                <option value="idle">Idle</option>
+                <option value="healthy">Healthy</option>
+                <option value="degraded">Degraded</option>
+                <option value="failed">Failed</option>
+                <option value="offline">Offline</option>
+                <option value="unknown">Unknown / missing</option>
+              </select>
+            </label>
+          </div>
+          <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+            <span>Roster: <strong className="text-slate-200">{workerRosterObserved ? workers.length : 'NOT EXPOSED'}</strong></span>
+            <span>Matching: <strong className="text-slate-200">{filteredWorkers.length}</strong></span>
+            <span>Completeness: <strong className="text-amber-200">{value(workforce?.complete ?? workforce?.is_complete ?? workforce?.pagination?.complete ?? 'NOT PROVEN')}</strong></span>
+            <span>Backend total: <strong className="text-slate-200">{value(workforce?.total ?? workforce?.total_workers ?? workforce?.pagination?.total)}</strong></span>
+          </div>
+          {filteredWorkers.length ? <div className="kdo-op-worker-list">{filteredWorkers.map((worker: any, i: number) => {
+            const workerId = String(worker.worker_id ?? worker.agent_id ?? worker.id ?? worker.uuid ?? `worker-row-${i + 1}`);
+            const workerName = String(worker.name ?? worker.display_name ?? worker.worker_id ?? worker.agent_id ?? worker.id ?? `Worker ${i + 1}`);
+            const workerState = String(worker.status ?? worker.state ?? worker.health ?? 'UNKNOWN');
+            return <details className="kdo-op-worker block" key={workerId + '-' + i}>
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="kdo-op-worker-mark"><Users size={14} /></div>
+                  <div className="min-w-0"><strong>{workerName}</strong><span>{value(worker.role ?? worker.specialization ?? worker.capability)}</span><span className="break-all text-[10px]">ID: {workerId}</span></div>
+                </div>
+                <em>{workerState}</em>
+              </summary>
+              <div className="mt-3 border-t border-white/10 pt-3">
+                <div className="mb-2 text-[10px] uppercase tracking-wider text-slate-500">Complete backend worker record — fields preserved</div>
+                <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-950/60 p-3 text-[11px] text-slate-300">{JSON.stringify(worker, null, 2)}</pre>
+              </div>
+            </details>;
+          })}</div> : <div className="kdo-op-empty">{workerRosterObserved ? (workers.length ? 'No workers match the current search and status filters.' : 'The backend explicitly returned an empty worker roster (0 records in this response).') : 'The authoritative read model does not expose a worker roster. No workers are fabricated here.'}</div>}
+          {!workerRosterObserved && <div className="mt-2 text-xs text-amber-200">Inventory completeness cannot be certified until the backend exposes a roster and authoritative pagination/total metadata.</div>}
         </Panel>
 
         <Panel title="Plans, Decisions & Delegation" eyebrow="COORDINATION GRAPH" icon={<GitBranch size={17} />}>
