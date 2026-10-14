@@ -191,3 +191,26 @@ Before expanding worker/agent UI, agree on a gateway-owned paginated contract. T
 ## Current PR / release posture
 
 PR #2 remains a draft. This audit does not merge it, deploy it, alter Cloudflare Pages settings, or dispatch any operational command.
+
+
+## Phase 1 implementation update — workforce inventory visibility
+
+The first targeted implementation is now committed on the draft PR branch:
+
+- `src/pages/Tasks/index.tsx` now loads backend task records into the primary task list instead of deriving a worker count from an empty local placeholder. The page explicitly distinguishes task records from worker inventory and exposes the raw task record for inspection.
+- `src/pages/WorkforceOperations/index.tsx` now supports search across the fields returned for each worker, status filtering, expandable full backend records, and display of backend total/completeness metadata when the read model supplies it.
+- An observed empty worker roster is displayed as **0**, while a missing roster is **NOT EXPOSED**. The UI does not claim that the returned roster is complete merely because rows are present.
+- `scripts/command-center-transformation-certify.mjs` now checks these workforce visibility invariants.
+
+### Phase 1 acceptance status
+
+| Gate | Status | Evidence / limitation |
+|---|---|---|
+| Search and filter all rows in the received roster | Source assertion added; CI result pending | This filters the current response only; backend pagination/cursor traversal is not yet established. |
+| Preserve worker detail fields | Source assertion added; CI result pending | Expandable raw record retains all fields the API actually returns. |
+| Empty versus missing roster | Source assertion added; CI result pending | Missing roster and explicit empty array are now distinct. |
+| Authoritative total and completeness | Conditional display implemented | Values are shown only if the backend read model supplies metadata; completeness is **NOT PROVEN** otherwise. |
+| Runtime-wide inventory completeness | **BLOCKED / NOT PROVEN** | The frontend contract currently does not establish an authoritative all-source inventory endpoint, cursor contract, or reconciled total. |
+| Governed worker actions | **NOT IMPLEMENTED / NOT VERIFIED** | No new start/stop/retry controls were added without a verified gateway command contract and server-side authorization evidence. |
+
+This is a partial implementation, not the final workforce gate. The next required work is to identify the authoritative gateway repository/service, document its inventory and command contracts, and test server-side authorization, idempotency, audit, and verified outcomes before exposing consequential controls.
