@@ -296,7 +296,7 @@ export function SystemCommandCenterPage() {
           </button>
           <button type="button" className="kdo-cc-overview-card" onClick={() => go('execution-operations')}>
             <span className="kdo-cc-card-label">Failed / uncertain</span>
-            <strong>{attention.failed === null && attention.uncertain === null ? '—' : (attention.failed ?? 0) + (attention.uncertain ?? 0)}</strong>
+            <strong>{attention.failed === null || attention.uncertain === null ? '—' : attention.failed + attention.uncertain}</strong>
             <span className="kdo-cc-card-foot">Inspect execution outcomes <ArrowRight size={13} /></span>
           </button>
         </section>
@@ -317,9 +317,9 @@ export function SystemCommandCenterPage() {
                 <StateSignal label="Autonomy" value={bridgeState === null ? 'UNKNOWN' : text(bridgeState)} icon={<Network />} />
               </div>
               <div className="kdo-cc-source-footer">
-                <span><span className="kdo-cc-source-dot" /> {sourceSummary.successful ?? 0} sources responding</span>
-                <span>{sourceSummary.failed ?? 0} unavailable</span>
-                <span>{sourceSummary.critical ?? 0} critical source failures</span>
+                <span><span className="kdo-cc-source-dot" /> {sourceSummary.successful ?? '—'} sources responding</span>
+                <span>{sourceSummary.failed ?? '—'} unavailable</span>
+                <span>{sourceSummary.critical ?? '—'} critical source failures</span>
               </div>
             </section>
 
