@@ -21,20 +21,7 @@ export interface ApiResponse<T = any> {
   [key: string]: any;
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// PERSONAL OPERATOR BYPASS CONFIGURATION
-// ─────────────────────────────────────────────────────────────────────────
-// Set to true to talk directly to the Render backend, completely bypassing the Gateway.
-// Set to false to use the Gateway (which we patched to be a transparent proxy).
-const BYPASS_GATEWAY = import.meta.env.VITE_BYPASS_GATEWAY === 'true' || false;
-
-// Your Master Token. Set this in your frontend .env file.
-const MASTER_TOKEN = import.meta.env.VITE_MASTER_TOKEN || import.meta.env.NEXT_PUBLIC_MASTER_TOKEN || 'YOUR_MASTER_TOKEN_HERE';
-
-// The direct backend URL (used only if BYPASS_GATEWAY is true).
-const DIRECT_BACKEND_URL = 'https://kanyoza-digital-organism.onrender.com';
-
-const KCPG_BASE = BYPASS_GATEWAY ? DIRECT_BACKEND_URL : getKCPGRestBase();
+const KCPG_BASE = getKCPGRestBase();
 
 function correlationId(): string {
   const webCrypto = typeof globalThis.crypto !== 'undefined' ? globalThis.crypto : undefined;
@@ -50,9 +37,6 @@ function correlationId(): string {
  * on the gateway origin (never /api/v1/director via BFF).
  */
 function directorUrl(path: string): string {
-  if (BYPASS_GATEWAY) {
-    return `${DIRECT_BACKEND_URL}/api/v1/director${path.startsWith('/') ? path : `/${path}`}`;
-  }
   const origin = getKCPGOrigin().replace(/\/+$/, '');
   const clean = path.startsWith('/') ? path : `/${path}`;
   return `${origin}/director${clean}`;
@@ -66,6 +50,10 @@ export class ApiError extends Error {
   method: string;
 
   constructor(status: number, message: string, correlationId: string, body?: string, path = "", method = "GET") {
+    // Defense in depth: Error() accepts any value for `message`, but
+    // any downstream consumer that does `String(err.message)` will get
+    // "[object Object]" if we let an object through. Coerce to string
+    // so the caller always has a real message.
     super(typeof message === 'string' ? message : String(message));
     this.name = 'ApiError';
     this.status = status;
@@ -76,6 +64,20 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Extract a human-readable string from any error body the backend or
+ * gateway might return. Three shapes are known in the wild:
+ *
+ *   1. FastAPI HTTPException      {"detail": "text"}
+ *   2. FastAPI Pydantic validation {"detail": [{loc, msg, type}, ...]}
+ *   3. Gateway envelope            {"error": {"code","message","requestId"}}
+ *
+ * The prior implementation did `errorJson.detail || errorJson.error ||
+ * errorJson.message` and handed the result to ApiError. For shape 3 the
+ * `||` selected the object, `Error.message` became the object, and every
+ * consumer doing `String(err.message)` rendered "[object Object]" in the
+ * UI. This helper always returns a string, empty if nothing usable.
+ */
 function extractErrorMessage(errorJson: unknown): string {
   if (!errorJson || typeof errorJson !== 'object') return '';
   const e = errorJson as Record<string, unknown>;
@@ -111,30 +113,20 @@ function extractErrorMessage(errorJson: unknown): string {
 async function request<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const store = useStore.getState();
   const isAuth = endpoint.startsWith('/auth') || endpoint.includes('/auth/');
-  
+  // The browser is never a direct Python/backend client. KCPG is the sole
+  // browser-facing authority boundary for both reads and commands.
   const defaultBase = KCPG_BASE;
-  let configuredBase = (store.restEndpoint || defaultBase).replace(/\/+$/, '');
-  
-  // If bypassing gateway, always force the direct backend URL
-  if (BYPASS_GATEWAY) {
-    configuredBase = DIRECT_BACKEND_URL;
-  }
-  
-  const base = isAllowedKCPGUrl(configuredBase) || BYPASS_GATEWAY ? configuredBase : defaultBase;
-  const workspaceId = store.workspaceId || 'ws-e6eb6528d5b9'; // Fallback to your workspace ID
+  const configuredBase = (store.restEndpoint || defaultBase).replace(/\/+$/, '');
+  const base = isAllowedKCPGUrl(configuredBase) ? configuredBase : defaultBase;
+  const workspaceId = store.workspaceId;
 
-  let url = endpoint.startsWith('http')
+  const url = endpoint.startsWith('http')
     ? endpoint
     : endpoint.startsWith('/')
       ? `${base}${endpoint}`
       : `${base}/${endpoint}`;
 
-  // If bypassing the gateway, ensure the /api/v1 prefix is present
-  if (BYPASS_GATEWAY && !url.includes('/api/v1/') && !url.includes('/director')) {
-    url = url.replace(base, `${base}/api/v1`);
-  }
-
-  if (!BYPASS_GATEWAY && !isAllowedKCPGUrl(url)) {
+  if (!isAllowedKCPGUrl(url)) {
     throw new ApiError(400, 'KCPG endpoint policy rejected the request target', 'endpoint-policy', undefined, endpoint, String(options.method || 'GET').toUpperCase());
   }
 
@@ -143,11 +135,6 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
     Accept: 'application/json',
     'X-Correlation-ID': cid,
     'X-Control-Plane': 'kdo',
-    // ─── PERSONAL OPERATOR AUTH ───
-    // Inject the Master Token directly so the backend accepts the request
-    // without relying on the Gateway's session cookie validation.
-    'X-API-Key': MASTER_TOKEN,
-    'X-Workspace-ID': workspaceId,
   };
 
   const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -155,27 +142,32 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
     headers['Content-Type'] = 'application/json';
   }
 
+  const isWorkspaceSwitch = /^\/workspaces\/[^/]+\/switch$/.test(endpoint);
+  if (workspaceId && !isWorkspaceSwitch) headers['X-Workspace-ID'] = workspaceId;
+
   const mergedHeaders = {
     ...headers,
     ...(options.headers as Record<string, string> | undefined),
   };
 
-  // If bypassing, don't send cookies (backend uses API Key)
-  // If using gateway, send cookies for session validation
-  const credentialsMode = BYPASS_GATEWAY ? 'omit' : 'include';
-
   const response = await fetch(url, {
     ...options,
-    credentials: credentialsMode,
+    credentials: 'include',
     headers: mergedHeaders,
   });
 
   if (!response.ok) {
+    // A gateway 401 is authoritative session expiry/revocation. Clear the
+    // local projector immediately so the UI cannot remain visually authorized
+    // after the server has revoked the session. Do not treat 403 the same way:
+    // a valid session can legitimately be forbidden for a specific operation.
     if (response.status === 401) {
       try {
         const { useStore } = await import('../store/useStore');
         useStore.getState().setCredentialSession({ status: 'expired', scopes: [] });
-      } catch {}
+      } catch {
+        // Authentication cleanup must never mask the authoritative HTTP error.
+      }
     }
 
     const errorText = await response.text();
@@ -188,19 +180,10 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
       if (extracted) errorMessage = extracted;
     } catch {
       if (errorText) errorMessage = errorText.slice(0, 300);
+      // Do not retain arbitrary non-JSON error bodies: they can contain secrets or HTML.
       errorPayload = { error: errorMessage, body_available: Boolean(errorText) };
     }
-    
-    recordBackendPayload({ 
-      endpoint, 
-      pageId: store.currentPage, 
-      method: String(options.method || 'GET'), 
-      status: response.status, 
-      contentType: response.headers.get('content-type') || 'unknown', 
-      correlationId: cid, 
-      payload: errorPayload 
-    });
-    
+    recordBackendPayload({ endpoint, pageId: store.currentPage, method: String(options.method || 'GET'), status: response.status, contentType: response.headers.get('content-type') || 'unknown', correlationId: cid, payload: errorPayload });
     throw new ApiError(response.status, errorMessage, cid, errorText, endpoint, String(options.method || 'GET').toUpperCase());
   }
 
@@ -208,14 +191,12 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
     recordBackendPayload({ endpoint, pageId: store.currentPage, method: String(options.method || 'GET'), status: response.status, contentType: response.headers.get('content-type') || 'none', correlationId: cid, payload: { no_content: true } });
     return undefined as T;
   }
-  
   const ct = response.headers.get('content-type') || '';
   if (ct.includes('application/json')) {
     const payload = await response.json();
     recordBackendPayload({ endpoint, pageId: store.currentPage, method: String(options.method || 'GET'), status: response.status, contentType: ct, correlationId: cid, payload });
     return payload;
   }
-  
   const textPayload = await response.text();
   recordBackendPayload({ endpoint, pageId: store.currentPage, method: String(options.method || 'GET'), status: response.status, contentType: ct || 'text/plain', correlationId: cid, payload: { non_json_response: true, content_length: textPayload.length, preview: textPayload.slice(0, 4000) } });
   return textPayload as T;
@@ -239,7 +220,8 @@ export const api = {
   getSession: () => request('/auth/session'),
   revokeSession: async () => { const result = await request('/auth/session', { method: 'DELETE' }); clearGatewayCredential(); return result; },
 
-  // KDO AI Software Engineering Vertical.
+  // KDO AI Software Engineering Vertical. These calls deliberately use the
+  // same authenticated KCPG transport as the rest of the application.
   getEngineeringCapabilities: () => request('/engineering/console/capabilities'),
   getEngineeringTasks: (limit = 30) => request(`/engineering/console/tasks?limit=${Math.min(Math.max(limit, 1), 100)}`),
   submitEngineeringTask: (payload: { objective: string; acceptance_criteria?: string[]; idempotency_key?: string }) => request('/engineering/console/tasks', { method: 'POST', body: JSON.stringify(payload) }),
@@ -334,6 +316,9 @@ export const api = {
   extractBusinessActivationFacts: (body: { workspace_id: string; operator_text: string; fact_types_in_scope: string[] }) => request('/business-activation/extractions', { method: 'POST', body: JSON.stringify(body) }),
   reextractBusinessActivationReview: (body: { workspace_id: string; operator_text: string; fact_type: string; correction_text: string }) => request('/business-activation/review/re-extract', { method: 'POST', body: JSON.stringify(body) }),
   confirmBusinessActivationFacts: async (body: { workspace_id: string; extraction_id: string; proposed_fact_ids: string[] }) => {
+    // Keep the durable confirmation behind KCPG authorization, workspace checks,
+    // idempotency, and transaction recording. Normalize the gateway envelope to
+    // the authoritative Python route payload so callers receive { confirmed, facts }.
     const result: any = await dispatchGovernedCommand('business_activation.facts.confirm', {
       workspace_id: body.workspace_id,
       extraction_id: body.extraction_id,
@@ -373,6 +358,7 @@ export const api = {
   getCouncilDecision: (decisionId: string) => request(`/decisions/${encodeURIComponent(decisionId)}`),
   getDecisionExecutionEvidence: (decisionId: string, limit = 20) => request(`/decisions/${encodeURIComponent(decisionId)}/execution-evidence?limit=${limit}`),
   getActionIntentExecutionEvidence: (intentId: string, limit = 20) => request(`/control-plane/action-intents/${encodeURIComponent(intentId)}/evidence?limit=${Math.min(Math.max(limit, 1), 100)}`),
+  /** Canonical read-only execution evidence chain: intent → governance → kernel → connector → receipt → outcome → verification → reconciliation. */
   getExecutionDetail: (executionId: string) => request(`/command-center/executions/${encodeURIComponent(executionId)}`),
   getOperatorInvestigation: (executionId: string, limit = 100) => request(`/command-center/investigations/executions/${encodeURIComponent(executionId)}?limit=${Math.min(Math.max(limit, 1), 500)}`),
   getIntegrationsStatus: () => request('/integrations/status'),
@@ -389,10 +375,16 @@ export const api = {
   },
   getAIConfig: () => request('/ai/config'),
 
-  // AI Control Plane
+  // ─────────────────────────────────────────────────────────────────────────
+  // AI Control Plane — read-only projection over the V71 workforce tables.
+  // Never executes; never grants authority. Missing tables report UNKNOWN
+  // rather than fabricated state. Invariants match src/contracts/aiControlPlane.ts.
+  // ─────────────────────────────────────────────────────────────────────────
   getAIControlPlaneSnapshot: () => request('/ai-control-plane/snapshot'),
   getAIControlPlaneKind: (kind: string, limit = 200) =>
-    request(`/ai-control-plane/kind/${encodeURIComponent(kind)}?limit=${Math.min(Math.max(limit, 1), 500)}`),
+    request(
+      `/ai-control-plane/kind/${encodeURIComponent(kind)}?limit=${Math.min(Math.max(limit, 1), 500)}`
+    ),
 
   // Failure & Recovery Lab
   getFailureRecoveryContract: () => request('/failure-recovery/contract'),
@@ -445,7 +437,9 @@ export const api = {
   getSystemHealth: () => request('/system/health'),
   getGatewayObservability: () => request('/control-plane/gateway/observability'),
   getGatewaySlo: (availabilityTarget = 0.995, latencyTargetSeconds = 0.5) =>
-    request(`/control-plane/gateway/slo?availability_target=${availabilityTarget}&latency_target_seconds=${latencyTargetSeconds}`),
+    request(
+      `/control-plane/gateway/slo?availability_target=${availabilityTarget}&latency_target_seconds=${latencyTargetSeconds}`
+    ),
 
   // Guardian
   getGuardianStatus: () => request('/guardian/status'),
@@ -511,7 +505,11 @@ export const api = {
   castCouncilVote: (proposalId: string, vote: 'for' | 'against' | 'abstain') =>
     dispatchGovernedCommand('council.vote', { proposal_id: proposalId, vote }),
 
-  // Director
+  // ─────────────────────────────────────────────────────────────────────────
+  // Director — ALWAYS goes through the dedicated /director proxy
+  // (role + scope + workspace enforced in directorProxy.js)
+  // ─────────────────────────────────────────────────────────────────────────
+  // Director — prefer dedicated /director proxy; fall back to BFF /api/v1 path
   getDirectorStatus: async () => {
     try {
       return await request(directorUrl('/status'));
@@ -634,6 +632,8 @@ export const api = {
   switchWorkspace: async (workspaceId: string) => {
     const id = workspaceId.trim();
     if (!id) throw new Error('Workspace ID is required');
+    // Workspace switching is an authoritative session operation at the gateway,
+    // not a backend tenant mutation or local UI state change.
     const result: any = await request('/auth/session/workspace', { method: 'POST', body: JSON.stringify({ workspace_id: id, credential: getGatewayCredential() }) });
     const session = normalizeGatewaySession(await request('/auth/session'));
     if (!workspaceMatches(session, id)) {
@@ -741,6 +741,22 @@ export const api = {
   getMetabolismPlans: () => request('/metabolism/plans'),
   getRateLimits: () => request('/rate-limits'),
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // Provider / integration catalog.
+  //
+  // `/proxy/api/web/providers` does not exist on this backend (404). The
+  // canonical integration catalog is `/integrations`, which returns the
+  // connected/disconnected state of every provider, platform, and
+  // infrastructure dependency in one payload:
+  //
+  //   { ok, connected: 4,
+  //     integrations: [{ id, connected }, ...] }
+  //
+  // We adapt that shape to `{ providers: [...] }` so callers that expect a
+  // providers array (SectorPlatform, twitter status, etc.) keep working.
+  // Each entry is decorated with a derived `status`/`state` alias so that
+  // filters looking for status='active' still match.
+  // ─────────────────────────────────────────────────────────────────────────
   getProviderCatalog: async () => {
     try {
       const payload: any = await request('/integrations');
@@ -760,6 +776,8 @@ export const api = {
         source: 'integrations_catalog',
       };
     } catch {
+      // Fail soft: the Sector Platform page treats an empty providers array
+      // as UNKNOWN rather than an error.
       return { providers: [], connected: 0, source: 'integrations_catalog_unavailable' };
     }
   },
@@ -786,7 +804,7 @@ export const api = {
     }
   },
 
-  // Autonomy / governance
+  // Autonomy / governance — reads go direct to backend; mutations flow through KCPG
   getAutonomyStatus: () => request('/owner/autonomy'),
   getAutonomousLoop: () => request('/autonomy/loop'),
   getCircuitBreakers: () => request('/autonomy/circuit-breakers'),
@@ -795,6 +813,7 @@ export const api = {
   resetCircuitBreaker: (breakerId: string) => dispatchGovernedCommand('autonomy.circuit_breaker.reset', { breaker_id: breakerId }),
   setAutonomyMode: (mode: string) => dispatchGovernedCommand('autonomy.mode.set', { mode }),
   setLockdownMode: (value: boolean | string) => dispatchGovernedCommand('guardian.lockdown', { lockdown: value === true || value === 'true' }),
+
 };
 
 export default api;
