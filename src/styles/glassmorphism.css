@@ -1,0 +1,102 @@
+/* Glassmorphism & Surface Tokens */
+.glass {
+  background: linear-gradient(145deg, rgba(16, 23, 39, 0.45) 0%, rgba(10, 14, 23, 0.25) 100%);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass:hover {
+  background: linear-gradient(145deg, rgba(23, 31, 52, 0.5) 0%, rgba(15, 21, 34, 0.3) 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.glass-elevated {
+  background: linear-gradient(145deg, rgba(20, 28, 48, 0.65) 0%, rgba(13, 18, 30, 0.45) 100%);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-elevated:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.glass-glow {
+  box-shadow: 0 0 20px -5px rgba(6, 182, 212, 0.4), inset 0 0 12px -5px rgba(6, 182, 212, 0.2);
+}
+
+.glass-glow-emerald {
+  box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.35), inset 0 0 12px -5px rgba(16, 185, 129, 0.2);
+}
+
+.glass-glow-rose {
+  box-shadow: 0 0 20px -5px rgba(244, 63, 94, 0.35), inset 0 0 12px -5px rgba(244, 63, 94, 0.2);
+}
+
+.glass-glow-amber {
+  box-shadow: 0 0 20px -5px rgba(245, 158, 11, 0.35), inset 0 0 12px -5px rgba(245, 158, 11, 0.2);
+}
+
+.glass-glow-purple {
+  box-shadow: 0 0 20px -5px rgba(168, 85, 247, 0.35), inset 0 0 12px -5px rgba(168, 85, 247, 0.2);
+}
+
+/* Interactive elements */
+button, a {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* Dashboard Elite Overrides */
+.mc-panel, .mc-evidence, .mc-authority {
+  background: linear-gradient(145deg, rgba(16, 23, 39, 0.45) 0%, rgba(10, 14, 23, 0.25) 100%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  border-radius: 16px !important;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.mc-panel:hover, .mc-evidence:hover {
+  background: linear-gradient(145deg, rgba(23, 31, 52, 0.5) 0%, rgba(15, 21, 34, 0.3) 100%) !important;
+  border-color: rgba(6, 182, 212, 0.3) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 20px -5px rgba(6, 182, 212, 0.2) !important;
+  transform: translateY(-2px);
+}
+
+.mc-node {
+  background: rgba(16, 23, 39, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+.mc-node-live:hover {
+  border-color: var(--brand-primary) !important;
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.3) !important;
+}
+
+.mc-source-row {
+  background: rgba(10, 14, 23, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.03) !important;
+  border-radius: 8px !important;
+  margin-bottom: 4px !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.mc-source-row:hover {
+  background: rgba(16, 23, 39, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  transform: translateX(4px) !important;
+}

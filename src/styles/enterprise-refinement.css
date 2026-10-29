@@ -1,0 +1,179 @@
+/* KDO Enterprise Refinement — shared, incremental redesign across existing pages.
+   Focus: clearer hierarchy, calmer surfaces, predictable interaction, and dense data readability.
+   This layer intentionally preserves existing feature logic and backend-authoritative states. */
+:root {
+  --kdo-e-bg: #070b12;
+  --kdo-e-panel: rgba(13, 20, 32, .88);
+  --kdo-e-panel-raised: rgba(17, 27, 42, .92);
+  --kdo-e-line: rgba(148, 163, 184, .14);
+  --kdo-e-line-strong: rgba(103, 232, 249, .26);
+  --kdo-e-text: #e7eef7;
+  --kdo-e-muted: #9aa9bc;
+  --kdo-e-subtle: #718198;
+  --kdo-e-accent: #67e8f9;
+  --kdo-e-radius: 14px;
+}
+
+.kdo-app-shell { background-color: var(--kdo-e-bg); color: var(--kdo-e-text); }
+.kdo-page-scroll { scrollbar-width: thin; scrollbar-color: rgba(100, 116, 139, .42) transparent; }
+.kdo-page-stage { isolation: isolate; }
+.kdo-page-stage > * { min-width: 0; }
+
+/* Sidebar: reduce navigation friction in a large multi-domain application. */
+.kdo-sidebar { border-right: 1px solid var(--kdo-e-line); }
+.kdo-sidebar-inner { gap: 12px; }
+.kdo-nav-brand { padding-bottom: 14px; border-bottom: 1px solid var(--kdo-e-line); }
+.kdo-nav-brand strong { letter-spacing: .04em; }
+.kdo-nav-search { display:flex; align-items:center; gap:8px; min-height:39px; margin:0 2px; padding:0 10px; border:1px solid var(--kdo-e-line); border-radius:10px; color:var(--kdo-e-subtle); background:rgba(255,255,255,.025); transition:border-color .16s ease, background .16s ease, box-shadow .16s ease; }
+.kdo-nav-search:focus-within { border-color:var(--kdo-e-line-strong); background:rgba(8,47,73,.18); box-shadow:0 0 0 3px rgba(34,211,238,.055); }
+.kdo-nav-search > svg { width:15px; height:15px; flex:none; }
+.kdo-nav-search input { width:100%; min-width:0; border:0; outline:0; color:var(--kdo-e-text); background:transparent; font:500 11px/1.3 'Outfit',system-ui,sans-serif; }
+.kdo-nav-search input::placeholder { color:#718198; }
+.kdo-nav-search input::-webkit-search-cancel-button { display:none; }
+.kdo-nav-search button { display:grid; place-items:center; width:22px; height:22px; flex:none; border-radius:6px; color:#9aa9bc; }
+.kdo-nav-search button:hover { background:rgba(255,255,255,.08); color:#fff; }
+.kdo-nav-search button svg { width:13px; height:13px; }
+.kdo-nav-search kbd { flex:none; color:#718198; border:1px solid var(--kdo-e-line); border-radius:5px; padding:3px 5px; font:700 8px/1 'JetBrains Mono',monospace; }
+.kdo-nav-empty { margin:10px 4px; padding:14px 10px; border:1px dashed var(--kdo-e-line); border-radius:10px; color:var(--kdo-e-muted); font-size:11px; line-height:1.55; }
+.kdo-nav-section-head { min-height:33px; }
+.kdo-nav-item { min-height:39px; border:1px solid transparent; border-radius:9px; transition:background .15s ease,border-color .15s ease,color .15s ease; }
+.kdo-nav-item:hover { border-color:var(--kdo-e-line); background:rgba(255,255,255,.035); }
+.kdo-nav-item.is-active { box-shadow:inset 2px 0 #67e8f9; }
+
+/* Global controls: consistent focus and less aggressive glow. */
+button, input, select, textarea { accent-color:#22d3ee; }
+button { -webkit-tap-highlight-color:transparent; }
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { max-width:100%; }
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus-visible { outline:2px solid rgba(103,232,249,.78); outline-offset:2px; }
+:where(button, a, [role="button"]) { -webkit-tap-highlight-color:transparent; }
+
+/* Common page surfaces built with existing Tailwind utilities. */
+.kdo-page-stage :where(.rounded-xl, .rounded-2xl, .rounded-3xl)[class*="border"] { border-color:var(--kdo-e-line); }
+.kdo-page-stage :where(table) { border-collapse:separate; border-spacing:0; }
+.kdo-page-stage :where(thead th) { color:#91a2b8; font-size:10px; font-weight:700; letter-spacing:.075em; text-transform:uppercase; }
+.kdo-page-stage :where(tbody tr) { transition:background-color .12s ease; }
+.kdo-page-stage :where(tbody tr:hover) { background-color:rgba(148,163,184,.035); }
+.kdo-page-stage :where(td, th) { overflow-wrap:anywhere; }
+.kdo-page-stage :where(pre, code) { overflow-wrap:anywhere; }
+.kdo-page-stage :where(.grid > *) { min-width:0; }
+
+/* Command Center: more consistent rhythm, contrast and data-density. */
+.mc-page { gap:16px; }
+.mc-hero { padding:clamp(16px,2.2vw,24px); border-radius:18px; box-shadow:0 16px 44px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035); }
+.mc-title { letter-spacing:-.045em; line-height:1.06; }
+.mc-panel { border-radius:15px; padding:clamp(13px,1.5vw,18px); }
+.mc-panel-head { margin-bottom:13px; }
+.mc-evidence { border-radius:13px; transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease; }
+.mc-evidence[role="button"]:hover { transform:translateY(-1px); border-color:rgba(103,232,249,.28); box-shadow:0 10px 28px rgba(0,0,0,.15); }
+.mc-value { font-variant-numeric:tabular-nums; letter-spacing:-.035em; }
+.mc-label, .mc-source-status, .mc-source-latency { letter-spacing:.1em; }
+.mc-authority { border-radius:14px; overflow:hidden; }
+.mc-source-row { min-height:62px; }
+.mc-event { border-radius:8px; padding:10px; }
+.mc-event[role="button"]:hover { background:rgba(148,163,184,.055); }
+.mc-node-live:focus-visible, .mc-event:focus-visible, .mc-source-grid [role="button"]:focus-visible { outline:2px solid var(--kdo-e-accent); outline-offset:2px; }
+
+/* Light theme corrections for shared navigation and utility surfaces. */
+:root[data-kdo-theme="light"] { --kdo-e-bg:#edf2f7; --kdo-e-panel:#fff; --kdo-e-panel-raised:#f7f9fc; --kdo-e-line:rgba(51,65,85,.14); --kdo-e-text:#17283c; --kdo-e-muted:#52657a; --kdo-e-subtle:#718198; }
+:root[data-kdo-theme="light"] .kdo-nav-search { background:#f8fafc; color:#52657a; }
+:root[data-kdo-theme="light"] .kdo-nav-search input { color:#17283c; }
+:root[data-kdo-theme="light"] .kdo-nav-search input::placeholder { color:#718198; }
+:root[data-kdo-theme="light"] .kdo-nav-empty { color:#52657a; }
+:root[data-kdo-theme="light"] .kdo-nav-item:hover { background:#f3f7fb; border-color:#dce5ee; }
+:root[data-kdo-theme="light"] .kdo-page-stage :where(thead th) { color:#52657a; }
+:root[data-kdo-theme="light"] .kdo-page-stage :where(tbody tr:hover) { background-color:rgba(15,23,42,.035); }
+:root[data-kdo-theme="light"] .mc-hero { background:linear-gradient(120deg,#fff,#f5f9fc); box-shadow:0 10px 32px rgba(15,23,42,.045); }
+:root[data-kdo-theme="light"] .mc-event[role="button"]:hover { background:rgba(15,23,42,.04); }
+
+@media (max-width: 640px) {
+  .kdo-nav-search { min-height:42px; }
+  .mc-page { gap:12px; }
+  .mc-hero { padding:15px; }
+  .mc-panel { padding:13px; }
+  .mc-source-row { min-height:58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdo-nav-search, .kdo-nav-item, .mc-evidence, .mc-event { transition:none !important; }
+}
+.kdo-nav-section-head:disabled { cursor:default; opacity:.9; }
+
+
+/* Phase 2 — operational page surfaces: clear source, freshness and scan hierarchy. */
+.kdo-monitoring-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.kdo-monitoring-signal { display:inline-flex; align-items:center; gap:8px; color:#7dd3fc; font:700 9px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.1em; }
+.kdo-monitoring-panel { min-width:0; border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.09),inset 0 1px rgba(255,255,255,.025); }
+.kdo-monitoring-icon { display:grid; place-items:center; width:32px; height:32px; flex:0 0 32px; border:1px solid rgba(103,232,249,.17); border-radius:10px; color:#67e8f9; background:rgba(8,145,178,.1); }
+.kdo-monitoring-resource-list { display:grid; gap:7px; }
+.kdo-monitoring-resource { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; padding:10px 12px; border:1px solid var(--kdo-e-line); border-radius:10px; background:rgba(2,6,23,.22); font:500 11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.kdo-monitoring-resource-state { flex:0 0 auto; max-width:45%; overflow-wrap:anywhere; color:#94a3b8; font-size:10px; text-align:right; text-transform:uppercase; letter-spacing:.04em; }
+.kdo-topology-summary { padding:12px 14px; border:1px solid var(--kdo-e-line); border-radius:14px; background:linear-gradient(110deg,rgba(8,145,178,.07),rgba(15,23,42,.06)); }
+.kdo-topology-kicker { color:#67e8f9; font:700 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.16em; }
+:root[data-kdo-theme="light"] .kdo-monitoring-resource { background:#f8fafc; }
+:root[data-kdo-theme="light"] .kdo-monitoring-resource-state { color:#52657a; }
+:root[data-kdo-theme="light"] .kdo-monitoring-signal, :root[data-kdo-theme="light"] .kdo-topology-kicker { color:#0e7490; }
+:root[data-kdo-theme="light"] .kdo-topology-summary { background:linear-gradient(110deg,#f0fdfa,#f8fafc); }
+@media (max-width:640px) { .kdo-monitoring-toolbar { align-items:stretch; } .kdo-monitoring-toolbar > button { width:100%; } .kdo-monitoring-resource { padding:9px; } }
+
+
+/* Incident response queue: local view controls only; backend command authority is unchanged. */
+.kdo-incident-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; margin:0 0 12px; }
+.kdo-incident-search { display:flex; align-items:center; gap:8px; min-width:0; min-height:38px; padding:0 11px; border:1px solid var(--kdo-e-line); border-radius:10px; background:rgba(2,6,23,.24); color:#7dd3fc; }
+.kdo-incident-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--kdo-e-text); font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.kdo-incident-search input::placeholder { color:var(--kdo-e-subtle); }
+.kdo-incident-scopes { display:flex; align-items:stretch; gap:3px; padding:3px; border:1px solid var(--kdo-e-line); border-radius:10px; background:rgba(2,6,23,.2); }
+.kdo-incident-scopes button { padding:0 9px; border-radius:7px; color:var(--kdo-e-muted); font:700 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; }
+.kdo-incident-scopes button.is-active { background:rgba(8,145,178,.16); color:#67e8f9; box-shadow:inset 0 0 0 1px rgba(103,232,249,.2); }
+.kdo-incident-no-results { padding:20px 12px; border:1px dashed var(--kdo-e-line); border-radius:10px; color:var(--kdo-e-muted); font:500 11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; text-align:center; }
+:root[data-kdo-theme="light"] .kdo-incident-search, :root[data-kdo-theme="light"] .kdo-incident-scopes { background:#f8fafc; }
+:root[data-kdo-theme="light"] .kdo-incident-scopes button.is-active { color:#0e7490; }
+@media (max-width:560px) { .kdo-incident-controls { grid-template-columns:1fr; } .kdo-incident-scopes button { min-height:30px; flex:1; } }
+
+
+/* Phase 3: resource and incident filter affordances */
+.kdo-incident-result-meta { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin:.55rem 0 .75rem; color:var(--muted-foreground, #94a3b8); font:500 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.kdo-incident-result-meta button { color:var(--primary, #67e8f9); text-decoration:underline; text-underline-offset:3px; }
+.kdo-incident-scopes button span { display:inline-flex; align-items:center; justify-content:center; min-width:1.25rem; margin-left:.2rem; padding:0 .25rem; border-radius:999px; background:rgba(148,163,184,.12); font-size:9px; }
+.kdo-resource-filters { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; }
+.kdo-resource-search { display:block; flex:1 1 220px; min-width:0; }
+.kdo-resource-search input { width:100%; min-height:38px; border:1px solid rgba(148,163,184,.22); border-radius:9px; background:rgba(15,23,42,.55); padding:.55rem .7rem; color:inherit; font:500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.kdo-resource-search input:focus-visible { outline:2px solid var(--primary, #67e8f9); outline-offset:2px; }
+@media (max-width: 640px) { .kdo-incident-result-meta { align-items:flex-start; } .kdo-resource-filters { align-items:stretch; } .kdo-resource-filters .kdo-incident-scopes { display:flex; } }
+
+
+/* P121–P124: evidence-led command-center hierarchy and robust narrow-screen behavior. */
+.mc-page { gap: clamp(12px, 1.25vw, 18px); }
+.mc-hero { isolation: isolate; }
+.mc-hero > div:first-child { min-width: 0; }
+.mc-title { text-wrap: balance; }
+.mc-subtitle { max-width: 68ch; }
+.mc-authority > div { min-width: 0; }
+.mc-authority strong { overflow-wrap: anywhere; }
+.mc-authority small { max-width: 34ch; }
+.mc-evidence { min-width: 0; }
+.mc-value { overflow-wrap: anywhere; }
+.mc-panel { min-width: 0; }
+.mc-panel-head > div { min-width: 0; }
+.mc-panel h2 { text-wrap: balance; }
+.mc-topology { overflow-x: auto; }
+.mc-source-path { overflow-wrap: anywhere; }
+.mc-page button:focus-visible, .mc-page [role="button"]:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .mc-hero { gap: 14px; }
+  .mc-hero > div:last-child { width: 100%; }
+  .mc-hero > div:last-child > button { min-height: 40px; }
+  .mc-authority { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-authority > div { padding: 12px; }
+  .mc-panel { padding: 14px; }
+  .mc-evidence { padding: 12px; }
+}
+@media (max-width: 420px) {
+  .mc-authority { grid-template-columns: minmax(0, 1fr); }
+  .mc-authority > div { border-right: 0; border-bottom: 1px solid rgba(148,163,184,.12); }
+  .mc-authority > div:last-child { border-bottom: 0; }
+  .mc-title { font-size: clamp(24px, 8vw, 32px); }
+  .mc-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .mc-history-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-page *, .mc-page *::before, .mc-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

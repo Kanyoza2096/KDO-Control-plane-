@@ -1,0 +1,1666 @@
+{
+  "name": "KDO Phase 9 — Frontend Backend-Capability Discovery Inventory",
+  "generatedAt": "2026-10-14T19:45:44.096Z",
+  "method": "Static source scan; no backend requests or production mutations executed.",
+  "sourceFiles": {
+    "apiClient": "src/lib/apiClient.ts",
+    "pageRegistry": "src/pages/registry.tsx"
+  },
+  "externalBackendSourceAvailable": true,
+  "customerApplicationSourceAvailable": false,
+  "status": "DISCOVERY_ONLY",
+  "totals": {
+    "registeredPages": 99,
+    "explicitStaticEndpointReferences": 120,
+    "explicitGovernedCommandReferences": 44,
+    "backendConfirmedEndpoints": 0,
+    "backendConfirmedCommands": 0,
+    "customerWorkflowMappingsConfirmed": 0
+  },
+  "policy": [
+    "A frontend endpoint reference proves only that the UI contains a callsite; it does not prove that the gateway implements it.",
+    "Dynamic endpoint templates are not expanded into guessed endpoint lists.",
+    "Command IDs require comparison with the authoritative KCPG command registry and backend implementation.",
+    "Customer workflow mappings require the customer app source or an authoritative customer feature manifest.",
+    "Never run live financial, destructive, or external side-effecting operations as a discovery shortcut."
+  ],
+  "endpoints": [
+    {
+      "endpoint": "/ai-control-plane/snapshot",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/ai/config",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/ai/persona",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/alerts",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/analytics",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/analytics/engagement-heatmap",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/analytics/posts-performance",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/analytics/token-usage",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/applications",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/audit-logs",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/auth/session",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/auth/session/workspace",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/autonomy/circuit-breakers",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/autonomy/loop",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/autonomy/patterns",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/bot/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/business-activation/agent/answer",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/business-activation/extractions",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/business-activation/facts/current",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/business-activation/knowledge/read",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/business-activation/review/re-extract",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/circulation/blockages",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/circulation/snapshot",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/circulation/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/command-center/diagnostics",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/command-center/read-model",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/command-center/situation",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/commands",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/commands/transactions/recent?limit=100",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/competitors/gaps",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/competitors/list",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/competitors/opportunities",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/condition/baselines",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/condition/decisions",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/condition/experiments",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/condition/health",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/connectors/fabric/",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/connectors/fabric/evidence-coverage",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/content/candidates",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/content/queue",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/control-plane/gateway/observability",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/council/history",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/council/members",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/council/statistics",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/dashboard/live",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/director/approvals",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/director/briefing",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/director/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/director/tasks",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/dreams/insights",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/dreams/learning-curve",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/dreams/patterns",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/dreams/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/events",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/failure-recovery/contract",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/features",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/guardian/blocklist",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/guardian/issues",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/guardian/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/health/deep",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/heartbeat/history",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/heartbeat/services",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/heartbeat/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/integrations",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/integrations/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/keys",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/knowledge",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/logs/stats",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/messages",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/meta/dependency-graph",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/meta/diagnoses",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/meta/engines",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/meta/incidents",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/meta/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/metabolism/plans",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/metabolism/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/metrics",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/metrics/resources",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/monitoring/stats",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/notifications",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/organism/body",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/organism/census",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/organism/hands",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/organism/mind",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/organism/sleep",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/organism/vitals",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/owner/autonomy",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/persona",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/plugins",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/posts",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/predictions/confidence",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/predictions/forecast",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/predictions/optimal-times",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/pulse/alerts",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/pulse/stagnated",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/pulse/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/pulse/tables",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/quality/history",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/quality/posts",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/rate-limits",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/reflexes/triggers",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/repos",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/rules",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/runtime/autonomous-workforce-bridge",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/runtime/workforce-execution",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/schedule",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/sector-packs/",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/services",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/slo/health",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/slo/platform",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/system/connectors",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/system/health",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/tenants",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/topology",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/traces/recent",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/users",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/website-integrations/",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/workflow/history",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/workflow/status",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    },
+    {
+      "endpoint": "/workspaces",
+      "method": "INFERRED_FROM_CALLSITE",
+      "evidence": "literal request() call",
+      "backendConfirmed": false
+    }
+  ],
+  "commands": [
+    {
+      "commandId": "ai_profile.create",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "ai.chat",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "api_key.generate",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "api_key.revoke",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "autonomy.circuit_breaker.reset",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "autonomy.loop.step",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "autonomy.mode.set",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "autonomy.pause",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "brand.create",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "business_activation.facts.confirm",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "circulation.check",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "circulation.heal",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "content.candidate.stage",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "council.vote",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "director.task.approve",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "director.task.reject",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "dreams.insight.apply",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "failure.run.recover",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "failure.run.verify",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "failure.scenario.execute",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "guardian.blocklist.add",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "guardian.blocklist.remove",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "guardian.lockdown",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "guardian.scan",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "guardian.security_scan",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "image.generate",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "knowledge.create",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "meta.diagnose",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "meta.heal",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "meta.incident.resolve",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "onboarding.plan",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "onboarding.provision",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "onboarding.understand",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "outbox.item.reconcile",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "posts.create_draft",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "posts.delete",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "publish.execute",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "pulse.thresholds.update",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "quality.analyze",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "social_account.create",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "social_account.health_check",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "workflow.trigger",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "workspace.activate",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    },
+    {
+      "commandId": "workspace.create",
+      "evidence": "literal dispatchGovernedCommand() call",
+      "backendConfirmed": false
+    }
+  ],
+  "pages": [
+    {
+      "id": "system-command-center",
+      "label": "System Command Center",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "system-situation",
+      "label": "System Situation",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "control-plane-convergence",
+      "label": "Control Plane Convergence",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "operational-command-surface",
+      "label": "Operational Command Surface",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "execution-evidence",
+      "label": "Receipt Propagation",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "execution-detail",
+      "label": "Execution Detail",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "execution-ledger",
+      "label": "Execution Ledger",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "reliability-operations",
+      "label": "Reliability & Operations",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "reconciliation-desk",
+      "label": "Reconciliation Desk",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "connector-fabric",
+      "label": "Connector Fabric",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "dashboard",
+      "label": "Mission Control",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "capabilities",
+      "label": "Capabilities",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "platform-integration",
+      "label": "Platform Integration Map",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "resource-catalog",
+      "label": "Resource Catalog",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "capability-test-lab",
+      "label": "Capability Test Lab",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "failure-recovery-lab",
+      "label": "Failure & Recovery Lab",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "business-activation",
+      "label": "Business Activation",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "business-operating-control",
+      "label": "Business Operating Control",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "sector-platform",
+      "label": "Sector Platform",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "ai-fabric",
+      "label": "AI Fabric",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "master-architecture",
+      "label": "Master Architecture",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "platform-boundary",
+      "label": "Platform Boundary",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "claim-provenance",
+      "label": "Claim Provenance",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "evidence-lineage",
+      "label": "Evidence Lineage",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "truth-assembly",
+      "label": "Truth Assembly",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "truth-decision-readiness",
+      "label": "Truth → Decision Readiness",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "decision-context",
+      "label": "Operator Decision Context",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "governance-handoff",
+      "label": "Governance Handoff",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "governance-outcome",
+      "label": "Governance Outcome",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "surface-authority",
+      "label": "Surface Authority",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "ai-control-plane",
+      "label": "AI Control Plane",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "tool-governance",
+      "label": "Tool Governance",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "brain",
+      "label": "Brain Center",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "council",
+      "label": "Council",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "director",
+      "label": "Director",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "workforce",
+      "label": "AI Workforce",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "workforce-operations",
+      "label": "Workforce Operations",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "security-governance",
+      "label": "Security & Governance",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "execution",
+      "label": "Execution",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "execution-operations",
+      "label": "Execution Operations",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "intelligence-learning-operations",
+      "label": "Intelligence & Learning",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "certification-operations",
+      "label": "Certification",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "promotion-operations",
+      "label": "Capability Promotion",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "backend-integrity-operations",
+      "label": "Backend Integrity",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "final-platform-certification",
+      "label": "Final Platform Gate",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "platform-certification",
+      "label": "Platform Certification",
+      "tier": "critical",
+      "plane": "command",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "metaengine",
+      "label": "Meta Engine",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "condition",
+      "label": "Condition Engine",
+      "tier": "secondary",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "aiengine",
+      "label": "AI Center",
+      "tier": "secondary",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "aichat",
+      "label": "AI Chat",
+      "tier": "secondary",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "aiprofiles",
+      "label": "AI Profiles",
+      "tier": "secondary",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "architecture",
+      "label": "Organism Map",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "deployment-topology",
+      "label": "Deployment Topology",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "circulation",
+      "label": "DFMO / Circulation",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "fleet-intelligence",
+      "label": "Fleet Intelligence",
+      "tier": "critical",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "pulse",
+      "label": "Pulse",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "heartbeat",
+      "label": "Heartbeat",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "events",
+      "label": "Events",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "workflows",
+      "label": "Workflows",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "workflowruns",
+      "label": "Workflow Runs",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "posts",
+      "label": "Posts",
+      "tier": "critical",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "dataflow",
+      "label": "Data Flow",
+      "tier": "experimental",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "reflexes",
+      "label": "Reflexes",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "dreams",
+      "label": "Dreams",
+      "tier": "experimental",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "incident",
+      "label": "Incidents",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "guardian",
+      "label": "Guardian",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "livelogs",
+      "label": "Live Logs / Traces",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "traces",
+      "label": "Traces",
+      "tier": "critical",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring",
+      "tier": "experimental",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "prometheus",
+      "label": "Prometheus",
+      "tier": "experimental",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "predictions",
+      "label": "Predictions / Experiments",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics",
+      "tier": "experimental",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "apianalytics",
+      "label": "API Analytics",
+      "tier": "experimental",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "scheduler",
+      "label": "Scheduler",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "autonomous",
+      "label": "Autonomy",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "audit",
+      "label": "Audit",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "tier": "critical",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "apimanager",
+      "label": "API Keys",
+      "tier": "secondary",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "brands",
+      "label": "Brands",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "integrations",
+      "label": "Plugins / Integrations",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "social",
+      "label": "Social Accounts",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "notifications",
+      "label": "Notifications",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "messenger",
+      "label": "Messenger",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge Base",
+      "tier": "secondary",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "features",
+      "label": "Features",
+      "tier": "secondary",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "competitors",
+      "label": "Competitors",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "quality",
+      "label": "Content Quality",
+      "tier": "secondary",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "content",
+      "label": "Content Engine",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "tier": "secondary",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "rules",
+      "label": "Rule Builder",
+      "tier": "secondary",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "switch",
+      "label": "Universal Switch",
+      "tier": "experimental",
+      "plane": "governance",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "email",
+      "label": "Email Service",
+      "tier": "experimental",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "pdf",
+      "label": "PDF Merger",
+      "tier": "experimental",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "payload",
+      "label": "Payload Inspector",
+      "tier": "experimental",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "marketplace",
+      "label": "Marketplace",
+      "tier": "experimental",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "mis",
+      "label": "MIS Manager",
+      "tier": "experimental",
+      "plane": "operations",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "community",
+      "label": "Community Council",
+      "tier": "experimental",
+      "plane": "intelligence",
+      "workflowMapping": "UNASSESSED"
+    },
+    {
+      "id": "servicedetail",
+      "label": "Service Detail",
+      "tier": "experimental",
+      "plane": "organism",
+      "workflowMapping": "UNASSESSED"
+    }
+  ]
+}

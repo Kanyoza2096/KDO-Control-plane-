@@ -1,0 +1,213 @@
+import { useState, useEffect, useMemo } from 'react';
+import { PageContainer } from '../../components/layout/PageContainer';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
+import { Card } from '../../components/ui/Card';
+import { useStore } from '../../store/useStore';
+import { PostsHeader } from './PostsHeader';
+import { PostsStats } from './PostsStats';
+import { PostComposer } from './PostComposer';
+import { PostList } from './PostList';
+import { ChannelPerformance } from './ChannelPerformance';
+import { PostItem, normalizePost } from './types';
+import { api } from '../../lib/apiClient';
+import { confirmAction } from '../../store/useConfirmStore';
+import { CONTROL_COMMANDS, runControlCommand, runGovernedCommand } from '../../lib/controlPlaneCommands';
+import { Button } from '../../components/ui/Button';
+import { Shield } from 'lucide-react';
+import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
+
+function asList(data: any, keys: string[]): any[] {
+  if (!data) return [];
+  if (Array.isArray(data)) return data;
+  for (const k of keys) {
+    if (Array.isArray(data[k])) return data[k];
+    if (data.data && Array.isArray(data.data[k])) return data.data[k];
+  }
+  if (Array.isArray(data.data)) return data.data;
+  return [];
+}
+
+export function PostsPage() {
+  const { showToast, workspaceId } = useStore();
+  const [posts, setPosts] = useState<PostItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [postsError, setPostsError] = useState<string | null>(null);
+  const [unidentifiedPosts, setUnidentifiedPosts] = useState(0);
+  const [brands, setBrands] = useState<any[]>([]);
+  const [brandId, setBrandId] = useState('');
+
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      setPostsError(null);
+      const res = await api.getPosts();
+      const list =
+        (Array.isArray(res) && res) ||
+        (Array.isArray(res?.posts) && res.posts) ||
+        (Array.isArray(res?.items) && res.items) ||
+        (Array.isArray(res?.data) && res.data) ||
+        (Array.isArray(res?.data?.posts) && res.data.posts) ||
+        [];
+      const normalized = list.map((row: any, i: number) => normalizePost(row, i));
+      const identified = normalized.filter((post) => post.id !== 'UNKNOWN');
+      setUnidentifiedPosts(normalized.length - identified.length);
+      setPosts(identified);
+    } catch (err: any) {
+      const message = String(err?.message || 'request failed');
+      setPostsError(message);
+      setUnidentifiedPosts(0);
+      showToast(`Posts API error: ${message}`);
+      setPosts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchBrands = async () => {
+    if (!workspaceId) {
+      setBrands([]);
+      return;
+    }
+    try {
+      const res = await api.getBrands();
+      const list = asList(res, ['brands', 'items', 'data']);
+      setBrands(list);
+      if (!brandId && list.length) {
+        setBrandId(String(list[0].id || list[0].brand_id || ''));
+      }
+    } catch {
+      setBrands([]);
+    }
+  };
+
+  useEffect(() => {
+    void fetchPosts();
+    void fetchBrands();
+  }, [workspaceId]);
+
+  const policyNote = useMemo(
+    () =>
+      'Live social publish is not available from free UI buttons. Use Governed publish dry-run (KCPG command). Drafts use POST /posts with state=draft, workspace_id, and brand_id when selected.',
+    [],
+  );
+
+  const handleAddPost = async (title: string, channel: 'X/Twitter' | 'LinkedIn' | 'Discord' | 'Blog') => {
+    try {
+      if (!workspaceId) {
+        showToast('No workspace selected — open Workspaces and activate one');
+        return;
+      }
+      const platform =
+        channel === 'X/Twitter' ? 'twitter' : channel === 'LinkedIn' ? 'linkedin' : channel.toLowerCase();
+
+      const newPostData: Record<string, unknown> = {
+        // Backend PostCreateRequest contract
+        caption: title,
+        topic: title.slice(0, 200),
+        category: platform,
+        state: 'draft',
+        platforms: [platform],
+        workspace_id: workspaceId,
+        risk_level: 'low',
+        // UI / flexible fields
+        title,
+        content: title,
+        channel,
+        status: 'draft',
+      };
+      if (brandId) {
+        newPostData.brand_id = brandId;
+      }
+
+      const ok = await confirmAction({
+        title: 'Create draft post',
+        body: `Submit draft to backend?\nWorkspace: ${workspaceId}\nBrand: ${brandId || '(none)'}\nChannel: ${channel}`,
+        confirmLabel: 'Create draft',
+        minRole: 'operator',
+      });
+      if (!ok) return;
+      const result = await runGovernedCommand('posts.create_draft', newPostData);
+      if (!result.ok) throw new Error(result.message);
+      showToast(`Draft created for ${channel}`);
+      void fetchPosts();
+    } catch (err: any) {
+      showToast(`Error creating post: ${err?.message || err}`);
+    }
+  };
+
+  const handleDryRun = async () => {
+    const def = CONTROL_COMMANDS.find((c) => c.id === 'publish.dry_run');
+    if (!def) {
+      showToast('publish.dry_run command not registered in UI allowlist');
+      return;
+    }
+    try {
+      const result = await runControlCommand(def);
+      showToast(result.message || (result.ok ? 'Dry-run acknowledged' : 'Dry-run failed'));
+    } catch (err: any) {
+      showToast(`Dry-run error: ${err?.message || 'failed'}`);
+    }
+  };
+
+  return (
+    <PageContainer>
+      <PostsHeader />
+      <ModuleTruthBar source="Content operations" detail="Posts and brand metadata are loaded from backend resources; publishing remains governed and the UI does not treat a draft or dry-run as a published outcome." />
+      {unidentifiedPosts > 0 && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-xs text-amber-200">{unidentifiedPosts} backend post record(s) omitted because a stable post ID was missing. No synthetic post IDs were generated.</p>}
+
+      <Card variant="glass" className="p-4 mb-2 font-mono text-xs space-y-2">
+        <div className="flex items-center gap-2 text-slate-200 font-bold">
+          <Shield className="w-4 h-4 text-cyan-400" />
+          Publish policy
+        </div>
+        <p className="text-slate-500 leading-relaxed">{policyNote}</p>
+        <div className="flex flex-wrap items-end gap-3 pt-1">
+          <label className="block text-slate-400">
+            Brand for drafts
+            <select
+              value={brandId}
+              onChange={(e) => setBrandId(e.target.value)}
+              className="mt-1 block min-w-[12rem] rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-200"
+            >
+              <option value="">(none)</option>
+              {brands.map((b) => {
+                const id = String(b.id || b.brand_id || '');
+                return (
+                  <option key={id} value={id}>
+                    {b.name || id}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          <div className="text-[10px] text-slate-600">
+            Workspace: <span className="text-cyan-300">{workspaceId || '—'}</span>
+            {loading ? ' · loading posts…' : ''}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button variant="secondary" onClick={() => void handleDryRun()}>
+            Governed publish dry-run
+          </Button>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <PostsStats />
+      </div>
+
+      <BentoGrid>
+        <BentoItem span="hero">
+          <PostList posts={posts} loading={loading} error={postsError} onRefresh={() => void fetchPosts()} onDeleted={() => void fetchPosts()} />
+        </BentoItem>
+
+        <BentoItem span="tall-3">
+          <div className="space-y-4">
+            <PostComposer onAddPost={handleAddPost} />
+            <ChannelPerformance />
+          </div>
+        </BentoItem>
+      </BentoGrid>
+    </PageContainer>
+  );
+}

@@ -1,0 +1,23 @@
+{
+  "registered_pages": 20,
+  "physical_page_directories": 87,
+  "contract_status_counts": {
+    "authoritative": 2,
+    "backend-bound": 18
+  },
+  "disposition_counts": {
+    "CANONICAL": 8,
+    "REVIEW": 12
+  },
+  "canonical_resources": [
+    "ai-fabric",
+    "connector-fabric",
+    "dashboard",
+    "execution",
+    "platform-certification",
+    "reliability-operations",
+    "sector-platform",
+    "security-governance",
+    "system-command-center"
+  ]
+}

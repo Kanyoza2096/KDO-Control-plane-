@@ -1,0 +1,2497 @@
+{
+  "schema": "KDOCustomerCapabilityBackendMapping/v1",
+  "phase": 45,
+  "generated_at": "2026-10-17T07:10:54.395480+00:00",
+  "status": "STATIC_SOURCE_AUDIT_NOT_RUNTIME_CERTIFICATION",
+  "source_files": {
+    "customer_api_contract": "ui/src/contracts/customer-capabilities/customer-capability-api.v1.json",
+    "gateway_route_manifest": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+    "python_route_manifest": "python-core/contracts/kanyoza-route-manifest.v1.json",
+    "frontend_route_manifest": "kcpg-gateway/contracts/kdo-route-manifest.v1.json"
+  },
+  "source_manifest_totals": {
+    "gateway_routes": 380,
+    "python_routes": 384,
+    "frontend_routes": 159,
+    "gateway_unique_route_keys": 380,
+    "python_unique_route_keys": 384,
+    "gateway_only_route_keys": [
+      {
+        "method": "DELETE",
+        "path": "/api/v1/posts/{post_id}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/rules"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/rules/events/simulate"
+      }
+    ],
+    "python_only_route_keys": [
+      {
+        "method": "GET",
+        "path": "/api/v1/sector-packs/"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/sector-packs/{pack_id}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/website-integrations/"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/website-integrations/{integration_id}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ai/interpret"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/website-integrations/"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/website-integrations/{integration_id}/events"
+      }
+    ]
+  },
+  "limits": [
+    "Static source inspection only; no live HTTP calls were made.",
+    "Manifest route presence is not proof of router mounting, authorization, tenant isolation, persistence, or runtime success.",
+    "No customer capability is marked runtime verified.",
+    "No new endpoint path is invented or bound by this audit."
+  ],
+  "capabilities": [
+    {
+      "id": "customer-organization",
+      "label": "Customer account and organization management",
+      "required_operations": [
+        "read_account",
+        "read_organization",
+        "update_organization",
+        "create_workspace",
+        "change_workspace_lifecycle"
+      ],
+      "route_keywords": [
+        "/api/v1/workspaces",
+        "workspace"
+      ],
+      "source_patterns": [
+        "create_workspace",
+        "get_workspace",
+        "list_workspaces",
+        "update_workspace",
+        "delete_workspace"
+      ],
+      "assessment": "PARTIAL_EXISTING_WORKSPACE_APIS",
+      "summary": "Workspace CRUD routes exist. A distinct customer account/organization model, customer lifecycle contract, and verified customer-safe authorization mapping are not established by route presence alone.",
+      "gaps": [
+        "Confirm workspace endpoints are suitable for customer self-service, not owner/operator-only workflows.",
+        "Define account/organization entity relationships and lifecycle transitions.",
+        "Verify server-derived tenant scope, workspace membership authorization, optimistic concurrency, and audit events with tests."
+      ],
+      "manifest_route_evidence": [
+        {
+          "method": "GET",
+          "path": "/api/v1/observability/workspace/{workspace_id}",
+          "module": "api/observability_routes.py",
+          "handler": "workspace_observability",
+          "line": 18
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/outbox/{workspace_id}",
+          "module": "api/outbox_routes.py",
+          "handler": "list_outbox",
+          "line": 17
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/outbox/{workspace_id}/item/{item_id}",
+          "module": "api/outbox_routes.py",
+          "handler": "get_outbox_item",
+          "line": 35
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/outbox/{workspace_id}/item/{item_id}/reconcile",
+          "module": "api/outbox_routes.py",
+          "handler": "reconcile_outbox_item",
+          "line": 69
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/reports/workspace/{workspace_id}",
+          "module": "api/report_routes.py",
+          "handler": "workspace_report",
+          "line": 13
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/runtime/convergence/workspace/{workspace_id}",
+          "module": "routes/production_runtime_routes.py",
+          "handler": "workspace_convergence_status",
+          "line": 22
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/slo/workspace/{workspace_id}",
+          "module": "api/slo_routes.py",
+          "handler": "workspace_slos",
+          "line": 15
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces",
+          "module": "api/v1.py",
+          "handler": "list_workspaces",
+          "line": 2439
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces",
+          "module": "api/v1.py",
+          "handler": "create_workspace",
+          "line": 2362
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workspaces/{workspace_id}",
+          "module": "api/v1.py",
+          "handler": "delete_workspace",
+          "line": 2526
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}",
+          "module": "api/v1.py",
+          "handler": "get_workspace",
+          "line": 2466
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/workspaces/{workspace_id}",
+          "module": "api/v1.py",
+          "handler": "update_workspace",
+          "line": 2487
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/ai-profiles",
+          "module": "api/v1.py",
+          "handler": "list_ai_profiles",
+          "line": 2929
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/ai-profiles",
+          "module": "api/v1.py",
+          "handler": "create_ai_profile",
+          "line": 2895
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/brands",
+          "module": "api/v1.py",
+          "handler": "list_brands",
+          "line": 2790
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brands",
+          "module": "api/v1.py",
+          "handler": "create_brand",
+          "line": 2754
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/knowledge/bulk",
+          "module": "api/v1.py",
+          "handler": "bulk_create_knowledge",
+          "line": 3893
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/social-accounts",
+          "module": "api/v1.py",
+          "handler": "list_social_accounts",
+          "line": 3065
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/social-accounts",
+          "module": "api/v1.py",
+          "handler": "create_social_account",
+          "line": 3013
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/social-accounts/bulk-health-check",
+          "module": "api/v1.py",
+          "handler": "bulk_health_check",
+          "line": 3271
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/users",
+          "module": "api/v1.py",
+          "handler": "list_workspace_users",
+          "line": 2553
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/users",
+          "module": "api/v1.py",
+          "handler": "add_workspace_user",
+          "line": 2587
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workspaces/{workspace_id}/users/{user_id}",
+          "module": "api/v1.py",
+          "handler": "remove_workspace_user",
+          "line": 2702
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/workspaces/{workspace_id}/users/{user_id}",
+          "module": "api/v1.py",
+          "handler": "update_workspace_user",
+          "line": 2640
+        },
+        {
+          "method": "GET",
+          "path": "/timeline/workspace/{workspace_id}/decisions",
+          "module": "api/timeline_routes.py",
+          "handler": "list_workspace_decisions",
+          "line": 93
+        }
+      ],
+      "manifest_route_evidence_count": 25,
+      "source_code_evidence": [
+        {
+          "file": "python-core/services/command_executor.py",
+          "line": 28,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "- create_workspace: name (required), plan (optional: free/pro/business), owner_email (optional)"
+        },
+        {
+          "file": "python-core/services/command_executor.py",
+          "line": 29,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "- list_workspaces: no params"
+        },
+        {
+          "file": "python-core/services/command_executor.py",
+          "line": 46,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "\"create a workspace called TechHub Malawi\" \u2192 {\"action\": \"create_workspace\", \"params\": {\"name\": \"TechHub Malawi\"}}"
+        },
+        {
+          "file": "python-core/services/command_executor.py",
+          "line": 47,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "\"make a workspace named Gospel Ministry with pro plan\" \u2192 {\"action\": \"create_workspace\", \"params\": {\"name\": \"Gospel Ministry\", \"plan\": \"pro\"}}"
+        },
+        {
+          "file": "python-core/services/command_executor.py",
+          "line": 48,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "\"show all workspaces\" \u2192 {\"action\": \"list_workspaces\", \"params\": {}}"
+        },
+        {
+          "file": "python-core/services/command_executor.py",
+          "line": 65,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "\"create_workspace\": {"
+        },
+        {
+          "file": "python-core/services/command_executor.py",
+          "line": 71,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "\"list_workspaces\": {"
+        },
+        {
+          "file": "python-core/tests/test_council_governance_quality.py",
+          "line": 10,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "proposal = Proposal(action_name=\"delete_workspace\", risk_level=RiskLevel.TRIVIAL)"
+        },
+        {
+          "file": "python-core/tests/test_council_governance_quality.py",
+          "line": 21,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "action_name=\"delete_workspace\","
+        },
+        {
+          "file": "python-core/tests/test_v68_3_governance_safety_boundary.py",
+          "line": 22,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "proposal = Proposal(action_name=\"delete_workspace\", risk_level=RiskLevel.CRITICAL)"
+        },
+        {
+          "file": "python-core/tests/test_v68_3_governance_safety_boundary.py",
+          "line": 49,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "proposal = Proposal(action_name=\"delete_workspace\", risk_level=RiskLevel.CRITICAL, metadata={\"workspace_id\":\"w\"})"
+        },
+        {
+          "file": "python-core/tests/test_ecosystem.py",
+          "line": 19,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "base = dict(ecosystem_id=\"shared\", source_workspace_id=\"a\", target_workspace_id=\"b\", kind=SignalKind.OPPORTUNITY, subject=\"topic\", value=\"high\")"
+        },
+        {
+          "file": "python-core/tests/test_ecosystem.py",
+          "line": 37,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "assert c.propose(signal(target_workspace_id=\"c\")).status is CoordinationStatus.REJECTED"
+        },
+        {
+          "file": "python-core/tests/test_ecosystem.py",
+          "line": 44,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "signal(target_workspace_id=\"a\")"
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2473,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "\"handler\": \"list_workspaces\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2480,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "\"handler\": \"create_workspace\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2487,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "\"handler\": \"delete_workspace\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2494,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "\"handler\": \"get_workspace\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2501,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "\"handler\": \"update_workspace\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2585,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "\"handler\": \"update_workspace_user\","
+        },
+        {
+          "file": "python-core/core/workspace_context.py",
+          "line": 69,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "def get_workspace_context() -> WorkspaceContext:"
+        },
+        {
+          "file": "python-core/core/workspace_context.py",
+          "line": 84,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "return get_workspace_context().workspace_id"
+        },
+        {
+          "file": "python-core/core/workspace_context.py",
+          "line": 88,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "return get_workspace_context().brand_id"
+        },
+        {
+          "file": "python-core/core/workspace_context.py",
+          "line": 100,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "return get_workspace_context().resource_refs.get(key)"
+        },
+        {
+          "file": "python-core/core/workspace_context.py",
+          "line": 192,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "return get_workspace_context()"
+        },
+        {
+          "file": "python-core/core/auth.py",
+          "line": 42,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "async def list_workspaces("
+        },
+        {
+          "file": "python-core/core/species_auth.py",
+          "line": 58,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "def assert_workspace_access(self, target_workspace_id: str) -> None:"
+        },
+        {
+          "file": "python-core/core/species_auth.py",
+          "line": 64,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "if self.workspace_id != target_workspace_id:"
+        },
+        {
+          "file": "python-core/core/species_auth.py",
+          "line": 67,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "f\"not '{target_workspace_id}'\""
+        },
+        {
+          "file": "python-core/core/species_auth.py",
+          "line": 351,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "def validate_species_workspace(target_workspace_id: str, client=None) -> bool:"
+        },
+        {
+          "file": "python-core/core/species_auth.py",
+          "line": 357,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "ws = (target_workspace_id or \"\").strip()"
+        },
+        {
+          "file": "python-core/core/multi_tenant.py",
+          "line": 81,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "def get_workspace(self, workspace_id: str) -> Optional[Workspace]:"
+        },
+        {
+          "file": "python-core/core/multi_tenant.py",
+          "line": 105,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "def update_workspace(self, workspace_id: str, updates: dict) -> bool:"
+        },
+        {
+          "file": "python-core/core/multi_tenant.py",
+          "line": 124,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "return self.update_workspace(workspace_id, {'status': WorkspaceStatus.SUSPENDED})"
+        },
+        {
+          "file": "python-core/core/multi_tenant.py",
+          "line": 128,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "workspace = self.get_workspace(workspace_id)"
+        },
+        {
+          "file": "python-core/core/multi_tenant.py",
+          "line": 135,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "workspace = self.get_workspace(workspace_id)"
+        },
+        {
+          "file": "python-core/core/multi_tenant.py",
+          "line": 155,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "ws = self.get_workspace(tenant_id)"
+        },
+        {
+          "file": "python-core/core/multi_tenant.py",
+          "line": 175,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "return self.update_workspace(tenant_id, updates)"
+        },
+        {
+          "file": "python-core/core/runtime_config.py",
+          "line": 183,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "def get_workspace(self, workspace_id: str) -> WorkspaceRuntimeConfig:"
+        },
+        {
+          "file": "python-core/core/request_context.py",
+          "line": 38,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "def assert_workspace(self, target_workspace_id: str) -> None:"
+        },
+        {
+          "file": "python-core/core/request_context.py",
+          "line": 41,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "if self.workspace_id != target_workspace_id:"
+        },
+        {
+          "file": "python-core/core/request_context.py",
+          "line": 43,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "f\"Principal {self.principal_id} cannot access workspace {target_workspace_id}\""
+        },
+        {
+          "file": "python-core/core/nerve.py",
+          "line": 123,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "from core.workspace_context import get_workspace_context"
+        },
+        {
+          "file": "python-core/core/nerve.py",
+          "line": 124,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "ctx = get_workspace_context()"
+        },
+        {
+          "file": "python-core/core/organism.py",
+          "line": 376,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "wc = runtime_config.get_workspace(workspace_id)"
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 3990,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "\"handler\": \"list_workspaces\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4003,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "\"handler\": \"create_workspace\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4018,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "\"handler\": \"delete_workspace\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4030,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "\"handler\": \"get_workspace\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4042,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "\"handler\": \"update_workspace\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4188,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "\"handler\": \"update_workspace_user\","
+        },
+        {
+          "file": "python-core/organism/ecosystem.py",
+          "line": 37,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "target_workspace_id: str"
+        },
+        {
+          "file": "python-core/organism/ecosystem.py",
+          "line": 47,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "if not self.ecosystem_id.strip() or not self.source_workspace_id.strip() or not self.target_workspace_id.strip():"
+        },
+        {
+          "file": "python-core/organism/ecosystem.py",
+          "line": 49,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "if self.source_workspace_id == self.target_workspace_id:"
+        },
+        {
+          "file": "python-core/organism/ecosystem.py",
+          "line": 109,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "if signal.source_workspace_id not in policy.members or signal.target_workspace_id not in policy.members:"
+        },
+        {
+          "file": "python-core/organism/ecosystem.py",
+          "line": 128,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "if signal.target_workspace_id == workspace_id and (signal.expires_at is None or signal.expires_at > current)"
+        },
+        {
+          "file": "python-core/council/personas/risk.py",
+          "line": 17,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "\"delete_workspace\", \"wipe_workspace\", \"purge_data\","
+        },
+        {
+          "file": "python-core/council/personas/risk.py",
+          "line": 46,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "\"delete_workspace\", \"wipe_workspace\", \"purge_data\","
+        },
+        {
+          "file": "python-core/council/policies/action_policy.py",
+          "line": 62,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "\"delete_workspace\": ActionClass.IRREVERSIBLE,"
+        },
+        {
+          "file": "python-core/council/policies/action_policy.py",
+          "line": 86,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "\"delete_workspace\", \"wipe_workspace\", \"purge_data\","
+        },
+        {
+          "file": "python-core/core/security/deps.py",
+          "line": 142,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "from core.workspace_context import get_workspace_context, require_workspace_context"
+        },
+        {
+          "file": "python-core/tests/architecture/test_core_resource_boundaries.py",
+          "line": 6,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "get_workspace_context,"
+        },
+        {
+          "file": "python-core/tests/architecture/test_core_resource_boundaries.py",
+          "line": 23,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "assert get_workspace_context().workspace_id == \"ws-test\""
+        },
+        {
+          "file": "python-core/tests/security/test_tenant_isolation_matrix.py",
+          "line": 18,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "def test_species_operator_may_target_workspace():"
+        },
+        {
+          "file": "python-core/api/routers/workspaces.py",
+          "line": 15,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "async def create_workspace("
+        },
+        {
+          "file": "python-core/api/routers/workspaces.py",
+          "line": 92,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "async def list_workspaces("
+        },
+        {
+          "file": "python-core/api/routers/workspaces.py",
+          "line": 119,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "async def get_workspace("
+        },
+        {
+          "file": "python-core/api/routers/workspaces.py",
+          "line": 140,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "async def update_workspace("
+        },
+        {
+          "file": "python-core/api/routers/workspaces.py",
+          "line": 179,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "async def delete_workspace("
+        },
+        {
+          "file": "python-core/api/routers/users_crud.py",
+          "line": 102,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "async def update_workspace_user("
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2445,
+          "patterns": [
+            "list_workspaces"
+          ],
+          "excerpt": "\"handler\": \"list_workspaces\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2452,
+          "patterns": [
+            "create_workspace"
+          ],
+          "excerpt": "\"handler\": \"create_workspace\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2459,
+          "patterns": [
+            "delete_workspace"
+          ],
+          "excerpt": "\"handler\": \"delete_workspace\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2466,
+          "patterns": [
+            "get_workspace"
+          ],
+          "excerpt": "\"handler\": \"get_workspace\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2473,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "\"handler\": \"update_workspace\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2557,
+          "patterns": [
+            "update_workspace"
+          ],
+          "excerpt": "\"handler\": \"update_workspace_user\","
+        }
+      ],
+      "source_code_evidence_count": 76,
+      "customer_contract_verified": false,
+      "runtime_verified": false,
+      "live_operation_executed": false
+    },
+    {
+      "id": "customer-billing",
+      "label": "Plans, subscriptions, usage limits, billing, invoices, and payments",
+      "required_operations": [
+        "list_plans",
+        "read_entitlements",
+        "read_subscription",
+        "request_plan_change",
+        "list_invoices",
+        "read_invoice",
+        "read_payment_methods",
+        "request_payment_method_change",
+        "read_usage"
+      ],
+      "route_keywords": [
+        "metabolism/plans",
+        "metabolism/admin/set-plan",
+        "billing",
+        "invoice",
+        "subscription",
+        "payment"
+      ],
+      "source_patterns": [
+        "class.*billing",
+        "def create_subscription",
+        "def get_subscription",
+        "payment_method_types",
+        "stripe_subscription_id"
+      ],
+      "assessment": "PARTIAL_BILLING_DOMAIN_NOT_CUSTOMER_CONTRACT",
+      "summary": "A plan listing route and an administrative plan mutation route exist, and billing service code contains subscription/payment logic. The customer billing surface (invoices, entitlements, usage, customer-authorized plan changes) is not fully mapped to a dedicated verified API contract.",
+      "gaps": [
+        "Separate customer-authorized plan changes from administrative plan override.",
+        "Map invoices, entitlements, usage, and payment-method operations to authoritative endpoints or explicitly mark them backend gaps.",
+        "Verify price authority, idempotency, webhook reconciliation, payment ownership, and provider test coverage."
+      ],
+      "manifest_route_evidence": [
+        {
+          "method": "POST",
+          "path": "/api/v1/metabolism/admin/set-plan",
+          "module": "api/metabolism_routes.py",
+          "handler": "admin_set_plan",
+          "line": 123
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/metabolism/plans",
+          "module": "api/metabolism_routes.py",
+          "handler": "list_plans",
+          "line": 43
+        }
+      ],
+      "manifest_route_evidence_count": 2,
+      "source_code_evidence": [
+        {
+          "file": "python-core/services/billing.py",
+          "line": 24,
+          "patterns": [
+            "class.*billing"
+          ],
+          "excerpt": "class BillingService:"
+        },
+        {
+          "file": "python-core/services/billing.py",
+          "line": 101,
+          "patterns": [
+            "payment_method_types"
+          ],
+          "excerpt": "\"payment_method_types[]\": \"card\","
+        },
+        {
+          "file": "python-core/services/billing.py",
+          "line": 195,
+          "patterns": [
+            "stripe_subscription_id"
+          ],
+          "excerpt": "\"stripe_subscription_id\": session.get("
+        },
+        {
+          "file": "python-core/services/billing.py",
+          "line": 478,
+          "patterns": [
+            "def create_subscription"
+          ],
+          "excerpt": "def create_subscription("
+        },
+        {
+          "file": "python-core/services/billing.py",
+          "line": 510,
+          "patterns": [
+            "def get_subscription"
+          ],
+          "excerpt": "def get_subscription("
+        },
+        {
+          "file": "python-core/core/metabolism.py",
+          "line": 473,
+          "patterns": [
+            "class.*billing"
+          ],
+          "excerpt": "class StripeBilling:"
+        },
+        {
+          "file": "python-core/migrations/014_metabolism.sql",
+          "line": 20,
+          "patterns": [
+            "stripe_subscription_id"
+          ],
+          "excerpt": "ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT,"
+        },
+        {
+          "file": "python-core/api/routers/customer_billing.py",
+          "line": 34,
+          "patterns": [
+            "def get_subscription"
+          ],
+          "excerpt": "async def get_subscription(workspace_id: str = Depends(require_workspace)):"
+        }
+      ],
+      "source_code_evidence_count": 8,
+      "customer_contract_verified": false,
+      "runtime_verified": false,
+      "live_operation_executed": false
+    },
+    {
+      "id": "customer-support",
+      "label": "Customer support tickets and escalations",
+      "required_operations": [
+        "create_case",
+        "list_cases",
+        "read_case",
+        "reply_to_case",
+        "request_escalation",
+        "attach_file"
+      ],
+      "route_keywords": [
+        "support/ticket",
+        "support/case",
+        "escalation",
+        "ticket"
+      ],
+      "source_patterns": [
+        "support.case_created",
+        "create_case",
+        "list_cases",
+        "request_escalation",
+        "support ticket"
+      ],
+      "assessment": "NO_DEDICATED_ROUTE_EVIDENCE_FOUND",
+      "summary": "No dedicated customer support case/ticket route was found in the Python route manifest keyword scan. This does not prove no indirect capability exists, but no customer API mapping can be certified from the available route evidence.",
+      "gaps": [
+        "Define support case and reply lifecycle, attachment policy, SLA, escalation, and notifications.",
+        "Implement tenant-scoped customer case APIs with visibility policy and rate limits.",
+        "Add route-level authorization, audit, and integration tests."
+      ],
+      "manifest_route_evidence": [],
+      "manifest_route_evidence_count": 0,
+      "source_code_evidence": [
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 167,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(activity_db, tenant, \"support.case_created\", actor_label=\"You\", resource_type=\"support_case\", resource_id=saved.get(\"id\"), metadata={\"category\": body.category, \"priority"
+        },
+        {
+          "file": "python-core/services/customer_activity.py",
+          "line": 22,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "\"support.case_created\": {\"category\": \"support\", \"title\": \"Support case created\", \"summary\": \"A support case was submitted.\"},"
+        },
+        {
+          "file": "python-core/services/customer_activity.py",
+          "line": 52,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "elif event_type == \"support.case_created\":"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 73,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "\"id\": _uuid(1), \"event_type\": \"support.case_created\", \"customer_visible\": True,"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 81,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "assert safe[\"title\"] == EVENT_DEFINITIONS[\"support.case_created\"][\"title\"]"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 91,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "assert redact_customer_activity_event({\"event_type\": \"support.case_created\", \"customer_visible\": False}) is None"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 115,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "def _event(n: int, workspace: str, created: str, event_type=\"support.case_created\", category=\"support\"):"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 142,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "assert all(event[\"title\"] == EVENT_DEFINITIONS[\"support.case_created\"][\"title\"] for event in result[\"events\"])"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 194,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "for event_type in (\"support.case_created\", \"support.reply_added\", \"support.escalation_requested\", \"privacy.request_submitted\"):"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 14,
+          "patterns": [
+            "support.case_created"
+          ],
+          "excerpt": "'support.case_created',"
+        },
+        {
+          "file": "python-core/plugins/industries/government/repository.py",
+          "line": 128,
+          "patterns": [
+            "create_case"
+          ],
+          "excerpt": "def create_case(self, workspace_id: str, data: dict) -> PublicCase:"
+        },
+        {
+          "file": "python-core/plugins/industries/government/commands.py",
+          "line": 18,
+          "patterns": [
+            "create_case"
+          ],
+          "excerpt": "{\"intent\": \"create_case\", \"execution_mode\": \"action_kernel\", \"governed_action_type\": \"government_create_case\"},"
+        },
+        {
+          "file": "python-core/plugins/industries/government/commands.py",
+          "line": 44,
+          "patterns": [
+            "create_case"
+          ],
+          "excerpt": "def _create_case(self, p, ws): return self._wrap(self.repo.create_case, p, ws)"
+        },
+        {
+          "file": "python-core/tests/architecture/test_government_sector_pack.py",
+          "line": 43,
+          "patterns": [
+            "create_case"
+          ],
+          "excerpt": "case = plugin.execute(\"create_case\", {\"service_id\": service, \"title\": \"Permit review case\"}, \"gov-a\")"
+        }
+      ],
+      "source_code_evidence_count": 14,
+      "customer_contract_verified": false,
+      "runtime_verified": false,
+      "live_operation_executed": false
+    },
+    {
+      "id": "customer-team",
+      "label": "Profile, team members, and role management",
+      "required_operations": [
+        "read_profile",
+        "update_profile",
+        "list_members",
+        "invite_member",
+        "resend_invitation",
+        "revoke_invitation",
+        "change_member_role",
+        "remove_member"
+      ],
+      "route_keywords": [
+        "/api/v1/workspaces/{workspace_id}/users",
+        "workspace_user",
+        "workspace_users",
+        "growthbridge/team"
+      ],
+      "source_patterns": [
+        "list_workspace_users",
+        "add_workspace_user",
+        "remove_workspace_user",
+        "update_workspace_user"
+      ],
+      "assessment": "PARTIAL_WORKSPACE_MEMBERSHIP_APIS",
+      "summary": "Workspace user list/add/update/remove routes exist. Invitation lifecycle and profile operations are not evidenced as a complete customer contract, and customer RBAC safety invariants require test verification.",
+      "gaps": [
+        "Verify whether add_workspace_user creates a real invitation and handles expiry/resend/revoke lifecycle.",
+        "Define profile read/update operations and explicit role transition rules.",
+        "Test server-side RBAC, self-escalation prevention, last-owner protection, tenant isolation, and audit."
+      ],
+      "manifest_route_evidence": [
+        {
+          "method": "GET",
+          "path": "/api/v1/growthbridge/team",
+          "module": "plugins/growthbridge/routes/public.py",
+          "handler": "get_team",
+          "line": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/growthbridge/team",
+          "module": "plugins/growthbridge/routes/public.py",
+          "handler": "create_team_member",
+          "line": 193
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/growthbridge/team/id/{id}",
+          "module": "plugins/growthbridge/routes/public.py",
+          "handler": "delete_team_member",
+          "line": 218
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/growthbridge/team/id/{id}",
+          "module": "plugins/growthbridge/routes/public.py",
+          "handler": "get_team_member_by_id",
+          "line": 182
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/growthbridge/team/id/{id}",
+          "module": "plugins/growthbridge/routes/public.py",
+          "handler": "update_team_member",
+          "line": 206
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/growthbridge/team/{slug}",
+          "module": "plugins/growthbridge/routes/public.py",
+          "handler": "get_team_member",
+          "line": 171
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/users",
+          "module": "api/v1.py",
+          "handler": "list_workspace_users",
+          "line": 2553
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/users",
+          "module": "api/v1.py",
+          "handler": "add_workspace_user",
+          "line": 2587
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workspaces/{workspace_id}/users/{user_id}",
+          "module": "api/v1.py",
+          "handler": "remove_workspace_user",
+          "line": 2702
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/workspaces/{workspace_id}/users/{user_id}",
+          "module": "api/v1.py",
+          "handler": "update_workspace_user",
+          "line": 2640
+        }
+      ],
+      "manifest_route_evidence_count": 10,
+      "source_code_evidence": [
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2564,
+          "patterns": [
+            "list_workspace_users"
+          ],
+          "excerpt": "\"handler\": \"list_workspace_users\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2571,
+          "patterns": [
+            "add_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"add_workspace_user\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2578,
+          "patterns": [
+            "remove_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"remove_workspace_user\","
+        },
+        {
+          "file": "python-core/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2585,
+          "patterns": [
+            "update_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"update_workspace_user\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4152,
+          "patterns": [
+            "list_workspace_users"
+          ],
+          "excerpt": "\"handler\": \"list_workspace_users\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4164,
+          "patterns": [
+            "add_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"add_workspace_user\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4176,
+          "patterns": [
+            "remove_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"remove_workspace_user\","
+        },
+        {
+          "file": "python-core/docs/R4_ROUTE_WIRING_AUDIT.json",
+          "line": 4188,
+          "patterns": [
+            "update_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"update_workspace_user\","
+        },
+        {
+          "file": "python-core/api/routers/users_crud.py",
+          "line": 15,
+          "patterns": [
+            "list_workspace_users"
+          ],
+          "excerpt": "async def list_workspace_users("
+        },
+        {
+          "file": "python-core/api/routers/users_crud.py",
+          "line": 49,
+          "patterns": [
+            "add_workspace_user"
+          ],
+          "excerpt": "async def add_workspace_user("
+        },
+        {
+          "file": "python-core/api/routers/users_crud.py",
+          "line": 102,
+          "patterns": [
+            "update_workspace_user"
+          ],
+          "excerpt": "async def update_workspace_user("
+        },
+        {
+          "file": "python-core/api/routers/users_crud.py",
+          "line": 164,
+          "patterns": [
+            "remove_workspace_user"
+          ],
+          "excerpt": "async def remove_workspace_user("
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2536,
+          "patterns": [
+            "list_workspace_users"
+          ],
+          "excerpt": "\"handler\": \"list_workspace_users\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2543,
+          "patterns": [
+            "add_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"add_workspace_user\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2550,
+          "patterns": [
+            "remove_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"remove_workspace_user\","
+        },
+        {
+          "file": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json",
+          "line": 2557,
+          "patterns": [
+            "update_workspace_user"
+          ],
+          "excerpt": "\"handler\": \"update_workspace_user\","
+        }
+      ],
+      "source_code_evidence_count": 16,
+      "customer_contract_verified": false,
+      "runtime_verified": false,
+      "live_operation_executed": false
+    },
+    {
+      "id": "customer-privacy",
+      "label": "Privacy requests and customer data export/deletion",
+      "required_operations": [
+        "create_export_request",
+        "read_export_request",
+        "create_deletion_request",
+        "read_deletion_request",
+        "cancel_eligible_request",
+        "download_verified_export"
+      ],
+      "route_keywords": [
+        "privacy",
+        "data-export",
+        "export-request",
+        "deletion-request",
+        "delete-account"
+      ],
+      "source_patterns": [
+        "privacy.export_requested",
+        "privacy.deletion_requested",
+        "create_export_request",
+        "deletion_request"
+      ],
+      "assessment": "NO_DEDICATED_ROUTE_EVIDENCE_FOUND",
+      "summary": "No dedicated privacy request/export/deletion route evidence was found in the route manifest scan. Existing generic export or delete features elsewhere must not be assumed to satisfy this customer privacy workflow.",
+      "gaps": [
+        "Define authenticated export/deletion request lifecycle and policy owner.",
+        "Implement re-verification, legal-hold and retention checks, expiry-safe downloads, and idempotent intake.",
+        "Add audit evidence, tenant isolation, cancellation rules, and end-to-end tests."
+      ],
+      "manifest_route_evidence": [],
+      "manifest_route_evidence_count": 0,
+      "source_code_evidence": [],
+      "source_code_evidence_count": 0,
+      "customer_contract_verified": false,
+      "runtime_verified": false,
+      "live_operation_executed": false
+    },
+    {
+      "id": "customer-activity",
+      "label": "Customer-safe activity history",
+      "required_operations": [
+        "list_customer_visible_events",
+        "read_customer_visible_event"
+      ],
+      "route_keywords": [
+        "/api/v1/audit-logs",
+        "/timeline/workspace/{workspace_id}/decisions",
+        "activity"
+      ],
+      "source_patterns": [
+        "def list_customer_activity",
+        "customer_activity_events",
+        "redact_customer_activity_event",
+        "record_customer_activity_event"
+      ],
+      "assessment": "PARTIAL_CUSTOMER_ACTIVITY_HISTORY_SOURCE_IMPLEMENTED",
+      "summary": "Phase 51 adds an authenticated tenant-scoped activity list endpoint with category/event/date filters, bounded page pagination, a customer-visible event allow-list, and server-side redaction. It is source/test verified only; the reviewed migration, deployed gateway, and staging authorization behavior have not been verified live.",
+      "gaps": [
+        "Apply the Phase 51 migration and verify the mounted endpoint through authenticated staging requests, including cross-workspace denial.",
+        "Add a separate event-detail route only if product requirements need it; current list response is the only customer activity read operation.",
+        "Backfill is intentionally absent; add trusted usage/billing event producers before claiming those categories are populated."
+      ],
+      "manifest_route_evidence": [
+        {
+          "method": "GET",
+          "path": "/api/v1/audit-logs",
+          "module": "api/v1.py",
+          "handler": "get_audit_logs",
+          "line": 5313
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/events",
+          "module": "routes/backend_contract_routes.py",
+          "handler": "activity_events",
+          "line": 317
+        },
+        {
+          "method": "GET",
+          "path": "/timeline/workspace/{workspace_id}/decisions",
+          "module": "api/timeline_routes.py",
+          "handler": "list_workspace_decisions",
+          "line": 93
+        }
+      ],
+      "manifest_route_evidence_count": 3,
+      "source_code_evidence": [
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 8,
+          "patterns": [
+            "redact_customer_activity_event",
+            "record_customer_activity_event"
+          ],
+          "excerpt": "from services.customer_activity import CATEGORIES as CUSTOMER_ACTIVITY_CATEGORIES, EVENT_DEFINITIONS as CUSTOMER_ACTIVITY_EVENT_DEFINITIONS, redact_customer_activity_event, record_customer_activity_event"
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 87,
+          "patterns": [
+            "def list_customer_activity"
+          ],
+          "excerpt": "async def list_customer_activity("
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 113,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "query = (db.table(\"customer_activity_events\")"
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 134,
+          "patterns": [
+            "redact_customer_activity_event"
+          ],
+          "excerpt": "safe = redact_customer_activity_event(row)"
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 148,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "\"source\": \"customer_activity_events\","
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 167,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(activity_db, tenant, \"support.case_created\", actor_label=\"You\", resource_type=\"support_case\", resource_id=saved.get(\"id\"), metadata={\"category\": body.category, \"priority"
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 194,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(activity_db, tenant, \"privacy.request_submitted\", actor_label=\"You\", resource_type=\"privacy_request\", resource_id=saved.get(\"id\"), metadata={\"request_type\": body.request"
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 269,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(activity_db, tenant, \"support.reply_added\", actor_label=\"You\", resource_type=\"support_case\", resource_id=case_id)"
+        },
+        {
+          "file": "python-core/api/customer_capability_routes.py",
+          "line": 315,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(activity_db, tenant, \"support.escalation_requested\", actor_label=\"You\", resource_type=\"support_case\", resource_id=case_id, metadata={\"requested_priority\": body.requested"
+        },
+        {
+          "file": "python-core/services/customer_activity.py",
+          "line": 79,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "def record_customer_activity_event("
+        },
+        {
+          "file": "python-core/services/customer_activity.py",
+          "line": 113,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "result = db.table(\"customer_activity_events\").insert(payload).execute()"
+        },
+        {
+          "file": "python-core/services/customer_activity.py",
+          "line": 120,
+          "patterns": [
+            "redact_customer_activity_event"
+          ],
+          "excerpt": "def redact_customer_activity_event(row: dict[str, Any]) -> dict[str, Any] | None:"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 16,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "record_customer_activity_event,"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 17,
+          "patterns": [
+            "redact_customer_activity_event"
+          ],
+          "excerpt": "redact_customer_activity_event,"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 65,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "if name == \"customer_activity_events\":"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 79,
+          "patterns": [
+            "redact_customer_activity_event"
+          ],
+          "excerpt": "safe = redact_customer_activity_event(row)"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 90,
+          "patterns": [
+            "redact_customer_activity_event"
+          ],
+          "excerpt": "assert redact_customer_activity_event({\"event_type\": \"operator.secret\", \"customer_visible\": True}) is None"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 91,
+          "patterns": [
+            "redact_customer_activity_event"
+          ],
+          "excerpt": "assert redact_customer_activity_event({\"event_type\": \"support.case_created\", \"customer_visible\": False}) is None"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 102,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "assert name == \"customer_activity_events\""
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 105,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "assert record_customer_activity_event(db, \"workspace-a\", \"team.invitation_created\", actor_label=\"You\","
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 179,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "assert 'create table if not exists public.customer_activity_events' in migration"
+        },
+        {
+          "file": "python-core/tests/test_phase51_customer_activity_history.py",
+          "line": 180,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "assert 'enable row level security' in migration and 'revoke all on public.customer_activity_events from anon, authenticated' in migration"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 5,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "create table if not exists public.customer_activity_events ("
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 34,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "create index if not exists customer_activity_events_workspace_created_idx"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 35,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "on public.customer_activity_events (workspace_id, created_at desc, id desc);"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 36,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "create index if not exists customer_activity_events_workspace_category_created_idx"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 37,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "on public.customer_activity_events (workspace_id, category, created_at desc, id desc);"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 38,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "create index if not exists customer_activity_events_workspace_type_created_idx"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 39,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "on public.customer_activity_events (workspace_id, event_type, created_at desc, id desc);"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 41,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "alter table public.customer_activity_events enable row level security;"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 44,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "revoke all on public.customer_activity_events from anon, authenticated;"
+        },
+        {
+          "file": "python-core/migrations/20261017_phase51_customer_activity_history.sql",
+          "line": 45,
+          "patterns": [
+            "customer_activity_events"
+          ],
+          "excerpt": "grant select, insert on public.customer_activity_events to service_role;"
+        },
+        {
+          "file": "python-core/api/routers/customer_account.py",
+          "line": 21,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "from services.customer_activity import record_customer_activity_event"
+        },
+        {
+          "file": "python-core/api/routers/customer_account.py",
+          "line": 144,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(db, workspace_id, \"account.profile_updated\", actor_label=\"You\", resource_type=\"account\")"
+        },
+        {
+          "file": "python-core/api/routers/customer_account.py",
+          "line": 187,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(db, workspace_id, \"organization.updated\", actor_label=\"You\", resource_type=\"workspace\", resource_id=workspace_id, metadata={\"field\": \"name\"})"
+        },
+        {
+          "file": "python-core/api/routers/customer_team.py",
+          "line": 27,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "from services.customer_activity import record_customer_activity_event"
+        },
+        {
+          "file": "python-core/api/routers/customer_team.py",
+          "line": 164,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(db, workspace_id, \"team.invitation_created\", actor_label=\"You\", resource_type=\"team_invitation\", resource_id=record[\"id\"], metadata={\"role\": body.role})"
+        },
+        {
+          "file": "python-core/api/routers/customer_team.py",
+          "line": 209,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(db, workspace_id, \"team.member_role_updated\", actor_label=\"You\", resource_type=\"team_member\", resource_id=member_id, metadata={\"from_role\": member.get(\"role\"), \"to_role\""
+        },
+        {
+          "file": "python-core/api/routers/customer_team.py",
+          "line": 250,
+          "patterns": [
+            "record_customer_activity_event"
+          ],
+          "excerpt": "activity_recorded = record_customer_activity_event(db, workspace_id, \"team.member_removed\", actor_label=\"You\", resource_type=\"team_member\", resource_id=member_id)"
+        }
+      ],
+      "source_code_evidence_count": 39,
+      "customer_contract_verified": false,
+      "runtime_verified": false,
+      "live_operation_executed": false
+    },
+    {
+      "id": "customer-workflow-preview",
+      "label": "Customer workflow preview/test mode isolated from live actions",
+      "required_operations": [
+        "validate_preview_payload",
+        "preview_workflow_without_side_effects"
+      ],
+      "route_keywords": [
+        "/rules/events/simulate",
+        "dry_run",
+        "/api/e2e"
+      ],
+      "source_patterns": [
+        "dry_run",
+        "events/simulate",
+        "preview_workflow_without_side_effects"
+      ],
+      "assessment": "ADJACENT_SIMULATION_EVIDENCE_NOT_CUSTOMER_PREVIEW_CONTRACT",
+      "summary": "Some simulation/dry-run patterns exist in other subsystems, but no dedicated customer workflow preview contract is established. Existing dry-run flags must be assessed individually; they are not proof of side-effect isolation.",
+      "gaps": [
+        "Create a dedicated preview contract with schema validation and resource/time limits.",
+        "Enforce server-side denial of connector writes, messages, payments, and production-state mutation.",
+        "Return a side-effect attestation and test with side-effect spies/denial tests."
+      ],
+      "manifest_route_evidence": [],
+      "manifest_route_evidence_count": 0,
+      "source_code_evidence": [
+        {
+          "file": "python-core/api/e2e_routes.py",
+          "line": 23,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool = True  # safe default"
+        },
+        {
+          "file": "python-core/api/e2e_routes.py",
+          "line": 56,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "if body.dry_run:"
+        },
+        {
+          "file": "python-core/api/e2e_routes.py",
+          "line": 65,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=True,"
+        },
+        {
+          "file": "python-core/api/e2e_routes.py",
+          "line": 85,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=False,"
+        },
+        {
+          "file": "python-core/api/content_intelligence_automation.py",
+          "line": 172,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run = bool(body.get(\"dry_run\", True))"
+        },
+        {
+          "file": "python-core/api/content_intelligence_automation.py",
+          "line": 173,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "if not dry_run:"
+        },
+        {
+          "file": "python-core/api/content_intelligence_automation.py",
+          "line": 186,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=dry_run,"
+        },
+        {
+          "file": "python-core/services/publish_worker.py",
+          "line": 30,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run = False"
+        },
+        {
+          "file": "python-core/services/publish_worker.py",
+          "line": 67,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run = bool(result.get(\"dry_run\", False))"
+        },
+        {
+          "file": "python-core/services/publish_worker.py",
+          "line": 113,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=dry_run,"
+        },
+        {
+          "file": "python-core/services/trend_publish_bridge.py",
+          "line": 40,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run = decision in (\"schedule\", \"dry_run\", \"hold\")"
+        },
+        {
+          "file": "python-core/services/trend_publish_bridge.py",
+          "line": 81,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "approved=not dry_run,"
+        },
+        {
+          "file": "python-core/services/trend_publish_bridge.py",
+          "line": 88,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"dry_run\": dry_run,"
+        },
+        {
+          "file": "python-core/services/publish_orchestration.py",
+          "line": 10,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool = False, source: str = \"api\", risk_level: str = \"unknown\","
+        },
+        {
+          "file": "python-core/services/publish_orchestration.py",
+          "line": 19,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=dry_run, source=source, risk_level=risk_level,"
+        },
+        {
+          "file": "python-core/services/publish_orchestration.py",
+          "line": 101,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool = False,"
+        },
+        {
+          "file": "python-core/services/publish_orchestration.py",
+          "line": 137,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"dry_run\": bool(dry_run),"
+        },
+        {
+          "file": "python-core/services/director_bindings.py",
+          "line": 106,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run = bool(params.get(\"dry_run\", False))"
+        },
+        {
+          "file": "python-core/services/director_bindings.py",
+          "line": 127,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "if dry_run:"
+        },
+        {
+          "file": "python-core/services/director_bindings.py",
+          "line": 131,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"dry_run\": True,"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 50,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 333,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "r, ws, enriched, dry_run=False, approved=approved,"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 338,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool = True, approved: bool = False, idempotency_key: Optional[str] = None) -> List[AutomationExecution]:"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 341,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "return [await self._execute_rule(r, workspace_id, event, dry_run=dry_run, approved=approved, idempotency_key=idempotency_key) for r in rules if r.enabled and self.evaluate(r.condition, event)]"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 355,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "executions.extend(await self.run(rule.workspace_id, event=scheduled_event, rule_id=rule.id, dry_run=False))"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 370,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "async def _reserve_execution(self, *, rule: AutomationRule, workspace_id: str, action: str, key: str, dry_run: bool) -> Optional[AutomationExecution]:"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 377,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"action\": action, \"status\": \"started\", \"dry_run\": dry_run,"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 392,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "action=row[\"action\"], status=row[\"status\"], dry_run=bool(row.get(\"dry_run\")), started_at=0, finished_at=0,"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 396,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "async def _execute_rule(self, rule: AutomationRule, workspace_id: str, event: Dict[str, Any], *, dry_run: bool, approved: bool, idempotency_key: Optional[str]) -> AutomationExecution:"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 399,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "existing = await self._reserve_execution(rule=rule, workspace_id=workspace_id, action=rule.action, key=key, dry_run=dry_run)"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 405,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"dry_run\" if dry_run else \"started\", dry_run, start, start, idempotency_key=key)"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 409,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "elif dry_run:"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 433,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"action\": execution.action, \"status\": execution.status, \"dry_run\": execution.dry_run,"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 441,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"status\": row[\"status\"], \"dry_run\": row[\"dry_run\"], \"finished_at\": row[\"finished_at\"],"
+        },
+        {
+          "file": "python-core/services/business_automation.py",
+          "line": 453,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "return [AutomationExecution(id=r[\"execution_id\"], rule_id=r[\"rule_id\"], workspace_id=r[\"workspace_id\"], action=r[\"action\"], status=r[\"status\"], dry_run=bool(r.get(\"dry_run\")), started_at=0, finished_at=0, output=r.get(\"o"
+        },
+        {
+          "file": "python-core/services/v70_6_content_marketing_operating_loop.py",
+          "line": 199,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "action_kernel=None, dry_run: bool = False,"
+        },
+        {
+          "file": "python-core/services/v70_6_content_marketing_operating_loop.py",
+          "line": 223,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"dry_run\": bool(dry_run),"
+        },
+        {
+          "file": "python-core/guardian/evaluate.py",
+          "line": 42,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "MAX_DRY_RUN_LENGTH = 10000"
+        },
+        {
+          "file": "python-core/guardian/evaluate.py",
+          "line": 74,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "is_dry_run = bool(payload.get(\"dry_run\", False))"
+        },
+        {
+          "file": "python-core/guardian/evaluate.py",
+          "line": 79,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "if is_dry_run:"
+        },
+        {
+          "file": "python-core/guardian/evaluate.py",
+          "line": 80,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "if len(content_str) > MAX_DRY_RUN_LENGTH:"
+        },
+        {
+          "file": "python-core/guardian/evaluate.py",
+          "line": 83,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"reason\": f\"content_too_long:{len(content_str)}>{MAX_DRY_RUN_LENGTH}\","
+        },
+        {
+          "file": "python-core/guardian/evaluate.py",
+          "line": 88,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"reason\": \"dry_run_allowed\","
+        },
+        {
+          "file": "python-core/tests/test_content_intelligence_automation_stage.py",
+          "line": 11,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "def test_automation_rule_workspace_isolation_and_dry_run():"
+        },
+        {
+          "file": "python-core/tests/test_content_intelligence_automation_stage.py",
+          "line": 16,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "out=await e.run(\"ws1\",event={\"kind\":\"lead\"},dry_run=True)"
+        },
+        {
+          "file": "python-core/tests/test_content_intelligence_automation_stage.py",
+          "line": 17,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "assert out and out[0].status==\"dry_run\""
+        },
+        {
+          "file": "python-core/tests/test_r6_e2e_publish_boundary.py",
+          "line": 21,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "def test_e2e_dry_run_remains_non_consequential():"
+        },
+        {
+          "file": "python-core/tests/test_r6_e2e_publish_boundary.py",
+          "line": 23,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_branch = source[source.index(\"if body.dry_run:\"):source.index(\"from services.publish_orchestration import execute_governed_publish\")]"
+        },
+        {
+          "file": "python-core/tests/test_r6_e2e_publish_boundary.py",
+          "line": 24,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "assert \"dry_run=True\" in dry_branch"
+        },
+        {
+          "file": "python-core/core/publish_outbox.py",
+          "line": 594,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=False,"
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 7,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "3. Publish pipeline dry_run"
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 112,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "async def probe_publish_dry_run() -> PathProbeResult:"
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 113,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"\"\"Canonical publish pipeline in dry_run mode \u2014 no outbox / no Graph post.\"\"\""
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 125,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=True,"
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 136,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "ok = status in (\"ok\", \"success\", \"dry_run\", \"allow\", \"allowed\") or result.get(\"dry_run\") is True"
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 144,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"publish_dry_run\","
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 152,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"publish_dry_run\","
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 163,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"publish_dry_run\","
+        },
+        {
+          "file": "python-core/core/circulation_path_probes.py",
+          "line": 229,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "probe_publish_dry_run(),"
+        },
+        {
+          "file": "python-core/docs/R6_RUNTIME_CONVERGENCE_CERTIFICATION.json",
+          "line": 19,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"dry_run_is_non_consequential\": true,"
+        },
+        {
+          "file": "python-core/scripts/bootstrap_migrations.py",
+          "line": 35,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "def apply(files, dry_run=False):"
+        },
+        {
+          "file": "python-core/scripts/bootstrap_migrations.py",
+          "line": 40,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "if dry_run:"
+        },
+        {
+          "file": "python-core/scripts/bootstrap_migrations.py",
+          "line": 81,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "apply(files, dry_run=args.dry_run)"
+        },
+        {
+          "file": "python-core/scripts/verify_migrations.py",
+          "line": 38,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "def apply(files, dry_run=False):"
+        },
+        {
+          "file": "python-core/scripts/verify_migrations.py",
+          "line": 43,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "if dry_run:"
+        },
+        {
+          "file": "python-core/scripts/verify_migrations.py",
+          "line": 84,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "apply(files, dry_run=args.dry_run)"
+        },
+        {
+          "file": "python-core/migrations/063_v68_13_tenant_bound_execution_integrity.sql",
+          "line": 59,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "execution_id, rule_id, workspace_id, action, status, dry_run,"
+        },
+        {
+          "file": "python-core/migrations/063_v68_13_tenant_bound_execution_integrity.sql",
+          "line": 63,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "COALESCE((p_execution->>'dry_run')::boolean, false),"
+        },
+        {
+          "file": "python-core/migrations/039_business_automation.sql",
+          "line": 34,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run BOOLEAN NOT NULL DEFAULT FALSE,"
+        },
+        {
+          "file": "python-core/migrations/039_business_automation.sql",
+          "line": 101,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "execution_id, rule_id, workspace_id, action, status, dry_run,"
+        },
+        {
+          "file": "python-core/migrations/039_business_automation.sql",
+          "line": 105,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "p_execution->>'action', 'started', COALESCE((p_execution->>'dry_run')::boolean, false),"
+        },
+        {
+          "file": "python-core/application/business_automation.py",
+          "line": 18,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool = True, approved: bool = False) -> list[Any]: ..."
+        },
+        {
+          "file": "python-core/application/business_automation.py",
+          "line": 50,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "rule_id: str | None, dry_run: bool, approved: bool) -> list[Any]:"
+        },
+        {
+          "file": "python-core/application/business_automation.py",
+          "line": 53,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run=dry_run, approved=approved,"
+        },
+        {
+          "file": "python-core/application/rules.py",
+          "line": 133,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "return {\"matched\": all_match and any_match, \"dry_run\": True}"
+        },
+        {
+          "file": "python-core/routes/rule_routes.py",
+          "line": 17,
+          "patterns": [
+            "events/simulate"
+          ],
+          "excerpt": "POST   /rules/events/simulate \u2014 Simulate event against all rules"
+        },
+        {
+          "file": "python-core/routes/rule_routes.py",
+          "line": 83,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool = True"
+        },
+        {
+          "file": "python-core/routes/rule_routes.py",
+          "line": 89,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "dry_run: bool = True"
+        },
+        {
+          "file": "python-core/routes/cp_surface_routes.py",
+          "line": 339,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"\"\"Refuse silent live publish \u2014 require governed publish.dry_run or workflow path.\"\"\""
+        },
+        {
+          "file": "python-core/routes/cp_surface_routes.py",
+          "line": 344,
+          "patterns": [
+            "dry_run"
+          ],
+          "excerpt": "\"message\": \"Live publish is only available via governed command publish.dry_run or workflow publish path.\","
+        }
+      ],
+      "source_code_evidence_count": 80,
+      "customer_contract_verified": false,
+      "runtime_verified": false,
+      "live_operation_executed": false
+    }
+  ],
+  "totals": {
+    "required_capabilities": 7,
+    "no_dedicated_route_evidence": 2,
+    "partial_or_adjacent_evidence": 5,
+    "customer_contracts_verified": 0,
+    "runtime_verified": 0,
+    "live_operations_executed": 0
+  }
+}

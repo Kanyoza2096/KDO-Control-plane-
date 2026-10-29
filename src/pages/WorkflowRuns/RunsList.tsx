@@ -1,0 +1,63 @@
+import { Card } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { RunItem } from './types';
+import { PlayCircle, Clock, RotateCcw, ArrowRight } from 'lucide-react';
+import { useStore } from '../../store/useStore';
+
+interface RunsListProps {
+  runs: RunItem[];
+  onReplay: (id: string) => void;
+}
+
+export function RunsList({ runs, onReplay }: RunsListProps) {
+  const { showToast } = useStore();
+
+  return (
+    <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">
+      <div className="flex items-center justify-between border-b border-white/5 pb-2">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+          <PlayCircle className="w-4 h-4 text-cyan-400" />
+          Execution Log & Exit Code Ledger
+        </h2>
+        <Badge variant="cyan" size="sm">
+          {runs.length} RECENT RUNS
+        </Badge>
+      </div>
+
+      <div className="space-y-3">
+        {runs.map((run) => (
+          <div
+            key={run.id}
+            className="p-3.5 rounded-xl bg-white/5 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-white/10 transition-colors"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm text-slate-100">{run.workflowName}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-white/5">
+                  {run.id}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                <span>Trigger: <strong className="text-cyan-300">{run.trigger}</strong></span>
+                <span>Duration: <strong className="text-emerald-400">{run.duration}</strong></span>
+                <span>Started: {run.startedAt}</span>
+                <span>Steps: {run.stepsPassed}/{run.stepsTotal}</span>
+                <span>By: {run.author}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Badge variant={run.status === 'completed' ? 'success' : run.status === 'running' ? 'warning' : 'error'}>
+                {run.status.toUpperCase()}
+              </Badge>
+              <Button size="sm" variant="secondary" onClick={() => onReplay(run.id)} icon={<RotateCcw className="w-3 h-3" />}>
+                Re-Run
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}

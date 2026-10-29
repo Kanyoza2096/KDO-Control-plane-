@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+const metadata=JSON.parse(fs.readFileSync('metadata.json','utf8'));
+assert.equal(lock.version,pkg.version); assert.equal(lock.packages?.['']?.version,pkg.version); assert.equal(metadata.version,pkg.version);
+for (const file of ['P98_MODULE_FUNCTION_READINESS_INVENTORY.json','P98_MODULE_FUNCTION_READINESS_INVENTORY.md']) assert.ok(fs.existsSync(file),`${file} missing`);
+for (const script of ['phase96-disabled-capability-audit.mjs','phase97-director-evidence-certify.mjs','phase98-module-readiness-report.mjs','phase99-regression-batch-certify.mjs','phase101-incident-evidence-certify.mjs','phase102-meta-status-truth-certify.mjs','phase103-topology-identity-certify.mjs','phase104-missing-telemetry-certify.mjs']) assert.ok(fs.existsSync(`scripts/${script}`),`${script} missing`);
+const page=fs.readFileSync('src/pages/Scheduler/index.tsx','utf8');
+assert.ok(page.includes('MUTATION CONTRACT UNAVAILABLE'),'Scheduler must disclose contract boundary rather than fake a ready mutation');
+console.log(`PASS release metadata aligned at ${pkg.version}`);
+console.log('PASS function readiness inventory included');
+console.log('PASS scheduler mutation is not falsely enabled without a real contract');
+console.log('P100 FUNCTION READINESS RELEASE CERTIFICATION: PASS (3 checks)');

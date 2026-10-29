@@ -1,0 +1,2130 @@
+{
+  "schema": "KDOWorkflowTraceability/v1",
+  "generatedAt": "2026-10-14T20:44:57.212Z",
+  "status": "STATIC_SOURCE_TRACEABILITY",
+  "liveOperationsExecuted": false,
+  "customerParityCertified": false,
+  "productionReadinessCertified": false,
+  "totals": {
+    "registryEntriesParsed": 104,
+    "uniquePageIds": 104,
+    "duplicatePageIds": 0,
+    "modulesPresent": 104,
+    "modulesMissing": 0,
+    "withNetworkEvidence": 92,
+    "withInteractiveEvidence": 89,
+    "withGovernedCommandReferences": 22,
+    "noDirectNetworkEvidence": 12
+  },
+  "workflows": [
+    {
+      "pageId": "system-command-center",
+      "module": "./SystemCommandCenter",
+      "resolvedModule": "src/pages/SystemCommandCenter/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/SystemCommandCenter/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "system-situation",
+      "module": "./SystemSituation",
+      "resolvedModule": "src/pages/SystemSituation/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/SystemSituation/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "control-plane-convergence",
+      "module": "./ControlPlaneConvergence",
+      "resolvedModule": "src/pages/ControlPlaneConvergence/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ControlPlaneConvergence/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "operational-command-surface",
+      "module": "./OperationalCommandSurface",
+      "resolvedModule": "src/pages/OperationalCommandSurface/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/OperationalCommandSurface/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "execution-evidence",
+      "module": "./ExecutionEvidence",
+      "resolvedModule": "src/pages/ExecutionEvidence/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ExecutionEvidence/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "execution-detail",
+      "module": "./ExecutionDetail",
+      "resolvedModule": "src/pages/ExecutionDetail/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ExecutionDetail/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "execution-ledger",
+      "module": "./ExecutionLedger",
+      "resolvedModule": "src/pages/ExecutionLedger/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ExecutionLedger/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "reliability-operations",
+      "module": "./ReliabilityOperations",
+      "resolvedModule": "src/pages/ReliabilityOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ReliabilityOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "reconciliation-desk",
+      "module": "./ReconciliationDesk",
+      "resolvedModule": "src/pages/ReconciliationDesk/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ReconciliationDesk/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "outbox.item.reconcile"
+      ],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "connector-fabric",
+      "module": "./ConnectorFabric",
+      "resolvedModule": "src/pages/ConnectorFabric/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ConnectorFabric/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "dashboard",
+      "module": "./Dashboard",
+      "resolvedModule": "src/pages/Dashboard/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Dashboard/index.tsx",
+        "src/pages/Dashboard/CommandCenterOverview.tsx",
+        "src/pages/Dashboard/CommandDeck.tsx",
+        "src/pages/Dashboard/DashboardActivity.tsx",
+        "src/pages/Dashboard/DashboardCharts.tsx",
+        "src/pages/Dashboard/DashboardHeader.tsx",
+        "src/pages/Dashboard/DashboardResourceDonut.tsx",
+        "src/pages/Dashboard/DashboardStats.tsx",
+        "src/pages/Dashboard/DashboardWorkflowsTable.tsx",
+        "src/pages/Dashboard/ObservabilityWall.tsx",
+        "src/pages/Dashboard/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "capabilities",
+      "module": "./Capabilities",
+      "resolvedModule": "src/pages/Capabilities/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Capabilities/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "platform-integration",
+      "module": "./PlatformIntegration",
+      "resolvedModule": "src/pages/PlatformIntegration/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/PlatformIntegration/index.tsx",
+        "src/pages/PlatformIntegration/WorkflowPriorityQueue.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "resource-catalog",
+      "module": "./ResourceCatalog",
+      "resolvedModule": "src/pages/ResourceCatalog/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ResourceCatalog/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "capability-test-lab",
+      "module": "./CapabilityTestLab",
+      "resolvedModule": "src/pages/CapabilityTestLab/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/CapabilityTestLab/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "failure-recovery-lab",
+      "module": "./FailureRecoveryLab",
+      "resolvedModule": "src/pages/FailureRecoveryLab/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/FailureRecoveryLab/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "failure.scenario.execute",
+        "failure.run.recover",
+        "failure.run.verify"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "business-activation",
+      "module": "./BusinessActivation",
+      "resolvedModule": "src/pages/BusinessActivation/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/BusinessActivation/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "onboarding.understand",
+        "onboarding.plan",
+        "onboarding.provision",
+        "workspace.activate"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "business-operating-control",
+      "module": "./BusinessOperatingControl",
+      "resolvedModule": "src/pages/BusinessOperatingControl/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/BusinessOperatingControl/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "sector-platform",
+      "module": "./SectorPlatform",
+      "resolvedModule": "src/pages/SectorPlatform/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/SectorPlatform/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "ai-fabric",
+      "module": "./AIFabric",
+      "resolvedModule": "src/pages/AIFabric/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AIFabric/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "master-architecture",
+      "module": "./MasterArchitecture",
+      "resolvedModule": "src/pages/MasterArchitecture/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/MasterArchitecture/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "platform-boundary",
+      "module": "./PlatformBoundary",
+      "resolvedModule": "src/pages/PlatformBoundary/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/PlatformBoundary/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "claim-provenance",
+      "module": "./ClaimProvenance",
+      "resolvedModule": "src/pages/ClaimProvenance/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ClaimProvenance/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "evidence-lineage",
+      "module": "./EvidenceLineage",
+      "resolvedModule": "src/pages/EvidenceLineage/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/EvidenceLineage/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "truth-assembly",
+      "module": "./TruthAssembly",
+      "resolvedModule": "src/pages/TruthAssembly/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/TruthAssembly/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "truth-decision-readiness",
+      "module": "./TruthDecisionReadiness",
+      "resolvedModule": "src/pages/TruthDecisionReadiness/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/TruthDecisionReadiness/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "decision-context",
+      "module": "./DecisionContext",
+      "resolvedModule": "src/pages/DecisionContext/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/DecisionContext/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "governance-handoff",
+      "module": "./GovernanceHandoff",
+      "resolvedModule": "src/pages/GovernanceHandoff/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/GovernanceHandoff/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": false,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "governance-outcome",
+      "module": "./GovernanceOutcome",
+      "resolvedModule": "src/pages/GovernanceOutcome/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/GovernanceOutcome/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": false,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "surface-authority",
+      "module": "./SurfaceAuthority",
+      "resolvedModule": "src/pages/SurfaceAuthority/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/SurfaceAuthority/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "ai-control-plane",
+      "module": "./AIControlPlane",
+      "resolvedModule": "src/pages/AIControlPlane/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AIControlPlane/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "tool-governance",
+      "module": "./ToolGovernance",
+      "resolvedModule": "src/pages/ToolGovernance/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ToolGovernance/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "brain",
+      "module": "./AIBrain",
+      "resolvedModule": "src/pages/AIBrain/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AIBrain/index.tsx",
+        "src/pages/AIBrain/AIBrainHeader.tsx",
+        "src/pages/AIBrain/BrainStats.tsx",
+        "src/pages/AIBrain/ModelPerformance.tsx",
+        "src/pages/AIBrain/NeuralNetworkViz.tsx",
+        "src/pages/AIBrain/TrainingProgress.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "council",
+      "module": "./Council",
+      "resolvedModule": "src/pages/Council/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Council/index.tsx",
+        "src/pages/Council/ConsensusMeter.tsx",
+        "src/pages/Council/CouncilHeader.tsx",
+        "src/pages/Council/CouncilMemberGrid.tsx",
+        "src/pages/Council/CouncilStats.tsx",
+        "src/pages/Council/DecisionPipeline.tsx",
+        "src/pages/Council/DissentPanel.tsx",
+        "src/pages/Council/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "director",
+      "module": "./Director",
+      "resolvedModule": "src/pages/Director/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Director/index.tsx",
+        "src/pages/Director/DirectorCard.tsx",
+        "src/pages/Director/DirectorContractCoverage.tsx",
+        "src/pages/Director/DirectorControlDesk.tsx",
+        "src/pages/Director/DirectorHeader.tsx",
+        "src/pages/Director/DirectorLanding.tsx",
+        "src/pages/Director/DirectorOperationalPanels.tsx",
+        "src/pages/Director/DirectorRoot.tsx",
+        "src/pages/Director/DirectorStats.tsx",
+        "src/pages/Director/DirectorTabs.tsx",
+        "src/pages/Director/HealthMetrics.tsx",
+        "src/pages/Director/SolarSystemOrbit.tsx",
+        "src/pages/Director/SubsystemStatusGrid.tsx",
+        "src/pages/Director/directorPosture.ts",
+        "src/pages/Director/routes.tsx",
+        "src/pages/Director/system/SystemPage.tsx",
+        "src/pages/Director/system/useSystemSnapshot.ts",
+        "src/pages/Director/useDirectorSnapshot.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "director.capability.toggle",
+        "director.learning.reset",
+        "director.observe",
+        "director.plan",
+        "director.start",
+        "director.stop"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "workforce",
+      "module": "./AIWorkforce",
+      "resolvedModule": "src/pages/AIWorkforce/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AIWorkforce/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "workforce-operations",
+      "module": "./WorkforceOperations",
+      "resolvedModule": "src/pages/WorkforceOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/WorkforceOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "governance-operations",
+      "module": "./GovernanceOperations",
+      "resolvedModule": "src/pages/GovernanceOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/GovernanceOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "security-governance",
+      "module": "./SecurityGovernance",
+      "resolvedModule": "src/pages/SecurityGovernance/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/SecurityGovernance/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "execution",
+      "module": "./Execution",
+      "resolvedModule": "src/pages/Execution/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Execution/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "execution-operations",
+      "module": "./ExecutionOperations",
+      "resolvedModule": "src/pages/ExecutionOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ExecutionOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "intelligence-learning-operations",
+      "module": "./IntelligenceLearningOperations",
+      "resolvedModule": "src/pages/IntelligenceLearningOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/IntelligenceLearningOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "certification-operations",
+      "module": "./CertificationOperations",
+      "resolvedModule": "src/pages/CertificationOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/CertificationOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "promotion-operations",
+      "module": "./PromotionOperations",
+      "resolvedModule": "src/pages/PromotionOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/PromotionOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "backend-integrity-operations",
+      "module": "./BackendIntegrityOperations",
+      "resolvedModule": "src/pages/BackendIntegrityOperations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/BackendIntegrityOperations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "final-platform-certification",
+      "module": "./FinalPlatformCertification",
+      "resolvedModule": "src/pages/FinalPlatformCertification/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/FinalPlatformCertification/index.tsx"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "platform-certification",
+      "module": "./PlatformCertification",
+      "resolvedModule": "src/pages/PlatformCertification/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/PlatformCertification/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "metaengine",
+      "module": "./MetaEngine",
+      "resolvedModule": "src/pages/MetaEngine/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/MetaEngine/index.tsx",
+        "src/pages/MetaEngine/BottleneckDetection.tsx",
+        "src/pages/MetaEngine/EngineStats.tsx",
+        "src/pages/MetaEngine/MetaEngineHeader.tsx",
+        "src/pages/MetaEngine/MetaIncidentDesk.tsx",
+        "src/pages/MetaEngine/OrchestrationTopology.tsx",
+        "src/pages/MetaEngine/ResourceHeatmap.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "meta.diagnose",
+        "meta.heal",
+        "meta.incident.resolve"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "condition",
+      "module": "./ConditionEngine",
+      "resolvedModule": "src/pages/ConditionEngine/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ConditionEngine/index.tsx",
+        "src/pages/ConditionEngine/ActiveExperimentsTable.tsx",
+        "src/pages/ConditionEngine/BrandHealthScores.tsx",
+        "src/pages/ConditionEngine/ConditionHeader.tsx",
+        "src/pages/ConditionEngine/DecisionHistoryLog.tsx",
+        "src/pages/ConditionEngine/EngagementBaselines.tsx",
+        "src/pages/ConditionEngine/TrendAnalysisChart.tsx",
+        "src/pages/ConditionEngine/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "aiengine",
+      "module": "./AIEngine",
+      "resolvedModule": "src/pages/AIEngine/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AIEngine/index.tsx",
+        "src/pages/AIEngine/AIEngineHeader.tsx",
+        "src/pages/AIEngine/AIEngineStats.tsx",
+        "src/pages/AIEngine/InferenceControls.tsx",
+        "src/pages/AIEngine/InferenceOutput.tsx",
+        "src/pages/AIEngine/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "ai.chat"
+      ],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "aichat",
+      "module": "./AIChat",
+      "resolvedModule": "src/pages/AIChat/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AIChat/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "ai.chat"
+      ],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "aiprofiles",
+      "module": "./AIProfiles",
+      "resolvedModule": "src/pages/AIProfiles/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AIProfiles/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "ai_profile.create"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "architecture",
+      "module": "./SystemArchitecture",
+      "resolvedModule": "src/pages/SystemArchitecture/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/SystemArchitecture/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "deployment-topology",
+      "module": "./DeploymentTopology",
+      "resolvedModule": "src/pages/DeploymentTopology/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/DeploymentTopology/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "circulation",
+      "module": "./Circulation",
+      "resolvedModule": "src/pages/Circulation/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Circulation/index.tsx",
+        "src/pages/Circulation/BlockagesList.tsx",
+        "src/pages/Circulation/CirculationHeader.tsx",
+        "src/pages/Circulation/CirculationHistoryChart.tsx",
+        "src/pages/Circulation/FlowScoreGauge.tsx",
+        "src/pages/Circulation/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "circulation.check",
+        "circulation.heal"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "fleet-intelligence",
+      "module": "./FleetIntelligence",
+      "resolvedModule": "src/pages/FleetIntelligence/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/FleetIntelligence/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "pulse",
+      "module": "./Pulse",
+      "resolvedModule": "src/pages/Pulse/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Pulse/index.tsx",
+        "src/pages/Pulse/AlertHistory.tsx",
+        "src/pages/Pulse/PulseHeader.tsx",
+        "src/pages/Pulse/StagnatedSubsystems.tsx",
+        "src/pages/Pulse/StagnationThresholds.tsx",
+        "src/pages/Pulse/SystemPulseBanner.tsx",
+        "src/pages/Pulse/TableActivityTable.tsx",
+        "src/pages/Pulse/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "pulse.thresholds.update"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "heartbeat",
+      "module": "./Heartbeat",
+      "resolvedModule": "src/pages/Heartbeat/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Heartbeat/index.tsx",
+        "src/pages/Heartbeat/HeartbeatHeader.tsx",
+        "src/pages/Heartbeat/HeartbeatHistoryGraph.tsx",
+        "src/pages/Heartbeat/LiveHeartbeatPulse.tsx",
+        "src/pages/Heartbeat/ServicesRespondingTable.tsx",
+        "src/pages/Heartbeat/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "events",
+      "module": "./EventDashboard",
+      "resolvedModule": "src/pages/EventDashboard/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/EventDashboard/index.tsx",
+        "src/pages/EventDashboard/EventGrid.tsx",
+        "src/pages/EventDashboard/EventHeader.tsx",
+        "src/pages/EventDashboard/EventStats.tsx",
+        "src/pages/EventDashboard/FeaturedSummit.tsx",
+        "src/pages/EventDashboard/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "workflows",
+      "module": "./Workflows",
+      "resolvedModule": "src/pages/Workflows/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Workflows/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "workflowruns",
+      "module": "./WorkflowRuns",
+      "resolvedModule": "src/pages/WorkflowRuns/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/WorkflowRuns/index.tsx",
+        "src/pages/WorkflowRuns/DAGLatencyChart.tsx",
+        "src/pages/WorkflowRuns/RunsList.tsx",
+        "src/pages/WorkflowRuns/WorkflowRunsHeader.tsx",
+        "src/pages/WorkflowRuns/WorkflowRunsStats.tsx",
+        "src/pages/WorkflowRuns/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "posts",
+      "module": "./Posts",
+      "resolvedModule": "src/pages/Posts/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Posts/index.tsx",
+        "src/pages/Posts/ChannelPerformance.tsx",
+        "src/pages/Posts/PostComposer.tsx",
+        "src/pages/Posts/PostList.tsx",
+        "src/pages/Posts/PostsHeader.tsx",
+        "src/pages/Posts/PostsStats.tsx",
+        "src/pages/Posts/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "posts.create_draft",
+        "posts.delete",
+        "posts.retry",
+        "publish.dry_run"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "dataflow",
+      "module": "./DataFlowVisualizer",
+      "resolvedModule": "src/pages/DataFlowVisualizer/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/DataFlowVisualizer/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "reflexes",
+      "module": "./Reflexes",
+      "resolvedModule": "src/pages/Reflexes/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Reflexes/index.tsx",
+        "src/pages/Reflexes/BlockedActionsList.tsx",
+        "src/pages/Reflexes/InstantResponseLog.tsx",
+        "src/pages/Reflexes/LockdownStatusCard.tsx",
+        "src/pages/Reflexes/ReflexTriggerHistory.tsx",
+        "src/pages/Reflexes/ReflexesHeader.tsx",
+        "src/pages/Reflexes/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "autonomy.mode.set"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "dreams",
+      "module": "./Dreams",
+      "resolvedModule": "src/pages/Dreams/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Dreams/index.tsx",
+        "src/pages/Dreams/DreamsHeader.tsx",
+        "src/pages/Dreams/DreamsStats.tsx",
+        "src/pages/Dreams/InsightsGeneratedList.tsx",
+        "src/pages/Dreams/LearningHistoryChart.tsx",
+        "src/pages/Dreams/PatternDiscoveriesGrid.tsx",
+        "src/pages/Dreams/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "dreams.insight.apply"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "incident",
+      "module": "./IncidentCenter",
+      "resolvedModule": "src/pages/IncidentCenter/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/IncidentCenter/index.tsx",
+        "src/pages/IncidentCenter/IncidentCenterHeader.tsx",
+        "src/pages/IncidentCenter/IncidentFeed.tsx",
+        "src/pages/IncidentCenter/IncidentStats.tsx",
+        "src/pages/IncidentCenter/ResponseTimeMetrics.tsx",
+        "src/pages/IncidentCenter/SeverityMatrix.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "meta.diagnose",
+        "meta.incident.resolve"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "guardian",
+      "module": "./Guardian",
+      "resolvedModule": "src/pages/Guardian/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Guardian/index.tsx",
+        "src/pages/Guardian/GuardianHeader.tsx",
+        "src/pages/Guardian/GuardianStats.tsx",
+        "src/pages/Guardian/IPBlocklistMatrix.tsx",
+        "src/pages/Guardian/IncidentCards.tsx",
+        "src/pages/Guardian/LiveLogStreaming.tsx",
+        "src/pages/Guardian/SecurityTimeline.tsx",
+        "src/pages/Guardian/ThreatGauge.tsx",
+        "src/pages/Guardian/ZeroTrustControls.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "guardian.blocklist.add",
+        "guardian.blocklist.remove",
+        "guardian.lockdown",
+        "guardian.scan",
+        "guardian.security_scan"
+      ],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "livelogs",
+      "module": "./LiveLogs",
+      "resolvedModule": "src/pages/LiveLogs/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/LiveLogs/index.tsx",
+        "src/pages/LiveLogs/FilterPanel.tsx",
+        "src/pages/LiveLogs/LiveLogsHeader.tsx",
+        "src/pages/LiveLogs/LiveLogsStats.tsx",
+        "src/pages/LiveLogs/LogViewer.tsx",
+        "src/pages/LiveLogs/eBPFStreamPanel.tsx",
+        "src/pages/LiveLogs/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "traces",
+      "module": "./Traces",
+      "resolvedModule": "src/pages/Traces/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Traces/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "monitoring",
+      "module": "./Monitoring",
+      "resolvedModule": "src/pages/Monitoring/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Monitoring/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "prometheus",
+      "module": "./PrometheusMetrics",
+      "resolvedModule": "src/pages/PrometheusMetrics/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/PrometheusMetrics/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "predictions",
+      "module": "./Predictions",
+      "resolvedModule": "src/pages/Predictions/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Predictions/index.tsx",
+        "src/pages/Predictions/BestPostingTimesMatrix.tsx",
+        "src/pages/Predictions/ConfidenceRadarCard.tsx",
+        "src/pages/Predictions/EngagementPredictionsChart.tsx",
+        "src/pages/Predictions/PredictionsHeader.tsx",
+        "src/pages/Predictions/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "analytics",
+      "module": "./Analytics",
+      "resolvedModule": "src/pages/Analytics/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Analytics/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "apianalytics",
+      "module": "./ApiAnalytics",
+      "resolvedModule": "src/pages/ApiAnalytics/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ApiAnalytics/index.tsx",
+        "src/pages/ApiAnalytics/ApiAnalyticsHeader.tsx",
+        "src/pages/ApiAnalytics/ApiAnalyticsStats.tsx",
+        "src/pages/ApiAnalytics/EndpointsTable.tsx",
+        "src/pages/ApiAnalytics/LatencyPercentilesChart.tsx",
+        "src/pages/ApiAnalytics/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "tasks",
+      "module": "./Tasks",
+      "resolvedModule": "src/pages/Tasks/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Tasks/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "scheduler",
+      "module": "./Scheduler",
+      "resolvedModule": "src/pages/Scheduler/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Scheduler/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "autonomous",
+      "module": "./AutonomousLoop",
+      "resolvedModule": "src/pages/AutonomousLoop/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AutonomousLoop/index.tsx",
+        "src/pages/AutonomousLoop/AutonomousHeader.tsx",
+        "src/pages/AutonomousLoop/CircuitBreakersGrid.tsx",
+        "src/pages/AutonomousLoop/OODALoopVisualizer.tsx",
+        "src/pages/AutonomousLoop/PatternsLearnedList.tsx",
+        "src/pages/AutonomousLoop/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "autonomy.circuit_breaker.reset",
+        "autonomy.mode.set"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "security",
+      "module": "./Security",
+      "resolvedModule": "src/pages/Security/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Security/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "audit",
+      "module": "./AuditLogs",
+      "resolvedModule": "src/pages/AuditLogs/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/AuditLogs/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "settings",
+      "module": "./Settings",
+      "resolvedModule": "src/pages/Settings/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Settings/index.tsx",
+        "src/pages/Settings/SecurityConnectionPanel.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [
+        "/status"
+      ],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "workspaces",
+      "module": "./Workspaces",
+      "resolvedModule": "src/pages/Workspaces/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Workspaces/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "workspace.create"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "users",
+      "module": "./Users",
+      "resolvedModule": "src/pages/Users/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Users/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "tenants",
+      "module": "./Tenants",
+      "resolvedModule": "src/pages/Tenants/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Tenants/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "apimanager",
+      "module": "./APIManager",
+      "resolvedModule": "src/pages/APIManager/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/APIManager/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "api_key.generate",
+        "api_key.revoke"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "brands",
+      "module": "./Brands",
+      "resolvedModule": "src/pages/Brands/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Brands/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "brand.create"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "integrations",
+      "module": "./Integrations",
+      "resolvedModule": "src/pages/Integrations/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Integrations/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": false,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "social",
+      "module": "./SocialAccounts",
+      "resolvedModule": "src/pages/SocialAccounts/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/SocialAccounts/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "social_account.create",
+        "social_account.health_check"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "notifications",
+      "module": "./Notifications",
+      "resolvedModule": "src/pages/Notifications/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Notifications/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "messenger",
+      "module": "./Messenger",
+      "resolvedModule": "src/pages/Messenger/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Messenger/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "knowledge",
+      "module": "./KnowledgeBase",
+      "resolvedModule": "src/pages/KnowledgeBase/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/KnowledgeBase/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "knowledge.create"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "features",
+      "module": "./Features",
+      "resolvedModule": "src/pages/Features/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Features/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "competitors",
+      "module": "./Competitors",
+      "resolvedModule": "src/pages/Competitors/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Competitors/index.tsx",
+        "src/pages/Competitors/CompetitiveAnalysisMatrix.tsx",
+        "src/pages/Competitors/CompetitorListTable.tsx",
+        "src/pages/Competitors/CompetitorsHeader.tsx",
+        "src/pages/Competitors/ContentGapsCard.tsx",
+        "src/pages/Competitors/OpportunitiesFeed.tsx",
+        "src/pages/Competitors/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "quality",
+      "module": "./ContentQuality",
+      "resolvedModule": "src/pages/ContentQuality/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ContentQuality/index.tsx",
+        "src/pages/ContentQuality/DimensionBreakdownCard.tsx",
+        "src/pages/ContentQuality/PostQualityTable.tsx",
+        "src/pages/ContentQuality/QualityHeader.tsx",
+        "src/pages/ContentQuality/QualityHistoryChart.tsx",
+        "src/pages/ContentQuality/SuggestionsAndWarnings.tsx",
+        "src/pages/ContentQuality/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "content",
+      "module": "./ContentEngine",
+      "resolvedModule": "src/pages/ContentEngine/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ContentEngine/index.tsx",
+        "src/pages/ContentEngine/AITopicGeneratorCard.tsx",
+        "src/pages/ContentEngine/ContentHeader.tsx",
+        "src/pages/ContentEngine/PublishingQueueTable.tsx",
+        "src/pages/ContentEngine/TopicCandidatesList.tsx",
+        "src/pages/ContentEngine/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [
+        "content.candidate.stage"
+      ],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "github",
+      "module": "./GitHubConnector",
+      "resolvedModule": "src/pages/GitHubConnector/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/GitHubConnector/index.tsx",
+        "src/pages/GitHubConnector/CIPipelineStatus.tsx",
+        "src/pages/GitHubConnector/GitHubHeader.tsx",
+        "src/pages/GitHubConnector/GitHubStats.tsx",
+        "src/pages/GitHubConnector/RepoList.tsx",
+        "src/pages/GitHubConnector/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "rules",
+      "module": "./RuleBuilder",
+      "resolvedModule": "src/pages/RuleBuilder/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/RuleBuilder/index.tsx",
+        "src/pages/RuleBuilder/RuleBuilderHeader.tsx",
+        "src/pages/RuleBuilder/RuleBuilderStats.tsx",
+        "src/pages/RuleBuilder/RuleEngineMetrics.tsx",
+        "src/pages/RuleBuilder/RuleList.tsx",
+        "src/pages/RuleBuilder/RuleSimulator.tsx",
+        "src/pages/RuleBuilder/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "switch",
+      "module": "./UniversalSwitch",
+      "resolvedModule": "src/pages/UniversalSwitch/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/UniversalSwitch/index.tsx",
+        "src/pages/UniversalSwitch/LoadBalancer.tsx",
+        "src/pages/UniversalSwitch/PowerGridCanvas.tsx",
+        "src/pages/UniversalSwitch/SwitchMatrix.tsx",
+        "src/pages/UniversalSwitch/UniversalSwitchHeader.tsx",
+        "src/pages/UniversalSwitch/UniversalSwitchStats.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "email",
+      "module": "./EmailService",
+      "resolvedModule": "src/pages/EmailService/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/EmailService/index.tsx",
+        "src/pages/EmailService/EmailComposer.tsx",
+        "src/pages/EmailService/EmailDeliveryLogs.tsx",
+        "src/pages/EmailService/EmailServiceHeader.tsx",
+        "src/pages/EmailService/EmailServiceStats.tsx",
+        "src/pages/EmailService/EmailTemplateList.tsx",
+        "src/pages/EmailService/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "pdf",
+      "module": "./PDFMerger",
+      "resolvedModule": "src/pages/PDFMerger/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/PDFMerger/index.tsx",
+        "src/pages/PDFMerger/PDFDocumentStack.tsx",
+        "src/pages/PDFMerger/PDFDropzone.tsx",
+        "src/pages/PDFMerger/PDFMergeControls.tsx",
+        "src/pages/PDFMerger/PDFMergerHeader.tsx",
+        "src/pages/PDFMerger/PDFMergerStats.tsx",
+        "src/pages/PDFMerger/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "payload",
+      "module": "./PayloadInspector",
+      "resolvedModule": "src/pages/PayloadInspector/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/PayloadInspector/index.tsx",
+        "src/pages/PayloadInspector/types.ts"
+      ],
+      "apiClientImportedFunctions": [],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": false,
+      "interactiveEvidence": true,
+      "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "marketplace",
+      "module": "./Marketplace",
+      "resolvedModule": "src/pages/Marketplace/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/Marketplace/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "mis",
+      "module": "./MISManager",
+      "resolvedModule": "src/pages/MISManager/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/MISManager/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "community",
+      "module": "./CommunityCouncil",
+      "resolvedModule": "src/pages/CommunityCouncil/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/CommunityCouncil/index.tsx",
+        "src/pages/CommunityCouncil/CommunityCouncilHeader.tsx",
+        "src/pages/CommunityCouncil/CommunityStats.tsx",
+        "src/pages/CommunityCouncil/ProposalList.tsx",
+        "src/pages/CommunityCouncil/QuorumOverview.tsx",
+        "src/pages/CommunityCouncil/types.ts"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    },
+    {
+      "pageId": "servicedetail",
+      "module": "./ServiceDetail",
+      "resolvedModule": "src/pages/ServiceDetail/index.tsx",
+      "moduleExists": true,
+      "scannedFiles": [
+        "src/pages/ServiceDetail/index.tsx"
+      ],
+      "apiClientImportedFunctions": [
+        "api"
+      ],
+      "explicitEndpointLiterals": [],
+      "governedCommandIdsReferenced": [],
+      "networkEvidence": true,
+      "interactiveEvidence": true,
+      "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+      "caveat": "Static source evidence only; helper indirection, runtime-generated routes, and server execution require manual or runtime verification."
+    }
+  ],
+  "interpretation": [
+    "A page can use hooks or domain services that call the API indirectly; no direct evidence is a review prompt, not proof that the page is disconnected.",
+    "A visible interaction does not prove it persists data or completes a backend operation.",
+    "High-risk operations must continue through KCPG governed commands and ActionIntent verification.",
+    "Customer application parity and live production readiness remain unassessed."
+  ]
+}

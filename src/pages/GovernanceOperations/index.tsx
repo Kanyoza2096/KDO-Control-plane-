@@ -1,0 +1,56 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, CheckCircle2, FileCheck2, Gavel, LockKeyhole, RefreshCw, Scale, ShieldCheck, UserCheck, ChevronRight } from 'lucide-react';
+import { PageContainer } from '../../components/layout/PageContainer';
+import { api } from '../../lib/apiClient';
+import { buildGovernanceOperationsSnapshot, GOVERNANCE_OPERATIONS_CONTRACT, type GovernanceOperationsSnapshot } from '../../contracts/governanceOperations';
+
+function display(v: unknown): string { return v === undefined || v === null || v === '' ? 'UNKNOWN' : String(v); }
+function Metric({ label, value, tone = 'neutral' }: { label: string; value: unknown; tone?: 'neutral'|'cyan'|'amber'|'green' }) {
+  const toneClass = { neutral:'border-white/[.08] bg-white/[.025]', cyan:'border-cyan-400/15 bg-cyan-400/[.035]', amber:'border-amber-400/15 bg-amber-400/[.035]', green:'border-emerald-400/15 bg-emerald-400/[.035]' }[tone];
+  return <div className={`rounded-2xl border p-4 ${toneClass}`}><div className="text-[9px] font-mono uppercase tracking-[.2em] text-slate-600">{label}</div><div className="mt-2 text-lg font-semibold tracking-tight text-white">{display(value)}</div></div>;
+}
+function Panel({ title, eyebrow, icon, children, className='' }: { title:string; eyebrow?:string; icon:React.ReactNode; children:React.ReactNode; className?:string }) {
+  return <section className={`rounded-3xl border border-white/[.08] bg-[#09101c]/70 p-4 shadow-[0_18px_60px_rgba(0,0,0,.18)] backdrop-blur-xl sm:p-5 ${className}`}><div className="mb-4 flex items-start justify-between gap-4"><div><div className="flex items-center gap-2 text-[9px] font-mono uppercase tracking-[.2em] text-slate-500">{icon}{eyebrow ?? 'CONTROL PLANE'}</div><h2 className="mt-1 text-sm font-semibold text-slate-100">{title}</h2></div></div>{children}</section>;
+}
+function Row({ label, value, accent=false }: { label:string; value:unknown; accent?:boolean }) { return <div className="flex items-center justify-between gap-4 border-b border-white/[.055] py-2.5 last:border-0"><span className="text-xs text-slate-500">{label}</span><span className={`text-right text-xs ${accent?'text-cyan-200':'text-slate-200'}`}>{display(value)}</span></div>; }
+function State({ label, value }: { label:string; value:string }) { return <div className="rounded-2xl border border-white/[.07] bg-black/20 p-3"><div className="text-[9px] font-mono tracking-[.18em] text-slate-600">{label}</div><div className="mt-2 flex items-center gap-2 text-xs font-medium text-slate-200"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,.75)]" />{value}</div></div>; }
+
+export function GovernanceOperationsPage() {
+  const [snapshot, setSnapshot] = useState<GovernanceOperationsSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => { setLoading(true); setError(null); try { const raw = await api.getGovernanceOperationsSources(); const next = buildGovernanceOperationsSnapshot(raw); if (!raw.readModel && !raw.council && !raw.authority) throw new Error('No authoritative governance source is available.'); setSnapshot(next); } catch (e) { setSnapshot(null); setError(e instanceof Error ? e.message : 'Governance operations are unavailable.'); } finally { setLoading(false); } }, []);
+  useEffect(() => { void load(); const id = window.setInterval(() => void load(), 20000); return () => window.clearInterval(id); }, [load]);
+  const metrics = useMemo(() => [
+    ['POSTURE', snapshot?.state ?? (loading?'LOADING':'UNKNOWN'), 'cyan'],
+    ['POLICIES', snapshot?.policies.length || 'NOT EXPOSED', 'neutral'],
+    ['RISKS', snapshot?.risks.length || 'NOT EXPOSED', 'amber'],
+    ['DECISIONS', snapshot?.decisions.length || 'NOT EXPOSED', 'cyan'],
+    ['APPROVALS', snapshot?.approvals.length || 'NOT EXPOSED', 'green'],
+  ] as const, [snapshot, loading]);
+  return <PageContainer><div className="space-y-4 sm:space-y-5">
+    <header className="relative overflow-hidden rounded-[2rem] border border-amber-300/10 bg-[radial-gradient(circle_at_80%_0%,rgba(251,191,36,.11),transparent_38%),radial-gradient(circle_at_10%_100%,rgba(34,211,238,.07),transparent_34%),#080f1a] p-5 sm:p-6">
+      <div className="absolute right-6 top-5 font-mono text-[8px] tracking-[.28em] text-white/20">GOV / 01</div>
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div className="max-w-4xl"><div className="mb-2 flex items-center gap-2 text-[9px] font-mono uppercase tracking-[.24em] text-amber-300"><Gavel className="h-3.5 w-3.5" /> KDO / GOVERNANCE PLANE</div><div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold tracking-[-.03em] text-white sm:text-3xl">Governance Operations</h1><span className="rounded-full border border-amber-300/15 bg-amber-300/[.05] px-2.5 py-1 text-[9px] font-mono tracking-[.16em] text-amber-200">AUTHORITY BOUNDARY</span></div><p className="mt-2 max-w-3xl text-xs leading-6 text-slate-400 sm:text-sm">Observe the chain that turns evidence into governed intent. Recommendations, Council decisions and approvals never become execution authority inside the Command Center.</p></div><button onClick={() => void load()} disabled={loading} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/[.09] bg-white/[.04] px-4 text-xs font-medium text-slate-200 transition hover:bg-white/[.08] disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${loading?'animate-spin':''}`} /> Refresh evidence</button></div>
+    </header>
+    <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{metrics.map(([label,val,tone]) => <Metric key={label} label={label} value={val} tone={tone} />)}</section>
+    {error && <div className="flex items-start gap-3 rounded-2xl border border-rose-400/15 bg-rose-400/[.035] p-4 text-xs text-rose-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
+
+    <Panel title="The governed decision chain" eyebrow="AUTHORITY PIPELINE" icon={<Scale className="h-3.5 w-3.5 text-amber-300" />}>
+      <div className="grid gap-1.5 sm:grid-cols-4 lg:grid-cols-8">{['DECISION','RISK','EVIDENCE','POLICY','COUNCIL','HUMAN','AUTHORITY','AUDIT'].map((step,i)=><div key={step} className="group relative rounded-xl border border-white/[.07] bg-black/20 p-3"><div className="text-[8px] font-mono text-slate-700">0{i+1}</div><div className="mt-1 text-[9px] font-semibold tracking-wide text-slate-300">{step}</div>{i<7&&<ChevronRight className="absolute -right-2 top-1/2 hidden h-3 w-3 -translate-y-1/2 text-slate-700 lg:block" />}</div>)}</div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-3"><State label="POLICY" value={snapshot?.policies.length ? 'OBSERVED' : 'NOT EXPOSED'} /><State label="COUNCIL" value={snapshot?.council ? 'OBSERVED' : 'NOT EXPOSED'} /><State label="AUTHORITY" value={snapshot?.authority ? 'OBSERVED — BACKEND' : 'NOT EXPOSED'} /></div>
+    </Panel>
+
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Panel title="Constitution & Policy" eyebrow="POLICY PLANE" icon={<FileCheck2 className="h-3.5 w-3.5 text-cyan-300" />}><Row label="Constitution" value={snapshot?.constitution?'OBSERVED':'NOT EXPOSED'} accent /><Row label="Policy registry" value={snapshot?.policies.length?`${snapshot.policies.length} observed`:'NOT EXPOSED'} /><Row label="Local policy interpretation" value="NONE" /><div className="mt-4 rounded-2xl border border-cyan-400/10 bg-cyan-400/[.025] p-3 text-[11px] leading-5 text-slate-500">Policy evaluation remains backend-authoritative. The browser can explain evidence; it cannot reinterpret policy or grant permission.</div></Panel>
+      <Panel title="Risk & Decision Gate" eyebrow="DECISION PLANE" icon={<AlertTriangle className="h-3.5 w-3.5 text-amber-300" />}><Row label="Risk records" value={snapshot?.risks.length?`${snapshot.risks.length} observed`:'NOT EXPOSED'} /><Row label="Decisions" value={snapshot?.decisions.length?`${snapshot.decisions.length} observed`:'NOT EXPOSED'} accent /><Row label="Decision gate" value={snapshot?.decisions.length?'OBSERVED':'NOT PROVEN'} /><div className="mt-4 rounded-2xl border border-amber-400/10 bg-amber-400/[.025] p-3 text-[11px] leading-5 text-slate-500">A decision is governed intent. Risk, evidence, freshness and authority still determine whether execution can proceed.</div></Panel>
+      <Panel title="Council" eyebrow="DELIBERATION PLANE" icon={<Gavel className="h-3.5 w-3.5 text-violet-300" />}><Row label="Council source" value={snapshot?.council?'OBSERVED':'NOT EXPOSED'} /><Row label="Decision records" value={snapshot?.decisions.length||'UNKNOWN'} /><Row label="Council execution authority" value="NOT GRANTED" accent /><div className="mt-4 rounded-2xl border border-violet-400/10 bg-violet-400/[.025] p-3 text-[11px] leading-5 text-slate-500">Council evidence is separated from execution authority. High-consequence actions remain subject to their registered governance path.</div></Panel>
+      <Panel title="Human Approval & Authority" eyebrow="HUMAN CONTROL" icon={<UserCheck className="h-3.5 w-3.5 text-emerald-300" />}><Row label="Approval queue" value={snapshot?.approvals.length?`${snapshot.approvals.length} observed`:'NOT EXPOSED'} /><Row label="Authority boundary" value={snapshot?.authority?'OBSERVED':'NOT EXPOSED'} /><Row label="Authority from this UI" value="NEVER" accent /><div className="mt-4 rounded-2xl border border-emerald-400/10 bg-emerald-400/[.025] p-3 text-[11px] leading-5 text-slate-500"><LockKeyhole className="mr-2 inline h-3.5 w-3.5 text-emerald-300" />Approval and authorization are distinct states. The canonical action path remains the only execution boundary.</div></Panel>
+    </div>
+    <Panel title="Governance truth model" eyebrow="EVIDENCE BOUNDARY" icon={<ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />}>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">{['OBSERVED','INFERRED','RECOMMENDED','APPROVED','AUTHORIZED','EXECUTED'].map((s,i)=><div key={s} className={`rounded-xl border p-3 ${i===0?'border-cyan-300/20 bg-cyan-300/[.04]':'border-white/[.07] bg-black/15'}`}><div className="text-[9px] font-mono tracking-[.16em] text-slate-300">{s}</div><div className="mt-2 text-[10px] leading-4 text-slate-600">{i===0?'Backend evidence establishes state.':i===1?'Requires supporting evidence.':i===2?'Recommendation ≠ approval.':i===3?'Approval still follows authority rules.':i===4?'Canonical action path only.':'Provider/execution evidence required.'}</div></div>)}</div>
+      <div className="mt-4 flex items-start gap-2 rounded-xl border border-white/[.06] bg-black/15 p-3 text-[10px] leading-5 text-slate-500"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />{GOVERNANCE_OPERATIONS_CONTRACT.evidenceBoundary}</div>
+    </Panel>
+    {snapshot?.unavailableAreas.length ? <div className="rounded-2xl border border-amber-400/10 bg-amber-400/[.025] p-4 text-[10px] font-mono tracking-wide text-slate-500"><span className="text-amber-300">NOT EXPOSED:</span> {snapshot.unavailableAreas.join(' · ')}</div> : null}
+  </div></PageContainer>;
+}

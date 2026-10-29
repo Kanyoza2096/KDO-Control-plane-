@@ -1,0 +1,400 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock3,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react';
+import { PageContainer } from '../../components/layout/PageContainer';
+import { api } from '../../lib/apiClient';
+
+type RecordRow = Record<string, unknown>;
+
+const asRows = (value: unknown): RecordRow[] => {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is RecordRow => !!item && typeof item === 'object');
+  }
+  if (!value || typeof value !== 'object') return [];
+  const obj = value as Record<string, unknown>;
+  for (const key of ['approvals', 'items', 'tasks', 'data', 'results']) {
+    if (Array.isArray(obj[key])) {
+      return (obj[key] as unknown[]).filter(
+        (item): item is RecordRow => !!item && typeof item === 'object',
+      );
+    }
+  }
+  return [];
+};
+
+const field = (row: RecordRow, ...keys: string[]) => {
+  for (const key of keys) {
+    const value = row[key];
+    if (typeof value === 'string' && value.trim()) return value;
+    if (typeof value === 'number') return String(value);
+  }
+  return '';
+};
+
+const statusOf = (row: RecordRow) =>
+  field(row, 'status', 'state', 'approval_status') || 'UNKNOWN';
+
+const isPending = (row: RecordRow) =>
+  /pending|awaiting|needs_review|requires_approval/i.test(statusOf(row));
+
+export function ApprovalWorkbenchPage() {
+  const [raw, setRaw] = useState<unknown>(null);
+  const [rows, setRows] = useState<RecordRow[]>([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionBusy, setActionBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setActionError(null);
+    setNotice(null);
+    try {
+      const result = await api.getDirectorApprovals();
+      setRaw(result);
+      setRows(asRows(result));
+      if (
+        !Array.isArray(result) &&
+        (!result ||
+          typeof result !== 'object' ||
+          !['approvals', 'items', 'tasks', 'data', 'results'].some((key) =>
+            Array.isArray((result as Record<string, unknown>)[key]),
+          ))
+      ) {
+        setError(
+          'The approvals endpoint responded, but its payload shape is not recognized. No approval records are inferred.',
+        );
+      }
+    } catch (cause) {
+      setRaw(null);
+      setRows([]);
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Approval queue could not be loaded from the Director backend.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter(
+      (row) =>
+        !q ||
+        [
+          field(row, 'id', 'task_id', 'approval_id'),
+          field(row, 'title', 'name', 'summary', 'description'),
+          field(row, 'status', 'state', 'approval_status'),
+          field(row, 'risk_level', 'risk'),
+          field(row, 'workspace_id', 'tenant_id'),
+        ].some((value) => value.toLowerCase().includes(q)),
+    );
+  }, [rows, search]);
+
+  async function decide(row: RecordRow, decision: 'approve' | 'reject') {
+    const id = field(row, 'task_id', 'id', 'approval_id');
+    if (!id) {
+      setActionError(
+        'This record has no recognized authoritative task identifier. No command was sent.',
+      );
+      return;
+    }
+    if (!isPending(row)) {
+      setActionError(
+        'This record is not explicitly marked pending. No decision command was sent.',
+      );
+      return;
+    }
+    const label = field(row, 'title', 'name', 'summary') || id;
+    if (
+      !window.confirm(
+        `${decision === 'approve' ? 'Approve' : 'Reject'} pending Director task “${label}” (${id})? This sends a governed command to the backend.`,
+      )
+    )
+      return;
+
+    setActionBusy(id);
+    setActionError(null);
+    setNotice(null);
+    try {
+      const result =
+        decision === 'approve'
+          ? await api.approveDirectorTask(id)
+          : await api.rejectDirectorTask(id);
+      await load();
+      setNotice(
+        result === null || result === undefined
+          ? `Governed ${decision} command returned no response body for task ${id}. Refresh the queue to verify its state.`
+          : `Governed ${decision} command returned a response for task ${id}. The queue was refreshed; this does not independently prove downstream execution.`,
+      );
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error
+          ? cause.message
+          : `Governed ${decision} command failed.`,
+      );
+    } finally {
+      setActionBusy(null);
+    }
+  }
+
+  return (
+    <PageContainer>
+      <div className="space-y-5">
+        <header className="rounded-[2rem] border border-amber-300/15 bg-amber-300/[.025] p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-amber-200">
+            <ShieldCheck className="h-4 w-4" />
+            KDO / GOVERNANCE / HUMAN CONTROL
+          </div>
+          <h1 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">
+            Approval Workbench
+          </h1>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">
+            Review the Director's authoritative approval queue, inspect available
+            task context, and submit decisions through the existing governed
+            command path. Approval is not execution authorization by itself.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono">
+            <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[.05] px-3 py-1 text-emerald-200">
+              BACKEND-SOURCED
+            </span>
+            <span className="rounded-full border border-white/10 px-3 py-1 text-slate-400">
+              NO SYNTHETIC RECORDS
+            </span>
+            <span className="rounded-full border border-amber-300/20 px-3 py-1 text-amber-100">
+              GOVERNED MUTATIONS
+            </span>
+          </div>
+        </header>
+
+        <section className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+              Records observed
+            </div>
+            <div className="mt-2 text-2xl font-semibold text-white">
+              {raw === null ? 'UNKNOWN' : rows.length}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+              Pending by reported status
+            </div>
+            <div className="mt-2 text-2xl font-semibold text-amber-100">
+              {raw === null ? 'UNKNOWN' : rows.filter(isPending).length}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+              Queue source
+            </div>
+            <div className="mt-2 text-sm font-semibold text-slate-200">
+              Director approvals
+            </div>
+            <div className="mt-1 text-[10px] text-slate-500">
+              Live state not verified outside this session
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-white/[.08] bg-white/[.02] p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <label className="relative flex-1">
+              <span className="sr-only">Search approvals</span>
+              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search ID, title, state, risk, workspace…"
+                className="h-10 w-full rounded-xl border border-white/10 bg-black/20 pl-9 pr-3 text-sm text-white outline-none focus:border-cyan-300/30"
+              />
+            </label>
+            <button
+              onClick={() => void load()}
+              disabled={loading}
+              className="h-10 rounded-xl border border-cyan-300/20 bg-cyan-300/[.06] px-4 text-xs text-cyan-100 disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`mr-2 inline h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
+              />
+              {loading ? 'Refreshing…' : 'Refresh queue'}
+            </button>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 flex gap-2 rounded-xl border border-rose-300/20 bg-rose-300/[.04] p-3 text-xs leading-5 text-rose-100"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              {error}
+            </div>
+          )}
+          {actionError && (
+            <div
+              role="alert"
+              className="mt-3 rounded-xl border border-rose-300/20 bg-rose-300/[.04] p-3 text-xs text-rose-100"
+            >
+              {actionError}
+            </div>
+          )}
+          {notice && (
+            <div
+              role="status"
+              className="mt-3 rounded-xl border border-cyan-300/20 bg-cyan-300/[.04] p-3 text-xs leading-5 text-cyan-100"
+            >
+              {notice}
+            </div>
+          )}
+
+          {!loading && !error && raw !== null && visible.length === 0 && (
+            <div className="py-12 text-center text-sm text-slate-500">
+              <Clock3 className="mx-auto mb-3 h-6 w-6 text-slate-600" />
+              {rows.length === 0
+                ? 'The backend returned no approval records.'
+                : 'No records match this search.'}
+            </div>
+          )}
+
+          <div className="mt-4 space-y-3">
+            {visible.map((row, index) => {
+              const id =
+                field(row, 'task_id', 'id', 'approval_id') ||
+                `unidentified-${index}`;
+              const title =
+                field(row, 'title', 'name', 'summary', 'description') ||
+                'Untitled task';
+              const status = statusOf(row);
+              const pending = isPending(row);
+              const busy = actionBusy === id;
+
+              return (
+                <article
+                  key={`${id}-${index}`}
+                  className="rounded-2xl border border-white/[.08] bg-black/15 p-4"
+                >
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="break-all font-mono text-[10px] text-slate-500">
+                          {field(row, 'task_id', 'id', 'approval_id') ||
+                            'ID UNKNOWN'}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-1 text-[9px] font-mono ${
+                            pending
+                              ? 'border-amber-300/20 text-amber-100'
+                              : 'border-white/10 text-slate-400'
+                          }`}
+                        >
+                          {status}
+                        </span>
+                        {field(row, 'risk_level', 'risk') && (
+                          <span className="rounded-full border border-violet-300/20 px-2 py-1 text-[9px] text-violet-100">
+                            Risk: {field(row, 'risk_level', 'risk')}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="mt-2 text-sm font-semibold text-white">
+                        {title}
+                      </h2>
+                      <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-slate-400">
+                        {field(row, 'description', 'details', 'reason') ||
+                          'No additional description was provided by the backend.'}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500">
+                        {field(row, 'workspace_id', 'tenant_id') && (
+                          <span>
+                            Scope: {field(row, 'workspace_id', 'tenant_id')}
+                          </span>
+                        )}
+                        {field(row, 'created_at', 'createdAt', 'requested_at') && (
+                          <span>
+                            Created:{' '}
+                            {field(row, 'created_at', 'createdAt', 'requested_at')}
+                          </span>
+                        )}
+                        {field(row, 'requested_by', 'created_by', 'requester') && (
+                          <span>
+                            Requester:{' '}
+                            {field(
+                              row,
+                              'requested_by',
+                              'created_by',
+                              'requester',
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      {pending ? (
+                        <>
+                          <button
+                            onClick={() => void decide(row, 'approve')}
+                            disabled={!!actionBusy}
+                            className="rounded-xl border border-emerald-300/20 bg-emerald-300/[.06] px-3 py-2 text-xs text-emerald-100 disabled:opacity-50"
+                          >
+                            <CheckCircle2 className="mr-1.5 inline h-3.5 w-3.5" />
+                            {busy ? 'Submitting…' : 'Approve'}
+                          </button>
+                          <button
+                            onClick={() => void decide(row, 'reject')}
+                            disabled={!!actionBusy}
+                            className="rounded-xl border border-rose-300/20 bg-rose-300/[.05] px-3 py-2 text-xs text-rose-100 disabled:opacity-50"
+                          >
+                            <XCircle className="mr-1.5 inline h-3.5 w-3.5" />
+                            Reject
+                          </button>
+                        </>
+                      ) : (
+                        <span className="self-center text-[10px] text-slate-600">
+                          No decision action: status is not pending
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-[10px] text-slate-500">
+                      Inspect source record
+                    </summary>
+                    <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-black/20 p-3 text-[10px] leading-5 text-slate-400">
+                      {JSON.stringify(row, null, 2)}
+                    </pre>
+                  </details>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <p className="text-[10px] leading-5 text-slate-600">
+          Decision commands are sent only for records explicitly marked pending
+          and with a recognized task identifier. The queue is refreshed after
+          submission; the UI does not infer that a task executed or that
+          downstream effects succeeded.
+        </p>
+      </div>
+    </PageContainer>
+  );
+}
+
+export default ApprovalWorkbenchPage;

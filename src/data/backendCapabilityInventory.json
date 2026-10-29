@@ -1,0 +1,6674 @@
+{
+  "phase": 37,
+  "title": "Backend Capability Inventory",
+  "generatedFrom": [
+    "python-core/**/*.py route decorators",
+    "ui/src/lib/apiClient.ts request calls",
+    "ui/src/pages/**/*.tsx api method references"
+  ],
+  "auditType": "static source inventory; not runtime or customer parity certification",
+  "backendRouteCount": 517,
+  "backendModuleCount": 81,
+  "backendMethodCounts": {
+    "POST": 145,
+    "GET": 321,
+    "PATCH": 2,
+    "PUT": 20,
+    "DELETE": 16,
+    "API_ROUTE": 9,
+    "HEAD": 4
+  },
+  "frontendRequestTemplateCount": 154,
+  "pagesWithApiClientReferences": 139,
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/action-intents",
+      "module": "python-core/api/action_intent_routes.py",
+      "handler": "enqueue_action_intent",
+      "line": 40,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/action-intents/{intent_id}/approve",
+      "module": "python-core/api/action_intent_routes.py",
+      "handler": "approve_action_intent",
+      "line": 70,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/business-automation/event-sources",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "list_business_event_sources",
+      "line": 197,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-automation/event-sources",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "create_business_event_source",
+      "line": 206,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PATCH",
+      "path": "/business-automation/event-sources/{source_id}",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "update_business_event_source",
+      "line": 233,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-automation/event-sources/{source_id}/ingest",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "ingest_business_event",
+      "line": 251,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/business-automation/history",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "automation_history",
+      "line": 340,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-automation/lead-capture/{source_id}",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "capture_website_lead",
+      "line": 286,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/business-automation/rules",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "list_automation_rules",
+      "line": 122,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-automation/rules",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "create_automation_rule",
+      "line": 135,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PATCH",
+      "path": "/business-automation/rules/{rule_id}",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "update_automation_rule",
+      "line": 150,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-automation/run",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "run_automation",
+      "line": 170,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/business-automation/templates",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "list_automation_templates",
+      "line": 75,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-automation/templates/{template_id}/install",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "install_automation_template",
+      "line": 81,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/content-intelligence/analyze",
+      "module": "python-core/api/content_intelligence_automation.py",
+      "handler": "analyze_content_intelligence",
+      "line": 53,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/e2e/director-hands",
+      "module": "python-core/api/e2e_routes.py",
+      "handler": "director_hands",
+      "line": 92,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/e2e/publish",
+      "module": "python-core/api/e2e_routes.py",
+      "handler": "e2e_publish",
+      "line": 30,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/unified",
+      "module": "python-core/api/health_unified.py",
+      "handler": "unified_health",
+      "line": 9,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/metabolism/admin/set-plan",
+      "module": "python-core/api/metabolism_routes.py",
+      "handler": "admin_set_plan",
+      "line": 123,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/metabolism/checkout",
+      "module": "python-core/api/metabolism_routes.py",
+      "handler": "create_checkout",
+      "line": 83,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/metabolism/plans",
+      "module": "python-core/api/metabolism_routes.py",
+      "handler": "list_plans",
+      "line": 43,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/metabolism/status",
+      "module": "python-core/api/metabolism_routes.py",
+      "handler": "metabolism_status",
+      "line": 63,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/metabolism/webhook/stripe",
+      "module": "python-core/api/metabolism_routes.py",
+      "handler": "stripe_webhook",
+      "line": 110,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/observability/health",
+      "module": "python-core/api/observability_routes.py",
+      "handler": "observability_health",
+      "line": 60,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/observability/workspace/{workspace_id}",
+      "module": "python-core/api/observability_routes.py",
+      "handler": "workspace_observability",
+      "line": 18,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/organism/body",
+      "module": "python-core/api/organism_body_routes.py",
+      "handler": "organism_body",
+      "line": 318,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/organism/census",
+      "module": "python-core/api/organism_body_routes.py",
+      "handler": "organism_census",
+      "line": 350,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/organism/hands",
+      "module": "python-core/api/organism_body_routes.py",
+      "handler": "organism_hands",
+      "line": 262,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/organism/mind",
+      "module": "python-core/api/organism_body_routes.py",
+      "handler": "organism_mind",
+      "line": 232,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/organism/sleep",
+      "module": "python-core/api/organism_body_routes.py",
+      "handler": "organism_sleep",
+      "line": 292,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/organism/vitals",
+      "module": "python-core/api/organism_body_routes.py",
+      "handler": "organism_vitals",
+      "line": 202,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/species/scale",
+      "module": "python-core/api/organism_body_routes.py",
+      "handler": "species_scale_status",
+      "line": 370,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/outbox/drain",
+      "module": "python-core/api/outbox_routes.py",
+      "handler": "drain_outbox",
+      "line": 55,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/outbox/{workspace_id}",
+      "module": "python-core/api/outbox_routes.py",
+      "handler": "list_outbox",
+      "line": 17,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/outbox/{workspace_id}/item/{item_id}",
+      "module": "python-core/api/outbox_routes.py",
+      "handler": "get_outbox_item",
+      "line": 35,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/outbox/{workspace_id}/item/{item_id}/reconcile",
+      "module": "python-core/api/outbox_routes.py",
+      "handler": "reconcile_outbox_item",
+      "line": 69,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/reports/run-weekly",
+      "module": "python-core/api/report_routes.py",
+      "handler": "run_weekly",
+      "line": 30,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/reports/workspace/{workspace_id}",
+      "module": "python-core/api/report_routes.py",
+      "handler": "workspace_report",
+      "line": 13,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/slo/alert-check",
+      "module": "python-core/api/report_routes.py",
+      "handler": "slo_alert_check",
+      "line": 43,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/ai/chat",
+      "module": "python-core/api/routers/ai_chat.py",
+      "handler": "ai_chat",
+      "line": 21,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ai/config",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "get_ai_config",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/ai/config",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "update_ai_config",
+      "line": 164,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/ai/interpret",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "ai_interpret",
+      "line": 44,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ai/persona",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "get_ai_persona",
+      "line": 208,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/ai/persona",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "update_ai_persona",
+      "line": 227,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/image/generate",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "generate_image_endpoint",
+      "line": 94,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/image/status",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "get_image_status",
+      "line": 133,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/persona",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "get_persona",
+      "line": 265,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/persona",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "update_persona",
+      "line": 284,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/persona/reset",
+      "module": "python-core/api/routers/ai_config.py",
+      "handler": "reset_persona",
+      "line": 310,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/ai-profiles/{profile_id}",
+      "module": "python-core/api/routers/ai_profiles.py",
+      "handler": "update_ai_profile",
+      "line": 72,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{workspace_id}/ai-profiles",
+      "module": "python-core/api/routers/ai_profiles.py",
+      "handler": "list_ai_profiles",
+      "line": 52,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/{workspace_id}/ai-profiles",
+      "module": "python-core/api/routers/ai_profiles.py",
+      "handler": "create_ai_profile",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics",
+      "module": "python-core/api/routers/analytics.py",
+      "handler": "get_analytics",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/engagement-heatmap",
+      "module": "python-core/api/routers/analytics.py",
+      "handler": "analytics_engagement_heatmap",
+      "line": 92,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/performance",
+      "module": "python-core/api/routers/analytics.py",
+      "handler": "analytics_performance",
+      "line": 32,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/posts-performance",
+      "module": "python-core/api/routers/analytics.py",
+      "handler": "analytics_posts_performance",
+      "line": 51,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/token-usage",
+      "module": "python-core/api/routers/analytics.py",
+      "handler": "analytics_token_usage",
+      "line": 75,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/keys",
+      "module": "python-core/api/routers/api_keys.py",
+      "handler": "list_api_keys",
+      "line": 60,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/keys/generate",
+      "module": "python-core/api/routers/api_keys.py",
+      "handler": "generate_api_key",
+      "line": 21,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/keys/{key_id}",
+      "module": "python-core/api/routers/api_keys.py",
+      "handler": "revoke_api_key",
+      "line": 75,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/bot/engage",
+      "module": "python-core/api/routers/bot_control.py",
+      "handler": "force_engage",
+      "line": 120,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/bot/news",
+      "module": "python-core/api/routers/bot_control.py",
+      "handler": "force_news",
+      "line": 105,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/bot/post",
+      "module": "python-core/api/routers/bot_control.py",
+      "handler": "force_post",
+      "line": 51,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/bot/status",
+      "module": "python-core/api/routers/bot_control.py",
+      "handler": "bot_status",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/brands/{brand_id}",
+      "module": "python-core/api/routers/brands.py",
+      "handler": "delete_brand",
+      "line": 129,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/brands/{brand_id}",
+      "module": "python-core/api/routers/brands.py",
+      "handler": "get_brand",
+      "line": 70,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/brands/{brand_id}",
+      "module": "python-core/api/routers/brands.py",
+      "handler": "update_brand",
+      "line": 91,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{workspace_id}/brands",
+      "module": "python-core/api/routers/brands.py",
+      "handler": "list_brands",
+      "line": 51,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/{workspace_id}/brands",
+      "module": "python-core/api/routers/brands.py",
+      "handler": "create_brand",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/agent/answer",
+      "module": "python-core/api/routers/business_activation.py",
+      "handler": "answer_business_activation_question",
+      "line": 101,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/confirm",
+      "module": "python-core/api/routers/business_activation.py",
+      "handler": "confirm_business_activation_facts",
+      "line": 72,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/extractions",
+      "module": "python-core/api/routers/business_activation.py",
+      "handler": "extract_business_activation_facts",
+      "line": 32,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/facts/current",
+      "module": "python-core/api/routers/business_activation.py",
+      "handler": "current_business_activation_facts",
+      "line": 148,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/knowledge/read",
+      "module": "python-core/api/routers/business_activation.py",
+      "handler": "read_business_activation_knowledge",
+      "line": 125,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/review/re-extract",
+      "module": "python-core/api/routers/business_activation.py",
+      "handler": "reextract_business_activation_review",
+      "line": 52,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/discovery/continue",
+      "module": "python-core/api/routers/business_discovery.py",
+      "handler": "continue_discovery",
+      "line": 26,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/business-activation/discovery/start",
+      "module": "python-core/api/routers/business_discovery.py",
+      "handler": "start_discovery",
+      "line": 20,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/business-activation/discovery/{session_id}",
+      "module": "python-core/api/routers/business_discovery.py",
+      "handler": "get_discovery",
+      "line": 35,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/plugins",
+      "module": "python-core/api/routers/file_upload.py",
+      "handler": "list_plugins",
+      "line": 158,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/plugins/pdf_merger/execute",
+      "module": "python-core/api/routers/file_upload.py",
+      "handler": "pdf_merger_execute",
+      "line": 123,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/plugins/pdf_merger/upload",
+      "module": "python-core/api/routers/file_upload.py",
+      "handler": "upload_pdfs_for_merger",
+      "line": 108,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/plugins/{plugin_name}/execute",
+      "module": "python-core/api/routers/file_upload.py",
+      "handler": "execute_plugin_command",
+      "line": 180,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/upload",
+      "module": "python-core/api/routers/file_upload.py",
+      "handler": "upload_file",
+      "line": 23,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/guardian/issues",
+      "module": "python-core/api/routers/guardian.py",
+      "handler": "guardian_issues",
+      "line": 29,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/guardian/scan",
+      "module": "python-core/api/routers/guardian.py",
+      "handler": "trigger_scan",
+      "line": 61,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/guardian/status",
+      "module": "python-core/api/routers/guardian.py",
+      "handler": "guardian_status",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/brands/{brand_id}/jobs",
+      "module": "python-core/api/routers/jobs.py",
+      "handler": "get_brand_jobs",
+      "line": 47,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/jobs/{job_id}",
+      "module": "python-core/api/routers/jobs.py",
+      "handler": "get_job_status",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/brands/{brand_id}/knowledge",
+      "module": "python-core/api/routers/knowledge.py",
+      "handler": "list_knowledge_entries",
+      "line": 53,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/brands/{brand_id}/knowledge",
+      "module": "python-core/api/routers/knowledge.py",
+      "handler": "create_knowledge_entry",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/brands/{brand_id}/knowledge/search",
+      "module": "python-core/api/routers/knowledge.py",
+      "handler": "search_knowledge_entries",
+      "line": 92,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/knowledge",
+      "module": "python-core/api/routers/knowledge.py",
+      "handler": "list_knowledge",
+      "line": 182,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/knowledge",
+      "module": "python-core/api/routers/knowledge.py",
+      "handler": "create_knowledge",
+      "line": 213,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/knowledge/{knowledge_id}",
+      "module": "python-core/api/routers/knowledge.py",
+      "handler": "delete_knowledge_entry",
+      "line": 72,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/{workspace_id}/knowledge/bulk",
+      "module": "python-core/api/routers/knowledge.py",
+      "handler": "bulk_create_knowledge",
+      "line": 129,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/messages",
+      "module": "python-core/api/routers/messages.py",
+      "handler": "get_messages",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/messages/reply",
+      "module": "python-core/api/routers/messages.py",
+      "handler": "send_message",
+      "line": 30,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/messages/{sender_id}",
+      "module": "python-core/api/routers/messages.py",
+      "handler": "get_conversation",
+      "line": 57,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/metrics",
+      "module": "python-core/api/routers/metrics.py",
+      "handler": "get_metrics",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/metrics/public",
+      "module": "python-core/api/routers/metrics.py",
+      "handler": "get_public_metrics",
+      "line": 26,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/metrics/query",
+      "module": "python-core/api/routers/metrics.py",
+      "handler": "metrics_query",
+      "line": 65,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/metrics/resources",
+      "module": "python-core/api/routers/metrics.py",
+      "handler": "get_resource_metrics",
+      "line": 44,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/audit-logs",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_audit_logs",
+      "line": 626,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/context/me",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_context_me",
+      "line": 287,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/features",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_features",
+      "line": 323,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/features/toggle",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "toggle_feature",
+      "line": 367,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/integrations",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_integrations",
+      "line": 594,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/logs/stats",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "logs_stats",
+      "line": 228,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/logs/stream",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "logs_stream",
+      "line": 249,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/monitoring/stats",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "monitoring_stats",
+      "line": 193,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/monitoring/stream",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "monitoring_stream",
+      "line": 62,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/monitoring/stream-token",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "generate_stream_token",
+      "line": 26,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/notifications",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_notifications",
+      "line": 547,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/notifications/{notif_id}/read",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "mark_notification_read",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/rate-limits",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_rate_limits",
+      "line": 419,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/rate-limits/config",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "update_rate_limit_config",
+      "line": 471,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/rate-limits/unblock",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "unblock_user",
+      "line": 512,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/scan",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_scan_status",
+      "line": 660,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/scan",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "trigger_scan_shortcut",
+      "line": 650,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_status",
+      "line": 308,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/tenants",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "get_tenants",
+      "line": 523,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/tenants/switch",
+      "module": "python-core/api/routers/monitoring.py",
+      "handler": "switch_tenant",
+      "line": 538,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/posts",
+      "module": "python-core/api/routers/posts.py",
+      "handler": "get_posts",
+      "line": 17,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/posts",
+      "module": "python-core/api/routers/posts.py",
+      "handler": "create_post",
+      "line": 129,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/schedule",
+      "module": "python-core/api/routers/schedule.py",
+      "handler": "get_schedule",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/schedule",
+      "module": "python-core/api/routers/schedule.py",
+      "handler": "update_schedule",
+      "line": 30,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/social-accounts/{account_id}",
+      "module": "python-core/api/routers/social_accounts.py",
+      "handler": "delete_social_account",
+      "line": 151,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/social-accounts/{account_id}",
+      "module": "python-core/api/routers/social_accounts.py",
+      "handler": "update_social_account",
+      "line": 88,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/social-accounts/{account_id}/health-check",
+      "module": "python-core/api/routers/social_accounts.py",
+      "handler": "health_check_social_account",
+      "line": 175,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/social-accounts/{account_id}/verify-publish",
+      "module": "python-core/api/routers/social_accounts.py",
+      "handler": "verify_publish",
+      "line": 206,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{workspace_id}/social-accounts",
+      "module": "python-core/api/routers/social_accounts.py",
+      "handler": "list_social_accounts",
+      "line": 67,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/{workspace_id}/social-accounts",
+      "module": "python-core/api/routers/social_accounts.py",
+      "handler": "create_social_account",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/{workspace_id}/social-accounts/bulk-health-check",
+      "module": "python-core/api/routers/social_accounts.py",
+      "handler": "bulk_health_check",
+      "line": 273,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard/live",
+      "module": "python-core/api/routers/system.py",
+      "handler": "dashboard_live",
+      "line": 129,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health/deep",
+      "module": "python-core/api/routers/system.py",
+      "handler": "health_deep",
+      "line": 95,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/logs/recent",
+      "module": "python-core/api/routers/system.py",
+      "handler": "logs_recent",
+      "line": 136,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/system/connectors",
+      "module": "python-core/api/routers/system.py",
+      "handler": "get_system_connectors",
+      "line": 88,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/system/health",
+      "module": "python-core/api/routers/system.py",
+      "handler": "get_system_health",
+      "line": 16,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/traces/recent",
+      "module": "python-core/api/routers/tracing.py",
+      "handler": "get_recent_traces",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "module": "python-core/api/routers/users.py",
+      "handler": "list_users",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/users",
+      "module": "python-core/api/routers/users.py",
+      "handler": "create_user",
+      "line": 47,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/{user_id}",
+      "module": "python-core/api/routers/users.py",
+      "handler": "delete_user",
+      "line": 181,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/{user_id}",
+      "module": "python-core/api/routers/users.py",
+      "handler": "update_user",
+      "line": 113,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{workspace_id}/users",
+      "module": "python-core/api/routers/users_crud.py",
+      "handler": "list_workspace_users",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/{workspace_id}/users",
+      "module": "python-core/api/routers/users_crud.py",
+      "handler": "add_workspace_user",
+      "line": 49,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/workspaces/{workspace_id}/users/{user_id}",
+      "module": "python-core/api/routers/users_crud.py",
+      "handler": "remove_workspace_user",
+      "line": 164,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/workspaces/{workspace_id}/users/{user_id}",
+      "module": "python-core/api/routers/users_crud.py",
+      "handler": "update_workspace_user",
+      "line": 102,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/webhooks/facebook",
+      "module": "python-core/api/routers/webhooks.py",
+      "handler": "facebook_webhook",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/webhooks/instagram",
+      "module": "python-core/api/routers/webhooks.py",
+      "handler": "instagram_webhook",
+      "line": 78,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/linkedin",
+      "module": "python-core/api/routers/webhooks.py",
+      "handler": "linkedin_webhook",
+      "line": 64,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/twitter",
+      "module": "python-core/api/routers/webhooks.py",
+      "handler": "twitter_webhook",
+      "line": 50,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workflow",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "list_workflows",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/history",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "workflow_history_endpoint",
+      "line": 87,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/pause",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "workflow_pause",
+      "line": 121,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/run",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "run_workflow",
+      "line": 35,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/status",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "workflow_status",
+      "line": 72,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/trigger",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "workflow_trigger",
+      "line": 132,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/{workflow_id}/cancel",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "cancel_workflow",
+      "line": 187,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/{workflow_id}/rollback",
+      "module": "python-core/api/routers/workflows.py",
+      "handler": "rollback_workflow",
+      "line": 213,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces",
+      "module": "python-core/api/routers/workspaces.py",
+      "handler": "list_workspaces",
+      "line": 92,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces",
+      "module": "python-core/api/routers/workspaces.py",
+      "handler": "create_workspace",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/workspaces/{workspace_id}",
+      "module": "python-core/api/routers/workspaces.py",
+      "handler": "delete_workspace",
+      "line": 179,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{workspace_id}",
+      "module": "python-core/api/routers/workspaces.py",
+      "handler": "get_workspace",
+      "line": 119,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/workspaces/{workspace_id}",
+      "module": "python-core/api/routers/workspaces.py",
+      "handler": "update_workspace",
+      "line": 140,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/slo/health",
+      "module": "python-core/api/slo_routes.py",
+      "handler": "slo_health_summary",
+      "line": 45,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/slo/platform",
+      "module": "python-core/api/slo_routes.py",
+      "handler": "platform_slos",
+      "line": 32,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/slo/workspace/{workspace_id}",
+      "module": "python-core/api/slo_routes.py",
+      "handler": "workspace_slos",
+      "line": 15,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/timeline/correlation/{correlation_id}",
+      "module": "python-core/api/timeline_routes.py",
+      "handler": "timeline_by_correlation",
+      "line": 33,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/timeline/decision/{decision_id}",
+      "module": "python-core/api/timeline_routes.py",
+      "handler": "timeline_by_decision",
+      "line": 62,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/timeline/outcome",
+      "module": "python-core/api/timeline_routes.py",
+      "handler": "post_outcome",
+      "line": 109,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/timeline/workspace/{workspace_id}/decisions",
+      "module": "python-core/api/timeline_routes.py",
+      "handler": "list_workspace_decisions",
+      "line": 93,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/exchange",
+      "module": "python-core/api/v1.py",
+      "handler": "auth_exchange",
+      "line": 312,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/system/auth/validate",
+      "module": "python-core/api/v1.py",
+      "handler": "validate_service_credential",
+      "line": 367,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/ask",
+      "module": "python-core/api/web_intelligence.py",
+      "handler": "tool_ask",
+      "line": 39,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/providers",
+      "module": "python-core/api/web_intelligence.py",
+      "handler": "list_providers",
+      "line": 32,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/search",
+      "module": "python-core/api/web_intelligence.py",
+      "handler": "web_search",
+      "line": 14,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "",
+      "module": "python-core/api/website_integrations.py",
+      "handler": "list_integrations",
+      "line": 30,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "",
+      "module": "python-core/api/website_integrations.py",
+      "handler": "register_integration",
+      "line": 35,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/{integration_id}",
+      "module": "python-core/api/website_integrations.py",
+      "handler": "get_integration",
+      "line": 42,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/{integration_id}/events",
+      "module": "python-core/api/website_integrations.py",
+      "handler": "receive_event",
+      "line": 50,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/clear",
+      "module": "python-core/core/event_api.py",
+      "handler": "clear_events",
+      "line": 424,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/core/event_api.py",
+      "handler": "health_check",
+      "line": 430,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/publish",
+      "module": "python-core/core/event_api.py",
+      "handler": "publish_event",
+      "line": 402,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/recent",
+      "module": "python-core/core/event_api.py",
+      "handler": "get_recent_events",
+      "line": 310,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/core/event_api.py",
+      "handler": "get_event_stats",
+      "line": 362,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stream",
+      "module": "python-core/core/event_api.py",
+      "handler": "stream_events",
+      "line": 330,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/subscribers",
+      "module": "python-core/core/event_api.py",
+      "handler": "list_subscribers",
+      "line": 416,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/topology",
+      "module": "python-core/core/event_api.py",
+      "handler": "get_event_topology",
+      "line": 380,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/decisions",
+      "module": "python-core/council/routes.py",
+      "handler": "submit_decision",
+      "line": 108,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}",
+      "module": "python-core/council/routes.py",
+      "handler": "get_decision",
+      "line": 173,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}/dissent",
+      "module": "python-core/council/routes.py",
+      "handler": "get_decision_dissent",
+      "line": 246,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}/risk",
+      "module": "python-core/council/routes.py",
+      "handler": "get_decision_risk",
+      "line": 227,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}/votes",
+      "module": "python-core/council/routes.py",
+      "handler": "get_decision_votes",
+      "line": 197,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/history",
+      "module": "python-core/council/routes.py",
+      "handler": "get_decision_history",
+      "line": 375,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/members",
+      "module": "python-core/council/routes.py",
+      "handler": "get_council_members",
+      "line": 356,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/outcome",
+      "module": "python-core/council/routes.py",
+      "handler": "record_outcome",
+      "line": 404,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/statistics",
+      "module": "python-core/council/routes.py",
+      "handler": "get_council_statistics",
+      "line": 338,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/council/routes.py",
+      "handler": "get_council_status",
+      "line": 329,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "module": "python-core/main.py",
+      "handler": "root",
+      "line": 1185,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "module": "python-core/main.py",
+      "handler": "root",
+      "line": 1185,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/director/{path:path}",
+      "module": "python-core/main.py",
+      "handler": "proxy_director",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/director/{path:path}",
+      "module": "python-core/main.py",
+      "handler": "proxy_director",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/director/{path:path}",
+      "module": "python-core/main.py",
+      "handler": "proxy_director",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/director/{path:path}",
+      "module": "python-core/main.py",
+      "handler": "proxy_director",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/director/{path:path}",
+      "module": "python-core/main.py",
+      "handler": "proxy_director",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/director/{path:path}",
+      "module": "python-core/main.py",
+      "handler": "proxy_director",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "API_ROUTE",
+      "path": "/director/{path:path}",
+      "module": "python-core/main.py",
+      "handler": "proxy_director",
+      "line": 571,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/main.py",
+      "handler": "liveness_check",
+      "line": 296,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "HEAD",
+      "path": "/health",
+      "module": "python-core/main.py",
+      "handler": "liveness_check",
+      "line": 296,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health/detailed",
+      "module": "python-core/main.py",
+      "handler": "detailed_health",
+      "line": 381,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "module": "python-core/main.py",
+      "handler": "live_check",
+      "line": 308,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "HEAD",
+      "path": "/health/live",
+      "module": "python-core/main.py",
+      "handler": "live_check",
+      "line": 308,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "module": "python-core/main.py",
+      "handler": "readiness_check",
+      "line": 320,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "HEAD",
+      "path": "/health/ready",
+      "module": "python-core/main.py",
+      "handler": "readiness_check",
+      "line": 320,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "get_health",
+      "line": 414,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/records",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "list_records",
+      "line": 437,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/run",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "run_backup_now",
+      "line": 318,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/run/{target_id}",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "run_backup_for_target",
+      "line": 348,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "get_stats",
+      "line": 399,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/targets",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "list_targets",
+      "line": 155,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/targets",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "create_target",
+      "line": 194,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/targets/{target_id}",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "delete_target",
+      "line": 282,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/targets/{target_id}",
+      "module": "python-core/plugins/backup/routes/admin.py",
+      "handler": "update_target",
+      "line": 241,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/plugins/backup/routes/public.py",
+      "handler": "health_check",
+      "line": 393,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/quick",
+      "module": "python-core/plugins/backup/routes/public.py",
+      "handler": "get_quick_status",
+      "line": 339,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/records",
+      "module": "python-core/plugins/backup/routes/public.py",
+      "handler": "get_backup_records",
+      "line": 257,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/plugins/backup/routes/public.py",
+      "handler": "get_backup_status",
+      "line": 174,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/analyze-repo",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "analyze_repo",
+      "line": 242,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/config",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "set_config",
+      "line": 37,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/generate-description",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "generate_description",
+      "line": 216,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/generate-docs",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "generate_docs",
+      "line": 301,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/repos",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "list_repos",
+      "line": 48,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "list_issues",
+      "line": 149,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "list_pull_requests",
+      "line": 108,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/review-pr",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "review_pr",
+      "line": 186,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "get_status",
+      "line": 29,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/suggest-fix",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "suggest_fix",
+      "line": 268,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/webhook-test",
+      "module": "python-core/plugins/github_connector/routes/admin.py",
+      "handler": "webhook_test",
+      "line": 331,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/webhook",
+      "module": "python-core/plugins/github_connector/routes/public.py",
+      "handler": "webhook",
+      "line": 20,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "get_stats",
+      "line": 216,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "get_admin_user",
+      "line": 123,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/verify-password",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "verify_admin_password",
+      "line": 148,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/{resource}",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "list_resource",
+      "line": 263,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/{resource}",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "create_resource",
+      "line": 299,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/{resource}/{record_id}",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "delete_resource",
+      "line": 349,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/{resource}/{record_id}",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "get_resource",
+      "line": 279,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/{resource}/{record_id}",
+      "module": "python-core/plugins/growthbridge/routes/admin.py",
+      "handler": "update_resource",
+      "line": 323,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/applications",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "submit_application",
+      "line": 309,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/blog",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_blog_posts",
+      "line": 111,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/blog/{slug}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_blog_post",
+      "line": 126,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/contact",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "contact",
+      "line": 267,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "health",
+      "line": 22,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/partners/apply",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "apply_partner",
+      "line": 293,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/partnerships",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "submit_partnership",
+      "line": 313,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/posts",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_posts",
+      "line": 140,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{slug}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_post",
+      "line": 144,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/projects",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_projects",
+      "line": 82,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{slug}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_project",
+      "line": 95,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/services",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_services",
+      "line": 53,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/services/{slug}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_service",
+      "line": 66,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_public_stats",
+      "line": 248,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/talent/apply",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "apply_talent",
+      "line": 280,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/team",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_team",
+      "line": 153,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/team",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "create_team_member",
+      "line": 193,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/team/id/{id}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "delete_team_member",
+      "line": 218,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/team/id/{id}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_team_member_by_id",
+      "line": 182,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/team/id/{id}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "update_team_member",
+      "line": 206,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/team/{slug}",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_team_member",
+      "line": 171,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/testimonials",
+      "module": "python-core/plugins/growthbridge/routes/public.py",
+      "handler": "get_testimonials",
+      "line": 233,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/check-now",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "check_now",
+      "line": 164,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/checks",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "get_checks",
+      "line": 173,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "get_health",
+      "line": 156,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "get_stats",
+      "line": 148,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/targets",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "list_targets",
+      "line": 80,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/targets",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "create_target",
+      "line": 91,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/targets/{target_id}",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "delete_target",
+      "line": 132,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/targets/{target_id}",
+      "module": "python-core/plugins/monitor/routes/admin.py",
+      "handler": "update_target",
+      "line": 107,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/rules",
+      "module": "python-core/plugins/trend_intelligence/routes/admin.py",
+      "handler": "list_rules",
+      "line": 207,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/rules",
+      "module": "python-core/plugins/trend_intelligence/routes/admin.py",
+      "handler": "create_rule",
+      "line": 222,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/scan",
+      "module": "python-core/plugins/trend_intelligence/routes/admin.py",
+      "handler": "trigger_scan",
+      "line": 261,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/sources",
+      "module": "python-core/plugins/trend_intelligence/routes/admin.py",
+      "handler": "list_sources",
+      "line": 154,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/sources",
+      "module": "python-core/plugins/trend_intelligence/routes/admin.py",
+      "handler": "create_source",
+      "line": 169,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/plugins/trend_intelligence/routes/admin.py",
+      "handler": "get_status",
+      "line": 291,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions",
+      "module": "python-core/plugins/trend_intelligence/routes/public.py",
+      "handler": "get_decisions",
+      "line": 252,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/plugins/trend_intelligence/routes/public.py",
+      "handler": "health_check",
+      "line": 343,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/live",
+      "module": "python-core/plugins/trend_intelligence/routes/public.py",
+      "handler": "get_live_trends",
+      "line": 161,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/actions",
+      "module": "python-core/routes/affiliate_routes.py",
+      "handler": "action",
+      "line": 100,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics",
+      "module": "python-core/routes/affiliate_routes.py",
+      "handler": "analytics",
+      "line": 95,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/go/{slug}",
+      "module": "python-core/routes/affiliate_routes.py",
+      "handler": "affiliate_redirect",
+      "line": 53,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/links",
+      "module": "python-core/routes/affiliate_routes.py",
+      "handler": "create_link",
+      "line": 88,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/products",
+      "module": "python-core/routes/affiliate_routes.py",
+      "handler": "create_product",
+      "line": 83,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/{provider}",
+      "module": "python-core/routes/affiliate_routes.py",
+      "handler": "affiliate_webhook",
+      "line": 66,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/kind/{kind}",
+      "module": "python-core/routes/ai_control_plane_routes.py",
+      "handler": "ai_control_plane_kind",
+      "line": 241,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/snapshot",
+      "module": "python-core/routes/ai_control_plane_routes.py",
+      "handler": "ai_control_plane_snapshot",
+      "line": 193,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/autonomous-workforce-bridge",
+      "module": "python-core/routes/autonomous_workforce_bridge_routes.py",
+      "handler": "autonomous_workforce_bridge",
+      "line": 7,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/autonomy/circuit-breakers",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "autonomy_circuit_breakers",
+      "line": 293,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/autonomy/circuit-breakers/{breaker_id}/reset",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "reset_circuit_breaker",
+      "line": 306,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/autonomy/loop",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "autonomy_loop",
+      "line": 259,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/autonomy/loop/step",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "autonomy_loop_step",
+      "line": 278,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/autonomy/patterns",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "autonomy_patterns",
+      "line": 332,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/autonomy/status",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "autonomy_status",
+      "line": 187,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/owner/autonomy",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "autonomy_status",
+      "line": 187,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/owner/autonomy",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "set_autonomy_mode",
+      "line": 213,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/owner/autonomy",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "set_autonomy_mode",
+      "line": 213,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/owner/lockdown",
+      "module": "python-core/routes/autonomy_routes.py",
+      "handler": "owner_lockdown",
+      "line": 345,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/competitors/gaps",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "competitor_gaps",
+      "line": 378,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/competitors/list",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "competitors_list",
+      "line": 368,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/competitors/opportunities",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "competitor_opportunities",
+      "line": 388,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/control-plane/action-intents/{intent_id}/evidence",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "action_intent_execution_evidence",
+      "line": 502,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "decisions",
+      "line": 453,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "decision",
+      "line": 464,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}/dissent",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "decision_dissent",
+      "line": 564,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}/execution-evidence",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "decision_execution_evidence",
+      "line": 474,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}/risk",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "decision_risk",
+      "line": 554,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions/{decision_id}/votes",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "decision_votes",
+      "line": 544,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/dependency-graph",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "dependency_graph",
+      "line": 124,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnoses",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "diagnoses",
+      "line": 115,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/diagnostics",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "run_diagnostics",
+      "line": 132,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/engines",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "engines",
+      "line": 78,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/events",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "activity_events",
+      "line": 317,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/healing-history",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "healing_history",
+      "line": 142,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "meta_live",
+      "line": 107,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/integrations/status",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "integrations_status",
+      "line": 398,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{slug}",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "post_by_slug",
+      "line": 414,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/predictions/confidence",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "prediction_confidence",
+      "line": 343,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/predictions/forecast",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "prediction_forecast",
+      "line": 334,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/quality/history",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "quality_history",
+      "line": 352,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/services",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "service_inventory",
+      "line": 180,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/system-health",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "system_health",
+      "line": 150,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "tasks",
+      "line": 94,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/topology",
+      "module": "python-core/routes/backend_contract_routes.py",
+      "handler": "topology",
+      "line": 204,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/plan",
+      "module": "python-core/routes/business_onboarding_routes.py",
+      "handler": "plan",
+      "line": 53,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/provision",
+      "module": "python-core/routes/business_onboarding_routes.py",
+      "handler": "provision",
+      "line": 63,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/understand",
+      "module": "python-core/routes/business_onboarding_routes.py",
+      "handler": "understand",
+      "line": 47,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/blockages",
+      "module": "python-core/routes/circulation_routes.py",
+      "handler": "circulation_blockages",
+      "line": 80,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/check",
+      "module": "python-core/routes/circulation_routes.py",
+      "handler": "circulation_check",
+      "line": 102,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/heal/{blockage_id}",
+      "module": "python-core/routes/circulation_routes.py",
+      "handler": "circulation_heal",
+      "line": 122,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/history",
+      "module": "python-core/routes/circulation_routes.py",
+      "handler": "circulation_history",
+      "line": 90,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/snapshot",
+      "module": "python-core/routes/circulation_routes.py",
+      "handler": "circulation_snapshot",
+      "line": 67,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/routes/circulation_routes.py",
+      "handler": "circulation_status",
+      "line": 57,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/issues",
+      "module": "python-core/routes/code_intel_routes.py",
+      "handler": "get_issues",
+      "line": 12,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/scan",
+      "module": "python-core/routes/code_intel_routes.py",
+      "handler": "trigger_scan",
+      "line": 16,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/routes/code_intel_routes.py",
+      "handler": "get_status",
+      "line": 8,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_diagnostics",
+      "line": 198,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/executions/{execution_id}",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_execution_detail",
+      "line": 238,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/intelligence",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_intelligence",
+      "line": 380,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/intelligence/learning",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_business_learning",
+      "line": 399,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/intelligence/operating-loop",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_operating_loop",
+      "line": 428,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/intelligence/recommendations",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_recommendation_ledger",
+      "line": 364,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/investigations/executions/{execution_id}",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_operator_investigation",
+      "line": 276,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/platform-control-plane",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "platform_control_plane_read_model",
+      "line": 335,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/read-model",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_read_model",
+      "line": 119,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/situation",
+      "module": "python-core/routes/command_center_routes.py",
+      "handler": "command_center_situation",
+      "line": 154,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "",
+      "module": "python-core/routes/connector_fabric_routes.py",
+      "handler": "connector_fabric_read_model",
+      "line": 27,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/evidence-coverage",
+      "module": "python-core/routes/connector_fabric_routes.py",
+      "handler": "connector_fabric_evidence_coverage",
+      "line": 46,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/{connector_key}",
+      "module": "python-core/routes/connector_fabric_routes.py",
+      "handler": "connector_fabric_detail",
+      "line": 54,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/{connector_key}/evidence",
+      "module": "python-core/routes/connector_fabric_routes.py",
+      "handler": "connector_fabric_evidence",
+      "line": 34,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/history",
+      "module": "python-core/routes/council_routes.py",
+      "handler": "get_council_history",
+      "line": 360,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/members",
+      "module": "python-core/routes/council_routes.py",
+      "handler": "get_council_members",
+      "line": 295,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/statistics",
+      "module": "python-core/routes/council_routes.py",
+      "handler": "get_council_statistics",
+      "line": 342,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/routes/council_routes.py",
+      "handler": "get_council_stats_alias",
+      "line": 351,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/vote",
+      "module": "python-core/routes/council_routes.py",
+      "handler": "run_council_vote",
+      "line": 158,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "module": "python-core/routes/cp_gap_routes.py",
+      "handler": "alerts",
+      "line": 31,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/applications",
+      "module": "python-core/routes/cp_gap_routes.py",
+      "handler": "applications",
+      "line": 109,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/condition/health",
+      "module": "python-core/routes/cp_gap_routes.py",
+      "handler": "condition_health",
+      "line": 41,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/quality/analyze",
+      "module": "python-core/routes/cp_gap_routes.py",
+      "handler": "quality_analyze",
+      "line": 91,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/quality/posts",
+      "module": "python-core/routes/cp_gap_routes.py",
+      "handler": "quality_posts",
+      "line": 84,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/repos",
+      "module": "python-core/routes/cp_gap_routes.py",
+      "handler": "repos",
+      "line": 114,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/condition/baselines",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "condition_baselines",
+      "line": 181,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/condition/decisions",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "condition_decisions",
+      "line": 215,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/condition/experiments",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "condition_experiments",
+      "line": 200,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/content/candidates",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "content_candidates",
+      "line": 257,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/content/candidates",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "generate_topic_candidate",
+      "line": 314,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/content/candidates/{candidate_id}/publish",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "publish_content_topic",
+      "line": 338,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/content/queue",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "content_queue",
+      "line": 288,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/dreams/insights",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "dreams_insights",
+      "line": 370,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/dreams/insights/{insight_id}/apply",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "apply_dream_insight",
+      "line": 403,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/dreams/learning-curve",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "dreams_learning_curve",
+      "line": 378,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/dreams/patterns",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "dreams_patterns",
+      "line": 391,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/dreams/status",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "dreams_status",
+      "line": 353,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/guardian/blocklist",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "get_blocklist",
+      "line": 85,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/guardian/blocklist",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "add_blocklist_ip",
+      "line": 94,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guardian/blocklist/{ip}",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "remove_blocklist_ip",
+      "line": 103,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/heartbeat/history",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "heartbeat_history",
+      "line": 451,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/heartbeat/services",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "heartbeat_services",
+      "line": 438,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/heartbeat/status",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "heartbeat_status",
+      "line": 423,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/predictions/optimal-times",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "optimal_posting_times",
+      "line": 233,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/pulse/thresholds",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "update_pulse_thresholds",
+      "line": 59,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/pulse/thresholds",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "update_pulse_thresholds",
+      "line": 59,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/reflexes/triggers",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "reflex_triggers",
+      "line": 141,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/security/scan",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "security_scan",
+      "line": 111,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/social/twitter/status",
+      "module": "python-core/routes/cp_surface_routes.py",
+      "handler": "twitter_provider_status",
+      "line": 466,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/config",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "get_config",
+      "line": 115,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/logs",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "get_logs",
+      "line": 48,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "get_stats",
+      "line": 35,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/templates",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "list_templates",
+      "line": 76,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/templates",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "create_template",
+      "line": 86,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/templates/{template_id}",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "delete_template",
+      "line": 104,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/templates/{template_id}",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "update_template",
+      "line": 95,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/test",
+      "module": "python-core/routes/email_routes.py",
+      "handler": "send_test",
+      "line": 55,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/clear",
+      "module": "python-core/routes/event_api.py",
+      "handler": "clear_events",
+      "line": 433,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/routes/event_api.py",
+      "handler": "health_check",
+      "line": 439,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/publish",
+      "module": "python-core/routes/event_api.py",
+      "handler": "publish_event",
+      "line": 413,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/recent",
+      "module": "python-core/routes/event_api.py",
+      "handler": "get_recent_events",
+      "line": 319,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stats",
+      "module": "python-core/routes/event_api.py",
+      "handler": "get_event_stats",
+      "line": 368,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stream",
+      "module": "python-core/routes/event_api.py",
+      "handler": "stream_events",
+      "line": 341,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/subscribers",
+      "module": "python-core/routes/event_api.py",
+      "handler": "list_subscribers",
+      "line": 425,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/topology",
+      "module": "python-core/routes/event_api.py",
+      "handler": "get_event_topology",
+      "line": 386,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/contract",
+      "module": "python-core/routes/failure_recovery_routes.py",
+      "handler": "get_contract",
+      "line": 14,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/runs",
+      "module": "python-core/routes/failure_recovery_routes.py",
+      "handler": "get_runs",
+      "line": 49,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/runs/{run_id}/recover",
+      "module": "python-core/routes/failure_recovery_routes.py",
+      "handler": "recover_run",
+      "line": 67,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/runs/{run_id}/verify",
+      "module": "python-core/routes/failure_recovery_routes.py",
+      "handler": "verify_run",
+      "line": 77,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/scenarios/{scenario_id}/execute",
+      "module": "python-core/routes/failure_recovery_routes.py",
+      "handler": "execute_scenario",
+      "line": 53,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/legacy-authority-fence",
+      "module": "python-core/routes/legacy_runtime_fencing_routes.py",
+      "handler": "legacy_authority_fence",
+      "line": 6,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/dependency-graph",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_dependency_graph",
+      "line": 107,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/diagnose",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_diagnose",
+      "line": 191,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnoses",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_diagnoses",
+      "line": 84,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/engines",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_engines",
+      "line": 63,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/heal",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_heal",
+      "line": 228,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/healing-history",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_healing_history",
+      "line": 148,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/incidents",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_incidents",
+      "line": 276,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/resolve/{incident_id}",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_resolve",
+      "line": 288,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/snapshots",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_snapshots",
+      "line": 122,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/routes/meta_routes.py",
+      "handler": "meta_status",
+      "line": 28,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/work-items",
+      "module": "python-core/routes/operator_evidence_routes.py",
+      "handler": "list_work_items",
+      "line": 83,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/work-items/{item_id}",
+      "module": "python-core/routes/operator_evidence_routes.py",
+      "handler": "upsert_work_item",
+      "line": 114,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/work-items/{item_id}/events",
+      "module": "python-core/routes/operator_evidence_routes.py",
+      "handler": "list_work_item_events",
+      "line": 98,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "",
+      "module": "python-core/routes/platform_migration_routes.py",
+      "handler": "list_migrations",
+      "line": 108,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/preflight",
+      "module": "python-core/routes/platform_migration_routes.py",
+      "handler": "migration_preflight",
+      "line": 125,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/{filename}/apply",
+      "module": "python-core/routes/platform_migration_routes.py",
+      "handler": "apply_migration",
+      "line": 194,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/{filename}/preview",
+      "module": "python-core/routes/platform_migration_routes.py",
+      "handler": "preview_migration",
+      "line": 185,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/convergence",
+      "module": "python-core/routes/production_runtime_routes.py",
+      "handler": "convergence_status",
+      "line": 14,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/convergence/workspace/{workspace_id}",
+      "module": "python-core/routes/production_runtime_routes.py",
+      "handler": "workspace_convergence_status",
+      "line": 22,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "module": "python-core/routes/pulse_routes.py",
+      "handler": "pulse_alerts",
+      "line": 56,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/stagnated",
+      "module": "python-core/routes/pulse_routes.py",
+      "handler": "pulse_stagnated",
+      "line": 46,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/routes/pulse_routes.py",
+      "handler": "pulse_status",
+      "line": 26,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/tables",
+      "module": "python-core/routes/pulse_routes.py",
+      "handler": "pulse_tables",
+      "line": 36,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "list_rules",
+      "line": 131,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "create_rule",
+      "line": 136,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/events",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "get_events",
+      "line": 196,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "get_health",
+      "line": 191,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/history",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "get_history",
+      "line": 181,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/metrics",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "get_metrics",
+      "line": 186,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/test",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "test_all_rules",
+      "line": 176,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "DELETE",
+      "path": "/{rule_id}",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "delete_rule",
+      "line": 151,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "PUT",
+      "path": "/{rule_id}",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "update_rule",
+      "line": 144,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/{rule_id}/test",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "test_rule",
+      "line": 168,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/{rule_id}/toggle",
+      "module": "python-core/routes/rule_routes.py",
+      "handler": "toggle_rule",
+      "line": 158,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/route-event-wiring",
+      "module": "python-core/routes/runtime_wiring_routes.py",
+      "handler": "route_event_wiring",
+      "line": 13,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "list_sector_packs",
+      "line": 71,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/action-contracts",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "sector_action_contracts",
+      "line": 97,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/control-plane",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "sector_platform_control_plane",
+      "line": 90,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/governance-readiness",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "sector_action_governance_readiness",
+      "line": 103,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/implementation-gates",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "sector_action_implementation_gates",
+      "line": 110,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/it-operations/deployments/{deployment_id}/reconciliation-evidence",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "it_deployment_reconciliation_evidence",
+      "line": 117,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/provider-binding-contracts",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "sector_provider_binding_contracts",
+      "line": 140,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/provider-gap-requirements",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "sector_provider_gap_requirements",
+      "line": 133,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/{pack_id}",
+      "module": "python-core/routes/sector_pack_routes.py",
+      "handler": "get_sector_pack",
+      "line": 128,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/routes/sensor_routes.py",
+      "handler": "sensors_status",
+      "line": 12,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/webhook",
+      "module": "python-core/routes/webhook.py",
+      "handler": "verify_webhook",
+      "line": 396,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/webhook",
+      "module": "python-core/routes/webhook.py",
+      "handler": "receive_message",
+      "line": 408,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/webhook/whatsapp",
+      "module": "python-core/routes/webhook.py",
+      "handler": "verify_whatsapp_webhook",
+      "line": 103,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/webhook/whatsapp",
+      "module": "python-core/routes/webhook.py",
+      "handler": "receive_whatsapp_webhook",
+      "line": 120,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/workforce-execution",
+      "module": "python-core/routes/workforce_execution_routes.py",
+      "handler": "workforce_execution_status",
+      "line": 171,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_alerts",
+      "line": 281,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/allocation",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_allocation",
+      "line": 340,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/approvals",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_approvals",
+      "line": 207,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/briefing",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_briefing",
+      "line": 197,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/capabilities",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_capabilities",
+      "line": 288,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/capabilities/{cap_name}/toggle",
+      "module": "python-core/services/director/api.py",
+      "handler": "toggle_capability",
+      "line": 298,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/correlations",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_correlations",
+      "line": 355,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/daily-briefing",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_daily_briefing",
+      "line": 360,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/decisions",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_decisions",
+      "line": 276,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_diagnostics",
+      "line": 243,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics/cascading",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_cascading",
+      "line": 259,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics/impact",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_impact",
+      "line": 264,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics/recovery-plans",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_recovery_plans",
+      "line": 269,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics/root-cause",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_root_cause",
+      "line": 253,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/engines",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_engines",
+      "line": 230,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "module": "python-core/services/director/api.py",
+      "handler": "health_check",
+      "line": 188,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/initiatives",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_initiatives",
+      "line": 350,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/learning/capability/{capability}",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_capability_learning",
+      "line": 375,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/learning/contexts",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_all_contexts",
+      "line": 451,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/learning/failures",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_recent_failures",
+      "line": 508,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/learning/report",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_learning_report",
+      "line": 370,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/learning/reset/{capability}",
+      "module": "python-core/services/director/api.py",
+      "handler": "reset_capability_learning",
+      "line": 551,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/learning/slowest",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_slowest_capabilities",
+      "line": 530,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/learning/time-patterns",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_time_patterns",
+      "line": 476,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/alerts",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_alerts",
+      "line": 757,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/cascading",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_cascading",
+      "line": 735,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/engine/{engine_name}",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_engine_report",
+      "line": 801,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/impact",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_impact",
+      "line": 702,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/incidents",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_incidents",
+      "line": 768,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/learning/engine/{engine_name}",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_engine_pattern",
+      "line": 790,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/learning/report",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_learning_report",
+      "line": 779,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/recovery-plans",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_recovery_plans",
+      "line": 746,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/root-cause",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_root_cause",
+      "line": 724,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/status",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_status",
+      "line": 691,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/meta/topology",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_meta_topology",
+      "line": 713,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/observe",
+      "module": "python-core/services/director/api.py",
+      "handler": "run_observe",
+      "line": 309,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ooda/action-preferences",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_ooda_action_preferences",
+      "line": 634,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ooda/causal-insights",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_ooda_causal_insights",
+      "line": 645,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ooda/intelligence-report",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_ooda_intelligence_report",
+      "line": 667,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ooda/learner-report",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_ooda_learner_report",
+      "line": 656,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ooda/priorities",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_ooda_priorities",
+      "line": 618,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ooda/state",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_ooda_state",
+      "line": 592,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/ooda/world-model",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_world_model",
+      "line": 607,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/outlook",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_outlook",
+      "line": 334,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/plan",
+      "module": "python-core/services/director/api.py",
+      "handler": "run_plan",
+      "line": 315,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/start",
+      "module": "python-core/services/director/api.py",
+      "handler": "run_start",
+      "line": 320,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_status",
+      "line": 192,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/stop",
+      "module": "python-core/services/director/api.py",
+      "handler": "run_stop",
+      "line": 326,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/summary",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_summary",
+      "line": 345,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "module": "python-core/services/director/api.py",
+      "handler": "get_tasks",
+      "line": 202,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/{task_id}/approve",
+      "module": "python-core/services/director/api.py",
+      "handler": "approve_task",
+      "line": 212,
+      "evidence": "static-route-decorator"
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/{task_id}/reject",
+      "module": "python-core/services/director/api.py",
+      "handler": "reject_task",
+      "line": 222,
+      "evidence": "static-route-decorator"
+    }
+  ],
+  "frontendRequests": [
+    {
+      "method": "POST",
+      "pathTemplate": "/commands/${encodeURIComponent(commandId)}",
+      "line": 156,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/auth/session",
+      "line": 167,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "DELETE",
+      "pathTemplate": "/auth/session",
+      "line": 169,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "PUT",
+      "pathTemplate": "/operator-evidence/work-items?limit=${Math.min(Math.max(limit, 1), 1000)}",
+      "line": 173,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "PUT",
+      "pathTemplate": "/operator-evidence/work-items/${encodeURIComponent(itemId)}/events?limit=${Math.min(Math.max(limit, 1), 200)}",
+      "line": 174,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "PUT",
+      "pathTemplate": "/operator-evidence/work-items/${encodeURIComponent(itemId)}",
+      "line": 175,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/platform-migrations",
+      "line": 176,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/platform-migrations/preflight",
+      "line": 177,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/platform-migrations/${encodeURIComponent(filename)}/preview",
+      "line": 178,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/platform-migrations/${encodeURIComponent(filename)}/apply",
+      "line": 179,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/commands",
+      "line": 180,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/jobs/${encodeURIComponent(jobId)}",
+      "line": 181,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/commands/transactions/recent?limit=100",
+      "line": 183,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/commands/transactions/recent?limit=${Math.min(Math.max(limit, 1), 100)}",
+      "line": 195,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/approve",
+      "line": 198,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/evidence?limit=${Math.min(Math.max(limit, 1), 100)}",
+      "line": 203,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/outbox/${encodeURIComponent(activeWorkspaceId)}?limit=${Math.min(Math.max(limit, 1), 100)}",
+      "line": 206,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/outbox/${encodeURIComponent(activeWorkspaceId)}/item/${encodeURIComponent(itemId)}",
+      "line": 210,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/dashboard/live",
+      "line": 216,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/circulation/status",
+      "line": 221,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/circulation/snapshot",
+      "line": 222,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/circulation/blockages",
+      "line": 223,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/circulation/history?limit=${limit}",
+      "line": 224,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/pulse/status",
+      "line": 229,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/pulse/tables",
+      "line": 232,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/pulse/stagnated",
+      "line": 233,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/pulse/alerts",
+      "line": 234,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/metrics",
+      "line": 235,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/metrics/resources",
+      "line": 236,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/metrics/query?q=${encodeURIComponent(promql)}",
+      "line": 237,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/command-center/situation",
+      "line": 238,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/business-activation/knowledge/read",
+      "line": 242,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/business-activation/extractions",
+      "line": 255,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/business-activation/review/re-extract",
+      "line": 256,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/business-activation/facts/current",
+      "line": 268,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/business-activation/agent/answer",
+      "line": 270,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/command-center/investigations/correlation/${encodeURIComponent(correlationId)}?limit=${Math.min(Math.max(limit, 1), 500)}",
+      "line": 276,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/runtime/workforce-execution",
+      "line": 277,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/runtime/autonomous-workforce-bridge",
+      "line": 278,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/command-center/read-model",
+      "line": 279,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/command-center/diagnostics",
+      "line": 280,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}${query}",
+      "line": 295,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/decisions/${encodeURIComponent(decisionId)}",
+      "line": 297,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/decisions/${encodeURIComponent(decisionId)}/execution-evidence?limit=${limit}",
+      "line": 298,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/control-plane/action-intents/${encodeURIComponent(intentId)}/evidence?limit=${Math.min(Math.max(limit, 1), 100)}",
+      "line": 299,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/command-center/executions/${encodeURIComponent(executionId)}",
+      "line": 301,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/command-center/investigations/executions/${encodeURIComponent(executionId)}?limit=${Math.min(Math.max(limit, 1), 500)}",
+      "line": 302,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/integrations/status",
+      "line": 303,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/connectors/fabric/",
+      "line": 304,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/connectors/fabric/evidence-coverage",
+      "line": 305,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/health/deep",
+      "line": 306,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/topology",
+      "line": 307,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/system/connectors",
+      "line": 308,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/sector-packs/",
+      "line": 310,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/ai/config",
+      "line": 315,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/ai-control-plane/snapshot",
+      "line": 322,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/ai-control-plane/kind/${encodeURIComponent(kind)}?limit=${Math.min(Math.max(limit, 1), 500)}",
+      "line": 324,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/failure-recovery/contract",
+      "line": 329,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/failure-recovery/runs?limit=${limit}",
+      "line": 330,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/council/history",
+      "line": 337,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/knowledge",
+      "line": 363,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/dreams/learning-curve",
+      "line": 364,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/dreams/insights",
+      "line": 365,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/condition/experiments",
+      "line": 366,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/system/health",
+      "line": 376,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/control-plane/gateway/observability",
+      "line": 377,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/control-plane/gateway/slo?availability_target=${availabilityTarget}&latency_target_seconds=${latencyTargetSeconds}",
+      "line": 379,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/guardian/status",
+      "line": 384,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/guardian/issues",
+      "line": 385,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/guardian/blocklist",
+      "line": 386,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/reflexes/triggers",
+      "line": 391,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/condition/health",
+      "line": 394,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/condition/baselines",
+      "line": 395,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/condition/decisions",
+      "line": 397,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/predictions/forecast",
+      "line": 400,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/predictions/optimal-times",
+      "line": 401,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/predictions/confidence",
+      "line": 402,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/quality/posts",
+      "line": 403,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/quality/history",
+      "line": 404,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/competitors/list",
+      "line": 406,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/competitors/gaps",
+      "line": 407,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/competitors/opportunities",
+      "line": 408,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/content/candidates",
+      "line": 411,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/content/queue",
+      "line": 412,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/dreams/status",
+      "line": 419,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/dreams/patterns",
+      "line": 422,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/heartbeat/status",
+      "line": 426,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/heartbeat/services",
+      "line": 427,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/heartbeat/history",
+      "line": 428,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/meta/status",
+      "line": 431,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/meta/engines",
+      "line": 432,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/meta/diagnoses",
+      "line": 433,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/meta/dependency-graph",
+      "line": 434,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/meta/incidents",
+      "line": 437,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/council/members",
+      "line": 441,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/council/statistics",
+      "line": 442,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/director/status",
+      "line": 456,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/director/briefing",
+      "line": 463,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/director/tasks",
+      "line": 470,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/director/approvals",
+      "line": 477,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/workflow/status",
+      "line": 524,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/workflow/history",
+      "line": 525,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/posts",
+      "line": 530,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/workspaces/${encodeURIComponent(workspaceId)}/brands",
+      "line": 539,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/brands/${brandId}",
+      "line": 541,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/workspaces",
+      "line": 547,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "POST",
+      "pathTemplate": "/auth/session/workspace",
+      "line": 553,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/auth/session",
+      "line": 554,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/workspaces/${encodeURIComponent(workspaceId)}/ai-profiles",
+      "line": 565,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/workspaces/${encodeURIComponent(workspaceId)}/social-accounts",
+      "line": 577,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/users",
+      "line": 586,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/tenants",
+      "line": 587,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/analytics",
+      "line": 590,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/analytics/performance${query}",
+      "line": 594,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/analytics/posts-performance",
+      "line": 596,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/analytics/token-usage",
+      "line": 597,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/analytics/engagement-heatmap",
+      "line": 598,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/schedule",
+      "line": 601,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/messages",
+      "line": 602,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/notifications",
+      "line": 603,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/logs/recent?limit=${limit}",
+      "line": 606,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/logs/stats",
+      "line": 607,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/monitoring/stats",
+      "line": 608,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/audit-logs",
+      "line": 609,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/organism/vitals",
+      "line": 612,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/organism/mind",
+      "line": 613,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/organism/hands",
+      "line": 614,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/organism/sleep",
+      "line": 615,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/organism/body",
+      "line": 616,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/organism/census",
+      "line": 617,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/bot/status",
+      "line": 619,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/features",
+      "line": 620,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/plugins",
+      "line": 621,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/integrations",
+      "line": 622,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/website-integrations/",
+      "line": 623,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/rules",
+      "line": 624,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/keys",
+      "line": 625,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/alerts",
+      "line": 629,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/events",
+      "line": 630,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/services",
+      "line": 631,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/slo/health",
+      "line": 632,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/slo/platform",
+      "line": 633,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/traces/recent",
+      "line": 635,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/persona",
+      "line": 636,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/ai/persona",
+      "line": 637,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/repos",
+      "line": 638,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/applications",
+      "line": 639,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/metabolism/status",
+      "line": 641,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/metabolism/plans",
+      "line": 642,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/rate-limits",
+      "line": 643,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/owner/autonomy",
+      "line": 704,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/autonomy/loop",
+      "line": 705,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/autonomy/circuit-breakers",
+      "line": 706,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    },
+    {
+      "method": "GET(default)",
+      "pathTemplate": "/autonomy/patterns",
+      "line": 707,
+      "source": "ui/src/lib/apiClient.ts",
+      "evidence": "static-request-call"
+    }
+  ],
+  "pageUsage": [
+    {
+      "page": "AIBrain",
+      "source": "ui/src/pages/AIBrain/BrainStats.tsx",
+      "apiMethods": [
+        "getOrganismMind"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIBrain",
+      "source": "ui/src/pages/AIBrain/ModelPerformance.tsx",
+      "apiMethods": [
+        "getOrganismMind"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIBrain",
+      "source": "ui/src/pages/AIBrain/NeuralNetworkViz.tsx",
+      "apiMethods": [
+        "getOrganismMind"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIControlPlane",
+      "source": "ui/src/pages/AIControlPlane/index.tsx",
+      "apiMethods": [
+        "getAIControlPlaneSnapshot"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIEngine",
+      "source": "ui/src/pages/AIEngine/AIEngineStats.tsx",
+      "apiMethods": [
+        "getAIConfig"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIEngine",
+      "source": "ui/src/pages/AIEngine/index.tsx",
+      "apiMethods": [
+        "getAIConfig"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIFabric",
+      "source": "ui/src/pages/AIFabric/index.tsx",
+      "apiMethods": [
+        "getAIProfiles",
+        "getCommandCenterReadModel",
+        "getWorkforceExecutionStatus"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIProfiles",
+      "source": "ui/src/pages/AIProfiles/index.tsx",
+      "apiMethods": [
+        "getAIProfiles"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AIWorkforce",
+      "source": "ui/src/pages/AIWorkforce/index.tsx",
+      "apiMethods": [
+        "getAutonomousWorkforceBridgeStatus",
+        "getCommandCenterReadModel",
+        "getWorkforceExecutionStatus"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "APIManager",
+      "source": "ui/src/pages/APIManager/index.tsx",
+      "apiMethods": [
+        "getKeys"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Analytics",
+      "source": "ui/src/pages/Analytics/index.tsx",
+      "apiMethods": [
+        "getAnalyticsPerformance"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ApiAnalytics",
+      "source": "ui/src/pages/ApiAnalytics/ApiAnalyticsStats.tsx",
+      "apiMethods": [
+        "getMetrics"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ApiAnalytics",
+      "source": "ui/src/pages/ApiAnalytics/LatencyPercentilesChart.tsx",
+      "apiMethods": [
+        "getAnalyticsPerformance"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ApplicationCoverage",
+      "source": "ui/src/pages/ApplicationCoverage/index.tsx",
+      "apiMethods": [
+        "method"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AuditLogs",
+      "source": "ui/src/pages/AuditLogs/index.tsx",
+      "apiMethods": [
+        "getAuditLogs"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "AutonomousLoop",
+      "source": "ui/src/pages/AutonomousLoop/index.tsx",
+      "apiMethods": [
+        "getAutonomousLoop",
+        "getAutonomyStatus",
+        "getCircuitBreakers",
+        "getLearnedPatterns"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "BackendIntegrityOperations",
+      "source": "ui/src/pages/BackendIntegrityOperations/index.tsx",
+      "apiMethods": [
+        "getAutonomousWorkforceBridgeStatus",
+        "getCommandCenterReadModel",
+        "getControlCommands",
+        "getDeepHealth",
+        "getSystemConnectors",
+        "getSystemHealth",
+        "getWorkforceOperationsSources"
+      ],
+      "methodCount": 7,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Brands",
+      "source": "ui/src/pages/Brands/index.tsx",
+      "apiMethods": [
+        "getBrands"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "BusinessActivation",
+      "source": "ui/src/pages/BusinessActivation/index.tsx",
+      "apiMethods": [
+        "answerBusinessActivationQuestion",
+        "confirmBusinessActivationFacts",
+        "extractBusinessActivationFacts",
+        "getBusinessActivationReadiness",
+        "readBusinessActivationKnowledge",
+        "reextractBusinessActivationReview"
+      ],
+      "methodCount": 6,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "BusinessOperatingControl",
+      "source": "ui/src/pages/BusinessOperatingControl/index.tsx",
+      "apiMethods": [
+        "getAutonomousLoop",
+        "getAutonomousWorkforceBridgeStatus",
+        "getAutonomyStatus",
+        "getBusinessActivationReadiness",
+        "getCapabilities",
+        "getCommandCenterReadModel",
+        "getCommandCenterSituation",
+        "getConditionDecisions",
+        "getConnectorFabricEvidenceCoverage",
+        "getConnectorFabricReadModel",
+        "getCouncilHistory",
+        "getDeepHealth",
+        "getDreamInsights",
+        "getDreamsStatus",
+        "getKnowledge",
+        "getSLOPlatform",
+        "getWorkforceExecutionStatus"
+      ],
+      "methodCount": 17,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Capabilities",
+      "source": "ui/src/pages/Capabilities/index.tsx",
+      "apiMethods": [
+        "getCommandCenterReadModel",
+        "getControlCommands"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "CapabilityTestLab",
+      "source": "ui/src/pages/CapabilityTestLab/index.tsx",
+      "apiMethods": [
+        "request"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "CertificationOperations",
+      "source": "ui/src/pages/CertificationOperations/index.tsx",
+      "apiMethods": [
+        "getCommandCenterReadModel",
+        "getControlCommands",
+        "getExecutionOperationsSources",
+        "getFailureRecoveryContract",
+        "getGovernanceOperationsSources",
+        "getIntelligenceLearningSources"
+      ],
+      "methodCount": 6,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Circulation",
+      "source": "ui/src/pages/Circulation/index.tsx",
+      "apiMethods": [
+        "getCirculationBlockages",
+        "getCirculationHistory",
+        "getCirculationSnapshot"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ClaimProvenance",
+      "source": "ui/src/pages/ClaimProvenance/index.tsx",
+      "apiMethods": [
+        "getOperatorEvidenceRecords"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "CommunityCouncil",
+      "source": "ui/src/pages/CommunityCouncil/CommunityStats.tsx",
+      "apiMethods": [
+        "getCouncilStats"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "CommunityCouncil",
+      "source": "ui/src/pages/CommunityCouncil/QuorumOverview.tsx",
+      "apiMethods": [
+        "getCouncilStats"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "CommunityCouncil",
+      "source": "ui/src/pages/CommunityCouncil/index.tsx",
+      "apiMethods": [
+        "getCouncilHistory"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Competitors",
+      "source": "ui/src/pages/Competitors/CompetitiveAnalysisMatrix.tsx",
+      "apiMethods": [
+        "getCompetitorsList"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Competitors",
+      "source": "ui/src/pages/Competitors/index.tsx",
+      "apiMethods": [
+        "getCompetitorGaps",
+        "getCompetitorOpportunities",
+        "getCompetitorsList"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ConditionEngine",
+      "source": "ui/src/pages/ConditionEngine/TrendAnalysisChart.tsx",
+      "apiMethods": [
+        "getConditionDecisions"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ConditionEngine",
+      "source": "ui/src/pages/ConditionEngine/index.tsx",
+      "apiMethods": [
+        "getConditionBaselines",
+        "getConditionDecisions",
+        "getConditionExperiments",
+        "getConditionHealth"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ConnectorFabric",
+      "source": "ui/src/pages/ConnectorFabric/index.tsx",
+      "apiMethods": [
+        "getAIConfig",
+        "getConnectorFabricEvidenceCoverage",
+        "getConnectorFabricReadModel",
+        "getIntegrationsStatus",
+        "getSystemConnectors"
+      ],
+      "methodCount": 5,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ContentEngine",
+      "source": "ui/src/pages/ContentEngine/index.tsx",
+      "apiMethods": [
+        "getBotStatus",
+        "getContentCandidates",
+        "getContentQueue"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ContentQuality",
+      "source": "ui/src/pages/ContentQuality/QualityHistoryChart.tsx",
+      "apiMethods": [
+        "getQualityHistory"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ContentQuality",
+      "source": "ui/src/pages/ContentQuality/index.tsx",
+      "apiMethods": [
+        "getQualityPosts"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Council",
+      "source": "ui/src/pages/Council/CouncilHeader.tsx",
+      "apiMethods": [
+        "getCouncilHistory",
+        "getCouncilMembers",
+        "getCouncilStats"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Council",
+      "source": "ui/src/pages/Council/CouncilStats.tsx",
+      "apiMethods": [
+        "getCouncilMembers",
+        "getCouncilStats"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Council",
+      "source": "ui/src/pages/Council/index.tsx",
+      "apiMethods": [
+        "getCouncilHistory",
+        "getCouncilMembers"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Dashboard",
+      "source": "ui/src/pages/Dashboard/DashboardHeader.tsx",
+      "apiMethods": [
+        "getDashboardLive"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Dashboard",
+      "source": "ui/src/pages/Dashboard/ObservabilityWall.tsx",
+      "apiMethods": [
+        "getGatewayObservability",
+        "getGatewaySlo"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Dashboard",
+      "source": "ui/src/pages/Dashboard/index.tsx",
+      "apiMethods": [
+        "getCommandCenterSituation"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "DataFlowVisualizer",
+      "source": "ui/src/pages/DataFlowVisualizer/index.tsx",
+      "apiMethods": [
+        "getOrganismBody"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "DeploymentTopology",
+      "source": "ui/src/pages/DeploymentTopology/index.tsx",
+      "apiMethods": [
+        "getDeepHealth",
+        "getSystemTopology"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Director",
+      "source": "ui/src/pages/Director/DirectorContractCoverage.tsx",
+      "apiMethods": [
+        "getDirectorAlerts",
+        "getDirectorAllocation",
+        "getDirectorCapabilities",
+        "getDirectorCascading",
+        "getDirectorCorrelations",
+        "getDirectorDailyBriefing",
+        "getDirectorDecisions",
+        "getDirectorDiagnostics",
+        "getDirectorEngines",
+        "getDirectorHealth",
+        "getDirectorImpact",
+        "getDirectorInitiatives",
+        "getDirectorLearningContexts",
+        "getDirectorLearningFailures",
+        "getDirectorLearningReport",
+        "getDirectorLearningSlowest",
+        "getDirectorLearningTimePatterns",
+        "getDirectorMetaAlerts",
+        "getDirectorMetaCascading",
+        "getDirectorMetaImpact",
+        "getDirectorMetaIncidents",
+        "getDirectorMetaLearningReport",
+        "getDirectorMetaRecoveryPlans",
+        "getDirectorMetaRootCause",
+        "getDirectorMetaStatus",
+        "getDirectorMetaTopology",
+        "getDirectorOodaActionPreferences",
+        "getDirectorOodaCausalInsights",
+        "getDirectorOodaIntelligenceReport",
+        "getDirectorOodaLearnerReport",
+        "getDirectorOodaPriorities",
+        "getDirectorOodaState",
+        "getDirectorOodaWorldModel",
+        "getDirectorOutlook",
+        "getDirectorRecoveryPlans",
+        "getDirectorRootCause",
+        "getDirectorSummary"
+      ],
+      "methodCount": 37,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Director",
+      "source": "ui/src/pages/Director/DirectorControlDesk.tsx",
+      "apiMethods": [
+        "getDirectorCapabilities"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Director",
+      "source": "ui/src/pages/Director/DirectorHeader.tsx",
+      "apiMethods": [
+        "getDirectorBriefing",
+        "getDirectorStatus",
+        "getDirectorTasks"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Director",
+      "source": "ui/src/pages/Director/DirectorOperationalPanels.tsx",
+      "apiMethods": [
+        "getDirectorAlerts",
+        "getDirectorCapabilities",
+        "getDirectorDiagnostics",
+        "getDirectorSummary"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Director",
+      "source": "ui/src/pages/Director/DirectorStats.tsx",
+      "apiMethods": [
+        "getDirectorStatus",
+        "getDirectorTasks"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Director",
+      "source": "ui/src/pages/Director/index.tsx",
+      "apiMethods": [
+        "getDirectorStatus"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Dreams",
+      "source": "ui/src/pages/Dreams/DreamsStats.tsx",
+      "apiMethods": [
+        "getOrganismSleep"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Dreams",
+      "source": "ui/src/pages/Dreams/index.tsx",
+      "apiMethods": [
+        "getDreamInsights",
+        "getDreamLearningCurve",
+        "getDreamPatterns",
+        "getDreamsStatus",
+        "getOrganismSleep"
+      ],
+      "methodCount": 5,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "EmailService",
+      "source": "ui/src/pages/EmailService/EmailServiceStats.tsx",
+      "apiMethods": [
+        "getMessages"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "EmailService",
+      "source": "ui/src/pages/EmailService/EmailTemplateList.tsx",
+      "apiMethods": [
+        "getMessages"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "EmailService",
+      "source": "ui/src/pages/EmailService/index.tsx",
+      "apiMethods": [
+        "getMessages"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "EventDashboard",
+      "source": "ui/src/pages/EventDashboard/EventStats.tsx",
+      "apiMethods": [
+        "getEvents"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "EventDashboard",
+      "source": "ui/src/pages/EventDashboard/index.tsx",
+      "apiMethods": [
+        "getEvents"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Execution",
+      "source": "ui/src/pages/Execution/index.tsx",
+      "apiMethods": [
+        "getExecutionDetail",
+        "getExecutionOperationsSources",
+        "getOperatorInvestigation"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ExecutionDetail",
+      "source": "ui/src/pages/ExecutionDetail/index.tsx",
+      "apiMethods": [
+        "getExecutionDetail",
+        "getOperatorInvestigation"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ExecutionEvidence",
+      "source": "ui/src/pages/ExecutionEvidence/index.tsx",
+      "apiMethods": [
+        "getActionIntentExecutionEvidence",
+        "getDecisionExecutionEvidence"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ExecutionLedger",
+      "source": "ui/src/pages/ExecutionLedger/index.tsx",
+      "apiMethods": [
+        "getRecentCommandTransactions"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ExecutionOperations",
+      "source": "ui/src/pages/ExecutionOperations/index.tsx",
+      "apiMethods": [
+        "getExecutionOperationsSources"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "FailureRecoveryLab",
+      "source": "ui/src/pages/FailureRecoveryLab/index.tsx",
+      "apiMethods": [
+        "getFailureRecoveryContract",
+        "getFailureRecoveryRuns"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Features",
+      "source": "ui/src/pages/Features/index.tsx",
+      "apiMethods": [
+        "getFeatures"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "FinalPlatformCertification",
+      "source": "ui/src/pages/FinalPlatformCertification/index.tsx",
+      "apiMethods": [
+        "getCommandCenterReadModel",
+        "getDeepHealth"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "FleetIntelligence",
+      "source": "ui/src/pages/FleetIntelligence/index.tsx",
+      "apiMethods": [
+        "getAIConfig",
+        "getAIProfiles",
+        "getCapabilities"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "GitHubConnector",
+      "source": "ui/src/pages/GitHubConnector/CIPipelineStatus.tsx",
+      "apiMethods": [
+        "getRepos"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "GitHubConnector",
+      "source": "ui/src/pages/GitHubConnector/GitHubStats.tsx",
+      "apiMethods": [
+        "getRepos"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "GitHubConnector",
+      "source": "ui/src/pages/GitHubConnector/index.tsx",
+      "apiMethods": [
+        "getRepos"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "GovernanceOperations",
+      "source": "ui/src/pages/GovernanceOperations/index.tsx",
+      "apiMethods": [
+        "getGovernanceOperationsSources"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Guardian",
+      "source": "ui/src/pages/Guardian/GuardianHeader.tsx",
+      "apiMethods": [
+        "getGuardianStatus"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Guardian",
+      "source": "ui/src/pages/Guardian/GuardianStats.tsx",
+      "apiMethods": [
+        "getGuardianIssues",
+        "getGuardianStatus"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Guardian",
+      "source": "ui/src/pages/Guardian/IPBlocklistMatrix.tsx",
+      "apiMethods": [
+        "getGuardianBlocklist"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Guardian",
+      "source": "ui/src/pages/Guardian/LiveLogStreaming.tsx",
+      "apiMethods": [
+        "getRecentLogs"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Guardian",
+      "source": "ui/src/pages/Guardian/ThreatGauge.tsx",
+      "apiMethods": [
+        "getGuardianStatus"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Guardian",
+      "source": "ui/src/pages/Guardian/ZeroTrustControls.tsx",
+      "apiMethods": [
+        "getGuardianStatus"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Heartbeat",
+      "source": "ui/src/pages/Heartbeat/index.tsx",
+      "apiMethods": [
+        "getHeartbeatHistory",
+        "getHeartbeatServices",
+        "getHeartbeatStatus",
+        "getOrganismVitals"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "IncidentCenter",
+      "source": "ui/src/pages/IncidentCenter/IncidentFeed.tsx",
+      "apiMethods": [
+        "getMetaIncidents"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "IncidentCenter",
+      "source": "ui/src/pages/IncidentCenter/IncidentStats.tsx",
+      "apiMethods": [
+        "getGuardianIssues"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Integrations",
+      "source": "ui/src/pages/Integrations/index.tsx",
+      "apiMethods": [
+        "getIntegrations",
+        "getPlugins",
+        "getWebsiteIntegrations"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "IntelligenceLearningOperations",
+      "source": "ui/src/pages/IntelligenceLearningOperations/index.tsx",
+      "apiMethods": [
+        "getIntelligenceLearningSources"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "KnowledgeBase",
+      "source": "ui/src/pages/KnowledgeBase/index.tsx",
+      "apiMethods": [
+        "getKnowledge"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "LiveLogs",
+      "source": "ui/src/pages/LiveLogs/LiveLogsStats.tsx",
+      "apiMethods": [
+        "getLogStats"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "LiveLogs",
+      "source": "ui/src/pages/LiveLogs/eBPFStreamPanel.tsx",
+      "apiMethods": [
+        "getRecentLogs"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "LiveLogs",
+      "source": "ui/src/pages/LiveLogs/index.tsx",
+      "apiMethods": [
+        "getRecentLogs",
+        "getTracesRecent"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "MISManager",
+      "source": "ui/src/pages/MISManager/index.tsx",
+      "apiMethods": [
+        "getPlugins"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Marketplace",
+      "source": "ui/src/pages/Marketplace/index.tsx",
+      "apiMethods": [
+        "getPlugins"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Messenger",
+      "source": "ui/src/pages/Messenger/index.tsx",
+      "apiMethods": [
+        "getMessages"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "MetaEngine",
+      "source": "ui/src/pages/MetaEngine/BottleneckDetection.tsx",
+      "apiMethods": [
+        "getMetaDiagnoses"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "MetaEngine",
+      "source": "ui/src/pages/MetaEngine/EngineStats.tsx",
+      "apiMethods": [
+        "getMetaEngines",
+        "getMetaIncidents",
+        "getMetaStatus"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "MetaEngine",
+      "source": "ui/src/pages/MetaEngine/MetaIncidentDesk.tsx",
+      "apiMethods": [
+        "getMetaIncidents"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "MetaEngine",
+      "source": "ui/src/pages/MetaEngine/OrchestrationTopology.tsx",
+      "apiMethods": [
+        "getMetaDependencyGraph"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "MetaEngine",
+      "source": "ui/src/pages/MetaEngine/ResourceHeatmap.tsx",
+      "apiMethods": [
+        "getMetaEngines"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Monitoring",
+      "source": "ui/src/pages/Monitoring/index.tsx",
+      "apiMethods": [
+        "getMonitoringStats"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Notifications",
+      "source": "ui/src/pages/Notifications/index.tsx",
+      "apiMethods": [
+        "getNotifications"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "OperationalCommandSurface",
+      "source": "ui/src/pages/OperationalCommandSurface/index.tsx",
+      "apiMethods": [
+        "getCommandCenterReadModel",
+        "getControlCommands",
+        "getGatewayObservability",
+        "getSystemConnectors",
+        "getSystemHealth",
+        "getWorkforceExecutionStatus"
+      ],
+      "methodCount": 6,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "PDFMerger",
+      "source": "ui/src/pages/PDFMerger/PDFMergerStats.tsx",
+      "apiMethods": [
+        "getPlugins"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "PlatformCertification",
+      "source": "ui/src/pages/PlatformCertification/index.tsx",
+      "apiMethods": [
+        "getCommandCenterReadModel",
+        "getDeepHealth"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "PlatformIntegration",
+      "source": "ui/src/pages/PlatformIntegration/MigrationManager.tsx",
+      "apiMethods": [
+        "applyPlatformMigration",
+        "getPlatformMigrationPreflight",
+        "getPlatformMigrations",
+        "previewPlatformMigration"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "PlatformIntegration",
+      "source": "ui/src/pages/PlatformIntegration/WorkflowPriorityQueue.tsx",
+      "apiMethods": [
+        "getOperatorEvidenceEvents",
+        "getOperatorEvidenceRecords",
+        "saveOperatorEvidenceRecord"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Posts",
+      "source": "ui/src/pages/Posts/ChannelPerformance.tsx",
+      "apiMethods": [
+        "getPostsPerformance"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Posts",
+      "source": "ui/src/pages/Posts/PostsStats.tsx",
+      "apiMethods": [
+        "getPosts"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Posts",
+      "source": "ui/src/pages/Posts/index.tsx",
+      "apiMethods": [
+        "getBrands",
+        "getPosts"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Predictions",
+      "source": "ui/src/pages/Predictions/EngagementPredictionsChart.tsx",
+      "apiMethods": [
+        "getEngagementForecast"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Predictions",
+      "source": "ui/src/pages/Predictions/index.tsx",
+      "apiMethods": [
+        "getEngagementForecast",
+        "getOptimalPostingTimes",
+        "getPredictionConfidence"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "PrometheusMetrics",
+      "source": "ui/src/pages/PrometheusMetrics/index.tsx",
+      "apiMethods": [
+        "getMetrics",
+        "queryMetrics"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "PromotionOperations",
+      "source": "ui/src/pages/PromotionOperations/index.tsx",
+      "apiMethods": [
+        "getCommandCenterReadModel",
+        "getControlCommands",
+        "getSystemConnectors"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Pulse",
+      "source": "ui/src/pages/Pulse/index.tsx",
+      "apiMethods": [
+        "getPulseAlerts",
+        "getPulseStagnated",
+        "getPulseStatus",
+        "getPulseTables"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ReconciliationDesk",
+      "source": "ui/src/pages/ReconciliationDesk/index.tsx",
+      "apiMethods": [
+        "getOutbox",
+        "getOutboxItem"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Reflexes",
+      "source": "ui/src/pages/Reflexes/index.tsx",
+      "apiMethods": [
+        "getGuardianIssues",
+        "getGuardianStatus",
+        "getOrganismHands",
+        "getReflexTriggers"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ReliabilityOperations",
+      "source": "ui/src/pages/ReliabilityOperations/index.tsx",
+      "apiMethods": [
+        "getCommandCenterSituation",
+        "getDeepHealth",
+        "getFailureRecoveryRuns",
+        "getMonitoringStats",
+        "getOutbox"
+      ],
+      "methodCount": 5,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ResourceCatalog",
+      "source": "ui/src/pages/ResourceCatalog/index.tsx",
+      "apiMethods": [
+        "getCapabilities",
+        "getConnectorFabricReadModel",
+        "getProviderCatalog",
+        "getWorkspaces"
+      ],
+      "methodCount": 4,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "RuleBuilder",
+      "source": "ui/src/pages/RuleBuilder/RuleBuilderStats.tsx",
+      "apiMethods": [
+        "getRules"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "RuleBuilder",
+      "source": "ui/src/pages/RuleBuilder/index.tsx",
+      "apiMethods": [
+        "getRules"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Scheduler",
+      "source": "ui/src/pages/Scheduler/index.tsx",
+      "apiMethods": [
+        "getSchedule"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "SectorPlatform",
+      "source": "ui/src/pages/SectorPlatform/index.tsx",
+      "apiMethods": [
+        "getCapabilities",
+        "getDeepHealth",
+        "getProviderCatalog"
+      ],
+      "methodCount": 3,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Security",
+      "source": "ui/src/pages/Security/index.tsx",
+      "apiMethods": [
+        "getAlerts",
+        "getDeepHealth",
+        "getKeys",
+        "getRateLimits",
+        "getSystemHealth"
+      ],
+      "methodCount": 5,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "SecurityGovernance",
+      "source": "ui/src/pages/SecurityGovernance/index.tsx",
+      "apiMethods": [
+        "getAlerts",
+        "getDeepHealth",
+        "getGovernanceOperationsSources",
+        "getKeys",
+        "getTenants",
+        "getUsers",
+        "getWorkspaces"
+      ],
+      "methodCount": 7,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "ServiceDetail",
+      "source": "ui/src/pages/ServiceDetail/index.tsx",
+      "apiMethods": [
+        "getServices"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Settings",
+      "source": "ui/src/pages/Settings/SecurityConnectionPanel.tsx",
+      "apiMethods": [
+        "switchWorkspace"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Settings",
+      "source": "ui/src/pages/Settings/index.tsx",
+      "apiMethods": [
+        "switchWorkspace"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "SocialAccounts",
+      "source": "ui/src/pages/SocialAccounts/index.tsx",
+      "apiMethods": [
+        "getSocialAccounts",
+        "getTwitterProviderStatus"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "SystemArchitecture",
+      "source": "ui/src/pages/SystemArchitecture/index.tsx",
+      "apiMethods": [
+        "getCommandCenterSituation"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "SystemCommandCenter",
+      "source": "ui/src/pages/SystemCommandCenter/index.tsx",
+      "apiMethods": [
+        "getAutonomousWorkforceBridgeStatus",
+        "getCommandCenterReadModel",
+        "getCommandCenterSituation",
+        "getControlCommands",
+        "getRuntimeDiagnostics",
+        "getSystemConnectors",
+        "getSystemHealth",
+        "getWorkforceExecutionStatus"
+      ],
+      "methodCount": 8,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "SystemSituation",
+      "source": "ui/src/pages/SystemSituation/index.tsx",
+      "apiMethods": [
+        "getCommandCenterReadModel"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Tasks",
+      "source": "ui/src/pages/Tasks/index.tsx",
+      "apiMethods": [
+        "getDirectorTasks"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Tenants",
+      "source": "ui/src/pages/Tenants/index.tsx",
+      "apiMethods": [
+        "getTenants"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Traces",
+      "source": "ui/src/pages/Traces/index.tsx",
+      "apiMethods": [
+        "getTracesRecent"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "UniversalSwitch",
+      "source": "ui/src/pages/UniversalSwitch/LoadBalancer.tsx",
+      "apiMethods": [
+        "getOrganismHands"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "UniversalSwitch",
+      "source": "ui/src/pages/UniversalSwitch/PowerGridCanvas.tsx",
+      "apiMethods": [
+        "getOrganismHands"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "UniversalSwitch",
+      "source": "ui/src/pages/UniversalSwitch/SwitchMatrix.tsx",
+      "apiMethods": [
+        "getOrganismHands"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "UniversalSwitch",
+      "source": "ui/src/pages/UniversalSwitch/UniversalSwitchStats.tsx",
+      "apiMethods": [
+        "getOrganismHands"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Users",
+      "source": "ui/src/pages/Users/index.tsx",
+      "apiMethods": [
+        "getUsers"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "WorkflowRuns",
+      "source": "ui/src/pages/WorkflowRuns/DAGLatencyChart.tsx",
+      "apiMethods": [
+        "getWorkflowHistory"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "WorkflowRuns",
+      "source": "ui/src/pages/WorkflowRuns/WorkflowRunsStats.tsx",
+      "apiMethods": [
+        "getWorkflowHistory"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "WorkflowRuns",
+      "source": "ui/src/pages/WorkflowRuns/index.tsx",
+      "apiMethods": [
+        "getWorkflowHistory"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Workflows",
+      "source": "ui/src/pages/Workflows/index.tsx",
+      "apiMethods": [
+        "getWorkflows"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "WorkforceOperations",
+      "source": "ui/src/pages/WorkforceOperations/index.tsx",
+      "apiMethods": [
+        "getWorkforceOperationsSources"
+      ],
+      "methodCount": 1,
+      "evidence": "static-api-client-reference"
+    },
+    {
+      "page": "Workspaces",
+      "source": "ui/src/pages/Workspaces/index.tsx",
+      "apiMethods": [
+        "getWorkspaces",
+        "switchWorkspace"
+      ],
+      "methodCount": 2,
+      "evidence": "static-api-client-reference"
+    }
+  ],
+  "limitations": [
+    "Route decorators do not prove that a router is registered or reachable through the gateway.",
+    "Frontend request templates may be gateway paths and may not match backend-local route prefixes.",
+    "Static references do not prove runtime success, permissions, response-shape handling, or end-to-end workflow completion.",
+    "The customer application route/feature manifest is still absent; customer parity remains unassessed."
+  ]
+}

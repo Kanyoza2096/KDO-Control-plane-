@@ -1,0 +1,91 @@
+/**
+ * Generated Command Center backend-alignment metadata.
+ * This is deliberately conservative: backend-bound does not mean every mutation is
+ * already governed by the Action Kernel. legacyMutation explicitly identifies pages
+ * whose current UI mutation still calls a named API mutation rather than a KCPG
+ * governed command.
+ */
+export type PageContractStatus = 'authoritative' | 'backend-bound' | 'legacy-mutation' | 'local-tool' | 'unbound';
+export interface PageContractAlignment {
+  status: PageContractStatus;
+  apiMethods: readonly string[];
+  mutationMethods: readonly string[];
+  notes: string;
+}
+
+export const PAGE_CONTRACT_ALIGNMENT: Record<string, PageContractAlignment> = {
+  "customer-settings": { status: "local-tool", apiMethods: [], mutationMethods: [], notes: "Browser-local personal preferences plus read-only authoritative session context; no server-side profile/workspace mutation is claimed." },
+  "dashboard": { status: "authoritative", apiMethods: ["getCommandCenterSituation", "getDashboardLive", "getGatewayObservability", "getGatewaySlo"], mutationMethods: [], notes: "Uses the command-center authoritative aggregate." },
+  "resource-catalog": { status: "backend-bound", apiMethods: ["getProviderCatalog", "getConnectorFabricReadModel", "getCapabilities", "getWorkspaces"], mutationMethods: [], notes: "Read-only resource inventory projection. Runtime records remain authoritative-backend observations; contract vocabulary does not imply live existence." },
+  "brain": { status: "backend-bound", apiMethods: ["getOrganismMind"], mutationMethods: [], notes: "Observational surface is backend-bound. Warmup/cache-prune controls are intentionally unavailable because no live backend contract is registered." },
+  "council": { status: "backend-bound", apiMethods: ["getCouncilHistory", "getCouncilMembers", "getCouncilStats"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "director": { status: "backend-bound", apiMethods: ["getDirectorBriefing", "getDirectorStatus", "getDirectorTasks"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "workforce": { status: "backend-bound", apiMethods: ["getWorkforceExecutionStatus", "getAutonomousWorkforceBridgeStatus", "getCommandCenterReadModel"], mutationMethods: [], notes: "Read-only AI Workforce control surface. Uses existing runtime/read-model contracts; no agent mutation or execution is exposed." },
+  "metaengine": { status: "backend-bound", apiMethods: ["getMetaEngines", "getMetaIncidents", "getMetaStatus"], mutationMethods: ["meta.diagnose", "meta.heal"], notes: "Meta diagnosis and healing now dispatch through governed KCPG commands." },
+  "condition": { status: "backend-bound", apiMethods: ["getConditionBaselines", "getConditionDecisions", "getConditionExperiments", "getConditionHealth"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "aiengine": { status: "backend-bound", apiMethods: ["aiChat", "getAIConfig"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "aichat": { status: "backend-bound", apiMethods: ["aiChat"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "aiprofiles": { status: "backend-bound", apiMethods: ["getAIProfiles"], mutationMethods: ["ai_profile.create"], notes: "AI profile creation now dispatches through governed KCPG command ai_profile.create." },
+  "architecture": { status: "authoritative", apiMethods: ["getCommandCenterSituation"], mutationMethods: [], notes: "Uses the command-center authoritative aggregate." },
+  "circulation": { status: "backend-bound", apiMethods: ["getCirculationBlockages", "getCirculationHistory", "getCirculationSnapshot"], mutationMethods: ["circulation.check", "circulation.heal"], notes: "Circulation check/heal now dispatch through governed KCPG commands." },
+  "pulse": { status: "backend-bound", apiMethods: ["getPulseAlerts", "getPulseStagnated", "getPulseStatus", "getPulseTables"], mutationMethods: ["pulse.thresholds.update"], notes: "Pulse threshold mutation now dispatches through governed KCPG." },
+  "heartbeat": { status: "backend-bound", apiMethods: ["getHeartbeatHistory", "getHeartbeatServices", "getHeartbeatStatus", "getOrganismVitals"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "events": { status: "backend-bound", apiMethods: ["getEvents"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "workflows": { status: "backend-bound", apiMethods: ["getWorkflows"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "workflowruns": { status: "backend-bound", apiMethods: ["getWorkflowHistory"], mutationMethods: [], notes: "Canonical read-only run projection. kdo.run/v1 normalizes workflow history into one operator run model; execution authority remains KCPG/Action Kernel." },
+  "posts": { status: "backend-bound", apiMethods: ["getBrands", "getPosts", "getPostsPerformance"], mutationMethods: [], notes: "Current Posts page is read-only; governed post commands remain available through the KCPG command surface." },
+  "dataflow": { status: "backend-bound", apiMethods: ["getOrganismBody"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "reflexes": { status: "backend-bound", apiMethods: ["getGuardianIssues", "getGuardianStatus", "getOrganismHands", "getReflexTriggers", "setLockdownMode"], mutationMethods: ["autonomy.mode.set"], notes: "Reads are backend-bound; one or more UI mutations still use named API mutations and should converge on KCPG/Action Kernel governance." },
+  "dreams": { status: "backend-bound", apiMethods: ["getDreamInsights", "getDreamLearningCurve", "getDreamPatterns", "getDreamsStatus", "getOrganismSleep"], mutationMethods: ["dreams.insight.apply"], notes: "Dream insight application now dispatches through governed KCPG." },
+  "incident": { status: "backend-bound", apiMethods: ["getGuardianIssues", "getMetaIncidents", "runMetaDiagnose"], mutationMethods: [], notes: "Incident neutralization now dispatches through the governed KCPG guardian.incident.neutralize command; diagnosis remains observational." },
+  "guardian": { status: "backend-bound", apiMethods: ["addGuardianBlocklistIp", "getGuardianBlocklist", "getGuardianIssues", "getGuardianStatus", "getRecentLogs", "removeGuardianBlocklistIp", "scanGuardian", "setLockdownMode", "triggerSecurityScan"], mutationMethods: ["guardian.blocklist.add", "guardian.blocklist.remove", "guardian.scan", "guardian.lockdown", "guardian.security_scan"], notes: "Reads are backend-bound; one or more UI mutations still use named API mutations and should converge on KCPG/Action Kernel governance." },
+  "livelogs": { status: "backend-bound", apiMethods: ["getLogStats", "getRecentLogs", "getTracesRecent"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "traces": { status: "backend-bound", apiMethods: ["getTracesRecent"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "monitoring": { status: "backend-bound", apiMethods: ["getMonitoringStats"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "prometheus": { status: "backend-bound", apiMethods: ["getMetrics", "request"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "predictions": { status: "backend-bound", apiMethods: ["getEngagementForecast", "getOptimalPostingTimes", "getPredictionConfidence"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "analytics": { status: "backend-bound", apiMethods: ["getAnalyticsPerformance"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "apianalytics": { status: "backend-bound", apiMethods: ["getAnalyticsPerformance", "getMetrics"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "tasks": { status: "backend-bound", apiMethods: ["getDirectorTasks"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "scheduler": { status: "backend-bound", apiMethods: ["getSchedule"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "autonomous": { status: "backend-bound", apiMethods: ["getAutonomousLoop", "getAutonomyStatus", "getCircuitBreakers", "getLearnedPatterns", "resetCircuitBreaker", "setAutonomyMode"], mutationMethods: ["autonomy.circuit_breaker.reset", "autonomy.mode.set"], notes: "Reads are backend-bound; one or more UI mutations still use named API mutations and should converge on KCPG/Action Kernel governance." },
+  "security": { status: "backend-bound", apiMethods: ["getAlerts", "getDeepHealth", "getKeys", "getRateLimits", "getSystemHealth"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "audit": { status: "backend-bound", apiMethods: ["getAuditLogs"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "settings": { status: "backend-bound", apiMethods: ["example"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "workspaces": { status: "backend-bound", apiMethods: ["getWorkspaces", "switchWorkspace"], mutationMethods: ["workspace.create"], notes: "Workspace creation now dispatches through governed KCPG; session switching remains a client/session binding operation." },
+  "users": { status: "backend-bound", apiMethods: ["getUsers"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "tenants": { status: "backend-bound", apiMethods: ["getTenants"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "apimanager": { status: "backend-bound", apiMethods: ["getKeys"], mutationMethods: ["api_key.generate", "api_key.revoke"], notes: "API key generation and revocation now dispatch through governed KCPG commands." },
+  "brands": { status: "backend-bound", apiMethods: ["getBrands"], mutationMethods: ["brand.create"], notes: "Brand creation now dispatches through governed KCPG." },
+  "integrations": { status: "backend-bound", apiMethods: ["getIntegrations", "getPlugins"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "social": { status: "backend-bound", apiMethods: ["getSocialAccounts", "getTwitterProviderStatus"], mutationMethods: ["social_account.create", "social_account.health_check"], notes: "Social account creation and health checks now dispatch through governed KCPG." },
+  "notifications": { status: "backend-bound", apiMethods: ["getNotifications"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "messenger": { status: "backend-bound", apiMethods: ["getMessages"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "knowledge": { status: "backend-bound", apiMethods: ["getKnowledge"], mutationMethods: ["knowledge.create"], notes: "Knowledge indexing now dispatches through governed KCPG." },
+  "features": { status: "backend-bound", apiMethods: ["getFeatures"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "competitors": { status: "backend-bound", apiMethods: ["getCompetitorGaps", "getCompetitorOpportunities", "getCompetitorsList"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "quality": { status: "backend-bound", apiMethods: ["getQualityHistory", "getQualityPosts"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "content": { status: "backend-bound", apiMethods: ["getBotStatus", "getContentCandidates", "getContentQueue"], mutationMethods: ["content.candidate.stage"], notes: "Candidate staging now dispatches through governed KCPG. Live candidate publishing remains intentionally blocked because the backend route explicitly refuses ungoverned live publish." },
+  "github": { status: "backend-bound", apiMethods: ["getRepos"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "rules": { status: "backend-bound", apiMethods: ["getBusinessAutomationRules"], mutationMethods: ["createBusinessAutomationRule", "updateBusinessAutomationRule"], notes: "Workspace-scoped automation rules use backend GET/POST/PATCH endpoints; creation and updates are protected by workspace-admin authorization." },
+  "switch": { status: "backend-bound", apiMethods: ["getOrganismHands"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "email": { status: "backend-bound", apiMethods: ["getMessages"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "pdf": { status: "backend-bound", apiMethods: ["getPlugins"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "payload": { status: "local-tool", apiMethods: [], mutationMethods: [], notes: "Deliberately local-only syntax inspector. It does not claim to read a backend event stream or verify backend schemas; Protobuf validation requires a schema-aware decoder." },
+  "marketplace": { status: "backend-bound", apiMethods: ["getPlugins"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "mis": { status: "backend-bound", apiMethods: ["getPlugins"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "community": { status: "backend-bound", apiMethods: ["getCouncilHistory", "getCouncilStats"], mutationMethods: ["council.vote"], notes: "Proposal votes dispatch through the registered governed KCPG council.vote command; proposal creation remains unavailable without a create contract." },
+  "servicedetail": { status: "backend-bound", apiMethods: ["getServices"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+};
+
+export function getPageContractAlignment(pageId: string): PageContractAlignment {
+  return PAGE_CONTRACT_ALIGNMENT[pageId] || { status: 'unbound', apiMethods: [], mutationMethods: [], notes: 'No alignment record.' };
+}
+
+export function getPageContractSummary() {
+  const values = Object.values(PAGE_CONTRACT_ALIGNMENT);
+  return values.reduce((acc, item) => {
+    acc[item.status] += 1;
+    return acc;
+  }, { authoritative: 0, 'backend-bound': 0, 'legacy-mutation': 0, unbound: 0 } as Record<PageContractStatus, number>);
+}

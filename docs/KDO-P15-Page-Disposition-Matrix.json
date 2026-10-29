@@ -1,0 +1,446 @@
+{
+  "schema": "kdo.p15.page-disposition.v1",
+  "pageCount": 88,
+  "rows": [
+    {
+      "page": "AIBrain",
+      "disposition": "CONVERGE",
+      "rationale": "AI Fabric specialist view; no independent AI authority."
+    },
+    {
+      "page": "AIChat",
+      "disposition": "KEEP",
+      "rationale": "Operator interaction surface; governed backend command path."
+    },
+    {
+      "page": "AIEngine",
+      "disposition": "REAL-BIND",
+      "rationale": "Inference UI now derives selectable models from authoritative AI config; no synthetic model catalog."
+    },
+    {
+      "page": "AIFabric",
+      "disposition": "KEEP",
+      "rationale": "Canonical AI resource."
+    },
+    {
+      "page": "AIProfiles",
+      "disposition": "CONVERGE",
+      "rationale": "AI Fabric \u2192 Profiles/Agents view."
+    },
+    {
+      "page": "AIWorkforce",
+      "disposition": "CONVERGE",
+      "rationale": "AI Fabric \u2192 Workers view; execution remains backend-controlled."
+    },
+    {
+      "page": "APIManager",
+      "disposition": "KEEP",
+      "rationale": "Credential/API administration surface; privileged operations remain governed."
+    },
+    {
+      "page": "Analytics",
+      "disposition": "REAL-BIND",
+      "rationale": "Keep backend-derived analytics; no synthetic KPI fallback."
+    },
+    {
+      "page": "ApiAnalytics",
+      "disposition": "CONVERGE",
+      "rationale": "Reliability/observability specialist view."
+    },
+    {
+      "page": "AuditLogs",
+      "disposition": "KEEP",
+      "rationale": "Security/evidence operator surface."
+    },
+    {
+      "page": "Auth",
+      "disposition": "KEEP",
+      "rationale": "Identity/session entry boundary."
+    },
+    {
+      "page": "AutonomousLoop",
+      "disposition": "CONVERGE",
+      "rationale": "AI Fabric / Reliability specialist view; no second autonomy engine."
+    },
+    {
+      "page": "BackendIntegrityOperations",
+      "disposition": "KEEP",
+      "rationale": "Platform integrity/certification evidence."
+    },
+    {
+      "page": "Brands",
+      "disposition": "REAL-BIND",
+      "rationale": "Workspace-scoped business registry and governed mutations."
+    },
+    {
+      "page": "BusinessActivation",
+      "disposition": "REAL-BIND",
+      "rationale": "Keep staged workflow; authoritative readiness/evidence must gate completion."
+    },
+    {
+      "page": "Capabilities",
+      "disposition": "KEEP",
+      "rationale": "Canonical capability catalog."
+    },
+    {
+      "page": "CapabilityTestLab",
+      "disposition": "KEEP",
+      "rationale": "Certification/testing surface; never production execution authority."
+    },
+    {
+      "page": "CertificationOperations",
+      "disposition": "CONVERGE",
+      "rationale": "Platform Certification evidence/operator workflow."
+    },
+    {
+      "page": "Circulation",
+      "disposition": "KEEP",
+      "rationale": "Domain workflow surface; governed actions only."
+    },
+    {
+      "page": "CommunityCouncil",
+      "disposition": "REAL-BIND",
+      "rationale": "Preserve backend history; deduplicate server-projected proposals."
+    },
+    {
+      "page": "Competitors",
+      "disposition": "REAL-BIND",
+      "rationale": "Backend competitive telemetry only; charts must remain empty/unknown without scores."
+    },
+    {
+      "page": "ConditionEngine",
+      "disposition": "REAL-BIND",
+      "rationale": "Backend condition/decision evidence; no invented trends."
+    },
+    {
+      "page": "Execution",
+      "disposition": "KEEP",
+      "rationale": "Canonical execution resource: intent through reconciliation/evidence."
+    },
+    {
+      "page": "ExecutionDetail",
+      "disposition": "DEPRECATE",
+      "rationale": "Compatibility detail route; primary execution experience is the canonical Execution resource."
+    },
+    {
+      "page": "ExecutionEvidence",
+      "disposition": "DEPRECATE",
+      "rationale": "Compatibility evidence route; evidence remains a section of canonical Execution."
+    },
+    {
+      "page": "ExecutionLedger",
+      "disposition": "DEPRECATE",
+      "rationale": "Compatibility ledger route; durable ledger remains backend authority, surfaced through Execution."
+    },
+    {
+      "page": "ExecutionOperations",
+      "disposition": "DEPRECATE",
+      "rationale": "Compatibility operations route; converge into canonical Execution."
+    },
+    {
+      "page": "FailureRecoveryLab",
+      "disposition": "CONVERGE",
+      "rationale": "Reliability & Operations \u2192 Recovery/Resilience specialist view."
+    },
+    {
+      "page": "ConnectorFabric",
+      "disposition": "KEEP",
+      "rationale": "Canonical connector/provider resource."
+    },
+    {
+      "page": "ContentEngine",
+      "disposition": "CONVERGE",
+      "rationale": "Sector/content specialist view; backend content state remains authoritative."
+    },
+    {
+      "page": "ContentQuality",
+      "disposition": "REAL-BIND",
+      "rationale": "Quality evidence/telemetry; no synthetic history."
+    },
+    {
+      "page": "Council",
+      "disposition": "CONVERGE",
+      "rationale": "Governance specialist view; consolidate with canonical governance/council surfaces."
+    },
+    {
+      "page": "Dashboard",
+      "disposition": "CONVERGE",
+      "rationale": "Mission Control/System Situation should be the primary operational projection."
+    },
+    {
+      "page": "DataFlowVisualizer",
+      "disposition": "CONVERGE",
+      "rationale": "Shared Graph Engine/data-flow view."
+    },
+    {
+      "page": "DeploymentTopology",
+      "disposition": "KEEP",
+      "rationale": "Infrastructure topology/evidence view."
+    },
+    {
+      "page": "Director",
+      "disposition": "CONVERGE",
+      "rationale": "Specialist operator view over backend status; not a second director/execution authority."
+    },
+    {
+      "page": "Dreams",
+      "disposition": "CONVERGE",
+      "rationale": "AI Fabric learning/memory view; runtime counters come only from backend evidence."
+    },
+    {
+      "page": "EmailService",
+      "disposition": "KEEP",
+      "rationale": "Domain service administration; governed mutation paths."
+    },
+    {
+      "page": "EventDashboard",
+      "disposition": "CONVERGE",
+      "rationale": "Reliability/observability event view."
+    },
+    {
+      "page": "Features",
+      "disposition": "DEPRECATE",
+      "rationale": "Product/feature catalog compatibility surface; not an operational authority."
+    },
+    {
+      "page": "FinalPlatformCertification",
+      "disposition": "CONVERGE",
+      "rationale": "Platform Certification canonical evidence surface."
+    },
+    {
+      "page": "FleetIntelligence",
+      "disposition": "KEEP",
+      "rationale": "Fleet/operational intelligence specialist view."
+    },
+    {
+      "page": "GitHubConnector",
+      "disposition": "REAL-BIND",
+      "rationale": "Provider/connector specialist view; CI status must remain backend-derived."
+    },
+    {
+      "page": "GovernanceOperations",
+      "disposition": "KEEP",
+      "rationale": "Canonical governance control surface."
+    },
+    {
+      "page": "Guardian",
+      "disposition": "KEEP",
+      "rationale": "Security operations specialist surface; mutations governed through KCPG."
+    },
+    {
+      "page": "Heartbeat",
+      "disposition": "REAL-BIND",
+      "rationale": "Live heartbeat telemetry only; empty/unknown when backend has no records."
+    },
+    {
+      "page": "IncidentCenter",
+      "disposition": "KEEP",
+      "rationale": "Canonical incident/reliability surface."
+    },
+    {
+      "page": "Integrations",
+      "disposition": "CONVERGE",
+      "rationale": "Connector Fabric integration/provider view."
+    },
+    {
+      "page": "IntelligenceLearningOperations",
+      "disposition": "CONVERGE",
+      "rationale": "AI Fabric / Reliability intelligence view."
+    },
+    {
+      "page": "KnowledgeBase",
+      "disposition": "REAL-BIND",
+      "rationale": "Keep useful knowledge domain; empty state explicitly means no backend records."
+    },
+    {
+      "page": "LiveLogs",
+      "disposition": "KEEP",
+      "rationale": "Operational evidence stream; backend/realtime truth required."
+    },
+    {
+      "page": "MISManager",
+      "disposition": "KEEP",
+      "rationale": "Domain management surface; governed mutations."
+    },
+    {
+      "page": "Marketplace",
+      "disposition": "KEEP",
+      "rationale": "Domain/provider catalog; certification state must be backend-derived."
+    },
+    {
+      "page": "Messenger",
+      "disposition": "KEEP",
+      "rationale": "Operator communications surface; not a control authority."
+    },
+    {
+      "page": "MetaEngine",
+      "disposition": "CONVERGE",
+      "rationale": "Platform/meta diagnostics specialist view; no independent engine authority."
+    },
+    {
+      "page": "Monitoring",
+      "disposition": "CONVERGE",
+      "rationale": "Reliability & Operations canonical health view."
+    },
+    {
+      "page": "Notifications",
+      "disposition": "KEEP",
+      "rationale": "Operator notification surface."
+    },
+    {
+      "page": "PDFMerger",
+      "disposition": "KEEP",
+      "rationale": "Utility/domain workflow; no platform authority."
+    },
+    {
+      "page": "PayloadInspector",
+      "disposition": "KEEP",
+      "rationale": "Read-only diagnostic/evidence tool."
+    },
+    {
+      "page": "PlatformCertification",
+      "disposition": "KEEP",
+      "rationale": "Canonical platform certification resource."
+    },
+    {
+      "page": "Posts",
+      "disposition": "REAL-BIND",
+      "rationale": "Content domain; governed create/delete/retry commands only."
+    },
+    {
+      "page": "Predictions",
+      "disposition": "REAL-BIND",
+      "rationale": "Forecast telemetry only; no forecast series means no chart."
+    },
+    {
+      "page": "PrometheusMetrics",
+      "disposition": "REAL-BIND",
+      "rationale": "Observability query surface; live metrics must come from actual provider."
+    },
+    {
+      "page": "PromotionOperations",
+      "disposition": "KEEP",
+      "rationale": "Capability/provider promotion workflow with lifecycle evidence."
+    },
+    {
+      "page": "Pulse",
+      "disposition": "REAL-BIND",
+      "rationale": "Operational pulse telemetry; thresholds should be treated as control configuration, not health evidence."
+    },
+    {
+      "page": "ReconciliationDesk",
+      "disposition": "KEEP",
+      "rationale": "Canonical reconciliation control/evidence surface."
+    },
+    {
+      "page": "Reflexes",
+      "disposition": "CONVERGE",
+      "rationale": "Automation/security specialist view; governed commands only."
+    },
+    {
+      "page": "ReliabilityOperations",
+      "disposition": "KEEP",
+      "rationale": "Canonical Reliability & Operations resource."
+    },
+    {
+      "page": "RuleBuilder",
+      "disposition": "KEEP",
+      "rationale": "Policy/rule authoring and test surface; simulation is explicitly test-only."
+    },
+    {
+      "page": "Scheduler",
+      "disposition": "KEEP",
+      "rationale": "Scheduling domain surface; execution remains backend-authoritative."
+    },
+    {
+      "page": "SectorPlatform",
+      "disposition": "KEEP",
+      "rationale": "Canonical sector resource."
+    },
+    {
+      "page": "Security",
+      "disposition": "CONVERGE",
+      "rationale": "Security & Governance canonical resource."
+    },
+    {
+      "page": "SecurityGovernance",
+      "disposition": "KEEP",
+      "rationale": "Canonical security/governance resource."
+    },
+    {
+      "page": "ServiceDetail",
+      "disposition": "CONVERGE",
+      "rationale": "Resource detail for services/dependencies; feed from authoritative health."
+    },
+    {
+      "page": "Settings",
+      "disposition": "KEEP",
+      "rationale": "Operator/system settings; privileged changes must remain governed."
+    },
+    {
+      "page": "SocialAccounts",
+      "disposition": "REAL-BIND",
+      "rationale": "Credential/account registry; never expose raw provider secrets."
+    },
+    {
+      "page": "SystemArchitecture",
+      "disposition": "KEEP",
+      "rationale": "Architecture/evidence reference surface."
+    },
+    {
+      "page": "SystemCommandCenter",
+      "disposition": "CONVERGE",
+      "rationale": "Mission Control/System Situation primary operational projection."
+    },
+    {
+      "page": "SystemSituation",
+      "disposition": "KEEP",
+      "rationale": "Canonical situation/read model."
+    },
+    {
+      "page": "Tasks",
+      "disposition": "KEEP",
+      "rationale": "Work/task read model; execution status from backend."
+    },
+    {
+      "page": "Tenants",
+      "disposition": "KEEP",
+      "rationale": "Security/tenancy administration."
+    },
+    {
+      "page": "Traces",
+      "disposition": "CONVERGE",
+      "rationale": "Reliability/observability trace view."
+    },
+    {
+      "page": "UniversalSwitch",
+      "disposition": "CONVERGE",
+      "rationale": "Shared operator/search/navigation control, not a separate authority."
+    },
+    {
+      "page": "Users",
+      "disposition": "KEEP",
+      "rationale": "Identity/role administration."
+    },
+    {
+      "page": "WorkflowRuns",
+      "disposition": "CONVERGE",
+      "rationale": "Execution resource/run history view."
+    },
+    {
+      "page": "Workflows",
+      "disposition": "KEEP",
+      "rationale": "Workflow definition/domain surface; execution remains canonical."
+    },
+    {
+      "page": "WorkforceOperations",
+      "disposition": "CONVERGE",
+      "rationale": "AI Fabric worker operations view."
+    },
+    {
+      "page": "Workspaces",
+      "disposition": "KEEP",
+      "rationale": "Workspace isolation/administration."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+page_id,label,tier,level,contract_status,disposition
+system-command-center,System Command Center,critical,command,authoritative,CANONICAL
+system-situation,System Situation,critical,command,authoritative,REVIEW
+reliability-operations,Reliability & Operations,critical,operations,backend-bound,CANONICAL
+connector-fabric,Connector Fabric,critical,organism,backend-bound,CANONICAL
+capabilities,Capabilities,critical,command,backend-bound,REVIEW
+capability-test-lab,Capability Test Lab,critical,command,backend-bound,REVIEW
+business-activation,Business Activation,critical,command,backend-bound,REVIEW
+sector-platform,Sector Platform,critical,command,backend-bound,CANONICAL
+ai-fabric,AI Fabric,critical,intelligence,backend-bound,CANONICAL
+workforce-operations,Workforce Operations,critical,intelligence,backend-bound,REVIEW
+security-governance,Security & Governance,critical,governance,backend-bound,CANONICAL
+execution,Execution,critical,operations,backend-bound,CANONICAL
+intelligence-learning-operations,Intelligence & Learning,critical,intelligence,backend-bound,REVIEW
+certification-operations,Certification,critical,governance,backend-bound,REVIEW
+promotion-operations,Capability Promotion,critical,governance,backend-bound,REVIEW
+backend-integrity-operations,Backend Integrity,critical,command,backend-bound,REVIEW
+final-platform-certification,Final Platform Gate,critical,governance,backend-bound,REVIEW
+platform-certification,Platform Certification,critical,command,backend-bound,CANONICAL
+deployment-topology,Deployment Topology,critical,organism,backend-bound,REVIEW
+fleet-intelligence,Fleet Intelligence,critical,intelligence,backend-bound,REVIEW

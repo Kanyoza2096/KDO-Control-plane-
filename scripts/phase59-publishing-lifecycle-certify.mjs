@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const root = process.cwd();
+const page = fs.readFileSync(path.join(root, 'src/pages/ReliabilityOperations/index.tsx'), 'utf8');
+const api = fs.readFileSync(path.join(root, 'src/lib/apiClient.ts'), 'utf8');
+const route = fs.readFileSync(path.resolve(root, '../python-core/api/outbox_routes.py'), 'utf8');
+assert.match(page, /outboxQuery/);
+assert.match(page, /outboxStatus/);
+assert.match(page, /normalizedOutboxRows/);
+assert.match(page, /api\.getOutboxItem\(workspaceId, itemId\)/);
+assert.match(page, /does not retry or mutate execution/);
+assert.match(api, /getOutboxItem:\s*\(workspaceId: string, itemId: string\)/);
+assert.match(api, /requireWorkspaceContext\(useStore\.getState\(\), workspaceId\)/);
+assert.match(route, /assert_workspace_access\(identity, workspace_id\)/);
+assert.match(route, /publish_outbox\.get\(item_id, workspace_id=workspace_id\)/);
+assert.doesNotMatch(page, /setSelectedOutboxDetail\(\{\s*status:\s*['"]succeeded/);
+console.log('Phase 59 publishing lifecycle certification: 10/10 passed');

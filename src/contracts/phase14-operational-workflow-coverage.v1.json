@@ -1,0 +1,2112 @@
+{
+  "schema": "KDOPhase14OperationalWorkflowCoverage/v1",
+  "generatedFrom": [
+    "kcpg-gateway/contracts/control-plane-command-registry.v1.json",
+    "ui/src/contracts/phase11-workflow-traceability.v1.json",
+    "ui/src/contracts/phase12-operation-contract-audit.v1.json"
+  ],
+  "executionPerformed": false,
+  "liveOperationsExecuted": false,
+  "productionReadinessCertified": false,
+  "customerParityCertified": false,
+  "totals": {
+    "domains": 9,
+    "governedCommands": 59,
+    "registeredPages": 104,
+    "pythonManifestRoutes": 384,
+    "pagesWithoutDirectNetworkEvidence": 50
+  },
+  "domains": [
+    {
+      "name": "Identity & access",
+      "pageCount": 5,
+      "commandCount": 6,
+      "highRiskCommands": 3,
+      "pagesWithoutDirectNetworkEvidence": 2,
+      "commands": [
+        {
+          "id": "api_key.generate",
+          "description": "Generate a workspace-scoped API token",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "security.write"
+          ],
+          "pythonPath": "/api/v1/keys/generate",
+          "method": "POST",
+          "bodyKeys": [
+            "label",
+            "scopes",
+            "workspace_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Identity & access"
+        },
+        {
+          "id": "api_key.revoke",
+          "description": "Revoke a control-plane API key",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "security.write"
+          ],
+          "pythonPath": "/api/v1/keys/{key_id}",
+          "method": "DELETE",
+          "bodyKeys": [
+            "key_id"
+          ],
+          "workspaceRequired": false,
+          "verificationMode": "http_success",
+          "domain": "Identity & access"
+        },
+        {
+          "id": "autonomy.mode.set",
+          "description": "Set the authoritative autonomy governance mode",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "autonomy.write"
+          ],
+          "pythonPath": "/api/v1/owner/autonomy",
+          "method": "POST",
+          "bodyKeys": [
+            "mode"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Identity & access"
+        },
+        {
+          "id": "director.observe",
+          "description": "Run an authoritative Director observation cycle",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/observe",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Identity & access"
+        },
+        {
+          "id": "guardian.security_scan",
+          "description": "Trigger the Guardian security scan surface",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "guardian.write"
+          ],
+          "pythonPath": "/api/v1/security/scan",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Identity & access"
+        },
+        {
+          "id": "meta.diagnose",
+          "description": "Run authoritative Meta diagnosis",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "diagnostics.execute"
+          ],
+          "pythonPath": "/api/v1/meta/diagnose",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Identity & access"
+        }
+      ],
+      "pages": [
+        {
+          "pageId": "surface-authority",
+          "module": "src/pages/SurfaceAuthority/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "security-governance",
+          "module": "src/pages/SecurityGovernance/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "guardian",
+          "module": "src/pages/Guardian/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": [
+            "guardian.blocklist.add",
+            "guardian.blocklist.remove",
+            "guardian.lockdown",
+            "guardian.scan",
+            "guardian.security_scan"
+          ]
+        },
+        {
+          "pageId": "security",
+          "module": "src/pages/Security/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "apimanager",
+          "module": "src/pages/APIManager/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "api_key.generate",
+            "api_key.revoke"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Workspace & brands",
+      "pageCount": 5,
+      "commandCount": 13,
+      "highRiskCommands": 9,
+      "pagesWithoutDirectNetworkEvidence": 0,
+      "commands": [
+        {
+          "id": "ai_profile.create",
+          "description": "Create a workspace AI profile",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "ai.write"
+          ],
+          "pythonPath": "/api/v1/workspaces/{workspace_id}/ai-profiles",
+          "method": "POST",
+          "bodyKeys": [
+            "workspace_id",
+            "name",
+            "role",
+            "system_prompt",
+            "base_model"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "brand.create",
+          "description": "Create a workspace brand",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "brand.write"
+          ],
+          "pythonPath": "/api/v1/workspaces/{workspace_id}/brands",
+          "method": "POST",
+          "bodyKeys": [
+            "workspace_id",
+            "name",
+            "slug",
+            "domain",
+            "voice_tone",
+            "theme_color"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "business_automation.rule.create",
+          "description": "Create a workspace Business Automation rule",
+          "risk": "high",
+          "minRole": "admin",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/business-automation/rules",
+          "method": "POST",
+          "bodyKeys": [
+            "name",
+            "enabled",
+            "condition",
+            "action",
+            "parameters",
+            "risk",
+            "schedule_at",
+            "interval_seconds"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "business_automation.rule.update",
+          "description": "Update, pause, or activate a workspace Business Automation rule",
+          "risk": "high",
+          "minRole": "admin",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/business-automation/rules/{rule_id}",
+          "method": "PATCH",
+          "bodyKeys": [
+            "rule_id",
+            "name",
+            "enabled",
+            "condition",
+            "action",
+            "parameters",
+            "risk",
+            "schedule_at",
+            "interval_seconds"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "business_automation.run",
+          "description": "Run a workspace Business Automation rule through the governed automation engine",
+          "risk": "high",
+          "minRole": "admin",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/business-automation/run",
+          "method": "POST",
+          "bodyKeys": [
+            "rule_id",
+            "event",
+            "dry_run",
+            "approved"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "posts.create_draft",
+          "description": "Create a workspace-scoped draft post",
+          "risk": "low",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "posts.write"
+          ],
+          "pythonPath": "/api/v1/posts",
+          "method": "POST",
+          "bodyKeys": [
+            "caption",
+            "topic",
+            "category",
+            "state",
+            "platforms",
+            "workspace_id",
+            "risk_level",
+            "title",
+            "content",
+            "channel",
+            "status",
+            "brand_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "posts.delete",
+          "description": "Delete a workspace-scoped post",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "posts.write"
+          ],
+          "pythonPath": "/api/v1/posts/{post_id}",
+          "method": "DELETE",
+          "bodyKeys": [
+            "post_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "pulse.thresholds.update",
+          "description": "Update workspace Pulse thresholds",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/pulse/thresholds",
+          "method": "PUT",
+          "bodyKeys": [
+            "maxIdleSec",
+            "maxWriteLagMs"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "social_account.create",
+          "description": "Create a workspace social account binding",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "social.write"
+          ],
+          "pythonPath": "/api/v1/workspaces/{workspace_id}/social-accounts",
+          "method": "POST",
+          "bodyKeys": [
+            "workspace_id",
+            "platform",
+            "handle",
+            "display_name",
+            "client_id",
+            "client_secret",
+            "bot_token",
+            "page_id",
+            "page_access_token",
+            "access_token",
+            "person_urn"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "workspace.create",
+          "description": "Create a workspace through the governed control plane",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "workspace.write"
+          ],
+          "pythonPath": "/api/v1/workspaces",
+          "method": "POST",
+          "bodyKeys": [
+            "name",
+            "slug",
+            "description",
+            "plan"
+          ],
+          "workspaceRequired": false,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "onboarding.provision",
+          "description": "Execute governed workspace provisioning from a plan",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "workspace.write"
+          ],
+          "pythonPath": "/api/v1/onboarding/provision",
+          "method": "POST",
+          "bodyKeys": [
+            "plan"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "outbox.item.reconcile",
+          "description": "Reconcile a workspace outbox item",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/outbox/{workspace_id}/item/{item_id}/reconcile",
+          "method": "POST",
+          "bodyKeys": [
+            "workspace_id",
+            "item_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        },
+        {
+          "id": "workspace.activate",
+          "description": "Activate a provisioned workspace through the governed activation surface",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "workspace.write"
+          ],
+          "pythonPath": "/api/v1/workspace-activation/activate",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Workspace & brands"
+        }
+      ],
+      "pages": [
+        {
+          "pageId": "business-activation",
+          "module": "src/pages/BusinessActivation/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "onboarding.understand",
+            "onboarding.plan",
+            "onboarding.provision",
+            "workspace.activate"
+          ]
+        },
+        {
+          "pageId": "aiprofiles",
+          "module": "src/pages/AIProfiles/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "ai_profile.create"
+          ]
+        },
+        {
+          "pageId": "workspaces",
+          "module": "src/pages/Workspaces/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "workspace.create"
+          ]
+        },
+        {
+          "pageId": "tenants",
+          "module": "src/pages/Tenants/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "brands",
+          "module": "src/pages/Brands/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "brand.create"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Content & publishing",
+      "pageCount": 5,
+      "commandCount": 9,
+      "highRiskCommands": 3,
+      "pagesWithoutDirectNetworkEvidence": 1,
+      "commands": [
+        {
+          "id": "affiliate.optimize_campaign",
+          "description": "Generate governed affiliate optimization evidence",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "actionType": "affiliate_optimize_campaign",
+          "workspaceRequired": true,
+          "verificationMode": "action",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "affiliate.pause_product",
+          "description": "Pause an affiliate product through the Action Kernel",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "actionType": "affiliate_pause_product",
+          "workspaceRequired": true,
+          "verificationMode": "action",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "affiliate.publish_promotion",
+          "description": "Publish a governed affiliate promotion through the Action Kernel",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "actionType": "affiliate_publish_promotion",
+          "workspaceRequired": true,
+          "verificationMode": "action",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "content.candidate.stage",
+          "description": "Stage a content candidate without publishing",
+          "risk": "low",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "content.write"
+          ],
+          "pythonPath": "/api/v1/content/candidates",
+          "method": "POST",
+          "bodyKeys": [
+            "prompt",
+            "category",
+            "workspace_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "posts.retry",
+          "description": "Create a governed draft retry for a failed post",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "posts.write"
+          ],
+          "pythonPath": "/api/v1/posts",
+          "method": "POST",
+          "bodyKeys": [
+            "caption",
+            "topic",
+            "category",
+            "state",
+            "platforms",
+            "workspace_id",
+            "risk_level",
+            "title",
+            "content",
+            "channel",
+            "status",
+            "brand_id"
+          ],
+          "workspaceRequired": true,
+          "bodyDefaults": {
+            "state": "draft"
+          },
+          "verificationMode": "http_success",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "publish.dry_run",
+          "description": "Run an end-to-end publish probe without a live social post",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "diagnostics.execute"
+          ],
+          "pythonPath": "/api/v1/e2e/publish",
+          "method": "POST",
+          "bodyKeys": [
+            "workspace_id",
+            "topic"
+          ],
+          "bodyDefaults": {
+            "dry_run": true
+          },
+          "workspaceRequired": true,
+          "expectedEventTypes": [
+            "publish.completed",
+            "workflow.completed"
+          ],
+          "verificationMode": "event",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "publish.execute",
+          "description": "Publish content through the governed Action Kernel and canonical provider pipeline",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "content.write"
+          ],
+          "actionType": "publish_content",
+          "workspaceRequired": true,
+          "verificationMode": "action",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "social_account.health_check",
+          "description": "Run a social account health check",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "social.write"
+          ],
+          "pythonPath": "/api/v1/social-accounts/{account_id}/health-check",
+          "method": "POST",
+          "bodyKeys": [
+            "account_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Content & publishing"
+        },
+        {
+          "id": "quality.analyze",
+          "description": "Analyze post content quality through the governed quality engine",
+          "risk": "low",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "content.write"
+          ],
+          "pythonPath": "/api/v1/quality/analyze",
+          "method": "POST",
+          "bodyKeys": [
+            "content"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Content & publishing"
+        }
+      ],
+      "pages": [
+        {
+          "pageId": "promotion-operations",
+          "module": "src/pages/PromotionOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "posts",
+          "module": "src/pages/Posts/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "posts.create_draft",
+            "posts.delete",
+            "posts.retry",
+            "publish.dry_run"
+          ]
+        },
+        {
+          "pageId": "social",
+          "module": "src/pages/SocialAccounts/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "social_account.create",
+            "social_account.health_check"
+          ]
+        },
+        {
+          "pageId": "quality",
+          "module": "src/pages/ContentQuality/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "content",
+          "module": "src/pages/ContentEngine/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "content.candidate.stage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Automation & rules",
+      "pageCount": 4,
+      "commandCount": 4,
+      "highRiskCommands": 2,
+      "pagesWithoutDirectNetworkEvidence": 1,
+      "commands": [
+        {
+          "id": "autonomy.pause",
+          "description": "Pause the workflow/autonomous scheduling path",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "autonomy.write"
+          ],
+          "pythonPath": "/api/v1/workflow/pause",
+          "method": "POST",
+          "workspaceRequired": true,
+          "expectedEventTypes": [
+            "autonomy.state.changed"
+          ],
+          "expectedResultState": "paused",
+          "verificationMode": "event",
+          "domain": "Automation & rules"
+        },
+        {
+          "id": "business_automation.template.install",
+          "description": "Install a bounded Business Automation starter template",
+          "risk": "medium",
+          "minRole": "admin",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/business-automation/templates/{template_id}/install",
+          "method": "POST",
+          "bodyKeys": [
+            "template_id",
+            "name",
+            "enabled",
+            "condition",
+            "parameters",
+            "schedule_at",
+            "interval_seconds"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Automation & rules"
+        },
+        {
+          "id": "guardian.scan",
+          "description": "Trigger a governed Guardian threat scan",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "guardian.write"
+          ],
+          "pythonPath": "/api/v1/guardian/scan",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Automation & rules"
+        },
+        {
+          "id": "workflow.trigger",
+          "description": "Trigger a named workflow through the governed execution plane",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "autonomy.write"
+          ],
+          "pythonPath": "/api/v1/workflow/trigger",
+          "method": "POST",
+          "bodyKeys": [
+            "workflow"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Automation & rules"
+        }
+      ],
+      "pages": [
+        {
+          "pageId": "workflows",
+          "module": "src/pages/Workflows/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "workflowruns",
+          "module": "src/pages/WorkflowRuns/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "scheduler",
+          "module": "src/pages/Scheduler/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "rules",
+          "module": "src/pages/RuleBuilder/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        }
+      ]
+    },
+    {
+      "name": "AI & autonomy",
+      "pageCount": 2,
+      "commandCount": 2,
+      "highRiskCommands": 1,
+      "pagesWithoutDirectNetworkEvidence": 0,
+      "commands": [
+        {
+          "id": "autonomy.circuit_breaker.reset",
+          "description": "Reset an autonomous-loop circuit breaker",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "autonomy.write"
+          ],
+          "pythonPath": "/api/v1/autonomy/circuit-breakers/{breaker_id}/reset",
+          "method": "POST",
+          "bodyKeys": [
+            "breaker_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "AI & autonomy"
+        },
+        {
+          "id": "autonomy.loop.step",
+          "description": "Step the autonomous loop one cycle",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "autonomy.write"
+          ],
+          "pythonPath": "/api/v1/autonomy/loop/step",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "AI & autonomy"
+        }
+      ],
+      "pages": [
+        {
+          "pageId": "reflexes",
+          "module": "src/pages/Reflexes/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "autonomy.mode.set"
+          ]
+        },
+        {
+          "pageId": "autonomous",
+          "module": "src/pages/AutonomousLoop/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "autonomy.circuit_breaker.reset",
+            "autonomy.mode.set"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Integrations & connectors",
+      "pageCount": 4,
+      "commandCount": 0,
+      "highRiskCommands": 0,
+      "pagesWithoutDirectNetworkEvidence": 3,
+      "commands": [],
+      "pages": [
+        {
+          "pageId": "connector-fabric",
+          "module": "src/pages/ConnectorFabric/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "platform-integration",
+          "module": "src/pages/PlatformIntegration/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "integrations",
+          "module": "src/pages/Integrations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "github",
+          "module": "src/pages/GitHubConnector/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        }
+      ]
+    },
+    {
+      "name": "Finance & commerce",
+      "pageCount": 0,
+      "commandCount": 0,
+      "highRiskCommands": 0,
+      "pagesWithoutDirectNetworkEvidence": 0,
+      "commands": [],
+      "pages": []
+    },
+    {
+      "name": "Observability & reliability",
+      "pageCount": 11,
+      "commandCount": 4,
+      "highRiskCommands": 1,
+      "pagesWithoutDirectNetworkEvidence": 6,
+      "commands": [
+        {
+          "id": "circulation.check",
+          "description": "Run a governed circulation health check",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "diagnostics.execute"
+          ],
+          "pythonPath": "/api/v1/circulation/check",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Observability & reliability"
+        },
+        {
+          "id": "meta.incident.resolve",
+          "description": "Resolve an observed Meta incident",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "diagnostics.execute"
+          ],
+          "pythonPath": "/api/v1/meta/resolve/{incident_id}",
+          "method": "POST",
+          "bodyKeys": [
+            "incident_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Observability & reliability"
+        },
+        {
+          "id": "failure.run.recover",
+          "description": "Request recovery of an active failure injection run",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/failure-recovery/runs/{run_id}/recover",
+          "method": "POST",
+          "bodyKeys": [
+            "run_id",
+            "operator_requested"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Observability & reliability"
+        },
+        {
+          "id": "failure.run.verify",
+          "description": "Verify the status of a failure recovery run",
+          "risk": "low",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/failure-recovery/runs/{run_id}/verify",
+          "method": "POST",
+          "bodyKeys": [
+            "run_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Observability & reliability"
+        }
+      ],
+      "pages": [
+        {
+          "pageId": "reconciliation-desk",
+          "module": "src/pages/ReconciliationDesk/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": [
+            "outbox.item.reconcile"
+          ]
+        },
+        {
+          "pageId": "resource-catalog",
+          "module": "src/pages/ResourceCatalog/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "failure-recovery-lab",
+          "module": "src/pages/FailureRecoveryLab/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "failure.scenario.execute",
+            "failure.run.recover",
+            "failure.run.verify"
+          ]
+        },
+        {
+          "pageId": "metaengine",
+          "module": "src/pages/MetaEngine/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "meta.diagnose",
+            "meta.heal",
+            "meta.incident.resolve"
+          ]
+        },
+        {
+          "pageId": "deployment-topology",
+          "module": "src/pages/DeploymentTopology/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "incident",
+          "module": "src/pages/IncidentCenter/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "meta.diagnose",
+            "meta.incident.resolve"
+          ]
+        },
+        {
+          "pageId": "livelogs",
+          "module": "src/pages/LiveLogs/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "traces",
+          "module": "src/pages/Traces/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "monitoring",
+          "module": "src/pages/Monitoring/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "prometheus",
+          "module": "src/pages/PrometheusMetrics/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "audit",
+          "module": "src/pages/AuditLogs/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        }
+      ]
+    },
+    {
+      "name": "Platform governance",
+      "pageCount": 68,
+      "commandCount": 21,
+      "highRiskCommands": 13,
+      "pagesWithoutDirectNetworkEvidence": 37,
+      "commands": [
+        {
+          "id": "circulation.heal",
+          "description": "Heal a circulation blockage",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "diagnostics.execute"
+          ],
+          "pythonPath": "/api/v1/circulation/heal/{blockage_id}",
+          "method": "POST",
+          "bodyKeys": [
+            "blockage_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.capability.toggle",
+          "description": "Toggle a Director capability through governed KCPG control",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/capabilities/{capability}/toggle",
+          "method": "POST",
+          "bodyKeys": [
+            "capability"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.hands",
+          "description": "Inspect Director capability bindings",
+          "risk": "low",
+          "minRole": "owner",
+          "scopes": [
+            "control.read",
+            "diagnostics.read"
+          ],
+          "pythonPath": "/api/v1/e2e/director-hands",
+          "method": "GET",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.learning.reset",
+          "description": "Reset learning state for a Director capability",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/learning/reset/{capability}",
+          "method": "POST",
+          "bodyKeys": [
+            "capability"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.plan",
+          "description": "Build the current Director execution plan",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/plan",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.start",
+          "description": "Start the Director runtime",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/start",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.stop",
+          "description": "Stop the Director runtime",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/stop",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "dreams.insight.apply",
+          "description": "Apply a DreamSystem insight",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "ai.write"
+          ],
+          "pythonPath": "/api/v1/dreams/insights/{insight_id}/apply",
+          "method": "POST",
+          "bodyKeys": [
+            "insight_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "guardian.blocklist.add",
+          "description": "Add an IP to the Guardian blocklist",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "guardian.write"
+          ],
+          "pythonPath": "/api/v1/guardian/blocklist",
+          "method": "POST",
+          "bodyKeys": [
+            "ip"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "guardian.blocklist.remove",
+          "description": "Remove an IP from the Guardian blocklist",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "guardian.write"
+          ],
+          "pythonPath": "/api/v1/guardian/blocklist/{ip}",
+          "method": "DELETE",
+          "bodyKeys": [
+            "ip"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "guardian.lockdown",
+          "description": "Engage emergency Guardian lockdown",
+          "risk": "high",
+          "minRole": "owner",
+          "scopes": [
+            "control.write",
+            "guardian.write"
+          ],
+          "pythonPath": "/api/v1/owner/lockdown",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "knowledge.create",
+          "description": "Create a knowledge entry",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "knowledge.write"
+          ],
+          "pythonPath": "/api/v1/knowledge",
+          "method": "POST",
+          "bodyKeys": [
+            "title",
+            "content",
+            "doc_type",
+            "workspace_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "meta.heal",
+          "description": "Run governed Meta healing/rebalance",
+          "risk": "high",
+          "minRole": "admin",
+          "scopes": [
+            "control.write",
+            "diagnostics.execute"
+          ],
+          "pythonPath": "/api/v1/meta/heal",
+          "method": "POST",
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "ai.chat",
+          "description": "Send a governed AI chat message through the control plane",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "ai.write"
+          ],
+          "pythonPath": "/api/v1/ai/chat",
+          "method": "POST",
+          "bodyKeys": [
+            "message",
+            "context",
+            "workspace_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "council.vote",
+          "description": "Cast a governed council vote on a proposal",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/council/vote",
+          "method": "POST",
+          "bodyKeys": [
+            "proposal_id",
+            "vote"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.task.approve",
+          "description": "Approve a pending Director task",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/tasks/{task_id}/approve",
+          "method": "POST",
+          "bodyKeys": [
+            "task_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "director.task.reject",
+          "description": "Reject a pending Director task",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "director.write"
+          ],
+          "pythonPath": "/director/tasks/{task_id}/reject",
+          "method": "POST",
+          "bodyKeys": [
+            "task_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "image.generate",
+          "description": "Generate an image through the governed AI pipeline",
+          "risk": "medium",
+          "minRole": "operator",
+          "scopes": [
+            "control.write",
+            "ai.write"
+          ],
+          "pythonPath": "/api/v1/image/generate",
+          "method": "POST",
+          "bodyKeys": [
+            "prompt",
+            "style",
+            "workspace_id"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "onboarding.understand",
+          "description": "Run business understanding analysis during onboarding",
+          "risk": "medium",
+          "minRole": "owner",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/onboarding/understand",
+          "method": "POST",
+          "bodyKeys": [
+            "description"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "onboarding.plan",
+          "description": "Generate a governed business plan during onboarding",
+          "risk": "medium",
+          "minRole": "owner",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/onboarding/plan",
+          "method": "POST",
+          "bodyKeys": [
+            "description"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        },
+        {
+          "id": "failure.scenario.execute",
+          "description": "Execute a governed failure injection scenario",
+          "risk": "high",
+          "minRole": "operator",
+          "scopes": [
+            "control.write"
+          ],
+          "pythonPath": "/api/v1/failure-recovery/scenarios/{scenario_id}/execute",
+          "method": "POST",
+          "bodyKeys": [
+            "scenario_id",
+            "safety_class",
+            "confirmation"
+          ],
+          "workspaceRequired": true,
+          "verificationMode": "http_success",
+          "domain": "Platform governance"
+        }
+      ],
+      "pages": [
+        {
+          "pageId": "system-command-center",
+          "module": "src/pages/SystemCommandCenter/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "system-situation",
+          "module": "src/pages/SystemSituation/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "control-plane-convergence",
+          "module": "src/pages/ControlPlaneConvergence/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "operational-command-surface",
+          "module": "src/pages/OperationalCommandSurface/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "execution-evidence",
+          "module": "src/pages/ExecutionEvidence/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "execution-detail",
+          "module": "src/pages/ExecutionDetail/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "execution-ledger",
+          "module": "src/pages/ExecutionLedger/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "reliability-operations",
+          "module": "src/pages/ReliabilityOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "dashboard",
+          "module": "src/pages/Dashboard/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "capabilities",
+          "module": "src/pages/Capabilities/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "capability-test-lab",
+          "module": "src/pages/CapabilityTestLab/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "business-operating-control",
+          "module": "src/pages/BusinessOperatingControl/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "sector-platform",
+          "module": "src/pages/SectorPlatform/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "ai-fabric",
+          "module": "src/pages/AIFabric/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "master-architecture",
+          "module": "src/pages/MasterArchitecture/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "platform-boundary",
+          "module": "src/pages/PlatformBoundary/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "claim-provenance",
+          "module": "src/pages/ClaimProvenance/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "evidence-lineage",
+          "module": "src/pages/EvidenceLineage/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "truth-assembly",
+          "module": "src/pages/TruthAssembly/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "truth-decision-readiness",
+          "module": "src/pages/TruthDecisionReadiness/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "decision-context",
+          "module": "src/pages/DecisionContext/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "governance-handoff",
+          "module": "src/pages/GovernanceHandoff/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "governance-outcome",
+          "module": "src/pages/GovernanceOutcome/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "ai-control-plane",
+          "module": "src/pages/AIControlPlane/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "tool-governance",
+          "module": "src/pages/ToolGovernance/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "brain",
+          "module": "src/pages/AIBrain/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "council",
+          "module": "src/pages/Council/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "director",
+          "module": "src/pages/Director/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "director.capability.toggle",
+            "director.learning.reset",
+            "director.observe",
+            "director.plan",
+            "director.start",
+            "director.stop"
+          ]
+        },
+        {
+          "pageId": "workforce",
+          "module": "src/pages/AIWorkforce/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "workforce-operations",
+          "module": "src/pages/WorkforceOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "governance-operations",
+          "module": "src/pages/GovernanceOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "execution",
+          "module": "src/pages/Execution/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "execution-operations",
+          "module": "src/pages/ExecutionOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "intelligence-learning-operations",
+          "module": "src/pages/IntelligenceLearningOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "certification-operations",
+          "module": "src/pages/CertificationOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "backend-integrity-operations",
+          "module": "src/pages/BackendIntegrityOperations/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "final-platform-certification",
+          "module": "src/pages/FinalPlatformCertification/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "platform-certification",
+          "module": "src/pages/PlatformCertification/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "condition",
+          "module": "src/pages/ConditionEngine/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "aiengine",
+          "module": "src/pages/AIEngine/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": [
+            "ai.chat"
+          ]
+        },
+        {
+          "pageId": "aichat",
+          "module": "src/pages/AIChat/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": [
+            "ai.chat"
+          ]
+        },
+        {
+          "pageId": "architecture",
+          "module": "src/pages/SystemArchitecture/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "circulation",
+          "module": "src/pages/Circulation/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "circulation.check",
+            "circulation.heal"
+          ]
+        },
+        {
+          "pageId": "fleet-intelligence",
+          "module": "src/pages/FleetIntelligence/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "pulse",
+          "module": "src/pages/Pulse/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "pulse.thresholds.update"
+          ]
+        },
+        {
+          "pageId": "heartbeat",
+          "module": "src/pages/Heartbeat/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "events",
+          "module": "src/pages/EventDashboard/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "dataflow",
+          "module": "src/pages/DataFlowVisualizer/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "dreams",
+          "module": "src/pages/Dreams/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "dreams.insight.apply"
+          ]
+        },
+        {
+          "pageId": "predictions",
+          "module": "src/pages/Predictions/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": false,
+          "commands": []
+        },
+        {
+          "pageId": "analytics",
+          "module": "src/pages/Analytics/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "apianalytics",
+          "module": "src/pages/ApiAnalytics/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "tasks",
+          "module": "src/pages/Tasks/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "settings",
+          "module": "src/pages/Settings/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "users",
+          "module": "src/pages/Users/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "notifications",
+          "module": "src/pages/Notifications/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "messenger",
+          "module": "src/pages/Messenger/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "knowledge",
+          "module": "src/pages/KnowledgeBase/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": [
+            "knowledge.create"
+          ]
+        },
+        {
+          "pageId": "features",
+          "module": "src/pages/Features/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "competitors",
+          "module": "src/pages/Competitors/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "switch",
+          "module": "src/pages/UniversalSwitch/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "email",
+          "module": "src/pages/EmailService/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "pdf",
+          "module": "src/pages/PDFMerger/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "payload",
+          "module": "src/pages/PayloadInspector/index.tsx",
+          "evidenceStatus": "NO_DIRECT_NETWORK_EVIDENCE_FOUND",
+          "networkEvidence": false,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "marketplace",
+          "module": "src/pages/Marketplace/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "mis",
+          "module": "src/pages/MISManager/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "community",
+          "module": "src/pages/CommunityCouncil/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        },
+        {
+          "pageId": "servicedetail",
+          "module": "src/pages/ServiceDetail/index.tsx",
+          "evidenceStatus": "SOURCE_EVIDENCE_FOUND",
+          "networkEvidence": true,
+          "interactiveEvidence": true,
+          "commands": []
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "Domain assignments are keyword-based triage labels, not authoritative business taxonomy.",
+    "Static evidence does not prove deployed reachability, authorization correctness, persistence, or successful execution.",
+    "Items with no direct network evidence may use indirect hooks, shared services, or inherited data loaders.",
+    "No live business operations were executed."
+  ]
+}

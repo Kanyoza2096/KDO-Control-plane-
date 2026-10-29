@@ -1,0 +1,700 @@
+{
+  "version": "2.64.0",
+  "generatedAt": "2026-10-19T20:36:36.055Z",
+  "scope": "Static source inventory; not a live runtime test",
+  "sourceFiles": 373,
+  "matchedLines": 138,
+  "policy": "Do not blindly enable a control without a real backend contract, authorization, and verified result path. Transient busy/invalid-input guards are expected.",
+  "items": [
+    {
+      "file": "src/pages/AIControlPlane/index.tsx",
+      "line": 187,
+      "excerpt": "<button type=\"button\" onClick={() => void query.refetch()} disabled={query.isFetching} aria-label=\"Refresh AI control plane from backend\" className=\"kdo-vx-status text-cyan-300 disabled:opacity-50\">"
+    },
+    {
+      "file": "src/pages/AIEngine/InferenceControls.tsx",
+      "line": 42,
+      "excerpt": "disabled={modelConfigLoading || !modelOptions.length}"
+    },
+    {
+      "file": "src/pages/AIEngine/InferenceControls.tsx",
+      "line": 43,
+      "excerpt": "className=\"w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-cyan-300 text-xs font-mono focus:outline-none focus:border-cyan-400 disabled:opacity-60\""
+    },
+    {
+      "file": "src/pages/AIEngine/InferenceOutput.tsx",
+      "line": 44,
+      "excerpt": "disabled={inferencing}"
+    },
+    {
+      "file": "src/pages/AIFabric/index.tsx",
+      "line": 72,
+      "excerpt": "{ id: 'models', label: 'Models', disabled: true },"
+    },
+    {
+      "file": "src/pages/AIFabric/index.tsx",
+      "line": 73,
+      "excerpt": "{ id: 'agents', label: 'Agents', disabled: true },"
+    },
+    {
+      "file": "src/pages/AIFabric/index.tsx",
+      "line": 75,
+      "excerpt": "{ id: 'tools', label: 'Tools & MCP', disabled: true },"
+    },
+    {
+      "file": "src/pages/AIFabric/index.tsx",
+      "line": 77,
+      "excerpt": "{ id: 'runs', label: 'Runs', disabled: true },"
+    },
+    {
+      "file": "src/pages/AIFabric/index.tsx",
+      "line": 99,
+      "excerpt": "actions={<button type=\"button\" onClick={() => void load()} disabled={status === 'loading'} className=\"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[.06] px-3 text-xs font-semibold t"
+    },
+    {
+      "file": "src/pages/AIProfiles/index.tsx",
+      "line": 126,
+      "excerpt": "<Button onClick={() => void handleCreate()} variant=\"primary\" disabled={busy} className=\"w-full\">"
+    },
+    {
+      "file": "src/pages/AIWorkforce/index.tsx",
+      "line": 89,
+      "excerpt": "<button onClick={() => void load()} disabled={state === 'loading'} className=\"inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-mono text-slate-200 hover:bg-white/10 disabled:o"
+    },
+    {
+      "file": "src/pages/APIManager/index.tsx",
+      "line": 117,
+      "excerpt": "<Button onClick={() => void generateKey()} disabled={busy || !workspaceId || !newKeyName.trim()} loading={busy} variant=\"primary\" icon={<Plus className=\"w-4 h-4\" />}>Request generation</Button>"
+    },
+    {
+      "file": "src/pages/APIManager/index.tsx",
+      "line": 118,
+      "excerpt": "<Button onClick={() => void refreshLedger()} disabled={busy} variant=\"outline\" leftIcon={<RefreshCw className=\"w-4 h-4\" />}>Refresh ledger</Button>"
+    },
+    {
+      "file": "src/pages/APIManager/index.tsx",
+      "line": 121,
+      "excerpt": "<div className=\"rounded-lg bg-white/[0.03] p-3\"><div className=\"text-slate-500\">Workspace scope</div><div className=\"mt-1 break-all text-slate-200\">{workspaceId || 'UNBOUND — generation disabled'}</div></div>"
+    },
+    {
+      "file": "src/pages/APIManager/index.tsx",
+      "line": 137,
+      "excerpt": "<Button size=\"sm\" variant=\"danger\" disabled={busy || key.id.startsWith('record-')} onClick={() => void revokeKey(key)} icon={<Trash2 className=\"w-3.5 h-3.5\" />}>Revoke</Button>"
+    },
+    {
+      "file": "src/pages/Analytics/index.tsx",
+      "line": 48,
+      "excerpt": "<div className=\"flex flex-wrap items-center gap-2\">{['7d','30d','90d','1y'].map((r) => <Button key={r} size=\"sm\" variant={range === r ? 'cyber' : 'secondary'} onClick={() => setRange(r)} aria-pressed={range === r}>{r}</Button>)}<Button size"
+    },
+    {
+      "file": "src/pages/ApprovalWorkbench/index.tsx",
+      "line": 230,
+      "excerpt": "disabled={loading}"
+    },
+    {
+      "file": "src/pages/ApprovalWorkbench/index.tsx",
+      "line": 231,
+      "excerpt": "className=\"h-10 rounded-xl border border-cyan-300/20 bg-cyan-300/[.06] px-4 text-xs text-cyan-100 disabled:opacity-50\""
+    },
+    {
+      "file": "src/pages/ApprovalWorkbench/index.tsx",
+      "line": 352,
+      "excerpt": "disabled={!!actionBusy}"
+    },
+    {
+      "file": "src/pages/ApprovalWorkbench/index.tsx",
+      "line": 353,
+      "excerpt": "className=\"rounded-xl border border-emerald-300/20 bg-emerald-300/[.06] px-3 py-2 text-xs text-emerald-100 disabled:opacity-50\""
+    },
+    {
+      "file": "src/pages/ApprovalWorkbench/index.tsx",
+      "line": 360,
+      "excerpt": "disabled={!!actionBusy}"
+    },
+    {
+      "file": "src/pages/ApprovalWorkbench/index.tsx",
+      "line": 361,
+      "excerpt": "className=\"rounded-xl border border-rose-300/20 bg-rose-300/[.05] px-3 py-2 text-xs text-rose-100 disabled:opacity-50\""
+    },
+    {
+      "file": "src/pages/Auth/LoginPage.tsx",
+      "line": 121,
+      "excerpt": "disabled={loading}"
+    },
+    {
+      "file": "src/pages/Auth/LoginPage.tsx",
+      "line": 122,
+      "excerpt": "className=\"w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-mono text-sm font-medium shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all flex items-center justif"
+    },
+    {
+      "file": "src/pages/AutonomousLoop/AutonomousHeader.tsx",
+      "line": 110,
+      "excerpt": "disabled={busy || mode === m.id}"
+    },
+    {
+      "file": "src/pages/Brands/index.tsx",
+      "line": 32,
+      "excerpt": "{open&&<Card variant=\"glass\" className=\"p-4 space-y-3 font-mono text-xs\"><div className=\"flex items-center justify-between border-b border-white/5 pb-2\"><span className=\"text-slate-200 font-bold\">Create brand through governed control plane<"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 299,
+      "excerpt": "<button type=\"button\" onClick={() => void refresh()} disabled={busy} className=\"cc-command-button secondary\">"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 328,
+      "excerpt": "<div className=\"mt-3 flex justify-end\"><button type=\"button\" onClick={() => void extractTeachingFacts()} disabled={extracting || !workspaceId} className=\"cc-command-button secondary\"><Sparkles size={14} />{extracting ? 'Extracting…' : 'Extr"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 338,
+      "excerpt": "<div className=\"mt-3 flex flex-col gap-2 sm:flex-row\"><input value={edit} onChange={(e) => setReviewEdits((current) => ({ ...current, [fact.fact_type]: e.target.value }))} placeholder=\"Correction, e.g. Actually we close at 18:00 EAT\" classN"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 349,
+      "excerpt": "<div className=\"mt-3 flex flex-col gap-2 sm:flex-row\"><input value={edit} onChange={(e) => setReviewEdits((current) => ({ ...current, [item.fact_type]: e.target.value }))} placeholder=\"Answer the clarification in your own words\" className=\""
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 355,
+      "excerpt": "<div className=\"flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between\"><div><div className=\"cc-micro-label\">REVIEW GATE</div><div className=\"mt-1 text-xs text-slate-400\">{reviewBlocked ? 'Resolve every clarification before conf"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 363,
+      "excerpt": "<button type=\"button\" onClick={() => void readConfirmedKnowledge(extraction.confirmed_facts || reviewFacts)} disabled={runtimeReading} className=\"cc-command-button secondary\">{runtimeReading ? 'Reading…' : 'Refresh read path'}</button>"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 381,
+      "excerpt": "<button type=\"button\" onClick={() => void askBusinessAgent()} disabled={agentAnswering || agentQuestion.trim().length < 3} className=\"cc-command-button secondary\">{agentAnswering ? 'Checking Knowledge…' : 'Ask KDO'}</button>"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 423,
+      "excerpt": "<button type=\"button\" onClick={understand} disabled={busy} className=\"cc-command-button primary\"><Sparkles size={14} /> Understand business <ArrowRight size={14} /></button>"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 431,
+      "excerpt": "<button type=\"button\" onClick={createPlan} disabled={busy} className=\"cc-command-button secondary full\">Generate deterministic operating plan <ChevronRight size={14} /></button>"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 450,
+      "excerpt": "{!plan.provisioned && <button type=\"button\" onClick={provision} disabled={busy} className=\"cc-command-button warning full\">Provision workspace <ArrowRight size={14} /></button>}"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 459,
+      "excerpt": "<div className=\"flex items-center gap-2\"><button type=\"button\" onClick={() => void refresh()} disabled={busy} className=\"cc-command-button secondary\"><RefreshCw size={13} /> Refresh evidence</button><ShieldCheck size={19} className=\"cc-head"
+    },
+    {
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "line": 477,
+      "excerpt": "<button type=\"button\" onClick={activate} disabled={busy || !readiness?.activation_ready || active} className=\"cc-command-button activate full\"><Play size={14} />{active ? 'Business runtime active' : 'Activate bounded runtime'}</button>"
+    },
+    {
+      "file": "src/pages/BusinessOperatingControl/index.tsx",
+      "line": 35,
+      "excerpt": "<header className=\"kdo-vx-card kdo-vx-card--roomy overflow-hidden bg-[radial-gradient(circle_at_85%_0%,rgba(34,211,238,.12),transparent_35%),radial-gradient(circle_at_15%_100%,rgba(99,102,241,.08),transparent_32%)]\"><div className=\"flex fle"
+    },
+    {
+      "file": "src/pages/Capabilities/index.tsx",
+      "line": 149,
+      "excerpt": "<button onClick={() => void load()} disabled={state === 'loading'} className=\"inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.07] disabled:op"
+    },
+    {
+      "file": "src/pages/CapabilityTestLab/index.tsx",
+      "line": 36,
+      "excerpt": "<header className=\"rounded-3xl border border-violet-400/15 bg-gradient-to-br from-violet-400/[0.08] via-transparent to-cyan-400/[0.05] p-5\"><div className=\"flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between\"><div><div className"
+    },
+    {
+      "file": "src/pages/CapabilityTestLab/index.tsx",
+      "line": 42,
+      "excerpt": "<button onClick={exportEvidence} disabled={Object.keys(results).length === 0} className=\"rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] px-3 py-2 text-xs text-cyan-200 disabled:opacity-40\">Export observed evidence</button>"
+    },
+    {
+      "file": "src/pages/CapabilityTestLab/index.tsx",
+      "line": 45,
+      "excerpt": "<section className=\"space-y-2\">{visibleScenarios.map((scenario) => { const result = results[scenario.id]; const status = result?.status ?? 'NOT_RUN'; return <article key={scenario.id} className=\"rounded-2xl border border-white/10 bg-white/["
+    },
+    {
+      "file": "src/pages/Circulation/CirculationHeader.tsx",
+      "line": 79,
+      "excerpt": "disabled={isHealing || !hasSnapshot}"
+    },
+    {
+      "file": "src/pages/Competitors/index.tsx",
+      "line": 115,
+      "excerpt": "<button type=\"button\" onClick={() => void loadData(true)} disabled={refreshing}"
+    },
+    {
+      "file": "src/pages/Competitors/index.tsx",
+      "line": 116,
+      "excerpt": "className=\"inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-slate-200 hover:border-cyan-400/50 disabled:opacity-50\""
+    },
+    {
+      "file": "src/pages/ContentEngine/AITopicGeneratorCard.tsx",
+      "line": 32,
+      "excerpt": "disabled={isGenerating}"
+    },
+    {
+      "file": "src/pages/ContentEngine/PublishingQueueTable.tsx",
+      "line": 50,
+      "excerpt": "<span className=\"inline-flex items-center gap-1 rounded-md border border-amber-500/20 px-2 py-1 text-[10px] text-amber-300\" title=\"Direct dispatch is not implemented on this surface\">"
+    },
+    {
+      "file": "src/pages/ContentEngine/TopicCandidatesList.tsx",
+      "line": 54,
+      "excerpt": "<span className=\"inline-flex items-center gap-1 rounded-md border border-amber-500/20 px-2 py-1 text-[10px] text-amber-300\" title=\"Queue mutation is not implemented on this surface\">"
+    },
+    {
+      "file": "src/pages/ContentEngine/index.tsx",
+      "line": 110,
+      "excerpt": "<Button variant=\"outline\" disabled={isLoading} onClick={() => void loadData()} leftIcon={<RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />}>{isLoading ? 'Refreshing…' : 'Refresh content data'}</Button>"
+    },
+    {
+      "file": "src/pages/CustomerBilling/index.tsx",
+      "line": 38,
+      "excerpt": "<header className=\"rounded-2xl border border-cyan-400/15 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,0.12),transparent_45%),linear-gradient(135deg,rgba(15,23,42,0.96),rgba(7,12,24,0.98))] p-5 sm:p-7\"><div className=\"flex flex-co"
+    },
+    {
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "line": 129,
+      "excerpt": "<div className=\"flex flex-wrap gap-2\"><Button disabled={supportSubmitting} onClick={() => void submitSupportCase()} leftIcon={<LifeBuoy className=\"h-4 w-4\" />}>{supportSubmitting ? 'Submitting…' : 'Submit support case'}</Button><Button vari"
+    },
+    {
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "line": 157,
+      "excerpt": "<div className=\"flex flex-wrap gap-2\"><Button variant=\"outline\" leftIcon={<RefreshCw className=\"h-4 w-4\"/>} disabled={activityLoading || Boolean(activityFromDate && activityToDate && activityToDate < activityFromDate)} onClick={() => void l"
+    },
+    {
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "line": 165,
+      "excerpt": "<div className=\"flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4\"><span className=\"text-xs text-slate-500\">Page {activityPage} · {activityEvents.length} event(s) on this page · newest first</span><div clas"
+    },
+    {
+      "file": "src/pages/CustomerSettings/index.tsx",
+      "line": 94,
+      "excerpt": "<div className=\"mt-3 flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/50 p-3\"><div className=\"text-xs text-slate-400\">Workspace context <span className=\"text-slate-200 break-all\">{workspaceId || 'Not bo"
+    },
+    {
+      "file": "src/pages/CustomerSettings/index.tsx",
+      "line": 108,
+      "excerpt": "<div className=\"flex justify-end\"><button onClick={() => void saveProfile()} disabled={savingProfile || !account} className=\"inline-flex items-center gap-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 px-4 py-2 text-sm font-"
+    },
+    {
+      "file": "src/pages/CustomerSettings/index.tsx",
+      "line": 115,
+      "excerpt": "<label className=\"block text-sm text-slate-300\">Organization name<input value={organizationName} onChange={e => setOrganizationName(e.target.value)} maxLength={200} disabled={!organization || !canAdminister} className=\"mt-1 w-full rounded-l"
+    },
+    {
+      "file": "src/pages/CustomerSettings/index.tsx",
+      "line": 116,
+      "excerpt": "<div className=\"flex items-center justify-between gap-3\"><p className=\"text-xs text-slate-500\">Organization changes require a verified owner/admin role and are persisted server-side.</p><button onClick={() => void saveOrganization()} disabl"
+    },
+    {
+      "file": "src/pages/CustomerSettings/index.tsx",
+      "line": 117,
+      "excerpt": "{!canAdminister && <p className=\"text-xs text-amber-300\">Your current session does not report an owner/admin role; organization editing is disabled.</p>}"
+    },
+    {
+      "file": "src/pages/DataFlowVisualizer/index.tsx",
+      "line": 88,
+      "excerpt": "disabled"
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "line": 61,
+      "excerpt": "<button disabled={busy} onClick={() => void run('director.observe')} className=\"rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs hover:bg-slate-800 disabled:opacity-50\">Observe</button>"
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "line": 62,
+      "excerpt": "<button disabled={busy} onClick={() => void run('director.plan')} className=\"rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs hover:bg-slate-800 disabled:opacity-50\">Plan</button>"
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "line": 63,
+      "excerpt": "<button disabled={busy} onClick={() => void run('director.start')} className=\"rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-xs hover:bg-emerald-900/40 disabled:opacity-50\">Start</button>"
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "line": 64,
+      "excerpt": "<button disabled={busy} onClick={() => void run('director.stop')} className=\"rounded-lg border border-rose-800 bg-rose-950/40 px-3 py-2 text-xs hover:bg-rose-900/40 disabled:opacity-50\">Stop</button>"
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "line": 74,
+      "excerpt": "<button disabled={busy || !selectedCapability} onClick={() => void run('director.capability.toggle', { capability: selectedCapability })} className=\"rounded-lg border border-amber-800 bg-amber-950/30 px-3 py-2 text-xs hover:bg-amber-900/30 "
+    },
+    {
+      "file": "src/pages/Director/DirectorControlDesk.tsx",
+      "line": 75,
+      "excerpt": "<button disabled={busy || !selectedCapability} onClick={() => void run('director.learning.reset', { capability: selectedCapability })} className=\"rounded-lg border border-amber-800 bg-amber-950/30 px-3 py-2 text-xs hover:bg-amber-900/30 dis"
+    },
+    {
+      "file": "src/pages/Director/HealthMetrics.tsx",
+      "line": 72,
+      "excerpt": "disabled"
+    },
+    {
+      "file": "src/pages/Execution/index.tsx",
+      "line": 34,
+      "excerpt": "return <ResourceShell resource={resource} tabs={TABS} activeTab={tab} onTabChange={setTab} actions={<div className=\"flex w-full flex-col gap-2 sm:w-auto sm:flex-row\"><input value={id} onChange={e => setId(e.target.value)} onKeyDown={e => { "
+    },
+    {
+      "file": "src/pages/ExecutionDetail/index.tsx",
+      "line": 71,
+      "excerpt": "<button onClick={() => void inspect()} disabled={loading} className=\"h-11 self-end rounded-xl border border-violet-300/20 bg-violet-300/[.07] px-4 text-xs font-medium text-violet-100\">{loading ? 'Inspecting…' : 'Inspect execution'}</button>"
+    },
+    {
+      "file": "src/pages/ExecutionEvidence/index.tsx",
+      "line": 13,
+      "excerpt": "<section className=\"rounded-3xl border border-white/[.08] bg-white/[.02] p-4 sm:p-5\"><div className=\"grid gap-3 md:grid-cols-[1fr_1fr_auto]\"><label className=\"text-xs text-slate-500\">ActionIntent ID<input value={intentId} onChange={e=>setIn"
+    },
+    {
+      "file": "src/pages/FailureRecoveryLab/index.tsx",
+      "line": 116,
+      "excerpt": "<section className=\"space-y-2\">{mergedScenarios.map((scenario) => { const related = runs.find((run) => run.scenarioId === scenario.id); const available = contract?.available === true && contract.injectionEnabled && scenario.available === tr"
+    },
+    {
+      "file": "src/pages/FinalPlatformCertification/index.tsx",
+      "line": 30,
+      "excerpt": "<section className=\"rounded-2xl border border-cyan-400/15 bg-cyan-400/[.025] p-4 sm:p-5\"><div className=\"flex flex-wrap items-center justify-between gap-3\"><div className=\"flex items-center gap-2 text-sm font-semibold text-slate-200\"><Datab"
+    },
+    {
+      "file": "src/pages/GitHubConnector/GitHubHeader.tsx",
+      "line": 6,
+      "excerpt": "return <div className=\"flex flex-col sm:flex-row sm:items-center justify-between gap-4\"><div><h1 className=\"text-xl font-bold text-slate-100 flex items-center gap-2 font-mono\"><Github className=\"w-5 h-5 text-cyan-400\"/>GITHUB CONNECTOR &amp"
+    },
+    {
+      "file": "src/pages/GovernanceOperations/index.tsx",
+      "line": 34,
+      "excerpt": "<div className=\"flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between\"><div className=\"max-w-4xl\"><div className=\"mb-2 flex items-center gap-2 text-[9px] font-mono uppercase tracking-[.24em] text-amber-300\"><Gavel className=\"h-3.5"
+    },
+    {
+      "file": "src/pages/Guardian/ZeroTrustControls.tsx",
+      "line": 125,
+      "excerpt": "<Button size=\"sm\" variant=\"secondary\" disabled={rotating} onClick={handleRotateKeysNow} leftIcon={<RefreshCw className=\"w-3 h-3\" />}>{rotating ? 'Requesting…' : 'Rotate Now'}</Button>"
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentFeed.tsx",
+      "line": 233,
+      "excerpt": "<Button type=\"button\" size=\"sm\" variant=\"outline\" disabled={isRefreshing} onClick={() => void refreshIncidents()} leftIcon={<RefreshCw className={`h-3 w-3 ${isRefreshing ? 'animate-spin' : ''}`} />}>"
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentFeed.tsx",
+      "line": 315,
+      "excerpt": "disabled={step === 'diagnosing'}"
+    },
+    {
+      "file": "src/pages/IncidentCenter/IncidentFeed.tsx",
+      "line": 325,
+      "excerpt": "disabled={step === 'executing'}"
+    },
+    {
+      "file": "src/pages/IntelligenceLearningOperations/index.tsx",
+      "line": 18,
+      "excerpt": "<header className=\"relative overflow-hidden rounded-[2rem] border border-cyan-300/10 bg-[radial-gradient(circle_at_78%_0%,rgba(34,211,238,.11),transparent_38%),radial-gradient(circle_at_15%_100%,rgba(139,92,246,.08),transparent_35%),#080f1a"
+    },
+    {
+      "file": "src/pages/KnowledgeBase/index.tsx",
+      "line": 76,
+      "excerpt": "{open && <Card variant=\"glass\" className=\"p-4 space-y-3 font-mono text-xs\"><div className=\"flex items-center justify-between border-b border-white/5 pb-2\"><span className=\"text-slate-200 font-bold\">Submit document through governed control p"
+    },
+    {
+      "file": "src/pages/MetaEngine/MetaIncidentDesk.tsx",
+      "line": 47,
+      "excerpt": "{!resolved && <Button size=\"sm\" variant=\"outline\" disabled={busy !== ''} onClick={() => void dispatch(id, 'meta.incident.resolve')} leftIcon={<Crosshair className=\"w-3 h-3\" />}>{busy === `meta.incident.resolve:${id}` ? 'Resolving…' : 'Resol"
+    },
+    {
+      "file": "src/pages/MetaEngine/MetaIncidentDesk.tsx",
+      "line": 48,
+      "excerpt": "<Button size=\"sm\" variant=\"secondary\" disabled={busy !== ''} onClick={() => void dispatch(id, 'meta.diagnose')} leftIcon={<Crosshair className=\"w-3 h-3\" />}>{busy === `meta.diagnose:${id}` ? 'Diagnosing…' : 'Diagnose'}</Button>"
+    },
+    {
+      "file": "src/pages/MetaEngine/MetaIncidentDesk.tsx",
+      "line": 49,
+      "excerpt": "{!resolved && <Button size=\"sm\" variant=\"cyber\" disabled={busy !== ''} onClick={() => void dispatch(id, 'meta.heal')} leftIcon={<Wrench className=\"w-3 h-3\" />}>{busy === `meta.heal:${id}` ? 'Healing…' : 'Heal'}</Button>}"
+    },
+    {
+      "file": "src/pages/Monitoring/index.tsx",
+      "line": 68,
+      "excerpt": "<Button type=\"button\" size=\"sm\" variant=\"outline\" leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />} onClick={() => void query.refetch()} disabled={query.isFetching}>"
+    },
+    {
+      "file": "src/pages/OperationalCommandSurface/index.tsx",
+      "line": 26,
+      "excerpt": "<header className=\"rounded-[2rem] border border-emerald-300/15 bg-emerald-300/[.02] p-5 sm:p-6\"><div className=\"flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between\"><div><div className=\"flex items-center gap-2 text-[10px] font-m"
+    },
+    {
+      "file": "src/pages/PDFMerger/PDFMergeControls.tsx",
+      "line": 48,
+      "excerpt": "disabled={merging}"
+    },
+    {
+      "file": "src/pages/PDFMerger/index.tsx",
+      "line": 78,
+      "excerpt": "<button type=\"button\" onClick={merge} disabled={merging || files.length < 2} className=\"w-full rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-semibold py-3 flex items-center just"
+    },
+    {
+      "file": "src/pages/PlatformCertification/index.tsx",
+      "line": 45,
+      "excerpt": "actions={<button type=\"button\" onClick={() => void load()} disabled={loading} className=\"inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-slate-200\"><RefreshCw className={loading ? 'h-3."
+    },
+    {
+      "file": "src/pages/PlatformIntegration/MigrationManager.tsx",
+      "line": 67,
+      "excerpt": "<button onClick={() => void refresh()} disabled={loading} className=\"inline-flex items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-slate-200 disabled:opacity-50\"><RefreshCw "
+    },
+    {
+      "file": "src/pages/PlatformIntegration/MigrationManager.tsx",
+      "line": 78,
+      "excerpt": "<div className=\"rounded-2xl border border-amber-400/20 bg-amber-400/[.04] p-4\"><div className=\"flex items-start gap-3\"><ShieldAlert className=\"mt-0.5 h-5 w-5 shrink-0 text-amber-200\"/><div><div className=\"text-sm font-semibold text-amber-10"
+    },
+    {
+      "file": "src/pages/PlatformIntegration/MigrationManager.tsx",
+      "line": 82,
+      "excerpt": "{inventory?.database_error && <div className=\"rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-100\">Database tracker could not be read: {inventory.database_error}. Migration status is unknown; execution remain"
+    },
+    {
+      "file": "src/pages/PlatformIntegration/MigrationManager.tsx",
+      "line": 93,
+      "excerpt": "{inventory?.migrations.find(m=>m.filename===selected)?.status==='applied' ? <div className=\"mt-3 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[.05] p-3 text-xs text-emerald-100\"><CheckCircle2 className=\"h-4"
+    },
+    {
+      "file": "src/pages/PlatformIntegration/WorkflowPriorityQueue.tsx",
+      "line": 63,
+      "excerpt": "try { window.localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch { /* local storage may be disabled; export remains available */ }"
+    },
+    {
+      "file": "src/pages/PlatformIntegration/WorkflowPriorityQueue.tsx",
+      "line": 209,
+      "excerpt": "<div className=\"mb-3 flex flex-wrap items-center justify-between gap-2\"><div className=\"flex items-center gap-2 text-xs font-semibold text-cyan-100\"><Save className=\"h-3.5 w-3.5\" /> Phase 17 · Shared workflow governance</div><div className="
+    },
+    {
+      "file": "src/pages/ReconciliationDesk/index.tsx",
+      "line": 21,
+      "excerpt": "<section className=\"rounded-3xl border border-white/[.08] bg-white/[.02] p-3 sm:p-4\">{filtered.length?<div className=\"space-y-2\">{filtered.map((r,i)=>{const id=r.item_id??r.id??r.outbox_id;const state=r.status??r.state??r.phase;const uncert"
+    },
+    {
+      "file": "src/pages/ResourceCatalog/index.tsx",
+      "line": 46,
+      "excerpt": "<div className=\"flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between\"><div className=\"min-w-0\"><div className=\"mb-2 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[.14em] text-cyan-400/70\"><Boxes class"
+    },
+    {
+      "file": "src/pages/RuleBuilder/index.tsx",
+      "line": 71,
+      "excerpt": "{loading ? <div className=\"py-8 text-center text-sm text-slate-400\">Loading rules from backend…</div> : rules.length === 0 ? <div className=\"rounded-lg border border-white/10 p-6 text-center\"><p className=\"text-sm text-slate-300\">No automat"
+    },
+    {
+      "file": "src/pages/RuleBuilder/index.tsx",
+      "line": 82,
+      "excerpt": "<button type=\"submit\" disabled={saving} className=\"w-full rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 flex justify-center items-center gap-2\">{saving ? <><LoaderCircle className=\"w-4 h-4 "
+    },
+    {
+      "file": "src/pages/Scheduler/index.tsx",
+      "line": 11,
+      "excerpt": "<div className=\"flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between\"><div><h1 className=\"flex items-center gap-2 font-mono text-xl font-bold text-slate-100\"><CalendarClock className=\"h-5 w-5 text-cyan-400\"/>SCHEDULER &amp; RE"
+    },
+    {
+      "file": "src/pages/Scheduler/index.tsx",
+      "line": 13,
+      "excerpt": "<Card variant=\"glass\" className=\"mt-4 p-4\"><div className=\"flex items-start gap-3\"><ShieldAlert className=\"mt-0.5 h-4 w-4 shrink-0 text-amber-300\"/><div><h2 className=\"text-sm font-semibold text-slate-200\">Scheduling command boundary</h2><p"
+    },
+    {
+      "file": "src/pages/SectorPlatform/index.tsx",
+      "line": 136,
+      "excerpt": "disabled={loading}"
+    },
+    {
+      "file": "src/pages/SecurityGovernance/index.tsx",
+      "line": 20,
+      "excerpt": "return <PageContainer><ResourceShell resource={{contractStatus:'backend-bound',kind:'Security & Governance',id:'security-governance',name:'Security & Governance',description:'Identity, authorization, tenant/workspace isolation, privileged a"
+    },
+    {
+      "file": "src/pages/Settings/SecurityConnectionPanel.tsx",
+      "line": 273,
+      "excerpt": "disabled={testing}"
+    },
+    {
+      "file": "src/pages/SocialAccounts/index.tsx",
+      "line": 116,
+      "excerpt": "disabled={healthBusy === id}"
+    },
+    {
+      "file": "src/pages/SocialAccounts/index.tsx",
+      "line": 251,
+      "excerpt": "<Button onClick={() => void handleConnect()} variant=\"primary\" disabled={busy} className=\"w-full\">"
+    },
+    {
+      "file": "src/pages/SystemCommandCenter/index.tsx",
+      "line": 268,
+      "excerpt": "<button type=\"button\" onClick={() => void load()} disabled={loading} className=\"kdo-refresh\">"
+    },
+    {
+      "file": "src/pages/SystemSituation/index.tsx",
+      "line": 43,
+      "excerpt": "<div className=\"flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between\"><div><div className=\"mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-cyan-300\"><Activity className=\"h-4 w-4\"/> KDO / SITUATI"
+    },
+    {
+      "file": "src/pages/Tasks/index.tsx",
+      "line": 13,
+      "excerpt": "<div className=\"flex items-center gap-2\"><Badge variant=\"warning\">ENQUEUE CONTRACT UNAVAILABLE</Badge><Button disabled variant=\"secondary\" icon={<Plus className=\"h-4 w-4\"/>}>Enqueue task</Button></div>"
+    },
+    {
+      "file": "src/pages/Tasks/index.tsx",
+      "line": 16,
+      "excerpt": "<Card variant=\"glass\" className=\"mt-4 p-4\"><div className=\"flex items-start gap-3\"><ShieldAlert className=\"mt-0.5 h-4 w-4 shrink-0 text-amber-300\"/><div><h2 className=\"text-sm font-semibold text-slate-200\">Command contract boundary</h2><p c"
+    },
+    {
+      "file": "src/pages/Users/index.tsx",
+      "line": 11,
+      "excerpt": "<div className=\"flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between\"><div><h1 className=\"flex items-center gap-2 font-mono text-xl font-bold text-slate-100\"><UsersIcon className=\"h-5 w-5 text-cyan-400\"/>OPERATOR DIRECTORY &am"
+    },
+    {
+      "file": "src/pages/WorkforceOperations/index.tsx",
+      "line": 67,
+      "excerpt": "<button onClick={() => void load()} disabled={loading} className=\"kdo-op-command\"><RefreshCw className={loading ? 'animate-spin' : ''} size={14} /> Refresh runtime</button>"
+    },
+    {
+      "file": "src/pages/Workspaces/index.tsx",
+      "line": 133,
+      "excerpt": "disabled={!id || active}"
+    },
+    {
+      "file": "src/pages/Workspaces/index.tsx",
+      "line": 197,
+      "excerpt": "<Button onClick={() => void handleCreate()} variant=\"primary\" disabled={busy} className=\"w-full\">"
+    },
+    {
+      "file": "src/components/control-plane/ResourceShell.tsx",
+      "line": 25,
+      "excerpt": "disabled?: boolean;"
+    },
+    {
+      "file": "src/components/control-plane/ResourceShell.tsx",
+      "line": 117,
+      "excerpt": "disabled={item.disabled}"
+    },
+    {
+      "file": "src/components/control-plane/ResourceShell.tsx",
+      "line": 123,
+      "excerpt": "item.disabled && 'cursor-not-allowed opacity-40'"
+    },
+    {
+      "file": "src/components/diagnostics/SystemDiagnostics.tsx",
+      "line": 232,
+      "excerpt": "<div className=\"flex items-center gap-2 border-t border-brand-border/20 px-4 py-2.5 md:px-5\"><Globe className=\"h-3 w-3 shrink-0 text-brand-text-muted\" /><span className=\"text-[9px] text-brand-text-muted\">Gateway</span><code className=\"trunc"
+    },
+    {
+      "file": "src/components/diagnostics/SystemDiagnostics.tsx",
+      "line": 244,
+      "excerpt": "<div className=\"flex flex-col gap-2 sm:flex-row sm:items-center\"><div className=\"relative min-w-0 flex-1\"><Search className=\"pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-brand-text-muted\" /><input value={searc"
+    },
+    {
+      "file": "src/components/layout/Sidebar.tsx",
+      "line": 316,
+      "excerpt": "<button type=\"button\" className=\"kdo-nav-section-head\" disabled={Boolean(navQuery)} aria-expanded={open} aria-controls={`kdo-nav-group-${section.id}`} onClick={() => setExpanded((prev) => ({ ...prev, [section.id]: !open }))}>"
+    },
+    {
+      "file": "src/components/system/AccessibleIconButton.tsx",
+      "line": 26,
+      "excerpt": "'inline-flex items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/5 hover:text-white motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-40',"
+    },
+    {
+      "file": "src/components/system/CommandConsole.tsx",
+      "line": 130,
+      "excerpt": "description: 'This command has no reviewed local policy definition. Dispatch remains disabled until its risk, scopes, workspace contract and verification behavior are registered.',"
+    },
+    {
+      "file": "src/components/system/CommandConsole.tsx",
+      "line": 382,
+      "excerpt": "disabled={!canReview || phase !== 'review'}"
+    },
+    {
+      "file": "src/components/system/CommandConsole.tsx",
+      "line": 384,
+      "excerpt": "className=\"min-h-11 rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-5 font-mono text-[10px] font-bold tracking-[0.1em] text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/[0.02] d"
+    },
+    {
+      "file": "src/components/system/CommandSafetyDialog.tsx",
+      "line": 135,
+      "excerpt": "disabled={submitting}"
+    },
+    {
+      "file": "src/components/system/CommandSafetyDialog.tsx",
+      "line": 138,
+      "excerpt": "className=\"mt-2 h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 font-mono text-sm uppercase tracking-[0.08em] text-white outline-none focus:border-cyan-400/40 focus:ring-2 focus:ring-cyan-400/10 disabled:opacity-50\""
+    },
+    {
+      "file": "src/components/system/CommandSafetyDialog.tsx",
+      "line": 190,
+      "excerpt": "disabled={submitting || !confirmed}"
+    },
+    {
+      "file": "src/components/system/CommandSafetyDialog.tsx",
+      "line": 195,
+      "excerpt": "className=\"inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] px-4 font-mono text-[9px] font-bold tracking-[0.08em] text-cyan-200 disabled:cursor-not-allowed disabled:opacity-40 fo"
+    },
+    {
+      "file": "src/components/system/ConfirmDialog.tsx",
+      "line": 51,
+      "excerpt": "disabled={loading}"
+    },
+    {
+      "file": "src/components/system/ConfirmDialog.tsx",
+      "line": 52,
+      "excerpt": "className=\"px-3 py-2 rounded-lg text-xs font-mono text-slate-300 border border-slate-700 hover:bg-slate-800 cursor-pointer disabled:opacity-50\""
+    },
+    {
+      "file": "src/components/system/ConfirmDialog.tsx",
+      "line": 59,
+      "excerpt": "disabled={loading}"
+    },
+    {
+      "file": "src/components/system/ConfirmDialog.tsx",
+      "line": 60,
+      "excerpt": "className={`px-3 py-2 rounded-lg text-xs font-mono font-semibold cursor-pointer disabled:opacity-50 ${"
+    },
+    {
+      "file": "src/components/system/GovernanceCockpit.tsx",
+      "line": 64,
+      "excerpt": "<div className=\"gc-posture\"><span className={blocked ? 'bad' : approvalRequired ? 'warn' : 'ok'} /><div><b>{posture.label}</b><small>{posture.detail}</small></div><button type=\"button\" onClick={() => void refresh()} disabled={loading} aria-"
+    },
+    {
+      "file": "src/components/system/GovernedActionDesk.tsx",
+      "line": 77,
+      "excerpt": "<div className=\"flex items-center gap-2\"><Badge variant={pendingApprovals.length ? 'warning' : 'success'}>{pendingApprovals.length} approval{pendingApprovals.length === 1 ? '' : 's'}</Badge><button type=\"button\" onClick={() => void refresh("
+    },
+    {
+      "file": "src/components/system/GovernedActionDesk.tsx",
+      "line": 83,
+      "excerpt": "<Button size=\"sm\" variant=\"cyber\" disabled={!canApprove || busy === row.transactionId} onClick={() => void approve(row)}>{busy === row.transactionId ? 'Approving…' : canApprove ? 'Approve' : 'Owner/Admin required'}</Button>"
+    },
+    {
+      "file": "src/components/system/OperatorMissionCenter.tsx",
+      "line": 75,
+      "excerpt": "<button type=\"button\" onClick={() => void refresh()} disabled={loading} className=\"rounded-xl border border-white/10 p-2 text-slate-400 hover:bg-white/5 hover:text-white disabled:opacity-50\" aria-label=\"Refresh mission center\">"
+    },
+    {
+      "file": "src/components/ui/Button.tsx",
+      "line": 24,
+      "excerpt": "disabled,"
+    },
+    {
+      "file": "src/components/ui/Button.tsx",
+      "line": 47,
+      "excerpt": "disabled={disabled || loading}"
+    },
+    {
+      "file": "src/components/ui/Button.tsx",
+      "line": 49,
+      "excerpt": "'inline-flex items-center justify-center font-medium transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-sky-500/50',"
+    }
+  ]
+}

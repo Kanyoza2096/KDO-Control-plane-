@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "phase": 44,
+  "title": "Customer Capability API Contract Blueprint",
+  "status": "contract_blueprint_pending_backend_owner_approval",
+  "rules": {
+    "invented_routes_allowed": false,
+    "client_authorization_is_authoritative": false,
+    "mock_records_allowed": false,
+    "mutations_require_server_authority": true,
+    "tenant_scope_required": true,
+    "correlation_id_required": true,
+    "sensitive_mutations_require_audit": true
+  },
+  "capabilities": [
+    {
+      "id": "customer-organization",
+      "domain": "account_organization",
+      "required": true,
+      "backend_status": "contract_pending",
+      "operations": ["read_account", "read_organization", "update_organization", "create_workspace", "change_workspace_lifecycle"],
+      "endpoint_contracts": null,
+      "authorization": ["authenticated_session", "workspace_membership", "organization_admin_for_mutations"],
+      "invariants": ["server_derived_tenant_scope", "unique_workspace_slug", "explicit_lifecycle_transitions", "optimistic_concurrency_for_updates"],
+      "audit_events": ["organization.updated", "workspace.created", "workspace.lifecycle_changed"]
+    },
+    {
+      "id": "customer-billing",
+      "domain": "plans_subscriptions_billing_payments",
+      "required": true,
+      "backend_status": "contract_pending",
+      "operations": ["list_plans", "read_entitlements", "read_subscription", "request_plan_change", "list_invoices", "read_invoice", "read_payment_methods", "request_payment_method_change", "read_usage"],
+      "endpoint_contracts": null,
+      "authorization": ["authenticated_session", "billing_admin_for_mutations", "workspace_membership"],
+      "invariants": ["server_authoritative_price", "idempotency_key_for_mutations", "provider_webhook_reconciliation", "never_store_raw_card_data", "invoice_ownership_check"],
+      "audit_events": ["subscription.change_requested", "payment_method.change_requested"]
+    },
+    {
+      "id": "customer-support",
+      "domain": "support_escalations",
+      "required": true,
+      "backend_status": "contract_pending",
+      "operations": ["create_case", "list_cases", "read_case", "reply_to_case", "request_escalation", "attach_file"],
+      "endpoint_contracts": null,
+      "authorization": ["authenticated_session", "workspace_membership", "case_visibility_policy"],
+      "invariants": ["server_owned_case_status", "attachment_type_and_size_validation", "rate_limits", "sla_and_escalation_policy"],
+      "audit_events": ["support.case_created", "support.reply_created", "support.escalation_requested"]
+    },
+    {
+      "id": "customer-team",
+      "domain": "profile_team_roles",
+      "required": true,
+      "backend_status": "contract_pending",
+      "operations": ["read_profile", "update_profile", "list_members", "invite_member", "resend_invitation", "revoke_invitation", "change_member_role", "remove_member"],
+      "endpoint_contracts": null,
+      "authorization": ["authenticated_session", "workspace_membership", "role_management_permission"],
+      "invariants": ["server_enforced_rbac", "last_owner_protection", "invitation_expiry", "role_change_audit", "prevent_self_privilege_escalation"],
+      "audit_events": ["profile.updated", "membership.invited", "membership.role_changed", "membership.removed"]
+    },
+    {
+      "id": "customer-privacy",
+      "domain": "privacy_export_deletion",
+      "required": true,
+      "backend_status": "contract_pending",
+      "operations": ["create_export_request", "read_export_request", "create_deletion_request", "read_deletion_request", "cancel_eligible_request", "download_verified_export"],
+      "endpoint_contracts": null,
+      "authorization": ["authenticated_session", "identity_reverification_for_sensitive_actions", "workspace_owner_or_data_subject_policy"],
+      "invariants": ["retention_policy_enforced", "deletion_grace_period_policy", "export_download_expiry", "single_use_or_short_lived_download_url", "idempotent_request_creation", "legal_hold_check"],
+      "audit_events": ["privacy.export_requested", "privacy.export_downloaded", "privacy.deletion_requested", "privacy.deletion_completed"]
+    },
+    {
+      "id": "customer-activity",
+      "domain": "customer_safe_activity_history",
+      "required": true,
+      "backend_status": "contract_pending",
+      "operations": ["list_customer_visible_events", "read_customer_visible_event"],
+      "endpoint_contracts": null,
+      "authorization": ["authenticated_session", "workspace_membership", "event_visibility_policy"],
+      "invariants": ["server_side_tenant_filter", "allowlisted_event_types", "secret_and_pii_redaction", "cursor_pagination", "stable_ordering"],
+      "audit_events": []
+    },
+    {
+      "id": "customer-workflow-preview",
+      "domain": "isolated_workflow_preview",
+      "required": true,
+      "backend_status": "dedicated_dry_run_contract_pending",
+      "operations": ["validate_preview_payload", "preview_workflow_without_side_effects"],
+      "endpoint_contracts": null,
+      "authorization": ["authenticated_session", "workspace_membership", "workflow_preview_permission"],
+      "invariants": ["dry_run_only_execution_mode", "deny_external_connector_writes", "deny_messages_and_payments", "no_production_state_mutation", "resource_and_time_limits", "return_side_effect_attestation"],
+      "audit_events": ["workflow.preview_requested", "workflow.preview_completed"]
+    }
+  ]
+}

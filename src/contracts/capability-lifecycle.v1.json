@@ -1,0 +1,20 @@
+{
+  "schema": "KDO.CapabilityLifecycle/v1",
+  "purpose": "Authoritative future gateway contract for system capability lifecycle state.",
+  "states": ["designed", "implemented", "internal_only", "testing", "operational", "degraded", "certification_pending", "certified", "customer_enabled", "customer_disabled"],
+  "required": ["capability_id", "state", "state_authority", "version", "updated_at", "evidence", "customer_exposed"],
+  "invariants": [
+    "command_registry_presence_must_not_imply_certification",
+    "customer_exposure_requires_certification",
+    "certification_requires_evidence",
+    "state_changes_are_audited",
+    "workspace_scoped_capabilities_remain_tenant_scoped"
+  ],
+  "future_routes": {
+    "GET /capabilities": "list authoritative capability lifecycle records",
+    "GET /capabilities/{capability_id}": "inspect lifecycle, dependencies and evidence",
+    "POST /capabilities/{capability_id}/state": "governed lifecycle transition",
+    "GET /capabilities/{capability_id}/evidence": "inspect certification evidence",
+    "GET /capabilities/{capability_id}/tests": "inspect test scenarios and results"
+  }
+}

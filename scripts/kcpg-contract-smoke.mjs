@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const api = fs.readFileSync('src/lib/apiClient.ts', 'utf8');
+const transport = fs.readFileSync('src/lib/kcpgTransport.ts', 'utf8');
+assert.match(api, /credentials:\s*['"]include['"]/);
+assert.match(api, /\/auth\/session/);
+assert.doesNotMatch(api, /post\(\s*['\"]\/auth\/control-login/);
+assert.match(transport, /socket\.io-client/);
+assert.match(transport, /path:\s*['"]\/socket\.io['"]/);
+assert.match(transport, /\/dashboard/);
+assert.match(transport, /\/system/);
+assert.match(transport, /\/council/);
+assert.doesNotMatch(api + transport + fs.readFileSync('src/store/useStore.ts','utf8'), /VITE_MASTER_API_TOKEN|VITE_PYTHON_SERVICE_TOKEN|VITE_REMOTE_BACKEND_CREDENTIAL/);
+console.log('KCPG contract smoke: PASS');

@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+const metadata=JSON.parse(fs.readFileSync('metadata.json','utf8'));
+assert.equal(lock.version,pkg.version); assert.equal(lock.packages?.['']?.version,pkg.version); assert.equal(metadata.version,pkg.version);
+for(const n of ['test:p106','test:p107','test:p108','test:p109','test:p110']) assert.ok(pkg.scripts?.[n],`${n} missing`);
+for(const f of ['P106_P110_INTELLIGENCE_GOVERNANCE_TRUTH_REPORT.md','scripts/phase106-council-evidence-certify.mjs','scripts/phase107-condition-refresh-certify.mjs','scripts/phase108-prediction-confidence-certify.mjs','scripts/phase109-governance-boundary-certify.mjs']) assert.ok(fs.existsSync(f),`${f} missing`);
+console.log(`PASS aligned package, lockfile, metadata: ${pkg.version}`);
+console.log('PASS P106–P109 evidence and governance checks registered');
+console.log('P110 RELEASE CERTIFICATION: PASS (3 groups)');

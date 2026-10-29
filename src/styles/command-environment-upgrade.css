@@ -1,0 +1,250 @@
+/* KDO Unified Command Environment — shell refinement (Phase 2 incremental pass).
+   Prioritizes legibility, environment clarity, and usable touch/keyboard targets. */
+:root {
+  --kdo-shell-bg: #070b12;
+  --kdo-shell-panel: rgba(12, 18, 29, .92);
+  --kdo-shell-line: rgba(148, 163, 184, .15);
+  --kdo-shell-text: #e5edf7;
+  --kdo-shell-muted: #94a3b8;
+  --kdo-shell-accent: #67e8f9;
+}
+
+.kdo-app-shell {
+  color: var(--kdo-shell-text);
+  background:
+    radial-gradient(ellipse at 52% -18%, rgba(14, 116, 144, .10), transparent 52%),
+    var(--kdo-shell-bg);
+}
+
+.kdo-topbar {
+  min-height: 66px;
+  border-bottom-color: var(--kdo-shell-line);
+  background: rgba(7, 11, 18, .94);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+}
+
+.kdo-breadcrumb { font-size: 10px; }
+.kdo-breadcrumb strong { color: #f1f5f9; }
+.kdo-command-trigger {
+  min-height: 40px;
+  border-color: rgba(148, 163, 184, .18);
+  background: rgba(255, 255, 255, .035);
+}
+.kdo-command-trigger span { font-size: 11px; }
+.kdo-top-action, .kdo-icon-button { min-height: 38px; }
+
+.kdo-environment-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  max-width: 170px;
+  padding: 0 9px;
+  border: 1px solid rgba(148, 163, 184, .22);
+  border-radius: 8px;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, .07);
+  font: 800 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .075em;
+  white-space: nowrap;
+}
+.kdo-environment-chip svg { width: 13px; height: 13px; flex: none; }
+.kdo-environment-chip.development { color: #bae6fd; border-color: rgba(56, 189, 248, .32); background: rgba(14, 116, 144, .12); }
+.kdo-environment-chip.staging { color: #fde68a; border-color: rgba(245, 158, 11, .34); background: rgba(146, 64, 14, .13); }
+.kdo-environment-chip.production { color: #fecaca; border-color: rgba(248, 113, 113, .42); background: rgba(153, 27, 27, .16); }
+.kdo-environment-chip.unconfigured { color: #cbd5e1; border-style: dashed; }
+
+.kdo-sidebar {
+  background: rgba(7, 11, 18, .90);
+  border-right-color: var(--kdo-shell-line);
+}
+.kdo-nav-section-head i { font-size: 9px; }
+.kdo-nav-section-head b { font-size: 8px; }
+.kdo-nav-item { min-height: 38px; }
+.kdo-nav-item > span:nth-child(2) { font-size: 10px; line-height: 1.25; }
+.kdo-nav-icon svg { width: 15px; height: 15px; }
+.kdo-nav-item.is-active {
+  border-color: rgba(103, 232, 249, .22);
+  background: linear-gradient(90deg, rgba(34, 211, 238, .12), rgba(99, 102, 241, .055));
+}
+.kdo-sidebar-dock { border-color: rgba(148, 163, 184, .16); background: rgba(255, 255, 255, .025); }
+.kdo-dock-head > span { font-size: 8px; }
+.kdo-dock-head > b { font-size: 8px; }
+.kdo-dock-grid span { font-size: 8px; }
+.kdo-dock-grid strong { font-size: 10px; }
+
+.kdo-page-scroll:focus { outline: none; }
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid rgba(103, 232, 249, .95);
+  outline-offset: 3px;
+}
+
+/* The overview is the primary landing surface: tighten hierarchy without fabricating data. */
+.mc-page { gap: 18px; }
+.mc-hero { border-color: rgba(103, 232, 249, .16); background: linear-gradient(120deg, rgba(11, 20, 32, .97), rgba(7, 11, 19, .93)); }
+.mc-eyebrow, .mc-label, .mc-source-status, .mc-source-latency { font-size: 10px; }
+.mc-subtitle { font-family: 'Outfit', system-ui, sans-serif; font-size: 13px; line-height: 1.65; }
+.mc-authority { border-color: rgba(148, 163, 184, .16); background: rgba(8, 13, 22, .82); }
+.mc-authority strong { font-size: 15px; }
+.mc-authority small { font: 500 10px/1.45 'JetBrains Mono', ui-monospace, monospace; }
+.mc-evidence { min-height: 120px; border-color: rgba(148, 163, 184, .14); background: linear-gradient(145deg, rgba(17, 27, 43, .82), rgba(8, 13, 22, .88)); }
+.mc-value { font-size: clamp(21px, 2vw, 27px); }
+.mc-detail { font-size: 10px; line-height: 1.45; }
+.mc-panel { border-color: rgba(148, 163, 184, .14); background: rgba(8, 13, 22, .86); }
+.mc-panel h2 { font-size: 16px; }
+.mc-source-name { font-size: 11px; }
+.mc-source-path { font-size: 9px; }
+.mc-mini-note { font-size: 11px; line-height: 1.55; }
+.mc-node { font-size: 11px; }
+.mc-node small { font-size: 9px; }
+
+@media (max-width: 900px) {
+  .kdo-topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .kdo-environment-chip { min-height: 28px; padding-inline: 7px; font-size: 8px; }
+  .kdo-environment-chip svg { width: 12px; height: 12px; }
+}
+@media (max-width: 640px) {
+  .kdo-environment-chip { max-width: 34px; width: 34px; overflow: hidden; gap: 0; padding: 0; border-radius: 9px; }
+  .kdo-environment-chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .kdo-environment-chip svg { width: 14px; height: 14px; }
+  .mc-hero { border-radius: 16px; }
+  .mc-subtitle { font-size: 12px; }
+  .mc-evidence { min-height: 104px; }
+  .mc-detail { font-size: 10px; }
+  .mc-panel h2 { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdo-app-shell *, .kdo-app-shell *::before, .kdo-app-shell *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* User-selectable light theme. Status colors remain semantic; only presentation changes. */
+:root[data-kdo-theme="light"] {
+  color-scheme: light;
+  --bg-base: #eef3f8;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f7f9fc;
+  --bg-surface-glass: rgba(255, 255, 255, .88);
+  --brand-border: rgba(51, 65, 85, .12);
+  --brand-border-bright: rgba(51, 65, 85, .2);
+  --brand-text-primary: #102033;
+  --brand-text-secondary: #40536a;
+  --brand-text-muted: #64748b;
+  background: #eef3f8;
+}
+:root[data-kdo-theme="light"] body { background: #eef3f8; color: #40536a; }
+:root[data-kdo-theme="light"] body::before { opacity: .28; }
+:root[data-kdo-theme="light"] .kdo-app-shell { color: #26374a !important; background: #eef3f8; }
+:root[data-kdo-theme="light"] .kdo-topbar,
+:root[data-kdo-theme="light"] .kdo-sidebar { background: rgba(255,255,255,.94); border-color: #d8e1eb; box-shadow: 0 5px 22px rgba(15,23,42,.045); }
+:root[data-kdo-theme="light"] .kdo-topbar strong,
+:root[data-kdo-theme="light"] .kdo-nav-brand strong,
+:root[data-kdo-theme="light"] .kdo-breadcrumb strong,
+:root[data-kdo-theme="light"] .kdo-mobile-page strong { color: #102033; }
+:root[data-kdo-theme="light"] .kdo-breadcrumb,
+:root[data-kdo-theme="light"] .kdo-mobile-page span,
+:root[data-kdo-theme="light"] .kdo-nav-section-head,
+:root[data-kdo-theme="light"] .kdo-nav-item { color: #52657a; }
+:root[data-kdo-theme="light"] .kdo-nav-item:hover,
+:root[data-kdo-theme="light"] .kdo-quick-command { color: #33485e; background: #f3f7fb; border-color: #dce5ee; }
+:root[data-kdo-theme="light"] .kdo-nav-item.is-active { color: #075985; background: #e5f5fb; border-color: #b9e7f5; box-shadow: inset 2px 0 #0891b2; }
+:root[data-kdo-theme="light"] .kdo-page-scroll { scrollbar-color: #b6c5d5 transparent; }
+:root[data-kdo-theme="light"] .mc-title,
+:root[data-kdo-theme="light"] .mc-panel h2,
+:root[data-kdo-theme="light"] .mc-value,
+:root[data-kdo-theme="light"] .mc-authority strong { color: #102033; }
+:root[data-kdo-theme="light"] .mc-subtitle,
+:root[data-kdo-theme="light"] .mc-detail,
+:root[data-kdo-theme="light"] .mc-authority small,
+:root[data-kdo-theme="light"] .mc-source-path,
+:root[data-kdo-theme="light"] .mc-panel-subtitle { color: #52657a; }
+:root[data-kdo-theme="light"] .mc-authority { background: #fff; border-color: #d8e1eb; }
+:root[data-kdo-theme="light"] .mc-authority>div { border-color: #e1e8f0; }
+:root[data-kdo-theme="light"] .mc-panel,
+:root[data-kdo-theme="light"] .mc-evidence { background: #fff; border-color: #d8e1eb; box-shadow: 0 5px 18px rgba(15,23,42,.035); }
+:root[data-kdo-theme="light"] .mc-source-grid { background: #e6edf4; }
+:root[data-kdo-theme="light"] .mc-source-row { background: #fff; }
+:root[data-kdo-theme="light"] .mc-source-name { color: #23364b; }
+:root[data-kdo-theme="light"] .mc-node { color: #24384d; background: #f6f9fc; border-color: #d8e1eb; }
+:root[data-kdo-theme="light"] .mc-topology { background: radial-gradient(circle at 50% 0,rgba(6,182,212,.08),transparent 55%); border-color: #d8eaf2; }
+:root[data-kdo-theme="light"] .kdo-icon-button { color: #40536a; border-color: #d8e1eb; background: #f8fafc; }
+:root[data-kdo-theme="light"] .kdo-icon-button:hover { background: #e9f2f8; color: #0e7490; }
+:root[data-kdo-theme="light"] .kdo-sidebar-dock { background: #f8fafc; border-color: #d8e1eb; }
+:root[data-kdo-theme="light"] .kdo-dock-grid>div { background: #edf3f8; border-color: #dce5ee; }
+:root[data-kdo-theme="light"] .kdo-dock-grid strong { color: #33485e; }
+:root[data-kdo-theme="light"] .kdo-theme-toggle { color: #a16207; }
+@media (prefers-reduced-motion: reduce) { :root[data-kdo-theme] *, :root[data-kdo-theme] *::before, :root[data-kdo-theme] *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Snapshot freshness is distinct from overall service health. */
+.mc-snapshot-freshness { min-width: 0; }
+.mc-snapshot-freshness strong { display: block; margin-top: 7px; font: 800 15px/1.25 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
+.mc-snapshot-freshness small { display: block; margin-top: 5px; color: var(--kdo-shell-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.mc-freshness-fresh strong { color: #34d399; }
+.mc-freshness-aging strong { color: #fbbf24; }
+.mc-freshness-stale strong { color: #fb7185; }
+.mc-freshness-unknown strong { color: #94a3b8; }
+:root[data-kdo-theme="light"] .mc-freshness-fresh strong { color: #047857; }
+:root[data-kdo-theme="light"] .mc-freshness-aging strong { color: #92400e; }
+:root[data-kdo-theme="light"] .mc-freshness-stale strong { color: #be123c; }
+
+/* P111–P114: navigation clarity, accessible state and command-shell polish. */
+.kdo-nav-search {
+  border-color: rgba(148, 163, 184, .18);
+  background: rgba(255, 255, 255, .035);
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.kdo-nav-search:focus-within {
+  border-color: rgba(103, 232, 249, .58);
+  background: rgba(34, 211, 238, .045);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .08);
+}
+.kdo-nav-section-head:not(:disabled) { cursor: pointer; border-radius: 8px; }
+.kdo-nav-section-head:not(:disabled):hover,
+.kdo-nav-section-head:not(:disabled):focus-visible {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, .055);
+}
+.kdo-nav-section-head:disabled { opacity: 1; }
+.kdo-nav-item { min-height: 40px; }
+.kdo-nav-item:focus-visible,
+.kdo-quick-command:focus-visible,
+.kdo-command-trigger:focus-visible { outline-offset: 2px; }
+.kdo-nav-empty {
+  margin: 10px 4px;
+  padding: 16px 12px;
+  border: 1px dashed rgba(148, 163, 184, .22);
+  border-radius: 10px;
+  color: #94a3b8;
+  background: rgba(148, 163, 184, .035);
+  font: 500 11px/1.6 system-ui, sans-serif;
+}
+.kdo-connection-pill[role="status"] { cursor: help; }
+.kdo-workspace-chip strong { max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 767px) {
+  .kdo-sidebar-inner { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+  .kdo-nav-item { min-height: 44px; }
+  .kdo-nav-section-head { min-height: 42px; }
+  .kdo-mobile-nav-head button { min-width: 40px; min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdo-nav-search, .kdo-nav-item { transition: none !important; }
+}
+:root[data-kdo-theme="light"] .kdo-nav-search {
+  background: #f8fafc;
+  border-color: #d8e1eb;
+}
+:root[data-kdo-theme="light"] .kdo-nav-search:focus-within {
+  background: #fff;
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, .10);
+}
+:root[data-kdo-theme="light"] .kdo-nav-section-head:not(:disabled):hover,
+:root[data-kdo-theme="light"] .kdo-nav-section-head:not(:disabled):focus-visible {
+  color: #17364d;
+  background: #eef5fa;
+}
+:root[data-kdo-theme="light"] .kdo-nav-empty {
+  color: #52657a;
+  background: #f8fafc;
+  border-color: #cbd8e5;
+}

@@ -1,0 +1,2965 @@
+{
+  "schema": "KDOUnifiedIntegrationMap/v1",
+  "generatedAt": "2026-10-14T20:44:57.111Z",
+  "status": "STATIC_CROSS_LAYER_AUDIT",
+  "executionPerformed": false,
+  "sourceEvidence": {
+    "frontend": "ui/src/lib/apiClient.ts + ui/src/pages/registry.tsx + KCPG contracts/kdo-route-manifest.v1.json",
+    "gateway": "kcpg-gateway/contracts/kanyoza-route-manifest.v1.json + control-plane-command-registry.v1.json + src/routes/bff.js",
+    "pythonCore": "python-core/contracts/kanyoza-route-manifest.v1.json + main.py"
+  },
+  "totals": {
+    "registeredPagesParsed": 99,
+    "uniquePageIds": 99,
+    "duplicatePageIds": 0,
+    "frontendRouteManifestEntries": 159,
+    "frontendRoutesMatchedToPythonManifest": 138,
+    "frontendRoutesWithoutExactPythonManifestMatch": 21,
+    "explicitApiClientEndpointLiterals": 120,
+    "gatewayManifestRouteEntries": 380,
+    "pythonManifestRouteEntries": 384,
+    "commandRegistryEntries": 59,
+    "duplicateCommandIds": 0
+  },
+  "routeManifestAlignment": {
+    "gatewayManifestRoutes": 380,
+    "pythonManifestRoutes": 384,
+    "gatewayManifestUniqueRoutes": 379,
+    "pythonManifestUniqueRoutes": 384,
+    "matchedUniqueRoutes": 377,
+    "gatewayOnly": [
+      "DELETE /posts/{post_id}",
+      "POST /rules/events/simulate"
+    ],
+    "pythonOnly": [
+      "GET /sector-packs",
+      "GET /sector-packs/{pack_id}",
+      "GET /website-integrations",
+      "GET /website-integrations/{integration_id}",
+      "POST /ai/interpret",
+      "POST /website-integrations",
+      "POST /website-integrations/{integration_id}/events"
+    ]
+  },
+  "commandsByRisk": {
+    "medium": 22,
+    "high": 32,
+    "low": 5
+  },
+  "commands": [
+    {
+      "id": "affiliate.optimize_campaign",
+      "description": "Generate governed affiliate optimization evidence",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "action",
+      "actionType": "affiliate_optimize_campaign",
+      "pythonPath": null,
+      "method": null
+    },
+    {
+      "id": "affiliate.pause_product",
+      "description": "Pause an affiliate product through the Action Kernel",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "action",
+      "actionType": "affiliate_pause_product",
+      "pythonPath": null,
+      "method": null
+    },
+    {
+      "id": "affiliate.publish_promotion",
+      "description": "Publish a governed affiliate promotion through the Action Kernel",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "action",
+      "actionType": "affiliate_publish_promotion",
+      "pythonPath": null,
+      "method": null
+    },
+    {
+      "id": "ai_profile.create",
+      "description": "Create a workspace AI profile",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "ai.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/workspaces/{workspace_id}/ai-profiles",
+      "method": "POST"
+    },
+    {
+      "id": "api_key.generate",
+      "description": "Generate a workspace-scoped API token",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "security.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/keys/generate",
+      "method": "POST"
+    },
+    {
+      "id": "api_key.revoke",
+      "description": "Revoke a control-plane API key",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "security.write"
+      ],
+      "workspaceRequired": false,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/keys/{key_id}",
+      "method": "DELETE"
+    },
+    {
+      "id": "autonomy.circuit_breaker.reset",
+      "description": "Reset an autonomous-loop circuit breaker",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "autonomy.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/autonomy/circuit-breakers/{breaker_id}/reset",
+      "method": "POST"
+    },
+    {
+      "id": "autonomy.mode.set",
+      "description": "Set the authoritative autonomy governance mode",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "autonomy.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/owner/autonomy",
+      "method": "POST"
+    },
+    {
+      "id": "autonomy.pause",
+      "description": "Pause the workflow/autonomous scheduling path",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "autonomy.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "event",
+      "actionType": null,
+      "pythonPath": "/api/v1/workflow/pause",
+      "method": "POST"
+    },
+    {
+      "id": "brand.create",
+      "description": "Create a workspace brand",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "brand.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/workspaces/{workspace_id}/brands",
+      "method": "POST"
+    },
+    {
+      "id": "business_automation.rule.create",
+      "description": "Create a workspace Business Automation rule",
+      "risk": "high",
+      "minRole": "admin",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/business-automation/rules",
+      "method": "POST"
+    },
+    {
+      "id": "business_automation.rule.update",
+      "description": "Update, pause, or activate a workspace Business Automation rule",
+      "risk": "high",
+      "minRole": "admin",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/business-automation/rules/{rule_id}",
+      "method": "PATCH"
+    },
+    {
+      "id": "business_automation.run",
+      "description": "Run a workspace Business Automation rule through the governed automation engine",
+      "risk": "high",
+      "minRole": "admin",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/business-automation/run",
+      "method": "POST"
+    },
+    {
+      "id": "business_automation.template.install",
+      "description": "Install a bounded Business Automation starter template",
+      "risk": "medium",
+      "minRole": "admin",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/business-automation/templates/{template_id}/install",
+      "method": "POST"
+    },
+    {
+      "id": "circulation.check",
+      "description": "Run a governed circulation health check",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "diagnostics.execute"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/circulation/check",
+      "method": "POST"
+    },
+    {
+      "id": "circulation.heal",
+      "description": "Heal a circulation blockage",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "diagnostics.execute"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/circulation/heal/{blockage_id}",
+      "method": "POST"
+    },
+    {
+      "id": "content.candidate.stage",
+      "description": "Stage a content candidate without publishing",
+      "risk": "low",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "content.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/content/candidates",
+      "method": "POST"
+    },
+    {
+      "id": "director.capability.toggle",
+      "description": "Toggle a Director capability through governed KCPG control",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/capabilities/{capability}/toggle",
+      "method": "POST"
+    },
+    {
+      "id": "director.hands",
+      "description": "Inspect Director capability bindings",
+      "risk": "low",
+      "minRole": "owner",
+      "scopes": [
+        "control.read",
+        "diagnostics.read"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/e2e/director-hands",
+      "method": "GET"
+    },
+    {
+      "id": "director.learning.reset",
+      "description": "Reset learning state for a Director capability",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/learning/reset/{capability}",
+      "method": "POST"
+    },
+    {
+      "id": "director.observe",
+      "description": "Run an authoritative Director observation cycle",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/observe",
+      "method": "POST"
+    },
+    {
+      "id": "director.plan",
+      "description": "Build the current Director execution plan",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/plan",
+      "method": "POST"
+    },
+    {
+      "id": "director.start",
+      "description": "Start the Director runtime",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/start",
+      "method": "POST"
+    },
+    {
+      "id": "director.stop",
+      "description": "Stop the Director runtime",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/stop",
+      "method": "POST"
+    },
+    {
+      "id": "dreams.insight.apply",
+      "description": "Apply a DreamSystem insight",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "ai.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/dreams/insights/{insight_id}/apply",
+      "method": "POST"
+    },
+    {
+      "id": "guardian.blocklist.add",
+      "description": "Add an IP to the Guardian blocklist",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "guardian.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/guardian/blocklist",
+      "method": "POST"
+    },
+    {
+      "id": "guardian.blocklist.remove",
+      "description": "Remove an IP from the Guardian blocklist",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "guardian.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/guardian/blocklist/{ip}",
+      "method": "DELETE"
+    },
+    {
+      "id": "guardian.lockdown",
+      "description": "Engage emergency Guardian lockdown",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "guardian.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/owner/lockdown",
+      "method": "POST"
+    },
+    {
+      "id": "guardian.scan",
+      "description": "Trigger a governed Guardian threat scan",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "guardian.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/guardian/scan",
+      "method": "POST"
+    },
+    {
+      "id": "guardian.security_scan",
+      "description": "Trigger the Guardian security scan surface",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "guardian.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/security/scan",
+      "method": "POST"
+    },
+    {
+      "id": "knowledge.create",
+      "description": "Create a knowledge entry",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "knowledge.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/knowledge",
+      "method": "POST"
+    },
+    {
+      "id": "meta.diagnose",
+      "description": "Run authoritative Meta diagnosis",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "diagnostics.execute"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/meta/diagnose",
+      "method": "POST"
+    },
+    {
+      "id": "meta.heal",
+      "description": "Run governed Meta healing/rebalance",
+      "risk": "high",
+      "minRole": "admin",
+      "scopes": [
+        "control.write",
+        "diagnostics.execute"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/meta/heal",
+      "method": "POST"
+    },
+    {
+      "id": "meta.incident.resolve",
+      "description": "Resolve an observed Meta incident",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "diagnostics.execute"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/meta/resolve/{incident_id}",
+      "method": "POST"
+    },
+    {
+      "id": "posts.create_draft",
+      "description": "Create a workspace-scoped draft post",
+      "risk": "low",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "posts.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/posts",
+      "method": "POST"
+    },
+    {
+      "id": "posts.delete",
+      "description": "Delete a workspace-scoped post",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "posts.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/posts/{post_id}",
+      "method": "DELETE"
+    },
+    {
+      "id": "posts.retry",
+      "description": "Create a governed draft retry for a failed post",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "posts.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/posts",
+      "method": "POST"
+    },
+    {
+      "id": "publish.dry_run",
+      "description": "Run an end-to-end publish probe without a live social post",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "diagnostics.execute"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "event",
+      "actionType": null,
+      "pythonPath": "/api/v1/e2e/publish",
+      "method": "POST"
+    },
+    {
+      "id": "publish.execute",
+      "description": "Publish content through the governed Action Kernel and canonical provider pipeline",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "content.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "action",
+      "actionType": "publish_content",
+      "pythonPath": null,
+      "method": null
+    },
+    {
+      "id": "pulse.thresholds.update",
+      "description": "Update workspace Pulse thresholds",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/pulse/thresholds",
+      "method": "PUT"
+    },
+    {
+      "id": "social_account.create",
+      "description": "Create a workspace social account binding",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "social.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/workspaces/{workspace_id}/social-accounts",
+      "method": "POST"
+    },
+    {
+      "id": "social_account.health_check",
+      "description": "Run a social account health check",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "social.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/social-accounts/{account_id}/health-check",
+      "method": "POST"
+    },
+    {
+      "id": "workspace.create",
+      "description": "Create a workspace through the governed control plane",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "workspace.write"
+      ],
+      "workspaceRequired": false,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/workspaces",
+      "method": "POST"
+    },
+    {
+      "id": "ai.chat",
+      "description": "Send a governed AI chat message through the control plane",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "ai.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/ai/chat",
+      "method": "POST"
+    },
+    {
+      "id": "autonomy.loop.step",
+      "description": "Step the autonomous loop one cycle",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "autonomy.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/autonomy/loop/step",
+      "method": "POST"
+    },
+    {
+      "id": "council.vote",
+      "description": "Cast a governed council vote on a proposal",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/council/vote",
+      "method": "POST"
+    },
+    {
+      "id": "director.task.approve",
+      "description": "Approve a pending Director task",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/tasks/{task_id}/approve",
+      "method": "POST"
+    },
+    {
+      "id": "director.task.reject",
+      "description": "Reject a pending Director task",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "director.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/director/tasks/{task_id}/reject",
+      "method": "POST"
+    },
+    {
+      "id": "image.generate",
+      "description": "Generate an image through the governed AI pipeline",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "ai.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/image/generate",
+      "method": "POST"
+    },
+    {
+      "id": "onboarding.understand",
+      "description": "Run business understanding analysis during onboarding",
+      "risk": "medium",
+      "minRole": "owner",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/onboarding/understand",
+      "method": "POST"
+    },
+    {
+      "id": "onboarding.plan",
+      "description": "Generate a governed business plan during onboarding",
+      "risk": "medium",
+      "minRole": "owner",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/onboarding/plan",
+      "method": "POST"
+    },
+    {
+      "id": "onboarding.provision",
+      "description": "Execute governed workspace provisioning from a plan",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "workspace.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/onboarding/provision",
+      "method": "POST"
+    },
+    {
+      "id": "outbox.item.reconcile",
+      "description": "Reconcile a workspace outbox item",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/outbox/{workspace_id}/item/{item_id}/reconcile",
+      "method": "POST"
+    },
+    {
+      "id": "quality.analyze",
+      "description": "Analyze post content quality through the governed quality engine",
+      "risk": "low",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "content.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/quality/analyze",
+      "method": "POST"
+    },
+    {
+      "id": "workflow.trigger",
+      "description": "Trigger a named workflow through the governed execution plane",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write",
+        "autonomy.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/workflow/trigger",
+      "method": "POST"
+    },
+    {
+      "id": "workspace.activate",
+      "description": "Activate a provisioned workspace through the governed activation surface",
+      "risk": "high",
+      "minRole": "owner",
+      "scopes": [
+        "control.write",
+        "workspace.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/workspace-activation/activate",
+      "method": "POST"
+    },
+    {
+      "id": "failure.scenario.execute",
+      "description": "Execute a governed failure injection scenario",
+      "risk": "high",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/failure-recovery/scenarios/{scenario_id}/execute",
+      "method": "POST"
+    },
+    {
+      "id": "failure.run.recover",
+      "description": "Request recovery of an active failure injection run",
+      "risk": "medium",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/failure-recovery/runs/{run_id}/recover",
+      "method": "POST"
+    },
+    {
+      "id": "failure.run.verify",
+      "description": "Verify the status of a failure recovery run",
+      "risk": "low",
+      "minRole": "operator",
+      "scopes": [
+        "control.write"
+      ],
+      "workspaceRequired": true,
+      "verificationMode": "http_success",
+      "actionType": null,
+      "pythonPath": "/api/v1/failure-recovery/runs/{run_id}/verify",
+      "method": "POST"
+    }
+  ],
+  "frontendRoutes": [
+    {
+      "method": "POST",
+      "frontendPath": "/ai/chat",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/ai/config",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/ai/persona",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/alerts",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/analytics",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/analytics/engagement-heatmap",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/analytics/performance",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/analytics/posts-performance",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/analytics/token-usage",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/applications",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/audit-logs",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/auth/control-login",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "DELETE",
+      "frontendPath": "/auth/session",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/auth/session",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/autonomy/circuit-breakers",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/autonomy/circuit-breakers/{breaker_id}/reset",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/autonomy/loop",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/autonomy/loop/step",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/autonomy/patterns",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/bot/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/brands/{brand_id}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/circulation/blockages",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/circulation/check",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/circulation/heal/{blockage_id}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/circulation/history",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/circulation/snapshot",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/circulation/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/command-center/diagnostics",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/command-center/investigations/correlation/{correlationId}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/command-center/read-model",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/command-center/situation",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/commands",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/commands/{command_id}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/commands/{command_id}/transactions/{transaction_id}{query}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/commands/{command_id}/transactions/{transaction_id}/approve",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/commands/{command_id}/transactions/{transaction_id}/evidence",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/commands/transactions/recent",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/competitors/gaps",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/competitors/list",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/competitors/opportunities",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/condition/baselines",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/condition/decisions",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/condition/experiments",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/condition/health",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/content/candidates",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/content/candidates",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/content/candidates/{candidate_id}/publish",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/content/queue",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/control-plane/gateway/observability",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/control-plane/gateway/slo",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/council/history",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/council/members",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/council/statistics",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/council/vote",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/dashboard/live",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/decisions/{decision_id}/execution-evidence",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/director/approvals",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/director/briefing",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/director/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/director/tasks",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/dreams/insights",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/dreams/insights/{insight_id}/apply",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/dreams/learning-curve",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/dreams/patterns",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/dreams/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/events",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/features",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/guardian/blocklist",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/guardian/blocklist",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "DELETE",
+      "frontendPath": "/guardian/blocklist/{ip}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/guardian/issues",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/guardian/scan",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/guardian/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/health/deep",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/heartbeat/history",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/heartbeat/services",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/heartbeat/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/image/generate",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/integrations",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/jobs/{job_id}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/keys",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/keys",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "DELETE",
+      "frontendPath": "/keys/{key_id}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/knowledge",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/knowledge",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/logs/recent",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/logs/stats",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/messages",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/meta/dependency-graph",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/meta/diagnose",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/meta/diagnoses",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/meta/engines",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/meta/heal",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/meta/incidents",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/meta/resolve/{incident_id}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/meta/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/metabolism/plans",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/metabolism/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/metrics",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/metrics/query",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/metrics/resources",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/monitoring/stats",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/notifications",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/organism/body",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/organism/census",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/organism/hands",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/organism/mind",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/organism/sleep",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/organism/vitals",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/owner/autonomy",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/owner/autonomy",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/owner/lockdown",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/persona",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/plugins",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/posts",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/posts",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "DELETE",
+      "frontendPath": "/posts/{post_id}",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": true,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/predictions/confidence",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/predictions/forecast",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/predictions/optimal-times",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/proxy/api/web/providers",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": false,
+      "gatewayManifestMatch": false,
+      "status": "NO_EXACT_PYTHON_ROUTE_MANIFEST_MATCH",
+      "note": "May be an alias, dynamically mounted route, legacy path, or real contract gap; review before changing routes."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/pulse/alerts",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/pulse/stagnated",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/pulse/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/pulse/tables",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "PUT",
+      "frontendPath": "/pulse/thresholds",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/quality/analyze",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/quality/history",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/quality/posts",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/rate-limits",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/reflexes/triggers",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/repos",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/rules",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/runtime/autonomous-workforce-bridge",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/runtime/workforce-execution",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/schedule",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/security/scan",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/services",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/slo/health",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/slo/platform",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/social-accounts/{account_id}/health-check",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/system/connectors",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/system/health",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/tenants",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/topology",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/traces/recent",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/users",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/workflow/history",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/workflow/pause",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/workflow/status",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/workflow/trigger",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/workspaces",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/workspaces",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/workspaces/{workspace_id}/ai-profiles",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/workspaces/{workspace_id}/ai-profiles",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/workspaces/{workspace_id}/brands",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/workspaces/{workspace_id}/brands",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "GET",
+      "frontendPath": "/workspaces/{workspace_id}/social-accounts",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    },
+    {
+      "method": "POST",
+      "frontendPath": "/workspaces/{workspace_id}/social-accounts",
+      "source": "src/lib/apiClient.ts",
+      "pythonManifestMatch": true,
+      "gatewayManifestMatch": true,
+      "status": "MATCHED_TO_PYTHON_ROUTE_MANIFEST",
+      "note": "Static contract match only; not a live execution test."
+    }
+  ],
+  "pageInventory": [
+    {
+      "id": "system-command-center",
+      "label": "System Command Center",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "system-situation",
+      "label": "System Situation",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "control-plane-convergence",
+      "label": "Control Plane Convergence",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "operational-command-surface",
+      "label": "Operational Command Surface",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "execution-evidence",
+      "label": "Receipt Propagation",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "execution-detail",
+      "label": "Execution Detail",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "execution-ledger",
+      "label": "Execution Ledger",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "reliability-operations",
+      "label": "Reliability & Operations",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "reconciliation-desk",
+      "label": "Reconciliation Desk",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "connector-fabric",
+      "label": "Connector Fabric",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "dashboard",
+      "label": "Mission Control",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "capabilities",
+      "label": "Capabilities",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "platform-integration",
+      "label": "Platform Integration Map",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "resource-catalog",
+      "label": "Resource Catalog",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "capability-test-lab",
+      "label": "Capability Test Lab",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "failure-recovery-lab",
+      "label": "Failure & Recovery Lab",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "business-activation",
+      "label": "Business Activation",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "business-operating-control",
+      "label": "Business Operating Control",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "sector-platform",
+      "label": "Sector Platform",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "ai-fabric",
+      "label": "AI Fabric",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "master-architecture",
+      "label": "Master Architecture",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "platform-boundary",
+      "label": "Platform Boundary",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "claim-provenance",
+      "label": "Claim Provenance",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "evidence-lineage",
+      "label": "Evidence Lineage",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "truth-assembly",
+      "label": "Truth Assembly",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "truth-decision-readiness",
+      "label": "Truth → Decision Readiness",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "decision-context",
+      "label": "Operator Decision Context",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "governance-handoff",
+      "label": "Governance Handoff",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "governance-outcome",
+      "label": "Governance Outcome",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "surface-authority",
+      "label": "Surface Authority",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "ai-control-plane",
+      "label": "AI Control Plane",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "tool-governance",
+      "label": "Tool Governance",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "brain",
+      "label": "Brain Center",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "council",
+      "label": "Council",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "director",
+      "label": "Director",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "workforce",
+      "label": "AI Workforce",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "workforce-operations",
+      "label": "Workforce Operations",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "security-governance",
+      "label": "Security & Governance",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "execution",
+      "label": "Execution",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "execution-operations",
+      "label": "Execution Operations",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "intelligence-learning-operations",
+      "label": "Intelligence & Learning",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "certification-operations",
+      "label": "Certification",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "promotion-operations",
+      "label": "Capability Promotion",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "backend-integrity-operations",
+      "label": "Backend Integrity",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "final-platform-certification",
+      "label": "Final Platform Gate",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "platform-certification",
+      "label": "Platform Certification",
+      "tier": "critical",
+      "plane": "command"
+    },
+    {
+      "id": "metaengine",
+      "label": "Meta Engine",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "condition",
+      "label": "Condition Engine",
+      "tier": "secondary",
+      "plane": "intelligence"
+    },
+    {
+      "id": "aiengine",
+      "label": "AI Center",
+      "tier": "secondary",
+      "plane": "intelligence"
+    },
+    {
+      "id": "aichat",
+      "label": "AI Chat",
+      "tier": "secondary",
+      "plane": "intelligence"
+    },
+    {
+      "id": "aiprofiles",
+      "label": "AI Profiles",
+      "tier": "secondary",
+      "plane": "intelligence"
+    },
+    {
+      "id": "architecture",
+      "label": "Organism Map",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "deployment-topology",
+      "label": "Deployment Topology",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "circulation",
+      "label": "DFMO / Circulation",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "fleet-intelligence",
+      "label": "Fleet Intelligence",
+      "tier": "critical",
+      "plane": "intelligence"
+    },
+    {
+      "id": "pulse",
+      "label": "Pulse",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "heartbeat",
+      "label": "Heartbeat",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "events",
+      "label": "Events",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "workflows",
+      "label": "Workflows",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "workflowruns",
+      "label": "Workflow Runs",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "posts",
+      "label": "Posts",
+      "tier": "critical",
+      "plane": "organism"
+    },
+    {
+      "id": "dataflow",
+      "label": "Data Flow",
+      "tier": "experimental",
+      "plane": "organism"
+    },
+    {
+      "id": "reflexes",
+      "label": "Reflexes",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "dreams",
+      "label": "Dreams",
+      "tier": "experimental",
+      "plane": "organism"
+    },
+    {
+      "id": "incident",
+      "label": "Incidents",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "guardian",
+      "label": "Guardian",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "livelogs",
+      "label": "Live Logs / Traces",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "traces",
+      "label": "Traces",
+      "tier": "critical",
+      "plane": "operations"
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring",
+      "tier": "experimental",
+      "plane": "operations"
+    },
+    {
+      "id": "prometheus",
+      "label": "Prometheus",
+      "tier": "experimental",
+      "plane": "operations"
+    },
+    {
+      "id": "predictions",
+      "label": "Predictions / Experiments",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics",
+      "tier": "experimental",
+      "plane": "operations"
+    },
+    {
+      "id": "apianalytics",
+      "label": "API Analytics",
+      "tier": "experimental",
+      "plane": "operations"
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "scheduler",
+      "label": "Scheduler",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "autonomous",
+      "label": "Autonomy",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "audit",
+      "label": "Audit",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "tier": "critical",
+      "plane": "governance"
+    },
+    {
+      "id": "apimanager",
+      "label": "API Keys",
+      "tier": "secondary",
+      "plane": "governance"
+    },
+    {
+      "id": "brands",
+      "label": "Brands",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "integrations",
+      "label": "Plugins / Integrations",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "social",
+      "label": "Social Accounts",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "notifications",
+      "label": "Notifications",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "messenger",
+      "label": "Messenger",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge Base",
+      "tier": "secondary",
+      "plane": "intelligence"
+    },
+    {
+      "id": "features",
+      "label": "Features",
+      "tier": "secondary",
+      "plane": "governance"
+    },
+    {
+      "id": "competitors",
+      "label": "Competitors",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "quality",
+      "label": "Content Quality",
+      "tier": "secondary",
+      "plane": "operations"
+    },
+    {
+      "id": "content",
+      "label": "Content Engine",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "tier": "secondary",
+      "plane": "organism"
+    },
+    {
+      "id": "rules",
+      "label": "Rule Builder",
+      "tier": "secondary",
+      "plane": "intelligence"
+    },
+    {
+      "id": "switch",
+      "label": "Universal Switch",
+      "tier": "experimental",
+      "plane": "governance"
+    },
+    {
+      "id": "email",
+      "label": "Email Service",
+      "tier": "experimental",
+      "plane": "organism"
+    },
+    {
+      "id": "pdf",
+      "label": "PDF Merger",
+      "tier": "experimental",
+      "plane": "organism"
+    },
+    {
+      "id": "payload",
+      "label": "Payload Inspector",
+      "tier": "experimental",
+      "plane": "operations"
+    },
+    {
+      "id": "marketplace",
+      "label": "Marketplace",
+      "tier": "experimental",
+      "plane": "organism"
+    },
+    {
+      "id": "mis",
+      "label": "MIS Manager",
+      "tier": "experimental",
+      "plane": "operations"
+    },
+    {
+      "id": "community",
+      "label": "Community Council",
+      "tier": "experimental",
+      "plane": "intelligence"
+    },
+    {
+      "id": "servicedetail",
+      "label": "Service Detail",
+      "tier": "experimental",
+      "plane": "organism"
+    }
+  ],
+  "safeguards": {
+    "gatewayHasWorkspaceValidation": true,
+    "gatewayHasMutationPolicy": true,
+    "pythonMainHasRouterMounts": true,
+    "liveOperationsExecuted": false,
+    "customerParityCertified": false,
+    "productionReadinessCertified": false
+  },
+  "interpretation": [
+    "Manifest matching proves static route-name alignment only, not live deployment reachability or successful request/response behavior.",
+    "KCPG remains the browser-facing authority boundary; do not call the Python core directly from the browser.",
+    "The 2 gateway-only and 7 Python-only manifest route differences require owner review; this report does not silently rewrite or delete routes.",
+    "Customer application parity remains unassessed because its source or authoritative feature manifest has not been supplied.",
+    "High-risk operations must continue through their governed command/action-intent path with server-side authorization, idempotency, and verification."
+  ]
+}

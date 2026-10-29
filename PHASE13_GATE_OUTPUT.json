@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "duplicateNormalizedManifestKeys": 0,
+  "cpGapDuplicateRulesPlaceholderPresent": false,
+  "authoritativeRuleListRoutePresent": true,
+  "ruleRouterPrivilegeDependencyPresent": true,
+  "checks": {
+    "manifest_has_no_duplicate_normalized_keys": true,
+    "compatibility_stub_no_longer_shadows_rules": true,
+    "authoritative_rule_list_route_preserved": true,
+    "rule_router_privilege_dependency_preserved": true
+  }
+}

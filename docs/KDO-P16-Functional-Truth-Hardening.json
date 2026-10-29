@@ -1,0 +1,17 @@
+{
+  "phase": "P16",
+  "title": "Functional Truth Hardening",
+  "base": "KDO-Command-Center-vNext-P15-Complete",
+  "changes": [
+    "AI Engine model/provider state is backend-derived with no named production fallback",
+    "Content Engine AI topic seed is empty until operator input",
+    "Pulse thresholds are backend-derived or explicitly unavailable",
+    "Settings no longer presents named AI model/provider or assumed rate-limit/zero-trust configuration"
+  ],
+  "validation": {
+    "python_scripts_compile": true,
+    "typescript_full_build": "blocked_missing_dependencies",
+    "zip_integrity": "pending_archive_creation"
+  },
+  "authority_invariant": "UI -> KCPG authority -> Action Intent -> Action Kernel -> provider -> verification -> evidence -> reconciliation"
+}
