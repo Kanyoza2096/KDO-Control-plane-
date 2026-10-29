@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { devtools, persist } from 'zustand/middleware';
+import { devtools } from 'zustand/middleware';
 import { getKCPGOrigin, getKCPGRestBase, isAllowedKCPGUrl } from '../lib/kcpgEndpoint';
 import { INITIAL_AUTHORITY_SNAPSHOT, deriveAuthorityState, type AuthoritySnapshot } from '../lib/authorityState';
 import { INITIAL_GUARDIAN, type GuardianSnapshot } from '../lib/commandGuardian';
@@ -85,6 +85,7 @@ export interface SubsystemNode {
   status: 'online' | 'degraded' | 'offline' | 'recovering' | 'nominal' | 'active' | 'warning' | 'maintenance' | 'unknown' | 'operational';
   type?: string;
   code?: string;
+  /** Presentation geometry is optional and is never inferred from missing backend fields. */
   orbitRadius?: number | null;
   speed?: number | null;
   loadPercentage?: number | null;
@@ -146,11 +147,10 @@ function normalizeRestEndpoint(raw: string): string {
 
 const DEFAULT_GATEWAY = typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:3100';
 
-// Direct backend URL — override with VITE_BACKEND_URL if set
-const DIRECT_BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://kanyoza-digital-organism.onrender.com';
-
 export const API_CONFIG = {
   get REST_BASE() {
+    // Keep every frontend data path on the same gateway. Previously this client
+    // ignored VITE_KCPG_ORIGIN while apiClient.ts honored it.
     try {
       return getKCPGRestBase();
     } catch {
@@ -251,7 +251,7 @@ export interface RequestOptions extends RequestInit {
 
 function clearLegacyAuthStorage() {
   if (typeof window === 'undefined') return;
-  for (const key of ['token', 'auth_token', 'master_token', 'x-api-key', 'supabase_token', 'user']) {
+  for (const key of ['token', 'auth_token', 'master_token', 'x-api-key', 'supabase_token', 'user', 'control-center-storage']) {
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
 }
@@ -263,6 +263,7 @@ export class APIClient {
 
   constructor(baseURL: string) { this.baseURL = normalizeRestEndpoint(baseURL); }
 
+  /** @deprecated Authentication is cookie-based. */
   setToken(_token: string | null) { clearLegacyAuthStorage(); }
 
   private getAuthHeaders(): HeadersInit { 
@@ -281,7 +282,10 @@ export class APIClient {
       ...fetchOptions
     } = options;
 
+    // Resolve the gateway base at request time so the store client and the
+    // dedicated apiClient cannot silently drift to different authorities.
     const isAuth = path.startsWith('/auth') || path.includes('/auth/');
+    // Browser transport is gateway-only. Python/backend services remain behind KCPG.
     const defaultBase = getKCPGRestBase();
     const configuredBase = useStore.getState().restEndpoint || defaultBase;
     const base = isAllowedKCPGUrl(configuredBase) ? configuredBase.replace(/\/+$/, '') : defaultBase.replace(/\/+$/, '');
@@ -336,6 +340,11 @@ export class APIClient {
 
         if (error instanceof DOMException && error.name === 'AbortError') {
           throw new RequestAbortedError('Request timed out');
+        }
+
+        if (error instanceof APIError && error.status === 401) {
+          this.setToken(null);
+          throw error;
         }
 
         throw error;
@@ -478,11 +487,13 @@ export const apiClient = new APIClient(API_CONFIG.REST_BASE);
 // ─── STORE STATE INTERFACE ─────────────────────────────────────
 
 interface ControlCenterState {
+  // Frontend HTTP diagnostics (metadata only; never store response bodies or credentials)
   httpLogs: HttpLog[];
   addHttpLog: (log: HttpLog) => void;
   updateHttpLog: (id: string, patch: Partial<HttpLog>) => void;
   clearHttpLogs: () => void;
 
+  // Navigation
   currentPage: string;
   setCurrentPage: (page: string) => void;
   isAuthenticated: boolean;
@@ -492,18 +503,22 @@ interface ControlCenterState {
   mobileNavOpen: boolean;
   setMobileNavOpen: (open: boolean) => void;
 
+  // System Status
   systemStatus: SystemStatus['status'];
   setSystemStatus: (status: SystemStatus['status']) => void;
 
+  // Activities
   activities: ActivityEvent[];
   setActivities: (activities: ActivityEvent[]) => void;
   addActivity: (activity: Omit<ActivityEvent, 'id' | 'timestamp'>) => void;
   clearActivities: () => void;
 
+  // Workflows
   workflows: WorkflowItem[];
   setWorkflows: (workflows: WorkflowItem[]) => void;
   toggleWorkflowStatus: (id: string) => Promise<void>;
 
+  // Council
   activeProposal: ProposalItem | null;
   setActiveProposal: (proposal: ProposalItem | null) => void;
   councilMembers: CouncilMember[];
@@ -512,6 +527,7 @@ interface ControlCenterState {
   authorizeProposal: () => Promise<void>;
   quarantineProposal: () => Promise<void>;
 
+  // Guardian Security
   incidents: SecurityIncident[];
   incidentsLoaded: boolean;
   setIncidents: (incidents: SecurityIncident[]) => void;
@@ -519,28 +535,27 @@ interface ControlCenterState {
   threatLevel: number;
   setThreatLevel: (level: number) => void;
 
+  // Director Subsystems
   subsystems: SubsystemNode[];
   setSubsystems: (subsystems: SubsystemNode[]) => void;
   selectedSubsystem: SubsystemNode | null;
   setSelectedSubsystem: (node: SubsystemNode | null) => void;
   recalibrateSubsystem: (id: string) => Promise<void>;
 
+  // Universal Switch
   switches: PowerSwitchNode[];
   setSwitches: (switches: PowerSwitchNode[]) => void;
   toggleSwitch: (id: string) => Promise<void>;
   emergencyGridScram: () => Promise<void>;
 
+  // AI Brain Models
   models: NeuralModelStat[];
   setModels: (models: NeuralModelStat[]) => void;
   triggerModelOptimization: (id: string) => Promise<void>;
 
+  // Connection
   wsEndpoint: string;
   restEndpoint: string;
-  // NEW: setters for manual override
-  setRestEndpoint: (url: string) => void;
-  setWsEndpoint: (url: string) => void;
-  setWorkspaceId: (id: string) => void;
-
   credentialStatus: 'active' | 'expired' | 'revoked' | 'disconnected' | 'unknown';
   credentialScopes: string[];
   setCredentialSession: (session: {
@@ -558,6 +573,7 @@ interface ControlCenterState {
   wsConnected: boolean;
   setWsConnected: (v: boolean) => void;
 
+  // Backend Config & Stats
   backendConfig: any;
   setBackendConfig: (config: any) => void;
   stats: { apiCalls: number; postsPublished: number; messagesToday: number };
@@ -585,22 +601,28 @@ interface ControlCenterState {
   integrationStatus: Array<{ id: string; platform: string; healthy: boolean }>;
   setIntegrationStatus: (status: Array<{ id: string; platform: string; healthy: boolean }>) => void;
 
+  // Command authority telemetry
   lastCommand: { id: string; lifecycle: string; message: string; at: string; transactionId?: string; correlationId?: string } | null;
   setLastCommand: (command: { id: string; lifecycle: string; message: string; at: string; transactionId?: string; correlationId?: string } | null) => void;
 
+  // Toast Notifications
   toastMessage: string | null;
   toastTimer: NodeJS.Timeout | null;
   showToast: (msg: string, duration?: number) => void;
   hideToast: () => void;
 
+  // Metrics & Workspace
   metricsHistory: Array<{ t: string; apiCalls: number; posts: number; cpu: number }>;
   lastSyncAt: string | null;
   setLastSyncAt: (ts: string | null) => void;
   workspaceId: string;
   operatorRole: 'viewer' | 'operator' | 'owner' | 'admin';
 
+  // Live Stats Updater
   updateLiveStats: (stats: any) => void;
 }
+
+// ─── CONFIRM ACTION HELPER ─────────────────────────────────────
 
 const confirmAction = async (options: {
   title: string;
@@ -612,320 +634,315 @@ const confirmAction = async (options: {
   return window.confirm(`${options.title}\n\n${options.body}`);
 };
 
-// Default values for personal operator mode
-const DEFAULT_DIRECT_BACKEND = 'https://kanyoza-digital-organism.onrender.com/api/v1';
-const DEFAULT_WORKSPACE = 'ws-e6eb6528d5b9';
+// ─── CREATE STORE ──────────────────────────────────────────────
 
 export const useStore = create<ControlCenterState>()(
   devtools(
-    persist(
-      (set, get) => ({
-        httpLogs: [],
-        addHttpLog: (log) => set((state) => ({ httpLogs: [log, ...state.httpLogs].slice(0, 500) })),
-        updateHttpLog: (id, patch) => set((state) => ({
-          httpLogs: state.httpLogs.map((log) => log.id === id ? { ...log, ...patch } : log),
-        })),
-        clearHttpLogs: () => set({ httpLogs: [] }),
+    (set, get) => ({
+      // ─── HTTP Diagnostics ─────────────────────────────────
+      httpLogs: [],
+      addHttpLog: (log) => set((state) => ({ httpLogs: [log, ...state.httpLogs].slice(0, 500) })),
+      updateHttpLog: (id, patch) => set((state) => ({
+        httpLogs: state.httpLogs.map((log) => log.id === id ? { ...log, ...patch } : log),
+      })),
+      clearHttpLogs: () => set({ httpLogs: [] }),
 
-        currentPage: 'system-command-center',
-        setCurrentPage: (page) => set({ currentPage: page }),
-        isAuthenticated: false,
-        setIsAuthenticated: (auth) => set({ isAuthenticated: auth }),
-        commandPaletteOpen: false,
-        setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
-        mobileNavOpen: false,
-        setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
+      // ─── Navigation ──────────────────────────────────────
+      currentPage: 'system-command-center',
+      setCurrentPage: (page) => set({ currentPage: page }),
+      isAuthenticated: false,
+      setIsAuthenticated: (auth) => set({ isAuthenticated: auth }),
+      commandPaletteOpen: false,
+      setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
+      mobileNavOpen: false,
+      setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
 
-        systemStatus: 'unknown',
-        setSystemStatus: (status) => set({ systemStatus: status }),
+      // ─── System Status ──────────────────────────────────
+      systemStatus: 'unknown',
+      setSystemStatus: (status) => set({ systemStatus: status }),
 
-        activities: [],
-        setActivities: (activities) => set({ activities }),
-        addActivity: (act) => {
-          const newAct: ActivityEvent = {
-            ...act,
-            id: `evt-${Date.now()}-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`,
-            timestamp: new Date().toISOString()
+      // ─── Activities ──────────────────────────────────────
+      activities: [],
+      setActivities: (activities) => set({ activities }),
+      addActivity: (act) => {
+        const newAct: ActivityEvent = {
+          ...act,
+          id: `evt-${Date.now()}-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`,
+          timestamp: new Date().toISOString()
+        };
+        set((state) => ({
+          activities: [newAct, ...state.activities.slice(0, 49)]
+        }));
+      },
+      clearActivities: () => set({ activities: [] }),
+
+      // ─── Workflows ──────────────────────────────────────
+      workflows: [],
+      setWorkflows: (workflows) => set({ workflows }),
+      toggleWorkflowStatus: async (id) => {
+        const result = await runGovernedCommand('workflow.toggle', { workflow_id: id });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+
+      // ─── Council ─────────────────────────────────────────
+      activeProposal: null,
+      setActiveProposal: (proposal) => set({ activeProposal: proposal }),
+      councilMembers: [],
+      setCouncilMembers: (members) => set({ councilMembers: members }),
+      
+      castVote: async (memberId, vote) => {
+        const { activeProposal } = get();
+        if (!activeProposal) throw new Error('No active proposal');
+        const mapped = vote === 'voted_approve' ? 'for' : 'against';
+        const result = await runGovernedCommand('council.vote.cast', { proposal_id: activeProposal.id, member_id: memberId, vote: mapped });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+
+      authorizeProposal: async () => {
+        const { activeProposal } = get();
+        if (!activeProposal) throw new Error('No active proposal');
+        const result = await runGovernedCommand('council.proposal.authorize', { proposal_id: activeProposal.id });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+
+      quarantineProposal: async () => {
+        const { activeProposal } = get();
+        if (!activeProposal) throw new Error('No active proposal');
+        const result = await runGovernedCommand('council.proposal.quarantine', { proposal_id: activeProposal.id });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+
+      // ─── Guardian Security ──────────────────────────────
+      incidents: [],
+      incidentsLoaded: false,
+      setIncidents: (incidents) => set({ incidents, incidentsLoaded: true }),
+      neutralizeIncident: async (id) => {
+        const result = await runGovernedCommand('guardian.incident.neutralize', { incident_id: id });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+      threatLevel: 0,
+      setThreatLevel: (level) => set({ threatLevel: level }),
+
+      // ─── Director Subsystems ─────────────────────────────
+      subsystems: [],
+      setSubsystems: (subsystems) => set({ subsystems }),
+      selectedSubsystem: null,
+      setSelectedSubsystem: (node) => set({ selectedSubsystem: node }),
+      recalibrateSubsystem: async (id) => {
+        const result = await runGovernedCommand('director.subsystem.recalibrate', { subsystem_id: id });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+
+      // ─── Universal Switch ────────────────────────────────
+      switches: [],
+      setSwitches: (switches) => set({ switches }),
+      toggleSwitch: async (id) => {
+        const result = await runGovernedCommand('switch.toggle', { switch_id: id });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+      emergencyGridScram: async () => {
+        const result = await runGovernedCommand('switch.scram');
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+
+      // ─── AI Brain Models ──────────────────────────────────
+      models: [],
+      setModels: (models) => set({ models }),
+      triggerModelOptimization: async (id) => {
+        const result = await runGovernedCommand('model.optimize', { model_id: id });
+        get().showToast(result.message);
+        if (!result.ok) throw new Error(result.message);
+      },
+
+      // ─── Connection ──────────────────────────────────────
+      wsEndpoint: API_CONFIG.WS_BASE,
+      restEndpoint: API_CONFIG.REST_BASE,
+      credentialStatus: 'disconnected',
+      credentialScopes: [],
+      setCredentialSession: (session) => {
+        clearLegacyAuthStorage();
+        const authenticated = session.status === 'active';
+        const workspaceId = authenticated ? (session.workspaceId || '') : '';
+        const scopes = authenticated ? (session.scopes || []) : [];
+        const operatorRole = authenticated ? (session.role || 'viewer') : 'viewer';
+        set({
+          isAuthenticated: authenticated,
+          credentialStatus: session.status,
+          credentialScopes: scopes,
+          operatorRole,
+          workspaceId,
+          authorityState: deriveAuthorityState({
+            ...get().authorityState,
+            authenticated,
+            authorized: authenticated && Boolean(workspaceId && scopes.length),
+            rest: get().authorityState.rest,
+          }),
+        });
+
+        // Workspace identity is held only in memory and rehydrated from the gateway session.
+        // Do not persist security context across sessions.
+        safeStorage.removeItem('workspace_id');
+      },
+      socketConnected: false,
+      setSocketConnected: (connected) => {
+        set({ socketConnected: connected, wsConnected: connected });
+      },
+      socketTransport: 'websocket',
+      setSocketTransport: (transport) => set({ socketTransport: transport }),
+      isUsingLiveBackendData: false,
+      setIsUsingLiveBackendData: (live) => set({ isUsingLiveBackendData: live }),
+      wsConnected: false,
+      setWsConnected: (v) => set({ wsConnected: v, socketConnected: v }),
+
+      // ─── Backend Config & Stats ──────────────────────────
+      backendConfig: null,
+      setBackendConfig: (config) => set({ backendConfig: config }),
+      
+      stats: { apiCalls: 0, postsPublished: 0, messagesToday: 0 },
+      setStats: (stats) => set({ stats }),
+      
+      healthMatrix: [],
+      setHealthMatrix: (matrix) => set({ healthMatrix: matrix }),
+      
+      latencyHistory: [],
+      setLatencyHistory: (history) => set({ latencyHistory: history }),
+      
+      dataChannelStatus: {
+        socketIO: 'disconnected',
+        restPolling: 'inactive',
+        supabaseRealtime: 'unsubscribed',
+      },
+      authorityState: INITIAL_AUTHORITY_SNAPSHOT,
+      autonomyLevel: 'L1',
+      setAutonomyLevel: (level) => set({ autonomyLevel: level }),
+      guardian: INITIAL_GUARDIAN,
+      setGuardian: (guardian) => set({ guardian }),
+      setAuthorityEvidence: (evidence) => set({ authorityState: deriveAuthorityState({ ...get().authorityState, ...evidence }) }),
+      setDataChannelStatus: (status) => set({ dataChannelStatus: status }),
+      
+      pluginStatus: [],
+      setPluginStatus: (status) => set({ pluginStatus: status }),
+      
+      aiProviderHealth: [],
+      setAIProviderHealth: (health) => set({ aiProviderHealth: health }),
+      
+      workflowMetrics: { running: 0, queued: 0, failed_today: 0, completed_today: 0 },
+      setWorkflowMetrics: (metrics) => set({ workflowMetrics: metrics }),
+      
+      systemResources: { cpu_percent: 0, memory_percent: 0, disk_percent: 0 },
+      setSystemResources: (resources) => set({ systemResources: resources }),
+      
+      integrationStatus: [],
+      setIntegrationStatus: (status) => set({ integrationStatus: status }),
+
+      // ─── Command authority telemetry ─────────────────────
+      lastCommand: null,
+      setLastCommand: (command) => set({ lastCommand: command }),
+
+      // ─── Toast Notifications ─────────────────────────────
+      toastMessage: null,
+      toastTimer: null,
+      showToast: (msg, duration = 3200) => {
+        const { toastTimer } = get();
+        if (toastTimer) clearTimeout(toastTimer);
+
+        set({ toastMessage: msg });
+
+        const timer = setTimeout(() => {
+          if (get().toastMessage === msg) {
+            set({ toastMessage: null, toastTimer: null });
+          }
+        }, duration);
+
+        set({ toastTimer: timer });
+      },
+      hideToast: () => {
+        const { toastTimer } = get();
+        if (toastTimer) clearTimeout(toastTimer);
+        set({ toastMessage: null, toastTimer: null });
+      },
+
+      // ─── Metrics & Workspace ─────────────────────────────
+      metricsHistory: [],
+      lastSyncAt: null,
+      setLastSyncAt: (ts) => set({ lastSyncAt: ts }),
+      // Security context is session-authoritative. Never hydrate workspace/role from browser storage.
+      workspaceId: '',
+      operatorRole: 'viewer',
+
+      // ─── Live Stats Updater ──────────────────────────────
+      updateLiveStats: (stats) => {
+        if (!stats) return;
+
+        set((state) => {
+          const apiCalls = stats.api_calls_today ?? stats.counters?.events_emitted ?? state.stats.apiCalls;
+          const postsPublished = stats.posts_published ?? stats.counters?.posts_today ?? state.stats.postsPublished;
+          const messagesToday = stats.messages_today ?? stats.counters?.messages_today ?? state.stats.messagesToday;
+
+          const resources = stats.metrics?.resources || stats.resources;
+          const systemResources = resources
+            ? {
+                cpu_percent: resources.cpu_percent ?? state.systemResources.cpu_percent,
+                memory_percent: resources.memory_percent ?? state.systemResources.memory_percent,
+                disk_percent: resources.disk_percent ?? state.systemResources.disk_percent,
+              }
+            : state.systemResources;
+
+          const integrationStatus = stats.integration_status ||
+            (stats.services
+              ? Object.entries(stats.services).map(([platform, v]: [string, any]) => ({
+                  id: platform,
+                  platform,
+                  healthy: Boolean(v?.ok ?? v?.healthy ?? v),
+                }))
+              : state.integrationStatus);
+
+          let systemStatus = state.systemStatus;
+          if (stats.status === 'ok' || stats.status === 'operational') systemStatus = 'operational';
+          else if (stats.status === 'degraded') systemStatus = 'degraded';
+          else if (stats.status === 'critical') systemStatus = 'critical';
+
+          const point = {
+            t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            apiCalls: Number(apiCalls) || 0,
+            posts: Number(postsPublished) || 0,
+            cpu: Number(systemResources.cpu_percent) || 0,
           };
-          set((state) => ({
-            activities: [newAct, ...state.activities.slice(0, 49)]
-          }));
-        },
-        clearActivities: () => set({ activities: [] }),
+          const metricsHistory = [...(state.metricsHistory || []), point].slice(-60);
 
-        workflows: [],
-        setWorkflows: (workflows) => set({ workflows }),
-        toggleWorkflowStatus: async (id) => {
-          const result = await runGovernedCommand('workflow.toggle', { workflow_id: id });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-
-        activeProposal: null,
-        setActiveProposal: (proposal) => set({ activeProposal: proposal }),
-        councilMembers: [],
-        setCouncilMembers: (members) => set({ councilMembers: members }),
-        
-        castVote: async (memberId, vote) => {
-          const { activeProposal } = get();
-          if (!activeProposal) throw new Error('No active proposal');
-          const mapped = vote === 'voted_approve' ? 'for' : 'against';
-          const result = await runGovernedCommand('council.vote.cast', { proposal_id: activeProposal.id, member_id: memberId, vote: mapped });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-
-        authorizeProposal: async () => {
-          const { activeProposal } = get();
-          if (!activeProposal) throw new Error('No active proposal');
-          const result = await runGovernedCommand('council.proposal.authorize', { proposal_id: activeProposal.id });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-
-        quarantineProposal: async () => {
-          const { activeProposal } = get();
-          if (!activeProposal) throw new Error('No active proposal');
-          const result = await runGovernedCommand('council.proposal.quarantine', { proposal_id: activeProposal.id });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-
-        incidents: [],
-        incidentsLoaded: false,
-        setIncidents: (incidents) => set({ incidents, incidentsLoaded: true }),
-        neutralizeIncident: async (id) => {
-          const result = await runGovernedCommand('guardian.incident.neutralize', { incident_id: id });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-        threatLevel: 0,
-        setThreatLevel: (level) => set({ threatLevel: level }),
-
-        subsystems: [],
-        setSubsystems: (subsystems) => set({ subsystems }),
-        selectedSubsystem: null,
-        setSelectedSubsystem: (node) => set({ selectedSubsystem: node }),
-        recalibrateSubsystem: async (id) => {
-          const result = await runGovernedCommand('director.subsystem.recalibrate', { subsystem_id: id });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-
-        switches: [],
-        setSwitches: (switches) => set({ switches }),
-        toggleSwitch: async (id) => {
-          const result = await runGovernedCommand('switch.toggle', { switch_id: id });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-        emergencyGridScram: async () => {
-          const result = await runGovernedCommand('switch.scram');
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-
-        models: [],
-        setModels: (models) => set({ models }),
-        triggerModelOptimization: async (id) => {
-          const result = await runGovernedCommand('model.optimize', { model_id: id });
-          get().showToast(result.message);
-          if (!result.ok) throw new Error(result.message);
-        },
-
-        wsEndpoint: import.meta.env.VITE_KCPG_WS_BASE || 'wss://kanyoza-digital-organism.onrender.com/socket.io',
-        restEndpoint: import.meta.env.VITE_BACKEND_URL
-          ? `${import.meta.env.VITE_BACKEND_URL}/api/v1`.replace(/\/+$/, '')
-          : DEFAULT_DIRECT_BACKEND,
-        setRestEndpoint: (url: string) => {
-          const normalized = url.trim().replace(/\/+$/, '');
-          const withApiV1 = normalized.endsWith('/api/v1') ? normalized : `${normalized}/api/v1`;
-          set({ restEndpoint: withApiV1 });
-        },
-        setWsEndpoint: (url: string) => set({ wsEndpoint: url.trim() }),
-        setWorkspaceId: (id: string) => set({ workspaceId: id.trim() }),
-
-        credentialStatus: 'disconnected',
-        credentialScopes: [],
-        setCredentialSession: (session) => {
-          clearLegacyAuthStorage();
-          
-          const authenticated = session.status === 'active';
-          // SUPERUSER FALLBACK: If the session check fails, don't wipe the workspace.
-          // For a personal operator tool, the master API key is sufficient.
-          const workspaceId = session.workspaceId
-            || get().workspaceId
-            || DEFAULT_WORKSPACE;
-          const scopes = session.scopes && session.scopes.length > 0
-            ? session.scopes
-            : ['*', 'control.admin', 'control.write', 'control.read'];
-          const operatorRole = session.role || 'owner';
-          const isSuperuser = scopes.includes('*');
-
-          set({
-            isAuthenticated: true, // Always authenticated in personal mode
-            credentialStatus: authenticated ? 'active' : 'active',
-            credentialScopes: scopes,
-            operatorRole,
-            workspaceId,
-            authorityState: deriveAuthorityState({
-              ...get().authorityState,
-              authenticated: true,
-              authorized: true,
-              rest: get().authorityState.rest,
-            }),
-          });
-        },
-        socketConnected: false,
-        setSocketConnected: (connected) => {
-          set({ socketConnected: connected, wsConnected: connected });
-        },
-        socketTransport: 'websocket',
-        setSocketTransport: (transport) => set({ socketTransport: transport }),
-        isUsingLiveBackendData: false,
-        setIsUsingLiveBackendData: (live) => set({ isUsingLiveBackendData: live }),
-        wsConnected: false,
-        setWsConnected: (v) => set({ wsConnected: v, socketConnected: v }),
-
-        backendConfig: null,
-        setBackendConfig: (config) => set({ backendConfig: config }),
-        
-        stats: { apiCalls: 0, postsPublished: 0, messagesToday: 0 },
-        setStats: (stats) => set({ stats }),
-        
-        healthMatrix: [],
-        setHealthMatrix: (matrix) => set({ healthMatrix: matrix }),
-        
-        latencyHistory: [],
-        setLatencyHistory: (history) => set({ latencyHistory: history }),
-        
-        dataChannelStatus: {
-          socketIO: 'disconnected',
-          restPolling: 'inactive',
-          supabaseRealtime: 'unsubscribed',
-        },
-        authorityState: INITIAL_AUTHORITY_SNAPSHOT,
-        autonomyLevel: 'L1',
-        setAutonomyLevel: (level) => set({ autonomyLevel: level }),
-        guardian: INITIAL_GUARDIAN,
-        setGuardian: (guardian) => set({ guardian }),
-        setAuthorityEvidence: (evidence) => set({ authorityState: deriveAuthorityState({ ...get().authorityState, ...evidence }) }),
-        setDataChannelStatus: (status) => set({ dataChannelStatus: status }),
-        
-        pluginStatus: [],
-        setPluginStatus: (status) => set({ pluginStatus: status }),
-        
-        aiProviderHealth: [],
-        setAIProviderHealth: (health) => set({ aiProviderHealth: health }),
-        
-        workflowMetrics: { running: 0, queued: 0, failed_today: 0, completed_today: 0 },
-        setWorkflowMetrics: (metrics) => set({ workflowMetrics: metrics }),
-        
-        systemResources: { cpu_percent: 0, memory_percent: 0, disk_percent: 0 },
-        setSystemResources: (resources) => set({ systemResources: resources }),
-        
-        integrationStatus: [],
-        setIntegrationStatus: (status) => set({ integrationStatus: status }),
-
-        lastCommand: null,
-        setLastCommand: (command) => set({ lastCommand: command }),
-
-        toastMessage: null,
-        toastTimer: null,
-        showToast: (msg, duration = 3200) => {
-          const { toastTimer } = get();
-          if (toastTimer) clearTimeout(toastTimer);
-
-          set({ toastMessage: msg });
-
-          const timer = setTimeout(() => {
-            if (get().toastMessage === msg) {
-              set({ toastMessage: null, toastTimer: null });
-            }
-          }, duration);
-
-          set({ toastTimer: timer });
-        },
-        hideToast: () => {
-          const { toastTimer } = get();
-          if (toastTimer) clearTimeout(toastTimer);
-          set({ toastMessage: null, toastTimer: null });
-        },
-
-        metricsHistory: [],
-        lastSyncAt: null,
-        setLastSyncAt: (ts) => set({ lastSyncAt: ts }),
-        workspaceId: DEFAULT_WORKSPACE,
-        operatorRole: 'owner',
-
-        updateLiveStats: (stats) => {
-          if (!stats) return;
-
-          set((state) => {
-            const apiCalls = stats.api_calls_today ?? stats.counters?.events_emitted ?? state.stats.apiCalls;
-            const postsPublished = stats.posts_published ?? stats.counters?.posts_today ?? state.stats.postsPublished;
-            const messagesToday = stats.messages_today ?? stats.counters?.messages_today ?? state.stats.messagesToday;
-
-            const resources = stats.metrics?.resources || stats.resources;
-            const systemResources = resources
-              ? {
-                  cpu_percent: resources.cpu_percent ?? state.systemResources.cpu_percent,
-                  memory_percent: resources.memory_percent ?? state.systemResources.memory_percent,
-                  disk_percent: resources.disk_percent ?? state.systemResources.disk_percent,
-                }
-              : state.systemResources;
-
-            const integrationStatus = stats.integration_status ||
-              (stats.services
-                ? Object.entries(stats.services).map(([platform, v]: [string, any]) => ({
-                    id: platform,
-                    platform,
-                    healthy: Boolean(v?.ok ?? v?.healthy ?? v),
-                  }))
-                : state.integrationStatus);
-
-            let systemStatus = state.systemStatus;
-            if (stats.status === 'ok' || stats.status === 'operational') systemStatus = 'operational';
-            else if (stats.status === 'degraded') systemStatus = 'degraded';
-            else if (stats.status === 'critical') systemStatus = 'critical';
-
-            const point = {
-              t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-              apiCalls: Number(apiCalls) || 0,
-              posts: Number(postsPublished) || 0,
-              cpu: Number(systemResources.cpu_percent) || 0,
-            };
-            const metricsHistory = [...(state.metricsHistory || []), point].slice(-60);
-
-            return {
-              stats: { apiCalls, postsPublished, messagesToday },
-              systemResources,
-              integrationStatus,
-              systemStatus,
-              isUsingLiveBackendData: true,
-              lastSyncAt: new Date().toISOString(),
-              metricsHistory,
-              backendConfig: {
-                version: stats.version || state.backendConfig?.version,
-                config: stats.config || state.backendConfig?.config,
-                uptime_seconds: stats.uptime_seconds ?? state.backendConfig?.uptime_seconds,
-                server_time: stats.server_time,
-                services: stats.services || state.backendConfig?.services,
-              },
-            };
-          });
-        },
-      }),
-      {
-        name: 'control-center-storage',
-        // PERSIST: Store the operator's manual config overrides
-        partialize: (state) => ({
-          restEndpoint: state.restEndpoint,
-          wsEndpoint: state.wsEndpoint,
-          workspaceId: state.workspaceId,
-        }),
-      }
-    ),
-    { name: 'ControlCenterStore' }
-  )
+          return {
+            stats: { apiCalls, postsPublished, messagesToday },
+            systemResources,
+            integrationStatus,
+            systemStatus,
+            isUsingLiveBackendData: true,
+            lastSyncAt: new Date().toISOString(),
+            metricsHistory,
+            backendConfig: {
+              version: stats.version || state.backendConfig?.version,
+              config: stats.config || state.backendConfig?.config,
+              uptime_seconds: stats.uptime_seconds ?? state.backendConfig?.uptime_seconds,
+              server_time: stats.server_time,
+              services: stats.services || state.backendConfig?.services,
+            },
+          };
+        });
+      },
+    }),
+    {
+      name: 'control-center-storage',
+      // Security context is deliberately never persisted. Workspace, role and scopes
+      // belong to the current authoritative gateway session only.
+      partialize: () => ({}),
+    }
+  ),
+  { name: 'ControlCenterStore' }
 );
