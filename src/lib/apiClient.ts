@@ -298,7 +298,7 @@ export const api = {
   queryMetrics: (promql: string) => request(`/metrics/query?q=${encodeURIComponent(promql)}`),
   // AFTER
   getCommandCenterSituation: (scope: 'workspace' | 'species' = 'workspace') =>
-  request(`/command-center/situation?scope=${scope}`),
+    request(`/command-center/situation?scope=${scope}`),
   getBusinessActivationReadiness: async () => {
     const workspaceId = useStore.getState().workspaceId;
     if (!workspaceId) throw new ApiError(403, 'Workspace context required for business activation readiness', 'workspace-required', undefined, '/business-activation/knowledge/read', 'POST');
