@@ -28,7 +28,9 @@ import { buildTruthProvenance, type TruthProvenance } from '../../lib/truthProve
 import { buildEvidenceChain } from '../../lib/evidenceChain';
 import { certifyTruthProjection } from '../../lib/truthCertification';
 
+type Scope = 'workspace' | 'species';
 type SourceState = 'live' | 'degraded' | 'unknown';
+
 type Snapshot = {
   situation: any | null;
   readModel: any | null;
@@ -42,6 +44,7 @@ type Snapshot = {
   truthConflict: TruthConflict | null;
   refreshedAt: string | null;
   provenance: TruthProvenance[];
+  scope: Scope;
 };
 
 const EMPTY: Snapshot = {
@@ -57,6 +60,7 @@ const EMPTY: Snapshot = {
   truthConflict: null,
   refreshedAt: null,
   provenance: [],
+  scope: 'workspace',
 };
 
 function asArray(value: any): any[] {
@@ -65,6 +69,7 @@ function asArray(value: any): any[] {
   if (Array.isArray(value?.items)) return value.items;
   if (Array.isArray(value?.data)) return value.data;
   if (Array.isArray(value?.connectors)) return value.connectors;
+  if (Array.isArray(value?.workspaces)) return value.workspaces;
   return [];
 }
 
@@ -139,6 +144,8 @@ function observedCount(...values: unknown[]): number | null {
 
 export function SystemCommandCenterPage() {
   const setCurrentPage = useStore((s) => s.setCurrentPage);
+  const scope = useStore((s) => s.commandCenterScope);
+  const setScope = useStore((s) => s.setCommandCenterScope);
   const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,8 +153,57 @@ export function SystemCommandCenterPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
+
+    if (scope === 'species') {
+      // Species scope: only fetch platform-wide sources
+      const results = await Promise.allSettled([
+        api.getCommandCenterSituation('species'),
+        api.getSystemHealth(),
+      ]);
+
+      const [situation, health] = results;
+      const successfulSources = results.filter((result) => result.status === 'fulfilled').length;
+      const next: Snapshot = {
+        situation: fulfilled(situation),
+        readModel: null,
+        health: fulfilled(health),
+        commands: [],
+        workforce: null,
+        bridge: null,
+        connectors: null,
+        diagnostics: null,
+        sourceState: 'unknown',
+        truthConflict: null,
+        refreshedAt: new Date().toISOString(),
+        provenance: [],
+        scope: 'species',
+      };
+
+      next.provenance = [
+        ['situation', next.situation],
+        ['health', next.health],
+      ].map(([source, value]) => buildTruthProvenance(String(source), value));
+
+      next.truthConflict = detectTruthConflict('system-state', [
+        { source: 'situation', value: next.situation?.state, observedAt: observedAtOf(next.situation) },
+        { source: 'health', value: next.health?.status ?? next.health?.state, observedAt: observedAtOf(next.health) },
+      ]);
+
+      next.sourceState = successfulSources < results.length || next.truthConflict?.severity !== 'NONE' ? 'degraded' : sourceState(next);
+      setSnapshot(next);
+
+      if (successfulSources === 0) {
+        setError('No authoritative platform source was observed. KDO is not manufacturing a healthy state.');
+      } else if (successfulSources < results.length) {
+        setError(`${results.length - successfulSources} platform source(s) were unavailable.`);
+      }
+      setLoading(false);
+      return;
+    }
+
+    // Workspace scope: full fetch
     const results = await Promise.allSettled([
-      api.getCommandCenterSituation(),
+      api.getCommandCenterSituation('workspace'),
       api.getCommandCenterReadModel(),
       api.getSystemHealth(),
       api.getControlCommands(),
@@ -172,6 +228,7 @@ export function SystemCommandCenterPage() {
       truthConflict: null,
       refreshedAt: new Date().toISOString(),
       provenance: [],
+      scope: 'workspace',
     };
     next.provenance = [
       ['situation', next.situation],
@@ -194,7 +251,7 @@ export function SystemCommandCenterPage() {
       setError(`${results.length - successfulSources} authoritative source(s) were unavailable. The situation remains partial/degraded until refreshed.`);
     }
     setLoading(false);
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     void load();
@@ -203,7 +260,7 @@ export function SystemCommandCenterPage() {
   const sourceSummary = useMemo(() => {
     const summary = snapshot.situation?.summary;
     return {
-      successful: observedCount(summary?.successful),
+      successful: observedCount(summary?.successful, summary?.healthy),
       failed: observedCount(summary?.failed),
       critical: Array.isArray(summary?.criticalFailures) ? summary.criticalFailures.length : null,
       total: observedCount(summary?.sourceCount),
@@ -251,6 +308,11 @@ export function SystemCommandCenterPage() {
   const bridgeState = snapshot.bridge?.status ?? snapshot.readModel?.autonomy_state ?? snapshot.readModel?.autonomyState ?? null;
   const diagnosticsState = snapshot.diagnostics?.state ?? snapshot.diagnostics?.status ?? null;
 
+  // Species-specific derived data
+  const speciesSections = snapshot.scope === 'species' ? snapshot.situation?.sections ?? {} : {};
+  const workspacesList = asArray(speciesSections?.workspaces?.data?.allWorkspaces?.workspaces);
+  const workspaceCount = speciesSections?.workspaces?.data?.allWorkspaces?.count ?? workspacesList.length;
+
   return (
     <PageContainer>
       <div className="kdo-control-shell">
@@ -258,21 +320,56 @@ export function SystemCommandCenterPage() {
           <div>
             <div className="kdo-kicker"><span className="kdo-mark" /> KDO // SYSTEM COMMAND CENTER</div>
             <div className="mt-2 flex flex-wrap items-center gap-3">
-              <h1 className="kdo-command-title">System intelligence & operational control</h1>
+              <h1 className="kdo-command-title">
+                {scope === 'species' ? 'Platform-wide operational control' : 'System intelligence & operational control'}
+              </h1>
               <span className={cn('kdo-state-pill', stateTone(snapshot.sourceState))}>
                 <span className="kdo-state-dot" /> {text(snapshot.sourceState)} BACKEND
               </span>
             </div>
-            <p className="kdo-command-subtitle">Internal owner/operator surface. Evidence comes from the real Control Plane; absence remains visible.</p>
+            <p className="kdo-command-subtitle">
+              {scope === 'species'
+                ? 'Platform operator view. All workspaces, global health, migrations, and SLO.'
+                : 'Internal owner/operator surface. Evidence comes from the real Control Plane; absence remains visible.'}
+            </p>
           </div>
-          <button type="button" onClick={() => void load()} disabled={loading} className="kdo-refresh">
-            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-            Refresh evidence
-          </button>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-lg border border-white/[0.08] bg-white/[0.02] p-1">
+              <button
+                type="button"
+                onClick={() => setScope('workspace')}
+                className={cn(
+                  'rounded-md px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.12em] transition',
+                  scope === 'workspace'
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : 'text-slate-500 hover:text-slate-300'
+                )}
+              >
+                This Workspace
+              </button>
+              <button
+                type="button"
+                onClick={() => setScope('species')}
+                className={cn(
+                  'rounded-md px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.12em] transition',
+                  scope === 'species'
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : 'text-slate-500 hover:text-slate-300'
+                )}
+              >
+                All Workspaces
+              </button>
+            </div>
+            <button type="button" onClick={() => void load()} disabled={loading} className="kdo-refresh">
+              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+              Refresh evidence
+            </button>
+          </div>
         </header>
 
         {error && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>{error}</span></div>}
 
+        {/* Source availability tiles */}
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
           {Object.entries(sourceAvailability).map(([name, available]) => (
             <div key={name} className={cn('rounded-xl border px-3 py-2 text-[9px] font-mono uppercase tracking-[.12em]', available ? 'border-emerald-300/10 bg-emerald-300/[.025] text-emerald-200/70' : 'border-amber-300/10 bg-amber-300/[.025] text-amber-200/70')}>
@@ -280,6 +377,38 @@ export function SystemCommandCenterPage() {
             </div>
           ))}
         </section>
+
+        {/* Species-only: workspaces list */}
+        {scope === 'species' && (
+          <section className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                Workspaces on Platform
+              </div>
+              <div className="text-[9px] uppercase text-slate-600">
+                {workspaceCount} observed
+              </div>
+            </div>
+            {workspacesList.length === 0 ? (
+              <div className="text-[10px] text-slate-500 italic">No workspaces observed.</div>
+            ) : (
+              <div className="grid gap-2 md:grid-cols-2">
+                {workspacesList.map((ws: any) => (
+                  <div key={ws.id} className="rounded-lg border border-white/[0.06] bg-black/10 p-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-medium text-slate-200">{ws.name ?? ws.id}</span>
+                      <span className={cn('rounded border px-1.5 py-0.5 text-[9px] uppercase', ws.status === 'active' ? 'text-emerald-300 border-emerald-400/20' : 'text-slate-400 border-white/10')}>
+                        {ws.status ?? 'unknown'}
+                      </span>
+                    </div>
+                    <div className="mt-1 truncate font-mono text-[9px] text-slate-500">{ws.id}</div>
+                    {ws.created_at && <div className="text-[9px] text-slate-600">created: {new Date(ws.created_at).toLocaleDateString()}</div>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {snapshot.truthConflict && snapshot.truthConflict.severity !== 'NONE' && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>TRUTH CONFLICT: {snapshot.truthConflict.detail} Sources: {snapshot.truthConflict.conflictingSources.join(', ')}. Values: {snapshot.truthConflict.values.join(' vs ')}.</span></div>}
         {evidenceChain.length > 0 && <section className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><div className="mb-2 flex items-center justify-between"><div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Evidence chain</div><div className="text-[9px] uppercase text-slate-600">projection only</div></div><div className="grid gap-2 md:grid-cols-3">{evidenceChain.map((link) => <div key={link.id} className="rounded-lg border border-white/[0.06] bg-black/10 p-2"><div className="flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-wide text-slate-500">{link.kind}</span><span className={cn('rounded border px-1.5 py-0.5 text-[9px] uppercase', link.status === 'VERIFIED' ? 'border-emerald-400/20 text-emerald-300' : link.status === 'CONFLICTED' ? 'border-rose-400/20 text-rose-300' : link.status === 'MISSING' ? 'border-amber-400/20 text-amber-300' : 'border-white/10 text-slate-400')}>{link.status}</span></div><div className="mt-1 truncate text-[10px] text-slate-300">{link.source}</div><div className="mt-1 text-[9px] text-slate-500">{link.detail}</div>{link.observedAt && <div className="text-[9px] text-slate-600">observed: {link.observedAt}</div>}</div>)}</div></section>}
