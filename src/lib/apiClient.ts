@@ -241,18 +241,19 @@ export const api = {
   getControlCommands: () => request('/commands'),
   getJob: (jobId: string) => request(`/jobs/${encodeURIComponent(jobId)}`),
   getJobs: async () => {
-    const raw = await request('/commands/transactions/recent?limit=100');
-    const transactions = Array.isArray(raw) ? raw : (raw?.transactions ?? []);
-    return transactions.map((tx: any) => ({
-      ...tx,
-      id: tx.id ?? tx.transaction_id ?? tx.transactionId,
-      status: tx.status ?? tx.phase ?? 'unknown',
-      name: tx.command_id ?? tx.commandId,
-      workspace_id: tx.workspace_id ?? tx.workspaceId,
-      created_at: tx.created_at ?? tx.createdAt,
-      updated_at: tx.updated_at ?? tx.updatedAt,
-    }));
-  },
+  const raw = await request('/workflow/history');
+  const runs = Array.isArray(raw) ? raw : (raw?.history ?? []);
+  return runs.map((run: any) => ({
+    id: run.job_id ?? run.id,
+    status: run.state ?? run.status ?? 'unknown',
+    name: run.workflow_name ?? 'workflow',
+    workspace_id: run.workspace_id,
+    brand_id: run.brand_id,
+    created_at: run.started_at ?? run.created_at,
+    updated_at: run.completed_at ?? run.updated_at,
+    ...run,
+  }));
+},
   getRecentCommandTransactions: (limit = 20) => request(`/commands/transactions/recent?limit=${Math.min(Math.max(limit, 1), 100)}`),
   approveCommandTransaction: (commandId: string, transactionId: string, workspaceId: string) => {
     const activeWorkspaceId = requireWorkspaceContext(useStore.getState(), workspaceId);
