@@ -742,6 +742,10 @@ export const api = {
     request(`/github/ci${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`),
   getGitHubRepoPullRequests: (owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open') =>
     request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls?state=${state}`),
+  getRepoDetail: (owner: string, repo: string) =>
+    request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`),
+  getRepoContents: (owner: string, repo: string, path: string = '') =>
+    request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents${path ? `?path=${encodeURIComponent(path)}` : ''}`),
   getApplications: () => request('/applications'),
   getKnowledge: () => request('/knowledge'),
   getMetabolismStatus: () => request('/metabolism/status'),
