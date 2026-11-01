@@ -738,6 +738,10 @@ export const api = {
   getPersona: () => request('/persona'),
   getAIPersona: () => request('/ai/persona'),
   getRepos: () => request('/repos'),
+  getGitHubCI: (repo?: string) =>
+    request(`/github/ci${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`),
+  getGitHubRepoPullRequests: (owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open') =>
+    request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls?state=${state}`),
   getApplications: () => request('/applications'),
   getKnowledge: () => request('/knowledge'),
   getMetabolismStatus: () => request('/metabolism/status'),
