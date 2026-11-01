@@ -3,7 +3,7 @@ import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { GitHubHeader } from './GitHubHeader';
 import { GitHubStats } from './GitHubStats';
 import { CIPipelineStatus } from './CIPipelineStatus';
-import { GitHubRepoList } from '../../components/github/GitHubRepoList';
+import { GitHubRepoList } from './GitHubRepoList';
 
 export function GitHubConnectorPage() {
   return (
