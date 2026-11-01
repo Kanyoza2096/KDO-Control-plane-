@@ -1,0 +1,206 @@
+import { useMemo } from 'react';
+import { ExternalLink, GitBranch, Lock, Globe, Star, AlertCircle } from 'lucide-react';
+import { useBackendQuery } from '../../hooks/useBackendQuery';
+import { api } from '../../lib/apiClient';
+
+interface GitHubRepo {
+  id: number;
+  name: string;
+  full_name: string;
+  private: boolean;
+  html_url: string;
+  description: string | null;
+  language: string | null;
+  default_branch: string;
+  stargazers_count: number;
+  open_issues_count: number;
+  pushed_at: string;
+  updated_at: string;
+  owner: { login: string; avatar_url: string };
+  permissions?: { admin?: boolean; maintain?: boolean; push?: boolean; pull?: boolean };
+}
+
+function timeAgo(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return '—';
+  const diff = Date.now() - then;
+  const seconds = Math.floor(diff / 1000);
+  if (seconds < 60) return `${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months}mo ago`;
+  return `${Math.floor(months / 12)}y ago`;
+}
+
+function languageColor(lang: string | null): string {
+  if (!lang) return 'bg-slate-500';
+  const colors: Record<string, string> = {
+    TypeScript: 'bg-blue-500',
+    JavaScript: 'bg-yellow-500',
+    Python: 'bg-emerald-500',
+    Rust: 'bg-orange-600',
+    Go: 'bg-cyan-500',
+    Java: 'bg-red-500',
+    Ruby: 'bg-rose-500',
+    PHP: 'bg-violet-500',
+    'C++': 'bg-pink-500',
+    C: 'bg-slate-500',
+    HTML: 'bg-orange-500',
+    CSS: 'bg-blue-400',
+    Shell: 'bg-green-600',
+    Dockerfile: 'bg-sky-500',
+    Vue: 'bg-emerald-400',
+    Svelte: 'bg-orange-500',
+  };
+  return colors[lang] || 'bg-slate-500';
+}
+
+export function GitHubRepoList() {
+  const query = useBackendQuery<{
+    ok: boolean;
+    repos: GitHubRepo[];
+    count?: number;
+    source: string;
+    message?: string;
+    error?: string;
+  }>(['repos', 'live'], () => api.getRepos(), { refetchInterval: 60_000 });
+
+  const repos = query.data?.repos ?? [];
+  const message = query.data?.message;
+  const error = query.data?.error;
+  const source = query.data?.source;
+
+  const { privateCount, publicCount } = useMemo(() => {
+    let priv = 0, pub = 0;
+    for (const r of repos) {
+      if (r.private) priv++;
+      else pub++;
+    }
+    return { privateCount: priv, publicCount: pub };
+  }, [repos]);
+
+  return (
+    <section className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5">
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300">
+            <GitBranch className="h-4 w-4" />
+            AUTHORITATIVE REPOSITORY RECORDS
+          </div>
+          <h2 className="mt-1 text-lg font-semibold text-white">
+            {repos.length} {repos.length === 1 ? 'repository' : 'repositories'}
+            {repos.length > 0 && (
+              <span className="ml-2 text-xs font-normal text-slate-500">
+                {publicCount} public · {privateCount} private
+              </span>
+            )}
+          </h2>
+        </div>
+        <div className="text-[10px] font-mono uppercase tracking-[.12em] text-slate-500">
+          source: <span className="text-slate-300">{source ?? 'unknown'}</span>
+        </div>
+      </header>
+
+      {query.isLoading && (
+        <div className="mt-6 text-center text-sm text-slate-500">Loading repositories…</div>
+      )}
+
+      {query.isError && (
+        <div className="mt-4 rounded-lg border border-rose-500/20 bg-rose-500/[0.06] p-3 text-sm text-rose-300">
+          {query.error?.message || 'Failed to load repositories'}
+        </div>
+      )}
+
+      {!query.isLoading && !query.isError && repos.length === 0 && (
+        <div className="mt-6 rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-4 text-sm text-amber-200">
+          <div className="font-medium">
+            {message || 'No repositories observed.'}
+          </div>
+          {error && <div className="mt-1 text-xs text-amber-300/80">{error}</div>}
+          {!message && !error && (
+            <div className="mt-1 text-xs text-amber-300/80">
+              The backend returned an empty repository list. No sample repositories are inserted.
+            </div>
+          )}
+        </div>
+      )}
+
+      {repos.length > 0 && (
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {repos.map((repo) => (
+            <article
+              key={repo.id}
+              className="group flex flex-col justify-between rounded-xl border border-white/[0.07] bg-black/20 p-3 transition hover:border-cyan-400/20 hover:bg-cyan-400/[0.02]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 truncate text-sm font-medium text-slate-100 hover:text-cyan-300"
+                  >
+                    <span className="truncate">{repo.name}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-100" />
+                  </a>
+                  <div className="mt-0.5 truncate text-[11px] text-slate-500">
+                    {repo.owner.login} / {repo.default_branch}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  {repo.private ? (
+                    <span className="flex items-center gap-1 rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-2 py-0.5 text-[9px] uppercase text-amber-300">
+                      <Lock className="h-2.5 w-2.5" /> Private
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2 py-0.5 text-[9px] uppercase text-emerald-300">
+                      <Globe className="h-2.5 w-2.5" /> Public
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {repo.description && (
+                <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-slate-400">
+                  {repo.description}
+                </p>
+              )}
+
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-slate-500">
+                <div className="flex items-center gap-3">
+                  {repo.language && (
+                    <span className="flex items-center gap-1">
+                      <span className={`h-2 w-2 rounded-full ${languageColor(repo.language)}`} />
+                      {repo.language}
+                    </span>
+                  )}
+                  {repo.stargazers_count > 0 && (
+                    <span className="flex items-center gap-0.5">
+                      <Star className="h-2.5 w-2.5" />
+                      {repo.stargazers_count}
+                    </span>
+                  )}
+                  {repo.open_issues_count > 0 && (
+                    <span className="flex items-center gap-0.5">
+                      <AlertCircle className="h-2.5 w-2.5" />
+                      {repo.open_issues_count}
+                    </span>
+                  )}
+                </div>
+                <span title={repo.pushed_at}>
+                  pushed {timeAgo(repo.pushed_at)}
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
