@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ExternalLink, GitBranch, Lock, Globe, Star, AlertCircle, ChevronRight } from 'lucide-react';
+import { ExternalLink, GitBranch, Lock, Globe, Star, AlertCircle } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 
@@ -63,7 +62,6 @@ function languageColor(lang: string | null): string {
 }
 
 export function GitHubRepoList() {
-  const navigate = useNavigate();
   const query = useBackendQuery<{
     ok: boolean;
     repos: GitHubRepo[];
@@ -135,89 +133,70 @@ export function GitHubRepoList() {
 
       {repos.length > 0 && (
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {repos.map((repo) => {
-            const detailPath = `/github/${encodeURIComponent(repo.owner.login)}/${encodeURIComponent(repo.name)}`;
-            return (
-              <article
-                key={repo.id}
-                onClick={() => navigate(detailPath)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    navigate(detailPath);
-                  }
-                }}
-                className="group flex cursor-pointer flex-col justify-between rounded-xl border border-white/[0.07] bg-black/20 p-3 transition hover:border-cyan-400/20 hover:bg-cyan-400/[0.02] focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1 truncate text-sm font-medium text-slate-100 group-hover:text-cyan-300">
-                      <span className="truncate">{repo.name}</span>
-                      <ChevronRight className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-100" />
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-slate-500">
-                      {repo.owner.login} / {repo.default_branch}
-                    </div>
+          {repos.map((repo) => (
+            <a
+              key={repo.id}
+              href={repo.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col justify-between rounded-xl border border-white/[0.07] bg-black/20 p-3 transition hover:border-cyan-400/20 hover:bg-cyan-400/[0.02] focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1 truncate text-sm font-medium text-slate-100 group-hover:text-cyan-300">
+                    <span className="truncate">{repo.name}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-100" />
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <a
-                      href={repo.html_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="rounded p-1 text-slate-600 opacity-0 transition hover:text-cyan-300 group-hover:opacity-100"
-                      title="Open on GitHub"
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                    {repo.private ? (
-                      <span className="flex items-center gap-1 rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-2 py-0.5 text-[9px] uppercase text-amber-300">
-                        <Lock className="h-2.5 w-2.5" /> Private
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2 py-0.5 text-[9px] uppercase text-emerald-300">
-                        <Globe className="h-2.5 w-2.5" /> Public
-                      </span>
-                    )}
+                  <div className="mt-0.5 truncate text-[11px] text-slate-500">
+                    {repo.owner.login} / {repo.default_branch}
                   </div>
                 </div>
-
-                {repo.description && (
-                  <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-slate-400">
-                    {repo.description}
-                  </p>
-                )}
-
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-slate-500">
-                  <div className="flex items-center gap-3">
-                    {repo.language && (
-                      <span className="flex items-center gap-1">
-                        <span className={`h-2 w-2 rounded-full ${languageColor(repo.language)}`} />
-                        {repo.language}
-                      </span>
-                    )}
-                    {repo.stargazers_count > 0 && (
-                      <span className="flex items-center gap-0.5">
-                        <Star className="h-2.5 w-2.5" />
-                        {repo.stargazers_count}
-                      </span>
-                    )}
-                    {repo.open_issues_count > 0 && (
-                      <span className="flex items-center gap-0.5">
-                        <AlertCircle className="h-2.5 w-2.5" />
-                        {repo.open_issues_count}
-                      </span>
-                    )}
-                  </div>
-                  <span title={repo.pushed_at}>
-                    pushed {timeAgo(repo.pushed_at)}
-                  </span>
+                <div className="flex shrink-0 items-center gap-1">
+                  {repo.private ? (
+                    <span className="flex items-center gap-1 rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-2 py-0.5 text-[9px] uppercase text-amber-300">
+                      <Lock className="h-2.5 w-2.5" /> Private
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2 py-0.5 text-[9px] uppercase text-emerald-300">
+                      <Globe className="h-2.5 w-2.5" /> Public
+                    </span>
+                  )}
                 </div>
-              </article>
-            );
-          })}
+              </div>
+
+              {repo.description && (
+                <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-slate-400">
+                  {repo.description}
+                </p>
+              )}
+
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-slate-500">
+                <div className="flex items-center gap-3">
+                  {repo.language && (
+                    <span className="flex items-center gap-1">
+                      <span className={`h-2 w-2 rounded-full ${languageColor(repo.language)}`} />
+                      {repo.language}
+                    </span>
+                  )}
+                  {repo.stargazers_count > 0 && (
+                    <span className="flex items-center gap-0.5">
+                      <Star className="h-2.5 w-2.5" />
+                      {repo.stargazers_count}
+                    </span>
+                  )}
+                  {repo.open_issues_count > 0 && (
+                    <span className="flex items-center gap-0.5">
+                      <AlertCircle className="h-2.5 w-2.5" />
+                      {repo.open_issues_count}
+                    </span>
+                  )}
+                </div>
+                <span title={repo.pushed_at}>
+                  pushed {timeAgo(repo.pushed_at)}
+                </span>
+              </div>
+            </a>
+          ))}
         </div>
       )}
     </section>
