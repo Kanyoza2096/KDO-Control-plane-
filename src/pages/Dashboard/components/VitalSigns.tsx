@@ -1,16 +1,33 @@
 import { Activity, Radio, ShieldCheck, Workflow } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { STATE, type StateTone } from '../../../lib/state-colors';
 import { cn } from '../../../lib/utils';
+
+export type PostureTone = 'healthy' | 'degraded' | 'critical' | 'unknown' | 'live';
 
 export interface VitalSignal {
   key: string;
   label: string;
   value: string;
-  tone: StateTone;
+  tone: PostureTone;
   icon: ReactNode;
   hint?: string;
 }
+
+const TONE_TEXT: Record<PostureTone, string> = {
+  healthy:  'text-[color:var(--state-healthy-text)]',
+  degraded: 'text-[color:var(--state-degraded-text)]',
+  critical: 'text-[color:var(--state-critical-text)]',
+  unknown:  'text-[color:var(--state-unknown-text)]',
+  live:     'text-[color:var(--state-live-text)]',
+};
+
+const TONE_DOT: Record<PostureTone, string> = {
+  healthy:  'bg-[color:var(--state-healthy-dot)]',
+  degraded: 'bg-[color:var(--state-degraded-dot)]',
+  critical: 'bg-[color:var(--state-critical-dot)]',
+  unknown:  'bg-[color:var(--state-unknown-dot)]',
+  live:     'bg-[color:var(--state-live-dot)]',
+};
 
 interface VitalSignsProps {
   signals: ReadonlyArray<VitalSignal>;
@@ -18,7 +35,13 @@ interface VitalSignsProps {
 
 export function VitalSigns({ signals }: VitalSignsProps) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl overflow-hidden border border-white/[0.07] bg-white/[0.06]">
+    <div
+      className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl overflow-hidden border"
+      style={{
+        borderColor: 'var(--brand-border)',
+        backgroundColor: 'var(--surface-divider)',
+      }}
+    >
       {signals.map((s) => (
         <VitalSignCell key={s.key} signal={s} />
       ))}
@@ -27,25 +50,29 @@ export function VitalSigns({ signals }: VitalSignsProps) {
 }
 
 function VitalSignCell({ signal }: { signal: VitalSignal }) {
-  const visual = STATE[signal.tone];
   return (
     <div
       role="status"
       aria-label={`${signal.label}: ${signal.value}`}
-      className="bg-[#0b0f14] px-3.5 py-3 flex flex-col gap-1.5 min-w-0"
+      className="cc-vital-cell"
     >
-      <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
-        <span className={visual.text}>{signal.icon}</span>
+      <div className="flex items-center gap-1.5 text-[10px] text-[color:var(--brand-text-muted)]">
+        <span className={TONE_TEXT[signal.tone]}>{signal.icon}</span>
         <span className="tracking-wide">{signal.label}</span>
       </div>
       <div className="flex items-center gap-1.5 min-w-0">
-        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', visual.dot)} aria-hidden="true" />
-        <span className={cn('font-mono text-xs font-medium truncate', visual.text)}>
+        <span
+          className={cn('h-1.5 w-1.5 rounded-full shrink-0', TONE_DOT[signal.tone])}
+          aria-hidden="true"
+        />
+        <span className={cn('font-mono text-xs font-medium truncate', TONE_TEXT[signal.tone])}>
           {signal.value}
         </span>
       </div>
       {signal.hint && (
-        <div className="text-[10px] text-slate-600 font-mono truncate">{signal.hint}</div>
+        <div className="text-[10px] text-[color:var(--brand-text-muted)] font-mono truncate">
+          {signal.hint}
+        </div>
       )}
     </div>
   );
@@ -66,7 +93,7 @@ export function buildVitalSignals(args: {
       value: args.wsConnected ? 'Connected' : 'Disconnected',
       tone: args.wsConnected ? 'healthy' : 'degraded',
       icon: <Radio className="w-3 h-3" />,
-      hint: args.wsConnected ? 'ws://bus' : 'reconnecting…',
+      hint: args.wsConnected ? 'socket.io' : 'reconnecting…',
     },
     {
       key: 'telemetry',
@@ -81,7 +108,7 @@ export function buildVitalSignals(args: {
       label: 'Workflows',
       value:
         args.totalWorkflows > 0
-          ? `${args.activeWorkflows} / ${args.totalWorkflows} active`
+          ? `${args.activeWorkflows}/${args.totalWorkflows} active`
           : 'None',
       tone:
         args.totalWorkflows === 0
