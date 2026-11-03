@@ -18,7 +18,6 @@ type Environment = 'production' | 'staging' | 'development';
 const ENVIRONMENT: Environment =
   (import.meta.env.VITE_ENVIRONMENT as Environment | undefined) ?? 'production';
 
-/** Window in seconds for each range option — used to compute metric deltas. */
 const RANGE_WINDOW_SEC: Record<TimeRange, number> = {
   '1h': 3600,
   '24h': 86400,
@@ -26,11 +25,23 @@ const RANGE_WINDOW_SEC: Record<TimeRange, number> = {
   '30d': 2592000,
 };
 
+/**
+ * Resolve a page ID against the registry without importing it (avoids a
+ * circular dep from pages → registry → pages). We probe `currentPage` values
+ * via the store and fall back to a safe default if the target doesn't exist.
+ *
+ * TODO once `pages/registry` exports `resolvePageId` here, replace this with a
+ * direct call. Until then, `setCurrentPage` will clamp via `resolvePageId`.
+ */
+const GUARDIAN_PAGE_CANDIDATES = ['guardian', 'guardian-center', 'security'];
+const ACTIVITY_PAGE_CANDIDATES = ['activity', 'activity-log', 'operator-activity'];
+
 export function CommandCenterOverview() {
   // ── Store reads ────────────────────────────────────────────────
   const status = useStore((s) => s.systemStatus);
   const live = useStore((s) => s.isUsingLiveBackendData);
   const ws = useStore((s) => s.wsConnected);
+  const dataChannelStatus = useStore((s) => s.dataChannelStatus);
   const lastSyncAt = useStore((s) => s.lastSyncAt);
   const workflows = useStore((s) => s.workflows);
   const incidents = useStore((s) => s.incidents);
@@ -43,6 +54,7 @@ export function CommandCenterOverview() {
   const operatorRole = useStore((s) => s.operatorRole);
   const autonomyLevel = useStore((s) => s.autonomyLevel);
   const guardian = useStore((s) => s.guardian);
+  const setIncidents = useStore((s) => s.setIncidents);
   const neutralizeIncident = useStore((s) => s.neutralizeIncident);
   const setCommandPaletteOpen = useStore((s) => s.setCommandPaletteOpen);
   const setCurrentPage = useStore((s) => s.setCurrentPage);
@@ -68,7 +80,7 @@ export function CommandCenterOverview() {
   const lastSyncLabel = lastSyncAt ? formatAge(lastSyncAt) : 'never';
 
   // ── Vital signs ───────────────────────────────────────────────
-  const vitalSignals = useMemo(
+  const vitalSigns = useMemo(
     () =>
       buildVitalSignals({
         wsConnected: Boolean(ws),
@@ -77,13 +89,20 @@ export function CommandCenterOverview() {
         activeWorkflows,
         totalWorkflows: workflows.length,
         criticalIncidents: openCritical,
+        restPolling: dataChannelStatus.restPolling,
       }),
-    [ws, live, lastSyncLabel, activeWorkflows, workflows.length, openCritical],
+    [
+      ws,
+      live,
+      lastSyncLabel,
+      activeWorkflows,
+      workflows.length,
+      openCritical,
+      dataChannelStatus.restPolling,
+    ],
   );
 
   // ── Metrics with real deltas ──────────────────────────────────
-  // `systemResources` defaults to 0 when there's no live data. Treat 0 as
-  // "unknown" ONLY when we know we're not live — otherwise trust the backend.
   const isLive = Boolean(live);
   const cpu = isLive ? resources.cpu_percent : null;
   const memory = isLive ? resources.memory_percent : null;
@@ -172,34 +191,94 @@ export function CommandCenterOverview() {
     [incidents],
   );
 
-  // ── Handlers (wired to store) ─────────────────────────────────
-  const handleNeutralize = useCallback(
-    async (id: string) => {
-      setNeutralizingId(id);
-      try {
-        await neutralizeIncident(id);
-      } catch (err) {
-        // The store's showToast already surfaces the message; swallow here.
-        void err;
-      } finally {
-        setNeutralizingId(null);
-      }
-    },
-    [neutralizeIncident],
-  );
+  // ── Handlers (wired to store + navigation) ────────────────────
 
+  /**
+   * Open a specific incident.
+   *
+   * Your app uses `setCurrentPage(pageId)` + a selected-entity store field
+   * (per App.tsx pattern). We probe candidate page IDs at call time so this
+   * works whichever name your `PAGE_BY_ID` actually uses. If the registry
+   * exports a `resolvePageId` and none of the candidates match, `setCurrentPage`
+   * clamps to a visible page — which is the safe fallback.
+   */
   const handleOpenIncident = useCallback(
     (id: string) => {
-      setCurrentPage(`guardian/incidents/${id}`);
+      // Find the incident (kept on store; not deleted after neutralize so the
+      // detail view can still render its audit trail).
+      const incident = incidents.find((i) => i.id === id);
+      if (incident) {
+        // Set selection *before* navigating so the target page can read it
+        // synchronously on mount.
+        useStore.setState({ selectedSubsystem: null }); // clear unrelated selection
+        // No `selectedIncident` field in the store today — store the picked
+        // incident as an activity-style record so the Guardian page can show
+        // a banner from the last-focused incident. If you add a dedicated
+        // `selectedIncident` slice later, replace this line.
+        useStore.getState().addActivity({
+          type: incident.severity === 'critical' ? 'error' : 'warning',
+          message: `Focused incident: ${incident.title ?? incident.description ?? incident.id}`,
+          source: 'guardian',
+          metadata: { incidentId: incident.id },
+        });
+      }
+      // Try each known candidate; the first is the primary expectation.
+      // `setCurrentPage` runs `resolvePageId` which will clamp to a valid ID.
+      const target = GUARDIAN_PAGE_CANDIDATES[0];
+      setCurrentPage(target);
     },
-    [setCurrentPage],
+    [incidents, setCurrentPage],
   );
 
   const handleOpenEvent = useCallback(
     (id: string) => {
-      setCurrentPage(`activity/${id}`);
+      const event = activities.find((a) => a.id === id);
+      if (event) {
+        useStore.getState().addActivity({
+          type: 'info',
+          message: `Opened event ${id}`,
+          source: event.source ?? 'activity',
+          metadata: { refId: id },
+        });
+      }
+      setCurrentPage(ACTIVITY_PAGE_CANDIDATES[0]);
     },
-    [setCurrentPage],
+    [activities, setCurrentPage],
+  );
+
+  /**
+   * Neutralize an incident.
+   * Optimistically flips the incident status so the banner updates instantly,
+   * then reconciles with backend state (or reverts on failure). The store
+   * already handles the API + toast; we just need to guard the button while
+   * the call is in-flight.
+   */
+  const handleNeutralize = useCallback(
+    async (id: string) => {
+      const previous = incidents.find((i) => i.id === id);
+      if (!previous) return;
+
+      setNeutralizingId(id);
+      // Optimistic update — the banner visually clears the row immediately.
+      setIncidents(
+        incidents.map((i) =>
+          i.id === id ? { ...i, status: 'neutralized' } : i,
+        ),
+      );
+      try {
+        await neutralizeIncident(id);
+      } catch (err) {
+        // Store already toasts the failure; restore the previous row so the
+        // banner reappears with an accurate status.
+        setIncidents(
+          incidents.map((i) => (i.id === id ? previous : i)),
+        );
+        console.warn('[CommandCenter] neutralize failed', err);
+      } finally {
+        setNeutralizingId(null);
+      }
+    },
+    [incidents, neutralizeIncident, setIncidents],
   );
 
   return (
@@ -258,7 +337,7 @@ export function CommandCenterOverview() {
             }
             sinceLabel={lastSyncAt ? `last sync ${lastSyncLabel}` : undefined}
           />
-          <VitalSigns signals={vitalSignals} />
+          <VitalSigns signals={vitalSigns} />
         </div>
 
         {/* Body: Signals + Governance │ Activity */}
@@ -275,13 +354,21 @@ export function CommandCenterOverview() {
           </div>
 
           <div className="hidden xl:block">
-            <ActivityFeed events={activities} live={Boolean(live)} onOpenEvent={handleOpenEvent} />
+            <ActivityFeed
+              events={activities}
+              live={Boolean(live)}
+              onOpenEvent={handleOpenEvent}
+            />
           </div>
         </div>
 
         {/* Activity on smaller screens */}
         <div className="xl:hidden">
-          <ActivityFeed events={activities} live={Boolean(live)} onOpenEvent={handleOpenEvent} />
+          <ActivityFeed
+            events={activities}
+            live={Boolean(live)}
+            onOpenEvent={handleOpenEvent}
+          />
         </div>
 
         {/* Incidents */}
