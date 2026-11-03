@@ -26,15 +26,13 @@ const RANGE_WINDOW_SEC: Record<TimeRange, number> = {
 };
 
 /**
- * Resolve a page ID against the registry without importing it (avoids a
- * circular dep from pages → registry → pages). We probe `currentPage` values
- * via the store and fall back to a safe default if the target doesn't exist.
- *
- * TODO once `pages/registry` exports `resolvePageId` here, replace this with a
- * direct call. Until then, `setCurrentPage` will clamp via `resolvePageId`.
+ * Page IDs resolved from `pages/registry.ts`.
+ * These are the ONLY valid navigation targets for this page's actions.
+ * If you rename a page in the registry, update these two constants.
  */
-const GUARDIAN_PAGE_CANDIDATES = ['guardian', 'guardian-center', 'security'];
-const ACTIVITY_PAGE_CANDIDATES = ['activity', 'activity-log', 'operator-activity'];
+const PAGE_GUARDIAN = 'guardian';
+const PAGE_EVENTS = 'events';
+const PAGE_LIVELOGS = 'livelogs';
 
 export function CommandCenterOverview() {
   // ── Store reads ────────────────────────────────────────────────
@@ -191,30 +189,19 @@ export function CommandCenterOverview() {
     [incidents],
   );
 
-  // ── Handlers (wired to store + navigation) ────────────────────
+  // ── Handlers ──────────────────────────────────────────────────
 
   /**
-   * Open a specific incident.
+   * Open the Guardian page — the canonical incident surface.
    *
-   * Your app uses `setCurrentPage(pageId)` + a selected-entity store field
-   * (per App.tsx pattern). We probe candidate page IDs at call time so this
-   * works whichever name your `PAGE_BY_ID` actually uses. If the registry
-   * exports a `resolvePageId` and none of the candidates match, `setCurrentPage`
-   * clamps to a visible page — which is the safe fallback.
+   * There is no per-incident detail page in the registry. Guardian renders
+   * the full incident list with its own selection mechanism. We drop a
+   * reference in the activity feed so the jump is auditable.
    */
   const handleOpenIncident = useCallback(
     (id: string) => {
-      // Find the incident (kept on store; not deleted after neutralize so the
-      // detail view can still render its audit trail).
       const incident = incidents.find((i) => i.id === id);
       if (incident) {
-        // Set selection *before* navigating so the target page can read it
-        // synchronously on mount.
-        useStore.setState({ selectedSubsystem: null }); // clear unrelated selection
-        // No `selectedIncident` field in the store today — store the picked
-        // incident as an activity-style record so the Guardian page can show
-        // a banner from the last-focused incident. If you add a dedicated
-        // `selectedIncident` slice later, replace this line.
         useStore.getState().addActivity({
           type: incident.severity === 'critical' ? 'error' : 'warning',
           message: `Focused incident: ${incident.title ?? incident.description ?? incident.id}`,
@@ -222,36 +209,41 @@ export function CommandCenterOverview() {
           metadata: { incidentId: incident.id },
         });
       }
-      // Try each known candidate; the first is the primary expectation.
-      // `setCurrentPage` runs `resolvePageId` which will clamp to a valid ID.
-      const target = GUARDIAN_PAGE_CANDIDATES[0];
-      setCurrentPage(target);
+      setCurrentPage(PAGE_GUARDIAN);
     },
     [incidents, setCurrentPage],
   );
 
+  /**
+   * Jump to the Events page.
+   *
+   * There is no per-event detail page either. Events page filters its own
+   * stream; we pass the focused event ID via the activity log so the
+   * transition is traceable.
+   */
   const handleOpenEvent = useCallback(
     (id: string) => {
       const event = activities.find((a) => a.id === id);
       if (event) {
         useStore.getState().addActivity({
           type: 'info',
-          message: `Opened event ${id}`,
-          source: event.source ?? 'activity',
+          message: `Focused event ${id}`,
+          source: event.source ?? 'events',
           metadata: { refId: id },
         });
       }
-      setCurrentPage(ACTIVITY_PAGE_CANDIDATES[0]);
+      setCurrentPage(PAGE_EVENTS);
     },
     [activities, setCurrentPage],
   );
 
+  /** Jump to Live Logs / Traces — the chronological stream surface. */
+  const handleViewAllActivity = useCallback(() => {
+    setCurrentPage(PAGE_LIVELOGS);
+  }, [setCurrentPage]);
+
   /**
-   * Neutralize an incident.
-   * Optimistically flips the incident status so the banner updates instantly,
-   * then reconciles with backend state (or reverts on failure). The store
-   * already handles the API + toast; we just need to guard the button while
-   * the call is in-flight.
+   * Neutralize an incident with optimistic UI + rollback on failure.
    */
   const handleNeutralize = useCallback(
     async (id: string) => {
@@ -259,20 +251,13 @@ export function CommandCenterOverview() {
       if (!previous) return;
 
       setNeutralizingId(id);
-      // Optimistic update — the banner visually clears the row immediately.
       setIncidents(
-        incidents.map((i) =>
-          i.id === id ? { ...i, status: 'neutralized' } : i,
-        ),
+        incidents.map((i) => (i.id === id ? { ...i, status: 'neutralized' } : i)),
       );
       try {
         await neutralizeIncident(id);
       } catch (err) {
-        // Store already toasts the failure; restore the previous row so the
-        // banner reappears with an accurate status.
-        setIncidents(
-          incidents.map((i) => (i.id === id ? previous : i)),
-        );
+        setIncidents(incidents.map((i) => (i.id === id ? previous : i)));
         console.warn('[CommandCenter] neutralize failed', err);
       } finally {
         setNeutralizingId(null);
@@ -340,7 +325,7 @@ export function CommandCenterOverview() {
           <VitalSigns signals={vitalSigns} />
         </div>
 
-        {/* Body: Signals + Governance │ Activity */}
+        {/* Body */}
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)] gap-4">
           <div className="space-y-4">
             <AuthoritativeSignals live={Boolean(live)} metrics={metrics} />
@@ -358,20 +343,20 @@ export function CommandCenterOverview() {
               events={activities}
               live={Boolean(live)}
               onOpenEvent={handleOpenEvent}
+              onViewAll={handleViewAllActivity}
             />
           </div>
         </div>
 
-        {/* Activity on smaller screens */}
         <div className="xl:hidden">
           <ActivityFeed
             events={activities}
             live={Boolean(live)}
             onOpenEvent={handleOpenEvent}
+            onViewAll={handleViewAllActivity}
           />
         </div>
 
-        {/* Incidents */}
         <IncidentBanner
           incidents={activeIncidents}
           onNeutralize={handleNeutralize}
