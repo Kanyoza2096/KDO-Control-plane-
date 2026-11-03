@@ -133,6 +133,23 @@ export interface NeuralModelStat {
   lastOptimized?: string;
 }
 
+/**
+ * A single sample in the rolling metrics history.
+ *
+ * `t` is a locale time string (HH:MM:SS) used for display only.
+ * `epochMs` is the authoritative monotonic timestamp — it makes
+ * cross-midnight delta computation safe. It's optional so persisted
+ * history from older app versions remains loadable; `computeDelta`
+ * falls back to HH:MM:SS wrap detection when it's absent.
+ */
+export interface MetricsHistoryPoint {
+  t: string;
+  epochMs?: number;
+  apiCalls: number;
+  posts: number;
+  cpu: number;
+}
+
 // ─── URL HELPERS ────────────────────────────────────────────────
 
 function normalizeRestEndpoint(raw: string): string {
@@ -618,7 +635,7 @@ interface ControlCenterState {
   hideToast: () => void;
 
   // Metrics & Workspace
-  metricsHistory: Array<{ t: string; apiCalls: number; posts: number; cpu: number }>;
+  metricsHistory: MetricsHistoryPoint[];
   lastSyncAt: string | null;
   setLastSyncAt: (ts: string | null) => void;
   workspaceId: string;
@@ -929,8 +946,13 @@ export const useStore = create<ControlCenterState>()(
           else if (stats.status === 'degraded') systemStatus = 'degraded';
           else if (stats.status === 'critical') systemStatus = 'critical';
 
-          const point = {
-            t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          // `epochMs` is the monotonic timestamp used by computeDelta to make
+          // trailing-window math safe across midnight boundaries. `t` remains
+          // display-only.
+          const nowMs = Date.now();
+          const point: MetricsHistoryPoint = {
+            t: new Date(nowMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            epochMs: nowMs,
             apiCalls: Number(apiCalls) || 0,
             posts: Number(postsPublished) || 0,
             cpu: Number(systemResources.cpu_percent) || 0,
@@ -943,7 +965,7 @@ export const useStore = create<ControlCenterState>()(
             integrationStatus,
             systemStatus,
             isUsingLiveBackendData: true,
-            lastSyncAt: new Date().toISOString(),
+            lastSyncAt: new Date(nowMs).toISOString(),
             metricsHistory,
             backendConfig: {
               version: stats.version || state.backendConfig?.version,
