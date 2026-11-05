@@ -95,7 +95,7 @@ export function ApplicationCoveragePage() {
             <label className="text-[10px] uppercase tracking-wider text-slate-500">Tier<select value={filter} onChange={(event) => setFilter(event.target.value as Filter)} className="mt-1 h-10 w-full rounded-xl border border-white/10 bg-[#111827] px-3 text-xs text-slate-200"><option value="all">All tiers</option><option value="critical">Critical</option><option value="secondary">Secondary</option><option value="experimental">Experimental</option></select></label>
             <label className="text-[10px] uppercase tracking-wider text-slate-500">Architectural plane<select value={level} onChange={(event) => setLevel(event.target.value as 'all' | PageLevel)} className="mt-1 h-10 w-full rounded-xl border border-white/10 bg-[#111827] px-3 text-xs text-slate-200"><option value="all">All planes</option>{LEVEL_ORDER.map((item) => <option key={item} value={item}>{LEVEL_LABELS[item]}</option>)}</select></label>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">{Object.entries(contractCounts).map(([status, count]) => <Status key={status} tone="slate">{status}: {count}</Status>)}</div>
+          <div className="mt-3 flex flex-wrap gap-2">{Object.entries(contractCounts).map(([status, count]) => <Status key={status} tone="slate">{`${status}: ${count}`}</Status>)}</div>
         </section>
 
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[.02]">
