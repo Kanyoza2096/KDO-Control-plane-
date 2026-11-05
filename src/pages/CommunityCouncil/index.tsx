@@ -27,7 +27,7 @@ export function CommunityCouncilPage() {
             votesYes: Number.isFinite(Number(p.votesFor)) ? Number(p.votesFor) : 0,
             votesNo: Number.isFinite(Number(p.votesAgainst)) ? Number(p.votesAgainst) : 0,
             quorum: Number.isFinite(Number(p.quorum)) ? Number(p.quorum) : 0,
-            status: p.status === 'PASSED' ? 'PASSED' : String(p.status ?? 'UNKNOWN'),
+            status: ['PASSED', 'ACTIVE_VOTING', 'QUEUED'].includes(String(p.status ?? '').toUpperCase()) ? String(p.status).toUpperCase() as Proposal['status'] : 'UNKNOWN',
           }));
           // The backend response is authoritative: replace the collection rather than
           // merging it into prior state, which could leave deleted/stale proposals visible.
