@@ -1,4 +1,4 @@
-import { dispatchGovernedCommand } from './apiClient';
+import { api, dispatchGovernedCommand } from './apiClient';
 import {
   normalizeCommandDescriptor,
   normalizeCommandDispatch,
