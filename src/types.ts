@@ -214,7 +214,7 @@ export interface PowerSwitchNode {
 
 export interface SecurityIncident {
   id: string;
-  title: string;
+  title?: string;
   severity: SeverityLevel;
   status: 'investigating' | 'mitigating' | 'resolved' | 'escalated' | 'unknown';
   vector: string;
