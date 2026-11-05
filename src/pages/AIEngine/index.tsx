@@ -61,7 +61,8 @@ export function AIEnginePage() {
     try {
       const result = await runGovernedCommand('ai.chat', { message: prompt, model: selectedModel, temperature, top_p: topP, max_tokens: maxTokens });
       if (!result.ok) throw new Error(result.message);
-      const reply = result?.reply ?? result?.data?.reply ?? result?.message;
+      const resultData = result.data && typeof result.data === 'object' ? result.data as Record<string, unknown> : {};
+      const reply = resultData.reply ?? result.message;
       if (!reply) throw new Error('Backend returned no inference output');
       setOutput(String(reply));
       showToast('Inference completed by backend.');
