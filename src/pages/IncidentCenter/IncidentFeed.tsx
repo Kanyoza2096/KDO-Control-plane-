@@ -101,9 +101,9 @@ export function IncidentFeed() {
       setStep(incident.id, 'ready');
       addActivity({
         source: 'guardian',
-        type: 'incident.diagnose',
+        type: 'info',
         message: `Diagnosed ${incident.id}`,
-        status: 'info',
+        metadata: { command: 'incident.diagnose' },
       });
       showToast(`Diagnosis ready for ${incident.id}`);
     } catch (err: any) {
@@ -175,18 +175,18 @@ export function IncidentFeed() {
       }
       addActivity({
         source: 'owner',
-        type: 'incident.remediate',
+        type: 'info',
         message: `Incident resolution command submitted for ${incident.id}; verify incident status in backend`,
-        status: 'info',
+        metadata: { command: 'incident.remediate' },
       });
     } catch (err: any) {
       setStep(incident.id, 'failed');
       showToast(`Resolution FAILED: ${err?.message || 'error'}`);
       addActivity({
         source: 'owner',
-        type: 'incident.remediate',
+        type: 'error',
         message: `Incident resolution failed for ${incident.id}`,
-        status: 'error',
+        metadata: { command: 'incident.remediate' },
       });
     }
   };
