@@ -216,13 +216,13 @@ export interface SecurityIncident {
   id: string;
   title?: string;
   severity: SeverityLevel;
-  status: 'investigating' | 'mitigating' | 'resolved' | 'escalated' | 'unknown';
-  vector: string;
-  affectedNodes: number | null;
+  status: 'open' | 'investigating' | 'mitigating' | 'neutralized' | 'resolved' | 'escalated' | 'unknown';
+  vector?: string;
+  affectedNodes?: number | null;
   detectedAt: string;
-  mttr: string;
+  mttr?: string;
   threatActor?: string;
-  aiSuggestedAction: string;
+  aiSuggestedAction?: string;
   correlationId?: string;
 }
 
