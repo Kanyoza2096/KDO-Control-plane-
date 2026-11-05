@@ -146,3 +146,20 @@ These were unsafe client-side defaults. This finding does **not** establish that
 ### Verification boundary
 
 The source changes have been committed to the working branch and are included in the draft PR. GitHub Actions has started a CI run for the updated branch. Until that run completes, the new regression and existing build/typecheck checks remain pending. This remediation is a frontend fail-closed correction; it is not a substitute for gateway authorization tests, negative integration tests, penetration testing, or production security review.
+
+
+## CI evidence update
+
+A GitHub Actions run on the working branch executed the two independent static security checks successfully:
+
+- Governed-mutation boundary certification: **5/5 checks passed**.
+- P126 authority fail-closed certification: **10/10 checks passed**.
+
+The application verification job also exposed a pre-existing TypeScript debt that prevents the full quality pipeline from reaching later steps. The observed compiler output includes unresolved `react-router-dom` imports, JSX components inferred to return `void`, duplicate identifiers, invalid component props, incompatible domain types, missing store bindings, and an existing Zustand persist typing error. These failures span files outside the focused session-authority patch; the same persist invocation shape is present on the baseline `KDO` branch.
+
+To avoid hiding independent evidence behind the first failing job, CI has now been separated into:
+- application typecheck/build,
+- auth/contracts/domain/chaos checks,
+- governed-mutation and P126 security regression checks.
+
+The security regression job has passed on its observed run. The newly separated contract job and the latest application verification run must complete before their outcomes can be reported. The repository is **not yet build-certified**.
