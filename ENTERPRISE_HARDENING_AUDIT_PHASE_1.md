@@ -176,3 +176,33 @@ GitHub Actions run `42096643443` completed the following jobs:
 The 83 diagnostics span many pre-existing application modules and contract mismatches (including app shell/store selectors, dashboard components, Director, Council, Guardian, Settings, Workforce, and several API/domain contracts). The modified session-authority block itself did not appear among the compiler diagnostics. A separate baseline comparison of the affected files is still required before every diagnostic can be formally labelled pre-existing.
 
 **Release status:** security static checks and the auth/contracts/domain/chaos suite pass; application typecheck/build remains blocked. Do not merge this PR as a production release until the typecheck backlog is repaired and the build succeeds.
+
+
+## Verification update — 2026-11-05
+
+The original `KDO` baseline commit `af58f162e8a8ab989b4ecbab234e0c81a246be6e` was independently checked in GitHub Actions run `41663136727`. It already produced the same 83 TypeScript diagnostics initially observed on the hardening branch. The diagnostics therefore predated the session-authority changes.
+
+The branch was then repaired without disabling TypeScript checks or excluding source files:
+
+- Corrected API imports/exports and workspace-context typing.
+- Fixed JSX return behavior, React fragment imports, duplicate imports, activity-event shapes, and contract/property mismatches.
+- Aligned incident, council, and event-envelope types with the actual data contracts.
+- Added `react-router-dom@6.30.1`, `react-router@6.30.1`, and `@remix-run/router@1.23.0` to both the declared dependencies and lockfile.
+
+### Latest clean-install verification
+
+GitHub Actions run `42099921208` on head `da7e46deb00b6daf844f6c2501d6b38e9d108542` completed successfully:
+
+- `npm ci`: PASS
+- `npm run typecheck`: PASS
+- `npm run build`: PASS
+- Contracts job (auth, contracts, KCPG domain, chaos): PASS
+- Security-regression job (governed-mutation and P126): PASS
+
+The clean install reported **8 dependency vulnerabilities: 1 moderate, 6 high, and 1 critical**. These have not been auto-fixed. A targeted dependency audit and compatibility review are required before production release; blanket `npm audit fix` is intentionally avoided.
+
+### Remaining verification limits
+
+A successful frontend build and static CI suite do not establish gateway authorization correctness or production readiness. No live KCPG negative authorization probe, browser end-to-end run, penetration test, production deployment, infrastructure test, or recovery exercise has been performed. The KCPG gateway remains the authoritative execution boundary and still requires independent security verification.
+
+**Updated release status:** TypeScript, production build, contracts, and static security regression checks pass on the reviewed branch head. Dependency vulnerabilities and gateway/runtime security verification remain release blockers.
