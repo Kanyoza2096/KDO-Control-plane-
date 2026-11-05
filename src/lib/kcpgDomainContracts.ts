@@ -89,7 +89,7 @@ export interface KCPGCommandDispatch {
 
 export interface KCPGEventEnvelope<T = unknown> {
   type: string;
-  ts: string;
+  ts?: string;
   workspaceId?: string;
   correlationId?: string;
   transactionId?: string;
