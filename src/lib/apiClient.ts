@@ -827,4 +827,6 @@ export const api = {
 
 };
 
+export { api as apiClient };
+
 export default api;
