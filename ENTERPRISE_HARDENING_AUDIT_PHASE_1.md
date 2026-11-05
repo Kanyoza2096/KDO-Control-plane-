@@ -163,3 +163,16 @@ To avoid hiding independent evidence behind the first failing job, CI has now be
 - governed-mutation and P126 security regression checks.
 
 The security regression job has passed on its observed run. The newly separated contract job and the latest application verification run must complete before their outcomes can be reported. The repository is **not yet build-certified**.
+
+
+### Latest CI run on the reviewed branch head
+
+GitHub Actions run `42096643443` completed the following jobs:
+
+- **contracts:** PASS — `npm ci`, authentication certification, contract certification, KCPG domain certification, and chaos certification all completed successfully.
+- **security-regression:** PASS — governed-mutation certification and P126 both completed successfully.
+- **verify:** FAIL — TypeScript reported 83 compiler diagnostics; the build step was skipped because typecheck is a required preceding step.
+
+The 83 diagnostics span many pre-existing application modules and contract mismatches (including app shell/store selectors, dashboard components, Director, Council, Guardian, Settings, Workforce, and several API/domain contracts). The modified session-authority block itself did not appear among the compiler diagnostics. A separate baseline comparison of the affected files is still required before every diagnostic can be formally labelled pre-existing.
+
+**Release status:** security static checks and the auth/contracts/domain/chaos suite pass; application typecheck/build remains blocked. Do not merge this PR as a production release until the typecheck backlog is repaired and the build succeeds.
