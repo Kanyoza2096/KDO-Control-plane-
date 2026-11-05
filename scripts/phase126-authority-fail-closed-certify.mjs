@@ -12,7 +12,7 @@ const setter = store.slice(start, end);
 
 const checks = [
   ['authentication follows explicit active gateway status', /const authenticated = session\.status === 'active'/.test(setter)],
-  ['roles are restricted to the four gateway roles', /new Set\(\['viewer', 'operator', 'admin', 'owner'\]\)/.test(setter)],
+  ['roles are restricted to gateway roles and require an active session', /new Set\(\['viewer', 'operator', 'admin', 'owner'\]\)/.test(setter) && /const role = authenticated && validRoles\.has/.test(setter)],
   ['unknown role does not become owner', /operatorRole: role \|\| 'viewer'/.test(setter) && !/session\.role \|\| 'owner'/.test(setter)],
   ['missing scopes remain empty', /Array\.isArray\(session\.scopes\)/.test(setter) && !/\['\*',\s*'control\.admin'/.test(setter)],
   ['authorization requires active session, recognized role and scopes', /const authorized = authenticated && Boolean\(role\) && scopes\.length > 0/.test(setter)],
