@@ -216,18 +216,24 @@ export default function App() {
         apiClient.get('/metrics/resources').catch(() => null),
       ]);
       if (metrics || resources) {
+        const metricsRecord = metrics && typeof metrics === 'object' && !Array.isArray(metrics)
+          ? metrics as Record<string, any>
+          : {};
+        const resourcesRecord = resources && typeof resources === 'object' && !Array.isArray(resources)
+          ? resources as Record<string, any>
+          : {};
+        const nestedMetrics = metricsRecord.metrics && typeof metricsRecord.metrics === 'object'
+          ? metricsRecord.metrics
+          : metricsRecord;
         const parsed = parseLiveDashboard({
-          ...(metrics || {}),
+          ...metricsRecord,
           metrics: {
-            ...((metrics as any)?.metrics || metrics || {}),
-            resources:
-              (resources as any)?.resources ||
-              resources ||
-              (metrics as any)?.resources,
+            ...nestedMetrics,
+            resources: resourcesRecord.resources || resources || metricsRecord.resources,
           },
         });
         if (parsed) { updateLiveStats(parsed); applyOrganismEvidence(parsed); }
-        else updateLiveStats({ ...(metrics || {}), metrics: { resources } });
+        else updateLiveStats({ ...metricsRecord, metrics: { resources } });
         useStore.getState().setDataChannelStatus?.({
           ...useStore.getState().dataChannelStatus,
           restPolling: 'healthy',
