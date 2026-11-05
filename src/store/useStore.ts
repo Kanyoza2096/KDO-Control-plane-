@@ -999,7 +999,7 @@ export const useStore = create<ControlCenterState>()(
           wsEndpoint: state.wsEndpoint,
         }),
       }
-    )
-  ),
-  { name: 'ControlCenterStore' }
+    ),
+    { name: 'ControlCenterStore' }
+  )
 );
