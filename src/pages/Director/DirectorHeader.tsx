@@ -14,6 +14,8 @@ type Props = {
    * When passed, the header and the page can never disagree.
    */
   posture?: HeaderPosture;
+  version?: string | null;
+  uptimeHours?: number | null;
   /** When the evidence behind `posture` was last observed. */
   observedAt?: number | null;
   /** What "fresh" means for this page, in milliseconds. */
@@ -42,6 +44,8 @@ function postureToLabel(p: HeaderPosture): string {
 
 export function DirectorHeader({
   posture,
+  version,
+  uptimeHours,
   observedAt,
   freshnessBudgetMs = 60_000,
 }: Props = {}) {
@@ -168,7 +172,7 @@ export function DirectorHeader({
           </Badge>
         </div>
         <p className="text-xs text-slate-400 font-mono mt-0.5">
-          Executive brain — status, tasks, briefing from backend
+          Executive brain — status, tasks, briefing from backend{version ? ` · ${version}` : ''}{typeof uptimeHours === 'number' ? ` · ${uptimeHours.toFixed(1)}h uptime` : ''}
         </p>
       </div>
 
