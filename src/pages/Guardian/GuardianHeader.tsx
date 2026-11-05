@@ -32,9 +32,9 @@ export function GuardianHeader() {
       if (!res.ok) throw new Error(res.message);
       addActivity({
         source: 'guardian',
-        type: 'ZERO_TRUST_LOCKDOWN',
+        type: 'warning',
         message: 'Autonomous lockdown activated: All ephemeral session keys rotated via backend',
-        status: 'warning'
+        metadata: { command: 'ZERO_TRUST_LOCKDOWN' }
       });
       showToast(res.message || 'Zero-Trust Lockdown Enforced: Session keys rotated.');
     } catch (err: any) {
