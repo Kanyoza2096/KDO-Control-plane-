@@ -24,7 +24,7 @@ export function Navbar() {
   const mobileNavOpen = useStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useStore((s) => s.setMobileNavOpen);
   const workspaceId = useStore((s) => s.workspaceId);
-  const role = useStore((s) => s.credentialRole);
+  const role = useStore((s) => s.operatorRole);
   const { isConnected, isPaused, togglePause } = useWebSocket();
   // Only an explicitly configured deployment label is authoritative. Vite's build mode
   // is deliberately not used because a production build may be deployed to staging.
