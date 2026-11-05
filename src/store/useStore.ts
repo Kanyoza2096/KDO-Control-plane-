@@ -805,28 +805,38 @@ export const useStore = create<ControlCenterState>()(
       credentialScopes: [],
       setCredentialSession: (session) => {
         clearLegacyAuthStorage();
-        // Superuser fallback: don't wipe workspace on transient 401.
+
+        // The gateway session is the only source of identity and authority.
+        // Missing role/scopes/workspace are UNKNOWN, never implicit owner,
+        // wildcard access, or a previously selected workspace.
         const authenticated = session.status === 'active';
-        const workspaceId = session.workspaceId || get().workspaceId || 'ws-e6eb6528d5b9';
-        const scopes = session.scopes && session.scopes.length > 0
-          ? session.scopes
-          : ['*', 'control.admin', 'control.write', 'control.read'];
-        const operatorRole = session.role || 'owner';
+        const validRoles = new Set(['viewer', 'operator', 'admin', 'owner']);
+        const role = validRoles.has(String(session.role || '').toLowerCase())
+          ? String(session.role).toLowerCase() as 'viewer' | 'operator' | 'admin' | 'owner'
+          : undefined;
+        const scopes = Array.isArray(session.scopes)
+          ? [...new Set(session.scopes.filter((scope): scope is string => typeof scope === 'string' && scope.trim().length > 0))]
+          : [];
+        const authorized = authenticated && Boolean(role) && scopes.length > 0;
+        const workspaceId = authenticated && typeof session.workspaceId === 'string'
+          ? session.workspaceId.trim()
+          : '';
+
         set({
-          isAuthenticated: true,
-          credentialStatus: 'active',
-          credentialScopes: scopes,
-          operatorRole,
+          isAuthenticated: authenticated,
+          credentialStatus: session.status,
+          credentialScopes: authorized ? scopes : [],
+          operatorRole: role || 'viewer',
           workspaceId,
           authorityState: deriveAuthorityState({
             ...get().authorityState,
-            authenticated: true,
-            authorized: true,
+            authenticated,
+            authorized,
             rest: get().authorityState.rest,
           }),
         });
         safeStorage.removeItem('workspace_id');
-       },
+      },
       socketConnected: false,
       setSocketConnected: (connected) => {
         set({ socketConnected: connected, wsConnected: connected });
