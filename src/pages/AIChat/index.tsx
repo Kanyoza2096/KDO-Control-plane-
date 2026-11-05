@@ -33,10 +33,11 @@ export function AIChatPage() {
     try {
       const response = await runGovernedCommand('ai.chat', { message: userMsgText });
       if (!response.ok) throw new Error(response.message);
+      const responseData = response.data && typeof response.data === 'object' ? response.data as Record<string, unknown> : {};
       const aiMsg: ChatMsg = {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: response?.reply || response?.message || response?.data?.reply || 'The backend returned no assistant response.',
+        text: (typeof responseData.reply === 'string' ? responseData.reply : null) || response.message || 'The backend returned no assistant response.',
         timestamp: 'Just now'
       };
       setMessages((prev) => [...prev, aiMsg]);
