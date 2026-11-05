@@ -138,7 +138,8 @@
     "test:p123": "node scripts/phase123-subsystem-accessibility-certify.mjs",
     "test:p124": "node scripts/phase124-responsive-consistency-certify.mjs",
     "test:p125": "node scripts/phase125-ui-release-certify.mjs",
-    "test:software-engineering": "node scripts/software-engineering-frontend-contract.mjs"
+    "test:software-engineering": "node scripts/software-engineering-frontend-contract.mjs",
+    "test:p126": "node scripts/phase126-authority-fail-closed-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
