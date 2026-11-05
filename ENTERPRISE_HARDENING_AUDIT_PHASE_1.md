@@ -118,3 +118,31 @@ A release must not be described as enterprise-production-ready until all relevan
 3. Establish a repeatable local/CI verification run and baseline performance measurements.
 4. Add focused runtime and browser tests around the highest-risk operator journeys.
 5. Then deepen Mission Control and System Command Center using only verified backend capabilities.
+
+
+## Phase 2 — command authority review (2026-11-05)
+
+A deeper source trace of `src/store/useStore.ts`, `src/lib/controlPlaneCommands.ts`, `src/lib/sessionContract.ts`, and `src/lib/apiClient.ts` identified an unsafe frontend session projection:
+
+- A missing gateway role was defaulted to `owner`.
+- Missing scopes were defaulted to wildcard and administrative scopes.
+- The local projector set authentication/authorization true even when the session status was inactive.
+- A missing workspace could inherit a previous workspace or a hard-coded workspace ID.
+- The local command role-rank map also included `species: 100`, although `species` is a command-center scope, not a gateway identity role.
+
+These were unsafe client-side defaults. This finding does **not** establish that KCPG itself accepted an unauthorized command; gateway-side enforcement must be independently tested.
+
+### Remediation committed on the working branch
+
+1. Session authentication now follows only an explicit `status === 'active'`.
+2. Only the gateway role vocabulary (`viewer`, `operator`, `admin`, `owner`) is accepted for the local role projection.
+3. Missing/invalid roles map to viewer presentation and cannot establish authorization.
+4. Missing scopes remain empty; no wildcard or administrative scopes are manufactured.
+5. Local authorization requires an active session, a recognized role, and at least one authoritative scope.
+6. Workspace context is taken only from the active session; it is not inherited or hard-coded during session hydration.
+7. The role-rank map no longer treats the `species` scope as a privileged identity role.
+8. Added P126 static regression certification and wired it into release certification and CI. CI also now runs the governed-mutation boundary check.
+
+### Verification boundary
+
+The source changes have been committed to the working branch and are included in the draft PR. GitHub Actions has started a CI run for the updated branch. Until that run completes, the new regression and existing build/typecheck checks remain pending. This remediation is a frontend fail-closed correction; it is not a substitute for gateway authorization tests, negative integration tests, penetration testing, or production security review.
