@@ -29,7 +29,7 @@ function Metric({ label, value }: { label: string; value: unknown }) { return <d
 
 export function SoftwareEngineeringPage() {
   const workspaceId = useStore(s => s.workspaceId);
-  const role = useStore(s => s.role);
+  const role = useStore(s => s.operatorRole);
   const [capabilities, setCapabilities] = useState<AnyRecord | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedId, setSelectedId] = useState('');
@@ -96,7 +96,7 @@ export function SoftwareEngineeringPage() {
     setSubmitting(true); setError(null); setNotice(null);
     try {
       const acceptance_criteria = criteriaText.split('\n').map(x => x.trim()).filter(Boolean);
-      const result = await api.submitEngineeringTask({ objective: cleanObjective, acceptance_criteria, idempotency_key: `kdo-ui-${Date.now()}-${Math.random().toString(36).slice(2, 10)}` }) as Promise<AnyRecord>;
+      const result = await api.submitEngineeringTask({ objective: cleanObjective, acceptance_criteria, idempotency_key: `kdo-ui-${Date.now()}-${Math.random().toString(36).slice(2, 10)}` }) as AnyRecord;
       const createdId = String(result?.task_id ?? '');
       if (!createdId) throw new Error('Backend accepted no task identifier; the task was not added to the visible list.');
       setObjective(''); setCriteriaText(''); setSelectedId(createdId); setNotice(`Task submitted. Tracking ID: ${createdId}`);
