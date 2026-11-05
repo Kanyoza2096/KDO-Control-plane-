@@ -56,7 +56,7 @@ export interface CommandRunResult {
   data?: unknown;
 }
 
-export const ROLE_RANK: Record<string, number> = { viewer: 10, operator: 20, admin: 30, owner: 40, species: 100 };
+export const ROLE_RANK: Record<string, number> = { viewer: 10, operator: 20, admin: 30, owner: 40 };
 export function roleRank(role: string) { return ROLE_RANK[String(role || '').toLowerCase()] || 0; }
 
 export async function runGovernedCommand(commandId: string, params: Record<string, unknown> = {}): Promise<CommandRunResult> {
