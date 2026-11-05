@@ -53,6 +53,7 @@ export interface CouncilMember {
   confidence?: number | null;
   latency?: string;
   avatar?: string;
+  comment?: string;
 }
 
 export interface ProposalItem {
@@ -121,6 +122,7 @@ export interface SecurityIncident {
   aiSuggestedAction?: string;
   resolvedAt?: string;
   source?: string;
+  correlationId?: string;
 }
 
 export interface NeuralModelStat {
