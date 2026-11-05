@@ -811,7 +811,7 @@ export const useStore = create<ControlCenterState>()(
         // wildcard access, or a previously selected workspace.
         const authenticated = session.status === 'active';
         const validRoles = new Set(['viewer', 'operator', 'admin', 'owner']);
-        const role = validRoles.has(String(session.role || '').toLowerCase())
+        const role = authenticated && validRoles.has(String(session.role || '').toLowerCase())
           ? String(session.role).toLowerCase() as 'viewer' | 'operator' | 'admin' | 'owner'
           : undefined;
         const scopes = Array.isArray(session.scopes)
