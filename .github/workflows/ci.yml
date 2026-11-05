@@ -29,4 +29,6 @@ jobs:
       - run: npm run build
       - run: npm run test:contracts
       - run: npm run test:kcpg-domain
+      - run: npm run test:governed-mutations
+      - run: npm run test:p126
       - run: npm run test:chaos
