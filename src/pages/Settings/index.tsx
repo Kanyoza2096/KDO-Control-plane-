@@ -94,7 +94,7 @@ export function SettingsPage() {
     try {
       console.log('[Settings] Testing connection...');
       
-      const data = await apiClient.get('/status');
+      const data = await apiClient.get('/status') as Record<string, unknown>;
       console.log('[Settings] Test response:', data);
       
       setTestResult('success');
