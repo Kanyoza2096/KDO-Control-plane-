@@ -17,7 +17,7 @@ import { SecurityConnectionPanel } from './SecurityConnectionPanel';
 
 export function SettingsPage() {
   const {
-    wsEndpoint, restEndpoint, workspaceId, operatorRole,
+    wsEndpoint, restEndpoint, workspaceId, operatorRole, setCredentialSession,
     socketConnected, socketTransport, isUsingLiveBackendData, backendConfig,
     stats, healthMatrix, latencyHistory,
     dataChannelStatus, pluginStatus, aiProviderHealth,
