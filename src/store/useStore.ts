@@ -59,7 +59,7 @@ export interface CouncilMember {
 export interface ProposalItem {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   status: 'pending' | 'approved' | 'rejected' | 'quarantined' | 'executed' | 'deliberating' | 'unknown';
   protocol?: string;
   riskScore?: number | null;
@@ -70,13 +70,13 @@ export interface ProposalItem {
   totalVotes?: number | null;
   approvalPercentage?: number | null;
   dissentPoints?: string[];
-  votes: {
+  votes?: {
     for: number;
     against: number;
     abstain: number;
   };
-  createdBy: string;
-  createdAt: string;
+  createdBy?: string;
+  createdAt?: string;
   expiresAt?: string;
 }
 
