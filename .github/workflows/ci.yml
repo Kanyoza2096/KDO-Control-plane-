@@ -29,6 +29,15 @@ jobs:
       - run: npm run build
       - run: npm run test:contracts
       - run: npm run test:kcpg-domain
-      - run: npm run test:governed-mutations
-      - run: npm run test:p126
       - run: npm run test:chaos
+
+  security-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/governed-mutation-certify.mjs
+      - run: node scripts/phase126-authority-fail-closed-certify.mjs
