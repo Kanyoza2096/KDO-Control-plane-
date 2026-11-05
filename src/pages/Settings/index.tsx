@@ -98,7 +98,7 @@ export function SettingsPage() {
       console.log('[Settings] Test response:', data);
       
       setTestResult('success');
-      setTestMessage(`Connected — v${data?.version || 'unknown'} — ${data?.services ? Object.keys(data.services).length : 0} services verified`);
+      setTestMessage(`Connected — v${data?.version || 'unknown'} — ${data.services && typeof data.services === 'object' ? Object.keys(data.services).length : 0} services verified`);
       showToast('Connection test passed successfully.');
     } catch (err: any) {
       console.error('[Settings] Test failed:', err);
