@@ -18,7 +18,7 @@ export function buildEvidenceChain(
 ): EvidenceChainLink[] {
   const links: EvidenceChainLink[] = [];
   for (const item of provenance) {
-    const conflicted = Boolean(conflict?.conflicts?.some((entry: any) => entry.source === item.source));
+    const conflicted = Boolean(conflict?.conflictingSources.includes(item.source));
     const verified = item.dataClass === 'OBSERVED' && item.freshness === 'FRESH' && item.authority !== 'UNKNOWN' && Boolean(item.evidenceFingerprint);
     links.push({
       kind: 'observation',
