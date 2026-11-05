@@ -93,7 +93,7 @@ export interface KCPGEventEnvelope<T = unknown> {
   workspaceId?: string;
   correlationId?: string;
   transactionId?: string;
-  data: T;
+  data?: T;
   raw: unknown;
 }
 
