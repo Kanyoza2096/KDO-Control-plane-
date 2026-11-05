@@ -85,7 +85,7 @@ export function SecurityConnectionPanel() {
     try {
       console.log('[SecurityPanel] Testing connection...');
       
-      const data = await apiClient.get('/status');
+      const data = await apiClient.get('/status') as Record<string, unknown>;
       console.log('[SecurityPanel] Test response:', data);
       
       setTestResult('success');
