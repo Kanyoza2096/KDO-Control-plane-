@@ -5,7 +5,7 @@ export interface Proposal {
   votesYes: number;
   votesNo: number;
   quorum: number;
-  status: 'ACTIVE_VOTING' | 'PASSED' | 'QUEUED';
+  status: 'ACTIVE_VOTING' | 'PASSED' | 'QUEUED' | 'UNKNOWN';
   description?: string;
 }
 
