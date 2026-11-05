@@ -91,7 +91,7 @@ export function SecurityConnectionPanel() {
       setTestResult('success');
       setTestMessage(
         `Connected — ${data?.version || data?.status || 'ok'}${
-          data?.services ? ` · ${Object.keys(data.services).length} services` : ''
+          data.services && typeof data.services === 'object' ? ` · ${Object.keys(data.services).length} services` : ''
         }`
       );
       showToast('Connection test passed');
