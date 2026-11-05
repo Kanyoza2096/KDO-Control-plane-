@@ -16,7 +16,7 @@ const SURFACES: Array<{ id: ControlPlaneSurface; label: string; description: str
 
 export function ControlPlaneConvergencePage() {
   const workspaceId = useStore((s) => s.workspaceId);
-  const role = useStore((s) => s.credentialRole);
+  const role = useStore((s) => s.operatorRole);
   const live = useStore((s) => s.isUsingLiveBackendData);
   const context = createControlPlaneContext({ workspaceId: workspaceId ?? undefined, currentSurface: 'mission', truth: live ? 'LIVE' : 'UNKNOWN' });
 
