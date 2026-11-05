@@ -24,9 +24,9 @@ export function MetaEngineHeader() {
       const res: any = result;
       addActivity({
         source: 'metaengine',
-        type: 'META_HEAL',
+        type: 'success',
         message: 'Meta heal executed via control plane',
-        status: 'success',
+        metadata: { command: 'META_HEAL' },
       });
       showToast(
         `MetaEngine: ${(res as any)?.actions?.join?.(', ') || (res as any)?.message || 'heal completed'}`
