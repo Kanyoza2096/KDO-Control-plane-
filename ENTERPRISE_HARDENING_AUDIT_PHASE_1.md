@@ -1,0 +1,120 @@
+# Enterprise Hardening Audit — Phase 1
+
+**Repository:** `Kanyoza2096/KDO-Control-plane-`  
+**Baseline branch:** `KDO`  
+**Working branch:** `codex/enterprise-hardening-phase-1`  
+**Baseline commit:** `af58f162e8a8ab989b4ecbab234e0c81a246be6e`  
+**Audit status:** Initial source-level review; not a production certification.
+
+## Executive assessment
+
+KDO has a substantial existing foundation. The repository contains a React 19/Vite operator application, a Node/Express server entry point, Supabase identity integration, Zustand state, TanStack Query, a central page registry, a dedicated System Command Center, and a large collection of domain and release certification scripts.
+
+The architecture already establishes several sound control-plane principles:
+
+- The backend is authoritative for operational state.
+- Unknown, stale, partial, and failed observations must not be presented as healthy.
+- The browser is an operator interface, not the authority for privileged execution.
+- Sensitive commands must remain behind authentication, authorization, policy, approval, execution verification, and audit boundaries.
+- Existing functionality should be evolved incrementally rather than replaced with mock screens.
+
+This is a source review of selected files and repository metadata. It does not prove runtime behavior, deployment health, or production security.
+
+## Verified baseline observations
+
+| Area | Evidence observed | Assessment |
+|---|---|---|
+| Application stack | `package.json`: React 19, Vite 6, TypeScript 5.8, Express 4, Supabase JS, TanStack Query, Zustand | Modern foundation; dependency support and upgrade posture still need review |
+| System command center | `src/pages/SystemCommandCenter/index.tsx` | Aggregates multiple backend sources and tracks provenance, freshness, and conflicting evidence |
+| Mission Control | `src/pages/Dashboard/index.tsx` | Has observed-source rendering, topology/event surfaces, and governed action components |
+| Navigation | `src/pages/registry.tsx`, `src/components/layout/Sidebar.tsx` | Central registry and five-level taxonomy exist; information architecture and duplication need a full inventory |
+| Truth design | `ARCHITECTURE.md`, `src/lib/frontendTruth`, truth/provenance modules referenced by the command center | Strong documented principles; each implementation path needs contract and runtime tests |
+| Release evidence | `scripts/phase121-...mjs` through `scripts/phase125-...mjs`, `P121_P125_UI_EXCELLENCE_REPORT.md` | Extensive static certification; report explicitly says these checks do not prove browser-rendered quality or live integration |
+| CI | `.github/workflows/ci.yml` | Runs install, typecheck, auth, build, contract, domain, and chaos checks; workflow lacked explicit least-privilege permissions, concurrency policy, and job timeout |
+| Branch governance | GitHub branch metadata for `KDO` | Branch reported as unprotected at audit time; protection requirements should be configured deliberately |
+
+## Priority findings
+
+### P0 — Protect the delivery path
+
+1. Add least-privilege workflow permissions.
+2. Cancel superseded CI runs for the same branch/PR and set a bounded job timeout.
+3. Configure branch protection or a ruleset for the protected integration branch: required CI checks, pull-request review, and no force pushes.
+4. Ensure production secrets are supplied by the deployment secret manager and never committed or printed in CI logs.
+
+### P1 — Prove operational truth end to end
+
+1. Define a common source envelope: source identity, observation timestamp, request/correlation ID, freshness limit, state, and error details.
+2. Test stale, missing, malformed, contradictory, and partially unavailable sources.
+3. Keep UNKNOWN distinct from zero, healthy, and empty.
+4. Make every displayed operational metric traceable to its authoritative backend source.
+5. Add browser-level tests for degraded states, reconnects, and operator workflows.
+
+### P1 — Verify privileged command governance
+
+1. Trace every privileged UI action to its backend route and policy enforcement point.
+2. Verify server-side authorization for every request; hiding a button is not authorization.
+3. Verify approval binding, replay/idempotency behavior, timeout semantics, execution receipts, and post-action verification.
+4. Ensure failure or timeout never becomes a success toast or an assumed successful state.
+5. Verify audit records are append-only or tamper-evident at the authoritative backend.
+
+### P1 — Establish production observability and resilience
+
+1. Instrument gateway and service boundaries with trace/context propagation.
+2. Define service-level indicators and objectives from real measurements.
+3. Verify structured logs, metrics, traces, alert routes, and incident ownership.
+4. Exercise reconnect, retry, backpressure, rate-limit, and dependency-outage scenarios.
+5. Define recovery objectives and test backup/restore procedures for stateful dependencies.
+
+### P2 — Simplify the operator experience
+
+1. Inventory all registered pages, legacy entries, experimental surfaces, and overlapping capabilities.
+2. Design task-based navigation around command, intelligence, organism, operations, and governance.
+3. Preserve deep links and stable page IDs while reducing duplicate destinations.
+4. Add keyboard-first navigation, accessible focus management, responsive layouts, and reduced-motion support.
+5. Measure bundle size and route-level performance before adding visual effects or new dependencies.
+
+### P2 — Dependency and supply-chain assurance
+
+1. Review direct and transitive dependency advisories and maintenance status.
+2. Add dependency update automation and lockfile consistency checks.
+3. Add secret scanning and dependency scanning in CI.
+4. Pin third-party GitHub Actions to reviewed immutable commit SHAs.
+5. Generate and retain a software bill of materials for production releases.
+
+## Phase 1 changes
+
+- Introduce this source-grounded audit and a sequenced remediation backlog.
+- Harden the existing CI workflow with explicit read-only repository permissions, per-ref concurrency, and a finite job timeout.
+- Preserve the existing test and build commands; do not claim that CI changes alone certify production readiness.
+
+## Release acceptance gates
+
+A release must not be described as enterprise-production-ready until all relevant gates have evidence:
+
+- [ ] TypeScript checks pass.
+- [ ] Production frontend and server builds pass.
+- [ ] Authentication and authorization tests pass, including negative cases.
+- [ ] Backend contract and governed-mutation tests pass.
+- [ ] Browser end-to-end tests cover core operator journeys.
+- [ ] Security scanning and dependency review have no unresolved release-blocking findings.
+- [ ] Observability, alerting, and incident response are verified in the target environment.
+- [ ] Backup/restore and recovery objectives are tested.
+- [ ] Deployment rollback is exercised.
+- [ ] Required CI checks and branch protection are enforced.
+
+## Explicit limitations
+
+- No application source behavior was changed in this audit document.
+- No live backend, Supabase project, production deployment, or infrastructure was accessed.
+- No CI job was executed from this connector session.
+- Static certification scripts are not equivalent to runtime, browser, penetration, or load testing.
+- Branch protection is a GitHub repository setting and is not changed by this source-code patch.
+
+## Next engineering sequence
+
+1. Complete a route/page and backend API inventory.
+2. Map privileged commands from UI through gateway to policy and audit.
+3. Establish a repeatable local/CI verification run and baseline performance measurements.
+4. Add focused runtime and browser tests around the highest-risk operator journeys.
+5. Then deepen Mission Control and System Command Center using only verified backend capabilities.
