@@ -5,7 +5,6 @@ import { Button } from '../../components/ui/Button';
 import { useStore } from '../../store/useStore';
 import { Activity } from 'lucide-react';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
-import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 
 export function HealthMetrics() {
   const { selectedSubsystem, recalibrateSubsystem } = useStore();
