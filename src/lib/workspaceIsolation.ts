@@ -32,7 +32,7 @@ export function requireWorkspaceContext(
   requestedWorkspaceId?: string,
 ): string {
   const decision = authorizeWorkspaceContext(context, requestedWorkspaceId);
-  if (!decision.allowed) {
+  if (decision.allowed === false) {
     throw new Error(`Workspace access blocked: ${decision.reason}`);
   }
   return decision.workspaceId;
