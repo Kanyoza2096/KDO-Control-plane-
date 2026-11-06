@@ -77,3 +77,6 @@
 @media (min-width: 768px) {
   .kdo-mobile-nav-backdrop { display: none !important; }
 }
+
+/* Command Centre visual elevation — presentation-only layer. */
+@import "./styles/command-center-visual-upgrade.css";
