@@ -19,6 +19,7 @@
 
 @import "./styles/system-pulse.css";
 @import "./styles/command-center-visual-upgrade.css";
+@import "./styles/mission-overview-command-deck.css";
 
 
 /* P87: mobile navigation is a viewport-anchored drawer, not an in-flow page section.
@@ -78,4 +79,3 @@
 @media (min-width: 768px) {
   .kdo-mobile-nav-backdrop { display: none !important; }
 }
-
