@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/command-center-visual-upgrade.css";
 @import "./styles/command-center-v2.css";
 
 @import "./styles/base.css";
@@ -78,5 +79,3 @@
   .kdo-mobile-nav-backdrop { display: none !important; }
 }
 
-/* Command Centre visual elevation — presentation-only layer. */
-@import "./styles/command-center-visual-upgrade.css";
