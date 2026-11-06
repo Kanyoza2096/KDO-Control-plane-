@@ -22,6 +22,7 @@
 @import "./styles/command-center-visual-upgrade.css";
 @import "./styles/command-center-premium-refinement.css";
 @import "./styles/mission-overview-command-deck.css";
+@import "./styles/operational-observability-visual-refinement.css";
 
 
 /* P87: mobile navigation is a viewport-anchored drawer, not an in-flow page section.
