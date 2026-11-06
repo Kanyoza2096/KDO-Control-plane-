@@ -85,13 +85,13 @@ export function SecurityConnectionPanel() {
     try {
       console.log('[SecurityPanel] Testing connection...');
       
-      const data = await apiClient.get('/status');
+      const data = await apiClient.get('/status') as Record<string, unknown>;
       console.log('[SecurityPanel] Test response:', data);
       
       setTestResult('success');
       setTestMessage(
         `Connected — ${data?.version || data?.status || 'ok'}${
-          data?.services ? ` · ${Object.keys(data.services).length} services` : ''
+          data.services && typeof data.services === 'object' ? ` · ${Object.keys(data.services).length} services` : ''
         }`
       );
       showToast('Connection test passed');

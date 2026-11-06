@@ -17,7 +17,7 @@ check('performance gate', existsSync('scripts/performance-budget.mjs'), 'perform
 check('chaos gate', existsSync('scripts/chaos-e2e.mjs'), 'chaos test script missing');
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-for (const script of ['build', 'typecheck', 'perf:budget', 'test:chaos', 'test:auth', 'test:contracts', 'test:kcpg-domain', 'test:governed-mutations', 'test:p82', 'test:p83', 'test:p84', 'test:p85', 'test:p86', 'test:p87', 'test:p88', 'test:p89', 'test:p90', 'test:p91', 'test:p92', 'test:p93', 'test:p94', 'test:p95', 'test:p96', 'test:p97', 'test:p98', 'test:p99', 'test:p100', 'test:p101', 'test:p102', 'test:p103', 'test:p104', 'test:p105', 'test:p106', 'test:p107', 'test:p108', 'test:p109', 'test:p110', 'test:p111', 'test:p112', 'test:p113', 'test:p114', 'test:p115', 'test:p116', 'test:p117', 'test:p118', 'test:p119', 'test:p120', 'test:p121', 'test:p122', 'test:p123', 'test:p124', 'test:p125']) {
+for (const script of ['build', 'typecheck', 'perf:budget', 'test:chaos', 'test:auth', 'test:contracts', 'test:kcpg-domain', 'test:governed-mutations', 'test:p82', 'test:p83', 'test:p84', 'test:p85', 'test:p86', 'test:p87', 'test:p88', 'test:p89', 'test:p90', 'test:p91', 'test:p92', 'test:p93', 'test:p94', 'test:p95', 'test:p96', 'test:p97', 'test:p98', 'test:p99', 'test:p100', 'test:p101', 'test:p102', 'test:p103', 'test:p104', 'test:p105', 'test:p106', 'test:p107', 'test:p108', 'test:p109', 'test:p110', 'test:p111', 'test:p112', 'test:p113', 'test:p114', 'test:p115', 'test:p116', 'test:p117', 'test:p118', 'test:p119', 'test:p120', 'test:p121', 'test:p122', 'test:p123', 'test:p124', 'test:p125', 'test:p126']) {
   check(`npm script: ${script}`, Boolean(pkg.scripts?.[script]), `missing ${script}`);
 }
 
@@ -47,7 +47,7 @@ check(
   '.env appears to contain credential assignments; secrets must not be committed',
 );
 
-const gates = ['test:p82', 'test:p83', 'test:p84', 'test:p85', 'test:p86', 'test:p87', 'test:p88', 'test:p89', 'test:p90', 'test:p91', 'test:p92', 'test:p93', 'test:p94', 'test:p95', 'test:p96', 'test:p97', 'test:p98', 'test:p99', 'test:p100', 'test:p101', 'test:p102', 'test:p103', 'test:p104', 'test:p105', 'test:p106', 'test:p107', 'test:p108', 'test:p109', 'test:p110', 'test:p111', 'test:p112', 'test:p113', 'test:p114', 'test:p115', 'test:p116', 'test:p117', 'test:p118', 'test:p119', 'test:p120', 'test:p121', 'test:p122', 'test:p123', 'test:p124', 'test:p125', 'test:p84', 'typecheck', 'build', 'test:auth', 'test:contracts', 'test:kcpg-domain', 'test:governed-mutations', 'test:chaos', 'perf:budget'];
+const gates = ['test:p82', 'test:p83', 'test:p84', 'test:p85', 'test:p86', 'test:p87', 'test:p88', 'test:p89', 'test:p90', 'test:p91', 'test:p92', 'test:p93', 'test:p94', 'test:p95', 'test:p96', 'test:p97', 'test:p98', 'test:p99', 'test:p100', 'test:p101', 'test:p102', 'test:p103', 'test:p104', 'test:p105', 'test:p106', 'test:p107', 'test:p108', 'test:p109', 'test:p110', 'test:p111', 'test:p112', 'test:p113', 'test:p114', 'test:p115', 'test:p116', 'test:p117', 'test:p118', 'test:p119', 'test:p120', 'test:p121', 'test:p122', 'test:p123', 'test:p124', 'test:p125', 'test:p126', 'test:p84', 'typecheck', 'build', 'test:auth', 'test:contracts', 'test:kcpg-domain', 'test:governed-mutations', 'test:chaos', 'perf:budget'];
 for (const gate of gates) {
   if (!pkg.scripts?.[gate]) { check(`gate: ${gate}`, false, 'required release gate missing'); continue; }
   try {

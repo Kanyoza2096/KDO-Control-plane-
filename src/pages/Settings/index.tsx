@@ -17,7 +17,7 @@ import { SecurityConnectionPanel } from './SecurityConnectionPanel';
 
 export function SettingsPage() {
   const {
-    wsEndpoint, restEndpoint, workspaceId, operatorRole,
+    wsEndpoint, restEndpoint, workspaceId, operatorRole, setCredentialSession,
     socketConnected, socketTransport, isUsingLiveBackendData, backendConfig,
     stats, healthMatrix, latencyHistory,
     dataChannelStatus, pluginStatus, aiProviderHealth,
@@ -94,11 +94,11 @@ export function SettingsPage() {
     try {
       console.log('[Settings] Testing connection...');
       
-      const data = await apiClient.get('/status');
+      const data = await apiClient.get('/status') as Record<string, unknown>;
       console.log('[Settings] Test response:', data);
       
       setTestResult('success');
-      setTestMessage(`Connected — v${data?.version || 'unknown'} — ${data?.services ? Object.keys(data.services).length : 0} services verified`);
+      setTestMessage(`Connected — v${data?.version || 'unknown'} — ${data.services && typeof data.services === 'object' ? Object.keys(data.services).length : 0} services verified`);
       showToast('Connection test passed successfully.');
     } catch (err: any) {
       console.error('[Settings] Test failed:', err);

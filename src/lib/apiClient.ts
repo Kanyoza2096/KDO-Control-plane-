@@ -256,7 +256,7 @@ export const api = {
 },
   getRecentCommandTransactions: (limit = 20) => request(`/commands/transactions/recent?limit=${Math.min(Math.max(limit, 1), 100)}`),
   approveCommandTransaction: (commandId: string, transactionId: string, workspaceId: string) => {
-    const activeWorkspaceId = requireWorkspaceContext(useStore.getState(), workspaceId);
+    const activeWorkspaceId = requireWorkspaceContext({ authenticated: useStore.getState().credentialStatus === 'active', workspaceId: useStore.getState().workspaceId }, workspaceId);
     return request(`/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/approve`, {
       method: 'POST', body: JSON.stringify({ workspace_id: activeWorkspaceId }),
     });
@@ -264,11 +264,11 @@ export const api = {
   getCommandTransactionEvidence: (commandId: string, transactionId: string, limit = 20) =>
     request(`/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/evidence?limit=${Math.min(Math.max(limit, 1), 100)}`),
   getOutbox: (workspaceId: string, limit = 100) => {
-    const activeWorkspaceId = requireWorkspaceContext(useStore.getState(), workspaceId);
+    const activeWorkspaceId = requireWorkspaceContext({ authenticated: useStore.getState().credentialStatus === 'active', workspaceId: useStore.getState().workspaceId }, workspaceId);
     return request(`/outbox/${encodeURIComponent(activeWorkspaceId)}?limit=${Math.min(Math.max(limit, 1), 100)}`);
   },
   getOutboxItem: (workspaceId: string, itemId: string) => {
-    const activeWorkspaceId = requireWorkspaceContext(useStore.getState(), workspaceId);
+    const activeWorkspaceId = requireWorkspaceContext({ authenticated: useStore.getState().credentialStatus === 'active', workspaceId: useStore.getState().workspaceId }, workspaceId);
     return request(`/outbox/${encodeURIComponent(activeWorkspaceId)}/item/${encodeURIComponent(itemId)}`);
   },
   reconcileOutboxItem: (workspaceId: string, itemId: string, body: Record<string, unknown> = {}) =>
@@ -826,5 +826,7 @@ export const api = {
   setLockdownMode: (value: boolean | string) => dispatchGovernedCommand('guardian.lockdown', { lockdown: value === true || value === 'true' }),
 
 };
+
+export { api as apiClient };
 
 export default api;

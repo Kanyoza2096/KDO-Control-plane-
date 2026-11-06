@@ -9,6 +9,7 @@ const tone: Record<PageContractStatus, string> = {
   authoritative: 'text-emerald-300 border-emerald-500/20 bg-emerald-500/5',
   'backend-bound': 'text-cyan-300 border-cyan-500/20 bg-cyan-500/5',
   'legacy-mutation': 'text-amber-300 border-amber-500/20 bg-amber-500/5',
+  'local-tool': 'text-violet-300 border-violet-500/20 bg-violet-500/5',
   unbound: 'text-slate-400 border-slate-700/50 bg-slate-900/30',
 };
 

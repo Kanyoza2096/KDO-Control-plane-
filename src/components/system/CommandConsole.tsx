@@ -198,10 +198,13 @@ export function CommandConsole() {
     });
     addActivity({
       source: 'owner',
-      type: next.commandId,
+      type: 'info',
       message: next.message,
-      status: next.lifecycle === 'completed' && next.verification === 'verified' ? 'success' : next.lifecycle === 'uncertain' || next.lifecycle === 'verifying' || next.verification === 'pending' ? 'warning' : 'error',
-      correlationId: next.correlationId,
+      metadata: {
+        commandId: next.commandId,
+        status: next.lifecycle === 'completed' && next.verification === 'verified' ? 'success' : next.lifecycle === 'uncertain' || next.lifecycle === 'verifying' || next.verification === 'pending' ? 'warning' : 'error',
+        correlationId: next.correlationId,
+      },
     });
     showToast(next.message);
   };

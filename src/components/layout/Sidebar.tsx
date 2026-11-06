@@ -160,7 +160,7 @@ export function Sidebar() {
     return ['healthy', 'ok', 'operational', 'alive', 'running', 'nominal'].includes(String((value as any).status || '').toLowerCase());
   }).length;
 
-  const authorityEvidence = useStore.getState().authorityEvidence as any;
+  const authorityEvidence = useStore.getState().authorityState as any;
   const organismEvidence = authorityEvidence?.organism;
   const health = normalizeHealth(
     organismEvidence === 'healthy' || organismEvidence === 'alive' ? 'healthy' :

@@ -296,7 +296,7 @@ export function GovernanceCockpit() {
           icon={ShieldCheck}
           label="AUTHORITY"
           state={authority.authorized ? 'READY' : 'BLOCKED'}
-          detail={`${authority.commandAuthority} · ${authority.workspaceId || workspaceId || 'workspace unknown'}`}
+          detail={`${authority.commandAuthority} · ${workspaceId || 'workspace unknown'}`}
         />
         <Gate
           icon={LockKeyhole}

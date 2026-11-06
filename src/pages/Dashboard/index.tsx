@@ -48,7 +48,7 @@ function StatusMark({ ok, critical }: { ok: boolean; critical?: boolean }) {
 function EvidenceCard({ label, value, detail, icon: Icon, tone = 'neutral', onClick }: {
   label: string; value: string; detail: string; icon: typeof Activity; tone?: 'good' | 'warn' | 'bad' | 'neutral'; onClick?: () => void;
 }) {
-  const content = <div className={cn('mc-evidence', `mc-${tone}`, onClick && 'cursor-pointer')} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}>
+  return <div className={cn('mc-evidence', `mc-${tone}`, onClick && 'cursor-pointer')} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}>
     <div className="flex items-center justify-between gap-3"><span className="mc-label">{label}</span><Icon className="h-4 w-4 opacity-70" /></div>
     <div className="mt-3 mc-value">{value}</div>
     <div className="mt-1 mc-detail">{detail}</div>

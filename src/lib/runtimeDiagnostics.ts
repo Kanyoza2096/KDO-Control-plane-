@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { api } from './apiClient';
 
 export interface RuntimeProbe {
   method: 'GET';
@@ -25,5 +25,5 @@ export interface RuntimeDiagnostics {
 }
 
 export async function getRuntimeDiagnostics(): Promise<RuntimeDiagnostics> {
-  return apiClient.get('/command-center/diagnostics') as Promise<RuntimeDiagnostics>;
+  return api.request<RuntimeDiagnostics>('/command-center/diagnostics');
 }

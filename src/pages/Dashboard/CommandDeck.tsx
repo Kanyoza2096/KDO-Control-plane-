@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, CircleGauge, Command, Crosshair, Database, Eye, Gauge, GitBranch, KeyRound, Radio, Shield, Sparkles, Terminal, Workflow, XCircle, Zap } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, CircleGauge, Command, Crosshair, Database, Eye, Gauge, GitBranch, KeyRound, Radio, Server, Shield, Sparkles, Terminal, Workflow, XCircle, Zap } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../lib/utils';
 import { deriveTelemetryLink, formatAge, normalizeHealth } from '../../lib/observability';

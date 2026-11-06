@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Search, X } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { AwaitingTelemetry, asList } from './AwaitingTelemetry';
@@ -242,7 +242,7 @@ export function LiveResourceList({
                   : item?.id ?? item?.record_id ?? item?.brand_id ?? idx;
 
                 if (renderRow && !hasExplicitColumns) {
-                  return <React.Fragment key={key}>{renderRow(item, idx)}</React.Fragment>;
+                  return <Fragment key={key}>{renderRow(item, idx)}</Fragment>;
                 }
 
                 if (hasExplicitColumns) {
