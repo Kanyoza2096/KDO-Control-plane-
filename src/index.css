@@ -27,6 +27,7 @@
 @import "./styles/command-centre-system-health-visual-refinement.css";
 @import "./styles/phase6-command-approval-visual-refinement.css";
 @import "./styles/phase7-resource-engine-observability.css";
+@import "./styles/phase8-realtime-incident-intelligence.css";
 
 
 /* P87: mobile navigation is a viewport-anchored drawer, not an in-flow page section.
