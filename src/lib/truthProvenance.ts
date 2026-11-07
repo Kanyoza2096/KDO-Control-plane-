@@ -7,6 +7,15 @@ export type TruthProvenance = {
   evidenceFingerprint: string | null;
 };
 
+type EvidenceProvenanceEnvelope = {
+  schema?: string;
+  source?: string;
+  authority?: string;
+  dataClass?: 'OBSERVED' | 'DERIVED' | 'UNAVAILABLE';
+  observedAt?: string | number | null;
+  evidenceFingerprint?: string | null;
+};
+
 function parseObservedAt(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string') {
@@ -27,33 +36,39 @@ export function classifyProvenanceFreshness(
 }
 
 /**
- * Creates a provenance envelope without inventing evidence.
- * Browser refresh time is intentionally not used as observation time.
+ * Reads only the backend-issued provenance envelope. Browser refresh time,
+ * generatedAt, and legacy read-only authority objects are not source attestations.
  */
 export function buildTruthProvenance(source: string, raw: any, nowMs = Date.now()): TruthProvenance {
-  const observedAt = raw?.observedAt ?? raw?.observed_at ?? raw?.observationTime ?? null;
-  const dataClass = raw?.dataClass === 'DERIVED' || raw?.dataClass === 'UNAVAILABLE'
-    ? raw.dataClass
-    : raw?.dataClass === 'OBSERVED'
-      ? 'OBSERVED'
-      : raw == null
-        ? 'UNAVAILABLE'
-        : 'OBSERVED';
+  const envelope = raw?.evidenceProvenance as EvidenceProvenanceEnvelope | undefined;
+  const validEnvelope = envelope?.schema === 'KDOEvidenceProvenance/v1'
+    && typeof envelope.source === 'string' && envelope.source.trim().length > 0
+    && typeof envelope.authority === 'string' && envelope.authority.trim().length > 0;
+  const observedAt = validEnvelope ? envelope?.observedAt : null;
+  const dataClass = validEnvelope && (envelope?.dataClass === 'OBSERVED' || envelope?.dataClass === 'DERIVED')
+    ? envelope.dataClass
+    : raw == null ? 'UNAVAILABLE' : 'OBSERVED';
+  const fingerprint = validEnvelope && typeof envelope?.evidenceFingerprint === 'string'
+    && /^sha256:[a-f0-9]{64}$/i.test(envelope.evidenceFingerprint)
+    ? envelope.evidenceFingerprint
+    : null;
 
   return {
     source,
-    authority: typeof raw?.authority === 'string' && raw.authority.trim() ? raw.authority : 'UNKNOWN',
+    authority: validEnvelope ? String(envelope?.authority) : 'UNKNOWN',
     dataClass,
-    observedAt: typeof observedAt === 'string' ? observedAt : typeof observedAt === 'number' ? new Date(observedAt).toISOString() : null,
+    observedAt: typeof observedAt === 'string'
+      ? observedAt
+      : typeof observedAt === 'number' && Number.isFinite(observedAt)
+        ? new Date(observedAt).toISOString()
+        : null,
     freshness: classifyProvenanceFreshness(observedAt, nowMs),
-    evidenceFingerprint: typeof raw?.evidenceFingerprint === 'string' && raw.evidenceFingerprint.trim()
-      ? raw.evidenceFingerprint
-      : null,
+    evidenceFingerprint: fingerprint,
   };
 }
 
 export function provenanceIsUsable(provenance: TruthProvenance): boolean {
-  return provenance.dataClass === 'OBSERVED'
+  return (provenance.dataClass === 'OBSERVED' || provenance.dataClass === 'DERIVED')
     && provenance.authority !== 'UNKNOWN'
     && provenance.freshness === 'FRESH'
     && Boolean(provenance.evidenceFingerprint);

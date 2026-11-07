@@ -2,6 +2,7 @@ export type TruthConflictSeverity = 'NONE' | 'WARNING' | 'CRITICAL';
 
 export type TruthConflictCandidate = {
   source: string;
+  semanticKey?: string | null;
   value: string | null | undefined;
   observedAt?: string | number | null;
   authority?: string | null;
@@ -31,9 +32,12 @@ function timestamp(value: unknown): number | null {
 }
 
 /**
- * Conflicts are informational safety signals, never authority.
- * Only comparable, observed values participate; UNKNOWN/missing values do not.
- * A conflict is raised when two or more sources disagree on the same semantic key.
+ * Only comparable claims participate in conflict detection.
+ *
+ * A source must explicitly publish the same semanticKey as the other source,
+ * have a backend-issued authority identity, and provide a fresh observation.
+ * Generic endpoint states (e.g. health.status vs diagnostics.state) are not
+ * comparable merely because both happen to contain words like LIVE/UNKNOWN.
  */
 export function detectTruthConflict(
   key: string,
@@ -42,13 +46,23 @@ export function detectTruthConflict(
   nowMs = Date.now(),
 ): TruthConflict {
   const observed = candidates
+    .filter((candidate) => candidate.semanticKey === key)
+    .filter((candidate) => typeof candidate.authority === 'string' && candidate.authority.trim().length > 0)
     .map((candidate) => ({ ...candidate, value: normalized(candidate.value), at: timestamp(candidate.observedAt) }))
     .filter((candidate) => candidate.value !== null)
     .filter((candidate) => candidate.at !== null && nowMs - (candidate.at as number) >= 0 && nowMs - (candidate.at as number) <= maxAgeMs);
 
   const values = [...new Set(observed.map((candidate) => candidate.value as string))];
   if (values.length <= 1) {
-    return { key, severity: 'NONE', conflictingSources: [], values, detail: 'No fresh authoritative disagreement was observed.' };
+    return {
+      key,
+      severity: 'NONE',
+      conflictingSources: [],
+      values,
+      detail: observed.length === 0
+        ? `No comparable, fresh, authoritative claims were provided for ${key}.`
+        : 'No fresh authoritative disagreement was observed.',
+    };
   }
 
   const sources = observed.map((candidate) => candidate.source);
