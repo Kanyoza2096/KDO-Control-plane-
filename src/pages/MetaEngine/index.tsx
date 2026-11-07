@@ -11,6 +11,7 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 
 export function MetaEnginePage() {
   return (
+    <div className="kdo-phase7-meta-engine">
     <PageContainer>
       <MetaEngineHeader />
       <ModuleTruthBar source="Meta operating plane" detail="Engine, dependency, diagnosis and incident views are projections of backend telemetry. No synthetic engine health is created when telemetry is unavailable." />
@@ -54,6 +55,7 @@ export function MetaEnginePage() {
         </BentoItem>
       </BentoGrid>
     </PageContainer>
+    </div>
   );
 }
 
