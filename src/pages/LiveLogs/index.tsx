@@ -45,7 +45,7 @@ export function LiveLogsPage() {
 
   return (
     <PageContainer>
-      <div className="kdo-live-logs-page">
+      <div className="kdo-live-logs-page kdo-phase8-live-logs">
         <div className="kdo-live-logs-status flex items-center gap-2 mb-1">
           <Badge
             variant={link === 'live' ? 'success' : link === 'stale' || link === 'degraded' ? 'warning' : 'default'}
