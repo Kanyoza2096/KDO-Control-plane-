@@ -1,0 +1,154 @@
+/* KDO security, live-log and heartbeat surfaces — presentation only. */
+.kdo-guardian-page,
+.kdo-live-logs-page,
+.kdo-heartbeat-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.kdo-guardian-page > .grid,
+.kdo-live-logs-page > .grid,
+.kdo-heartbeat-page > .grid { min-width: 0; }
+.kdo-guardian-page h1,
+.kdo-live-logs-page h1,
+.kdo-heartbeat-page h1 {
+  color: #e6f2fa;
+  letter-spacing: .045em;
+  text-wrap: balance;
+}
+.kdo-guardian-page h2,
+.kdo-guardian-page h3,
+.kdo-live-logs-page h2,
+.kdo-live-logs-page h3,
+.kdo-heartbeat-page h2,
+.kdo-heartbeat-page h3 {
+  letter-spacing: .075em;
+}
+.kdo-guardian-page > div:first-child,
+.kdo-live-logs-page > .kdo-live-logs-status {
+  min-width: 0;
+}
+.kdo-guardian-page > div:has(> h1),
+.kdo-live-logs-page > div:has(> h1),
+.kdo-heartbeat-page > div:has(> h1) {
+  padding: 14px 16px;
+  border: 1px solid rgba(115, 187, 211, .18);
+  border-radius: 14px;
+  background: linear-gradient(125deg, rgba(14, 39, 58, .82), rgba(7, 18, 31, .72));
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 12px 28px rgba(0,0,0,.09);
+}
+.kdo-guardian-page .rounded-xl.border,
+.kdo-guardian-page .rounded-xl.border-slate-800,
+.kdo-live-logs-page .rounded-xl.border,
+.kdo-heartbeat-page .rounded-xl.border {
+  border-color: rgba(124, 174, 201, .17);
+}
+.kdo-guardian-page table,
+.kdo-heartbeat-page table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.kdo-guardian-page th,
+.kdo-heartbeat-page th {
+  padding-block: 10px;
+  color: #89a4b8;
+  font-size: 9px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.kdo-guardian-page td,
+.kdo-heartbeat-page td {
+  border-top: 1px solid rgba(126, 171, 196, .1);
+  padding-block: 11px;
+}
+.kdo-guardian-page tbody tr,
+.kdo-heartbeat-page tbody tr {
+  transition: background .16s ease;
+}
+.kdo-guardian-page tbody tr:hover,
+.kdo-heartbeat-page tbody tr:hover { background: rgba(76, 183, 209, .055); }
+.kdo-guardian-page input,
+.kdo-live-logs-page input {
+  min-height: 36px;
+  border-color: rgba(127, 177, 202, .22);
+  border-radius: 9px;
+}
+.kdo-guardian-page input:focus-visible,
+.kdo-live-logs-page input:focus-visible,
+.kdo-guardian-page button:focus-visible,
+.kdo-live-logs-page button:focus-visible,
+.kdo-heartbeat-page button:focus-visible {
+  outline: 2px solid #75dcec;
+  outline-offset: 3px;
+}
+.kdo-live-logs-page .h-\[480px\] {
+  border: 1px solid rgba(104, 184, 211, .2);
+  border-radius: 15px;
+  background: linear-gradient(150deg, rgba(9, 25, 40, .98), rgba(4, 13, 24, .98));
+  box-shadow: 0 16px 38px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.035);
+}
+.kdo-live-logs-page .font-mono.text-\[11px\] {
+  scrollbar-color: rgba(78, 155, 181, .45) transparent;
+}
+.kdo-live-logs-page .group {
+  padding-block: 4px;
+  border-bottom: 1px solid rgba(125, 169, 193, .055);
+}
+.kdo-heartbeat-page .h-56 {
+  min-height: 220px;
+}
+.kdo-heartbeat-page .animate-ping,
+.kdo-heartbeat-page .animate-pulse,
+.kdo-heartbeat-page .animate-bounce {
+  transform-origin: center;
+}
+.kdo-heartbeat-page .rounded-full.bg-slate-950 {
+  border-color: rgba(244, 91, 121, .42);
+  box-shadow: 0 0 42px rgba(244, 63, 94, .16);
+}
+.kdo-guardian-page :where(button, a, input):focus-visible,
+.kdo-live-logs-page :where(button, a, input):focus-visible,
+.kdo-heartbeat-page :where(button, a, input):focus-visible {
+  outline-offset: 3px;
+}
+:root[data-kdo-theme="light"] .kdo-guardian-page h1,
+:root[data-kdo-theme="light"] .kdo-live-logs-page h1,
+:root[data-kdo-theme="light"] .kdo-heartbeat-page h1 { color: #17364d; }
+:root[data-kdo-theme="light"] .kdo-guardian-page > div:has(> h1),
+:root[data-kdo-theme="light"] .kdo-live-logs-page > div:has(> h1),
+:root[data-kdo-theme="light"] .kdo-heartbeat-page > div:has(> h1) {
+  border-color: #d5e3eb;
+  background: linear-gradient(125deg, #fff, #f2f7fa);
+  box-shadow: 0 8px 22px rgba(31,58,82,.055);
+}
+:root[data-kdo-theme="light"] .kdo-guardian-page th,
+:root[data-kdo-theme="light"] .kdo-heartbeat-page th { color: #58748a; }
+:root[data-kdo-theme="light"] .kdo-guardian-page td,
+:root[data-kdo-theme="light"] .kdo-heartbeat-page td { border-color: #e1eaf0; }
+:root[data-kdo-theme="light"] .kdo-live-logs-page .h-\[480px\] {
+  border-color: #d4e2eb;
+  background: linear-gradient(150deg, #fff, #f4f8fb);
+}
+:root[data-kdo-theme="light"] .kdo-live-logs-page .group { border-color: #e8eef2; }
+@media (max-width: 640px) {
+  .kdo-guardian-page,
+  .kdo-live-logs-page,
+  .kdo-heartbeat-page { gap: 14px; }
+  .kdo-guardian-page > div:has(> h1),
+  .kdo-live-logs-page > div:has(> h1),
+  .kdo-heartbeat-page > div:has(> h1) { padding: 12px; }
+  .kdo-live-logs-page .h-\[480px\] { height: 560px; }
+  .kdo-guardian-page table,
+  .kdo-heartbeat-page table { min-width: 540px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdo-guardian-page *,
+  .kdo-live-logs-page *,
+  .kdo-heartbeat-page * {
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
