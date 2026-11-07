@@ -1,0 +1,169 @@
+/* Phase 8 — realtime operations and incident intelligence presentation.
+   Existing event, incident, telemetry and command semantics remain authoritative. */
+.kdo-phase8-incidents,
+.kdo-phase8-monitoring,
+.kdo-phase8-live-logs {
+  --p8-border: rgba(148, 163, 184, .14);
+  --p8-glow: rgba(34, 211, 238, .16);
+  min-width: 0;
+}
+.kdo-phase8-incidents > div:first-child,
+.kdo-phase8-monitoring > div:first-child,
+.kdo-phase8-live-logs > div:first-child {
+  min-width: 0;
+}
+.kdo-phase8-incidents h1,
+.kdo-phase8-monitoring h1,
+.kdo-phase8-live-logs h1,
+.kdo-phase8-incidents h2,
+.kdo-phase8-monitoring h2,
+.kdo-phase8-live-logs h2 {
+  text-wrap: balance;
+}
+.kdo-phase8-incidents [class*="rounded"][class*="border"],
+.kdo-phase8-monitoring [class*="rounded"][class*="border"],
+.kdo-phase8-live-logs [class*="rounded"][class*="border"] {
+  border-color: var(--p8-border);
+}
+.kdo-phase8-incidents [class*="grid"],
+.kdo-phase8-monitoring [class*="grid"],
+.kdo-phase8-live-logs [class*="grid"] {
+  min-width: 0;
+}
+.kdo-phase8-incidents [class*="font-mono"],
+.kdo-phase8-monitoring [class*="font-mono"],
+.kdo-phase8-live-logs [class*="font-mono"] {
+  overflow-wrap: anywhere;
+}
+.kdo-phase8-incidents button,
+.kdo-phase8-monitoring button,
+.kdo-phase8-live-logs button,
+.kdo-phase8-incidents input,
+.kdo-phase8-monitoring input,
+.kdo-phase8-live-logs input,
+.kdo-phase8-incidents select,
+.kdo-phase8-monitoring select,
+.kdo-phase8-live-logs select {
+  min-width: 0;
+}
+.kdo-phase8-incidents button:focus-visible,
+.kdo-phase8-monitoring button:focus-visible,
+.kdo-phase8-live-logs button:focus-visible,
+.kdo-phase8-incidents input:focus-visible,
+.kdo-phase8-monitoring input:focus-visible,
+.kdo-phase8-live-logs input:focus-visible,
+.kdo-phase8-incidents select:focus-visible,
+.kdo-phase8-monitoring select:focus-visible,
+.kdo-phase8-live-logs select:focus-visible {
+  outline: 2px solid rgba(103, 232, 249, .78);
+  outline-offset: 2px;
+}
+.kdo-phase8-incidents [class*="shadow"],
+.kdo-phase8-monitoring [class*="shadow"],
+.kdo-phase8-live-logs [class*="shadow"] {
+  box-shadow: 0 12px 34px rgba(2, 8, 23, .16);
+}
+.kdo-phase8-incidents [class*="overflow-x-auto"],
+.kdo-phase8-monitoring [class*="overflow-x-auto"],
+.kdo-phase8-live-logs [class*="overflow-x-auto"],
+.kdo-phase8-incidents [class*="overflow-y-auto"],
+.kdo-phase8-monitoring [class*="overflow-y-auto"],
+.kdo-phase8-live-logs [class*="overflow-y-auto"] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, .45) transparent;
+}
+/* Incident triage: make the feed and its decision-support panels read as one workspace. */
+.kdo-phase8-incidents > div > div[class*="grid"],
+.kdo-phase8-incidents [class*="bento"] {
+  align-items: stretch;
+}
+.kdo-phase8-incidents [class*="border-b"] {
+  border-bottom-color: var(--p8-border);
+}
+.kdo-phase8-incidents [class*="bg-slate-950"] {
+  background-image: linear-gradient(135deg, rgba(8, 20, 36, .3), transparent 72%);
+}
+/* Monitoring and log stream: emphasize source context without implying transport health. */
+.kdo-phase8-monitoring .kdo-monitoring-panel,
+.kdo-phase8-live-logs .kdo-live-logs-status {
+  position: relative;
+}
+.kdo-phase8-monitoring .kdo-monitoring-panel::before,
+.kdo-phase8-live-logs .kdo-live-logs-status::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(34, 211, 238, .5), transparent);
+  pointer-events: none;
+}
+.kdo-phase8-live-logs pre,
+.kdo-phase8-live-logs code,
+.kdo-phase8-monitoring pre,
+.kdo-phase8-incidents pre {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.kdo-phase8-live-logs [class*="animate-pulse"] {
+  animation-duration: 1.8s;
+}
+@media (max-width: 768px) {
+  .kdo-phase8-incidents,
+  .kdo-phase8-monitoring,
+  .kdo-phase8-live-logs {
+    overflow-x: clip;
+  }
+  .kdo-phase8-incidents [class*="gap-"],
+  .kdo-phase8-monitoring [class*="gap-"],
+  .kdo-phase8-live-logs [class*="gap-"] {
+    min-width: 0;
+  }
+}
+@media (max-width: 480px) {
+  .kdo-phase8-incidents [class*="p-6"],
+  .kdo-phase8-monitoring [class*="p-6"],
+  .kdo-phase8-live-logs [class*="p-6"] {
+    padding: 14px;
+  }
+  .kdo-phase8-incidents [class*="text-2xl"],
+  .kdo-phase8-monitoring [class*="text-2xl"],
+  .kdo-phase8-live-logs [class*="text-2xl"] {
+    font-size: 1.2rem;
+    line-height: 1.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdo-phase8-incidents *,
+  .kdo-phase8-monitoring *,
+  .kdo-phase8-live-logs * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+:root[data-theme="light"] .kdo-phase8-incidents,
+:root[data-theme="light"] .kdo-phase8-monitoring,
+:root[data-theme="light"] .kdo-phase8-live-logs,
+.light .kdo-phase8-incidents,
+.light .kdo-phase8-monitoring,
+.light .kdo-phase8-live-logs {
+  --p8-border: rgba(51, 65, 85, .16);
+  --p8-glow: rgba(8, 145, 178, .1);
+}
+:root[data-theme="light"] .kdo-phase8-incidents [class*="bg-slate-950"],
+:root[data-theme="light"] .kdo-phase8-monitoring [class*="bg-slate-950"],
+:root[data-theme="light"] .kdo-phase8-live-logs [class*="bg-slate-950"],
+.light .kdo-phase8-incidents [class*="bg-slate-950"],
+.light .kdo-phase8-monitoring [class*="bg-slate-950"],
+.light .kdo-phase8-live-logs [class*="bg-slate-950"] {
+  background-color: rgba(241, 245, 249, .72);
+}
+@media (forced-colors: active) {
+  .kdo-phase8-incidents *,
+  .kdo-phase8-monitoring *,
+  .kdo-phase8-live-logs * {
+    forced-color-adjust: auto;
+  }
+}
