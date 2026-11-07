@@ -56,6 +56,7 @@ export function MonitoringPage() {
 
   return (
     <PageContainer>
+      <div className="kdo-phase8-monitoring">
       <EvidencePageChrome
         eyebrow="OBSERVABILITY / INFRASTRUCTURE"
         title="RUNTIME MONITORING"
@@ -116,6 +117,7 @@ export function MonitoringPage() {
           <div className="mt-4 flex justify-end"><Button type="button" variant="outline" onClick={() => setSelectedResource(null)}>Close details</Button></div>
         </section>
       </div>}
+      </div>
     </PageContainer>
   );
 }
