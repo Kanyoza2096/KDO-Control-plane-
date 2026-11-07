@@ -75,6 +75,7 @@ export function AIEnginePage() {
   };
 
   return (
+    <div className="kdo-phase7-ai-engine">
     <PageContainer>
       <AIEngineHeader />
 
@@ -107,5 +108,6 @@ export function AIEnginePage() {
         </div>
       </div>
     </PageContainer>
+    </div>
   );
 }
