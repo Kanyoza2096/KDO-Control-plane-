@@ -56,7 +56,7 @@ export function ExecutionDetailPage() {
   const investigationIdentity = investigation?.identity ?? {};
   const investigationSummary = investigation?.summary ?? {};
 
-  return <PageContainer><div className="space-y-5">
+  return <PageContainer><div className="kdo-phase6-detail space-y-5">
     <header className="rounded-[2rem] border border-violet-300/15 bg-violet-300/[.025] p-5 sm:p-6">
       <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-violet-300"><GitBranch className="h-4 w-4"/> KDO / EXECUTION / UNIFIED DETAIL</div>
       <h1 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">Execution Detail</h1>
