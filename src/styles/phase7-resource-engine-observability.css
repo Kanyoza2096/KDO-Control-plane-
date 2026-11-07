@@ -1,0 +1,178 @@
+/* Phase 7 — resource and engine observability presentation.
+   Presentation-only: existing telemetry, authority and lifecycle values remain unchanged. */
+.kdo-phase7-resource-catalog,
+.kdo-phase7-ai-engine,
+.kdo-phase7-meta-engine {
+  --p7-line: rgba(148, 163, 184, .13);
+  --p7-panel: rgba(7, 17, 31, .58);
+  --p7-panel-soft: rgba(15, 31, 49, .42);
+  --p7-cyan: rgba(103, 232, 249, .72);
+  min-width: 0;
+}
+.kdo-phase7-resource-catalog > section > header,
+.kdo-phase7-ai-engine > div > div:first-child,
+.kdo-phase7-meta-engine > div > div:first-child {
+  position: relative;
+}
+.kdo-phase7-resource-catalog > section > header {
+  border-bottom-color: var(--p7-line);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(34, 211, 238, .075), transparent 48%),
+    linear-gradient(115deg, rgba(8, 20, 36, .92), rgba(8, 17, 30, .62));
+}
+.kdo-phase7-resource-catalog h1,
+.kdo-phase7-ai-engine h1,
+.kdo-phase7-meta-engine h1 {
+  letter-spacing: -.035em;
+}
+.kdo-phase7-resource-catalog .kdo-vx-status,
+.kdo-phase7-resource-catalog .kdo-vx-meta {
+  min-height: 26px;
+  border-radius: 8px;
+}
+.kdo-phase7-resource-catalog .kdo-vx-status {
+  border: 1px solid var(--p7-line);
+  background: rgba(148, 163, 184, .045);
+  padding: 5px 9px;
+  font-size: 10px;
+  letter-spacing: .025em;
+}
+.kdo-phase7-resource-catalog [class*="grid"] > button {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--p7-line);
+  background: linear-gradient(145deg, rgba(18, 37, 57, .66), rgba(8, 18, 31, .62));
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.kdo-phase7-resource-catalog [class*="grid"] > button::after {
+  position: absolute;
+  inset: auto 12px 0;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, .3), transparent);
+  opacity: .5;
+}
+.kdo-phase7-resource-catalog [class*="grid"] > button:hover {
+  border-color: rgba(103, 232, 249, .3);
+  background: linear-gradient(145deg, rgba(18, 48, 68, .72), rgba(8, 20, 34, .72));
+  transform: translateY(-1px);
+}
+.kdo-phase7-resource-catalog input,
+.kdo-phase7-resource-catalog select {
+  border-color: var(--p7-line);
+  background-color: rgba(4, 12, 23, .72);
+}
+.kdo-phase7-resource-catalog input:focus-visible,
+.kdo-phase7-resource-catalog select:focus-visible,
+.kdo-phase7-resource-catalog button:focus-visible,
+.kdo-phase7-ai-engine button:focus-visible,
+.kdo-phase7-ai-engine input:focus-visible,
+.kdo-phase7-ai-engine select:focus-visible,
+.kdo-phase7-meta-engine button:focus-visible,
+.kdo-phase7-meta-engine input:focus-visible,
+.kdo-phase7-meta-engine select:focus-visible {
+  outline: 2px solid rgba(103, 232, 249, .72);
+  outline-offset: 2px;
+}
+.kdo-phase7-resource-catalog article,
+.kdo-phase7-resource-catalog [class*="rounded-xl"][class*="border"] {
+  border-color: var(--p7-line);
+}
+.kdo-phase7-resource-catalog .space-y-2 > div,
+.kdo-phase7-resource-catalog .space-y-2 > article {
+  backdrop-filter: blur(10px);
+}
+.kdo-phase7-ai-engine > div,
+.kdo-phase7-meta-engine > div {
+  min-width: 0;
+}
+.kdo-phase7-ai-engine h1,
+.kdo-phase7-meta-engine h1 {
+  line-height: 1.25;
+}
+.kdo-phase7-ai-engine [class*="grid"],
+.kdo-phase7-meta-engine [class*="grid"] {
+  min-width: 0;
+}
+.kdo-phase7-ai-engine [class*="rounded-xl"][class*="border"],
+.kdo-phase7-meta-engine [class*="rounded-xl"][class*="border"] {
+  border-color: var(--p7-line);
+}
+.kdo-phase7-meta-engine [class*="overflow-hidden"],
+.kdo-phase7-meta-engine [class*="overflow-y-auto"] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, .45) transparent;
+}
+.kdo-phase7-meta-engine [class*="font-mono"][class*="uppercase"] {
+  letter-spacing: .09em;
+}
+.kdo-phase7-meta-engine [class*="bg-slate-950/50"] {
+  background: linear-gradient(135deg, rgba(14, 31, 49, .82), rgba(5, 14, 26, .78));
+}
+.kdo-phase7-meta-engine [class*="h-2"][class*="rounded-full"] {
+  border: 1px solid rgba(148, 163, 184, .09);
+}
+.kdo-phase7-meta-engine [class*="h-full"][class*="rounded-full"] {
+  box-shadow: 0 0 14px rgba(34, 211, 238, .2);
+}
+.kdo-phase7-ai-engine [class*="font-mono"],
+.kdo-phase7-meta-engine [class*="font-mono"] {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .kdo-phase7-resource-catalog > section > header {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .kdo-phase7-resource-catalog .space-y-2 > div,
+  .kdo-phase7-resource-catalog .space-y-2 > article {
+    padding: 12px;
+  }
+  .kdo-phase7-ai-engine,
+  .kdo-phase7-meta-engine {
+    overflow-x: clip;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdo-phase7-resource-catalog *,
+  .kdo-phase7-ai-engine *,
+  .kdo-phase7-meta-engine * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+:root[data-theme="light"] .kdo-phase7-resource-catalog,
+:root[data-theme="light"] .kdo-phase7-ai-engine,
+:root[data-theme="light"] .kdo-phase7-meta-engine,
+.light .kdo-phase7-resource-catalog,
+.light .kdo-phase7-ai-engine,
+.light .kdo-phase7-meta-engine {
+  --p7-line: rgba(51, 65, 85, .16);
+  --p7-panel: rgba(255, 255, 255, .88);
+  --p7-panel-soft: rgba(241, 245, 249, .82);
+}
+:root[data-theme="light"] .kdo-phase7-resource-catalog > section > header,
+.light .kdo-phase7-resource-catalog > section > header {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(8, 145, 178, .08), transparent 48%),
+    linear-gradient(115deg, rgba(248, 250, 252, .98), rgba(241, 245, 249, .9));
+}
+:root[data-theme="light"] .kdo-phase7-resource-catalog [class*="grid"] > button,
+.light .kdo-phase7-resource-catalog [class*="grid"] > button {
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(241,245,249,.92));
+}
+:root[data-theme="light"] .kdo-phase7-resource-catalog input,
+:root[data-theme="light"] .kdo-phase7-resource-catalog select,
+.light .kdo-phase7-resource-catalog input,
+.light .kdo-phase7-resource-catalog select {
+  background-color: rgba(255,255,255,.92);
+}
+@media (forced-colors: active) {
+  .kdo-phase7-resource-catalog *,
+  .kdo-phase7-ai-engine *,
+  .kdo-phase7-meta-engine * {
+    forced-color-adjust: auto;
+  }
+}
