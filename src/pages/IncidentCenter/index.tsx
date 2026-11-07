@@ -9,6 +9,7 @@ import { ResponseTimeMetrics } from './ResponseTimeMetrics';
 export function IncidentCenterPage() {
   return (
     <PageContainer>
+      <div className="kdo-phase8-incidents">
       <IncidentCenterHeader />
 
       {/* Stats row */}
@@ -33,6 +34,7 @@ export function IncidentCenterPage() {
           <ResponseTimeMetrics />
         </BentoItem>
       </BentoGrid>
+      </div>
     </PageContainer>
   );
 }
