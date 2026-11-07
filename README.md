@@ -47,21 +47,15 @@ Phone-first shell: hamburger drawer, **bottom tabs** (Mission · Incidents · Au
 ```bash
 npm install   # or bun install
 cp .env.example .env.local
-# Set real VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY values in .env.local
+Configure only VITE_KCPG_* gateway endpoints in .env.local
 npm run dev
 ```
 
-### Secure Sign-In configuration
+### Secure Sign-In architecture
 
-The current login flow uses Supabase Auth to verify the operator identity, then exchanges that identity credential with KCPG for an HttpOnly gateway session. The frontend build requires both:
+The Control Plane does not connect to Supabase directly and contains no identity-provider client or credentials. The browser sends email/password only to the KCPG Gateway over HTTPS. KCPG authenticates to the KDO backend with its service credential; KDO performs the Supabase Auth password grant server-side using the staging project's public anon key, validates the resulting identity, and resolves workspace membership plus platform authority. KCPG then issues the HttpOnly browser session.
 
-- `VITE_SUPABASE_URL` — the Supabase project URL.
-- `VITE_SUPABASE_ANON_KEY` — that project's public anon/publishable key (never a service-role key).
-
-Vite embeds `VITE_*` values when the frontend is built. Configure both variables on the frontend hosting service's **build environment**, then trigger a fresh build and redeploy. Adding them only to the gateway service or only after a static build has completed will not fix the browser bundle. The login page now identifies missing/placeholder values without displaying the key.
-
-Also verify that the operator account exists and is enabled in the configured Supabase project's Auth users, and that the deployed KCPG gateway accepts/verifies credentials from that same identity provider. Keep `VITE_KCPG_*` pointing at the intended gateway. Never put service-role keys, gateway secrets, or password hashes in frontend variables.
-
+Configure SUPABASE_URL and SUPABASE_ANON_KEY on the KDO backend service only. Keep SUPABASE_SERVICE_ROLE_KEY server-side for backend database operations; it is never used for password sign-in. Do not configure VITE_SUPABASE_* variables or place any Supabase key in the frontend build. Passwords are not logged or persisted by the gateway/backend auth exchange.
 The frontend does not proxy backend traffic. Browser requests go to KCPG, which governs and forwards requests to FastAPI.
 
 ## Backend contract checklist (for engine owners)
@@ -107,7 +101,7 @@ Wire these so the control plane stays truthful:
 
 ## Stack
 
-React 19 · Vite 6 · Zustand · TanStack Query · Tailwind 4 · Express · Supabase Auth · Motion · Recharts
+React 19 · Vite 6 · Zustand · TanStack Query · Tailwind 4 · Express · KCPG Gateway Auth · Motion · Recharts
 
 ## Version
 
