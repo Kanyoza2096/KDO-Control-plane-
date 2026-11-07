@@ -24,7 +24,7 @@ export function certifyTruthProjection(
 ): TruthCertification {
   const requiredEvidence = provenance.length;
   const usableEvidence = provenance.filter((item) =>
-    item.dataClass === 'OBSERVED' &&
+    (item.dataClass === 'OBSERVED' || item.dataClass === 'DERIVED') &&
     item.authority !== 'UNKNOWN' &&
     item.freshness === 'FRESH' &&
     Boolean(item.evidenceFingerprint),
@@ -37,7 +37,7 @@ export function certifyTruthProjection(
   if (conflictCount > 0) reasons.push(`${conflictCount} authoritative truth conflict${conflictCount === 1 ? '' : 's'} detected`);
   if (staleEvidence > 0) reasons.push(`${staleEvidence} evidence source${staleEvidence === 1 ? '' : 's'} stale`);
   if (unknownEvidence > 0) reasons.push(`${unknownEvidence} evidence source${unknownEvidence === 1 ? '' : 's'} unknown or unavailable`);
-  const missingFingerprint = provenance.filter((item) => item.dataClass === 'OBSERVED' && item.freshness === 'FRESH' && !item.evidenceFingerprint).length;
+  const missingFingerprint = provenance.filter((item) => (item.dataClass === 'OBSERVED' || item.dataClass === 'DERIVED') && item.freshness === 'FRESH' && !item.evidenceFingerprint).length;
   if (missingFingerprint > 0) reasons.push(`${missingFingerprint} fresh observation${missingFingerprint === 1 ? '' : 's'} missing an evidence fingerprint`);
   const missingAuthority = provenance.filter((item) => item.authority === 'UNKNOWN').length;
   if (missingAuthority > 0) reasons.push(`${missingAuthority} observation${missingAuthority === 1 ? '' : 's'} missing authoritative source identity`);
