@@ -97,7 +97,7 @@ function stateTone(value: unknown): string {
 }
 
 function observedAtOf(value: any): number | null {
-  const raw = value?.observedAt ?? value?.observed_at ?? value?.observationTime ?? value?.observed_at_ms;
+  const raw = value?.evidenceProvenance?.observedAt ?? value?.observedAt ?? value?.observed_at ?? value?.observationTime ?? value?.observed_at_ms;
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
   if (typeof raw === 'string' && Number.isFinite(Date.parse(raw))) return Date.parse(raw);
   return null;
@@ -185,8 +185,8 @@ export function SystemCommandCenterPage() {
       ].map(([source, value]) => buildTruthProvenance(String(source), value));
 
       next.truthConflict = detectTruthConflict('system-state', [
-        { source: 'situation', value: next.situation?.state, observedAt: observedAtOf(next.situation) },
-        { source: 'health', value: next.health?.status ?? next.health?.state, observedAt: observedAtOf(next.health) },
+        { source: 'situation', semanticKey: next.situation?.truthClaim?.key, value: next.situation?.truthClaim?.value, observedAt: observedAtOf(next.situation), authority: next.situation?.evidenceProvenance?.authority },
+        { source: 'health', semanticKey: next.health?.truthClaim?.key, value: next.health?.truthClaim?.value, observedAt: observedAtOf(next.health), authority: next.health?.evidenceProvenance?.authority },
       ]);
 
       next.sourceState = successfulSources < results.length || next.truthConflict?.severity !== 'NONE' ? 'degraded' : sourceState(next);
@@ -237,10 +237,10 @@ export function SystemCommandCenterPage() {
       ['diagnostics', next.diagnostics],
     ].map(([source, value]) => buildTruthProvenance(String(source), value));
     next.truthConflict = detectTruthConflict('system-state', [
-      { source: 'situation', value: next.situation?.state, observedAt: observedAtOf(next.situation) },
-      { source: 'readModel', value: next.readModel?.state, observedAt: observedAtOf(next.readModel) },
-      { source: 'health', value: next.health?.status ?? next.health?.state, observedAt: observedAtOf(next.health) },
-      { source: 'diagnostics', value: next.diagnostics?.summary?.state ?? next.diagnostics?.state, observedAt: observedAtOf(next.diagnostics) },
+      { source: 'situation', semanticKey: next.situation?.truthClaim?.key, value: next.situation?.truthClaim?.value, observedAt: observedAtOf(next.situation), authority: next.situation?.evidenceProvenance?.authority },
+      { source: 'readModel', semanticKey: next.readModel?.truthClaim?.key, value: next.readModel?.truthClaim?.value, observedAt: observedAtOf(next.readModel), authority: next.readModel?.evidenceProvenance?.authority },
+      { source: 'health', semanticKey: next.health?.truthClaim?.key, value: next.health?.truthClaim?.value, observedAt: observedAtOf(next.health), authority: next.health?.evidenceProvenance?.authority },
+      { source: 'diagnostics', semanticKey: next.diagnostics?.truthClaim?.key, value: next.diagnostics?.truthClaim?.value, observedAt: observedAtOf(next.diagnostics), authority: next.diagnostics?.evidenceProvenance?.authority },
     ]);
     next.sourceState = successfulSources < results.length || next.truthConflict?.severity !== 'NONE' ? 'degraded' : sourceState(next);
     setSnapshot(next);
