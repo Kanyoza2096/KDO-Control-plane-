@@ -9,10 +9,10 @@ const deployment = fs.readFileSync('DEPLOYMENT_FIX.md', 'utf8');
 
 assert.equal(fs.existsSync('src/lib/supabase.ts'), false, 'browser Supabase client must be removed');
 assert.doesNotMatch(login, /supabase|signInForGateway|VITE_SUPABASE/i, 'login must not call the identity provider directly');
-assert.match(login, /apiClient\\.post\\('\\/auth\\/session', \\{ email:/, 'login must submit credentials to KCPG');
+assert.ok(login.includes("apiClient.post('/auth/session', { email:"), 'login must submit credentials to KCPG');
 assert.doesNotMatch(api, /getGatewayCredential|signInForGateway|clearGatewayCredential|VITE_SUPABASE/i, 'API client must not hold IdP tokens');
-assert.match(api, /request\\('\\/auth\\/session', \\{ method: 'POST', body: JSON\\.stringify\\(\\{ email, password \\}\\) \\}\\)/, 'login transport must send credentials to KCPG');
-assert.match(api, /request\\('\\/auth\\/session\\/workspace', \\{ method: 'POST', body: JSON\\.stringify\\(\\{ workspace_id: id \\}\\) \\}\\)/, 'workspace switch must rely on HttpOnly Gateway session');
+assert.ok(api.includes("login: (email: string, password: string) => request('/auth/session', { method: 'POST', body: JSON.stringify({ email, password }) })"), 'login transport must send credentials to KCPG');
+assert.ok(api.includes("request('/auth/session/workspace', { method: 'POST', body: JSON.stringify({ workspace_id: id }) })"), 'workspace switch must rely on HttpOnly Gateway session');
 assert.doesNotMatch(envExample, /VITE_SUPABASE/i, 'frontend env template must not expose IdP config');
 assert.match(readme, /Control Plane does not connect to Supabase directly/i, 'README must document the browser boundary');
 assert.match(deployment, /KDO staging backend service/i, 'deployment guide must locate IdP config on backend only');
