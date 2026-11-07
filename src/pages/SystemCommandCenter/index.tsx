@@ -97,7 +97,7 @@ function stateTone(value: unknown): string {
 }
 
 function observedAtOf(value: any): number | null {
-  const raw = value?.evidenceProvenance?.observedAt ?? value?.observedAt ?? value?.observed_at ?? value?.observationTime ?? value?.observed_at_ms;
+  const raw = value?.evidenceProvenance?.observedAt ?? value?.canonicalEvidence?.evidenceProvenance?.observedAt ?? value?.observedAt ?? value?.observed_at ?? value?.observationTime ?? value?.observed_at_ms;
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
   if (typeof raw === 'string' && Number.isFinite(Date.parse(raw))) return Date.parse(raw);
   return null;
@@ -231,7 +231,8 @@ export function SystemCommandCenterPage() {
       scope: 'workspace',
     };
     next.provenance = [
-      ['situation', next.situation],
+      // Situation is a Gateway aggregate; certify only the exact nested KDO payload.
+      ['situation', next.situation?.canonicalEvidence ?? next.situation],
       ['readModel', next.readModel],
       ['health', next.health],
       ['diagnostics', next.diagnostics],
