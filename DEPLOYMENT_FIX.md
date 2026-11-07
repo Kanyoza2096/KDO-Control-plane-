@@ -4,19 +4,13 @@ The Control Center is a browser frontend. The KCPG gateway is a separate
 service. Deploy both services and point the frontend build at the public
 gateway URL.
 
-## Identity provider configuration (login prerequisite)
+## Authentication boundary
 
-The current `Secure Sign-In` page calls Supabase Auth before creating the KCPG HttpOnly session. Set these **on the frontend service/build environment** before `npm run build`:
+The browser must communicate with KCPG only. The Control Plane has no Supabase client and must not receive Supabase URL/key build variables. On sign-in, the browser posts email/password to KCPG /api/v1/auth/session; KCPG forwards the credentials over its authenticated service channel to KDO. KDO performs the Supabase Auth password grant server-side with the staging project's public anon key, validates the resulting identity, and resolves workspace membership/platform authority. KCPG sets the HttpOnly session cookie.
 
-```env
-VITE_SUPABASE_URL=https://<your-real-project-ref>.supabase.co
-VITE_SUPABASE_ANON_KEY=<that-project-public-anon-or-publishable-key>
-```
+Configure SUPABASE_URL and SUPABASE_ANON_KEY on the KDO staging backend service, not on the frontend or Gateway. Keep SUPABASE_SERVICE_ROLE_KEY server-side for backend database operations only; password sign-in must use the public anon key. Never add Supabase keys, service tokens, or passwords to frontend build variables.
 
-These are build-time Vite variables. After changing them, trigger a new frontend build and redeploy; restarting only the gateway does not change the already-built JavaScript. The public anon/publishable key is intended for browser use with Supabase policies configured correctly. Never use a service-role key in the frontend. The project must contain the operator's enabled Auth user, and KCPG must be configured to verify/accept credentials issued by the same identity provider.
-
-If the page shows `Identity provider configuration required`, first check both variables on the frontend deployment and confirm they are not placeholders. The message deliberately does not reveal the key. If both are configured, verify the deployed build was recreated and that the browser is loading the newly deployed asset bundle.
-
+KCPG's /api/v1/auth/session endpoint applies a dedicated sign-in rate limit, and KDO applies a second service-side limit. Passwords and provider access tokens are not logged or persisted.
 ## Frontend build variables
 
 Set these in the frontend deployment environment **before** running
