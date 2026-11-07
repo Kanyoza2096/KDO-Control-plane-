@@ -8,7 +8,6 @@ import { getKCPGRestBase, getKCPGOrigin, isAllowedKCPGUrl } from './kcpgEndpoint
 import { unsupportedEndpoint } from './unsupportedEndpoint';
 import { normalizeGatewaySession, workspaceMatches } from './sessionContract';
 import { requireWorkspaceContext } from './workspaceIsolation';
-import { getGatewayCredential, clearGatewayCredential, signInForGateway } from './supabase';
 import { recordBackendPayload } from './backendPayloadRegistry';
 
 export interface ApiResponse<T = any> {
@@ -213,12 +212,9 @@ export function dispatchGovernedCommand(commandId: string, body?: Record<string,
 
 export const api = {
   request,
-  login: async (email: string, password: string) => {
-    const credential = await signInForGateway(email, password);
-    return request('/auth/session', { method: 'POST', body: JSON.stringify({ credential }) });
-  },
+  login: (email: string, password: string) => request('/auth/session', { method: 'POST', body: JSON.stringify({ email, password }) }),
   getSession: () => request('/auth/session'),
-  revokeSession: async () => { const result = await request('/auth/session', { method: 'DELETE' }); clearGatewayCredential(); return result; },
+  revokeSession: () => request('/auth/session', { method: 'DELETE' }),
 
   // KDO AI Software Engineering Vertical. These calls deliberately use the
   // same authenticated KCPG transport as the rest of the application.
@@ -637,7 +633,7 @@ export const api = {
     if (!id) throw new Error('Workspace ID is required');
     // Workspace switching is an authoritative session operation at the gateway,
     // not a backend tenant mutation or local UI state change.
-    const result: any = await request('/auth/session/workspace', { method: 'POST', body: JSON.stringify({ workspace_id: id, credential: getGatewayCredential() }) });
+    const result: any = await request('/auth/session/workspace', { method: 'POST', body: JSON.stringify({ workspace_id: id }) });
     const session = normalizeGatewaySession(await request('/auth/session'));
     if (!workspaceMatches(session, id)) {
       throw new Error('Gateway did not confirm the requested workspace session binding');
