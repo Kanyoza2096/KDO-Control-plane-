@@ -9,12 +9,12 @@
   --p7-cyan: rgba(103, 232, 249, .72);
   min-width: 0;
 }
-.kdo-phase7-resource-catalog > section > header,
+.kdo-phase7-resource-catalog > header,
 .kdo-phase7-ai-engine > div > div:first-child,
 .kdo-phase7-meta-engine > div > div:first-child {
   position: relative;
 }
-.kdo-phase7-resource-catalog > section > header {
+.kdo-phase7-resource-catalog > header {
   border-bottom-color: var(--p7-line);
   background:
     radial-gradient(ellipse at 12% 0%, rgba(34, 211, 238, .075), transparent 48%),
@@ -120,7 +120,7 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 640px) {
-  .kdo-phase7-resource-catalog > section > header {
+  .kdo-phase7-resource-catalog > header {
     padding-top: 16px;
     padding-bottom: 16px;
   }
@@ -153,8 +153,8 @@
   --p7-panel: rgba(255, 255, 255, .88);
   --p7-panel-soft: rgba(241, 245, 249, .82);
 }
-:root[data-theme="light"] .kdo-phase7-resource-catalog > section > header,
-.light .kdo-phase7-resource-catalog > section > header {
+:root[data-theme="light"] .kdo-phase7-resource-catalog > header,
+.light .kdo-phase7-resource-catalog > header {
   background:
     radial-gradient(ellipse at 12% 0%, rgba(8, 145, 178, .08), transparent 48%),
     linear-gradient(115deg, rgba(248, 250, 252, .98), rgba(241, 245, 249, .9));
