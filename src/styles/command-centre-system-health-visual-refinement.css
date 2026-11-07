@@ -1,0 +1,245 @@
+/* KDO Command Centre + system health — phase 5 presentation refinement.
+   Styles existing evidence surfaces only; no data, authority or action semantics change. */
+
+.mc-page {
+  gap: clamp(16px, 1.65vw, 24px);
+}
+.mc-hero,
+.mc-authority,
+.mc-alert,
+.mc-evidence,
+.mc-panel,
+.mc-source-row,
+.mc-topology-live,
+.mc-event-list {
+  min-width: 0;
+}
+.mc-hero {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(104, 193, 218, .24);
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(36, 174, 197, .13), transparent 38%),
+    linear-gradient(135deg, rgba(15, 37, 56, .98), rgba(7, 17, 29, .98));
+  box-shadow: 0 18px 44px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.045);
+}
+.mc-title { text-wrap: balance; }
+.mc-subtitle { max-width: 72ch; line-height: 1.65; }
+.mc-chip {
+  border-color: rgba(123, 190, 211, .2);
+  background: rgba(5, 17, 29, .42);
+}
+.mc-authority {
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid rgba(121, 177, 202, .16);
+  border-radius: 15px;
+  background: rgba(105, 160, 188, .12);
+  box-shadow: 0 12px 30px rgba(0,0,0,.1);
+}
+.mc-authority > div {
+  min-width: 0;
+  padding: 15px clamp(12px, 1.4vw, 20px);
+  background: linear-gradient(145deg, rgba(13, 29, 45, .98), rgba(8, 19, 31, .98));
+}
+.mc-authority strong {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.mc-authority small {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.mc-snapshot-freshness strong { letter-spacing: .045em; }
+.mc-freshness-fresh strong { color: #86dfc1; }
+.mc-freshness-aging strong { color: #f1ca83; }
+.mc-freshness-stale strong,
+.mc-freshness-unknown strong { color: #b8c4d0; }
+.mc-evidence {
+  border-color: rgba(119, 177, 202, .17);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(31, 139, 166, .08), transparent 48%),
+    linear-gradient(145deg, rgba(14, 31, 48, .96), rgba(8, 18, 30, .96));
+  box-shadow: 0 12px 28px rgba(0,0,0,.1), inset 0 1px rgba(255,255,255,.035);
+  transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.mc-evidence[role="button"]:hover {
+  transform: translateY(-2px);
+  border-color: rgba(106, 211, 231, .4);
+  box-shadow: 0 16px 32px rgba(0,0,0,.16), 0 0 0 1px rgba(106,211,231,.06);
+}
+.mc-value { font-variant-numeric: tabular-nums; }
+.mc-panel {
+  border-color: rgba(124, 179, 203, .17);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(24, 134, 160, .065), transparent 42%),
+    linear-gradient(145deg, rgba(14, 30, 47, .96), rgba(7, 17, 29, .98));
+  box-shadow: 0 14px 34px rgba(0,0,0,.12), inset 0 1px rgba(255,255,255,.035);
+}
+.mc-panel-head {
+  gap: 14px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(130, 176, 199, .12);
+}
+.mc-label,
+.mc-source-status,
+.mc-source-latency,
+.mc-event-time {
+  font-variant-numeric: tabular-nums;
+}
+.mc-source-row {
+  border-color: rgba(125, 174, 198, .1);
+  border-radius: 10px;
+  transition: background .15s ease, border-color .15s ease;
+}
+.mc-source-row:hover {
+  border-color: rgba(104, 195, 218, .22);
+  background: rgba(45, 129, 153, .07);
+}
+.mc-source-path { overflow-wrap: anywhere; }
+.mc-topology-live,
+.mc-event-list {
+  border-radius: 12px;
+}
+.mc-node-live {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: border-color .15s ease, background .15s ease;
+}
+.mc-node-live:focus-visible,
+.mc-event:focus-visible,
+.mc-evidence[role="button"]:focus-visible {
+  outline: 2px solid #79dced;
+  outline-offset: 3px;
+}
+.mc-event {
+  border-bottom: 1px solid rgba(126, 174, 198, .09);
+  transition: background .15s ease;
+}
+.mc-event:hover { background: rgba(62, 155, 181, .055); }
+.mc-alert {
+  border-color: rgba(239, 177, 83, .3);
+  background: linear-gradient(110deg, rgba(116, 76, 25, .2), rgba(72, 48, 22, .12));
+}
+.cd-shell {
+  border-color: rgba(104, 191, 215, .24);
+  box-shadow: 0 24px 62px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.055);
+}
+.cd-operator-strip {
+  border-color: rgba(125, 179, 202, .15);
+  background: rgba(91, 146, 173, .09);
+}
+.cd-operator-cell { min-width: 0; }
+.cd-operator-cell b { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cd-readiness {
+  border-color: rgba(119, 180, 204, .17);
+  background: linear-gradient(145deg, rgba(13, 29, 45, .88), rgba(7, 17, 29, .86));
+}
+.cd-readiness-item {
+  min-width: 0;
+  border-color: rgba(125, 176, 199, .12);
+  transition: border-color .15s ease, background .15s ease;
+}
+.cd-readiness-item:hover {
+  border-color: rgba(103, 204, 226, .25);
+  background: rgba(37, 119, 145, .07);
+}
+.cd-module,
+.cd-card { min-width: 0; }
+.cd-module-name,
+.cd-module-meta { overflow-wrap: anywhere; }
+.cd-card {
+  border-color: rgba(123, 177, 201, .16);
+  box-shadow: 0 12px 28px rgba(0,0,0,.1), inset 0 1px rgba(255,255,255,.025);
+}
+.cd-action:focus-visible,
+.cd-command:focus-visible {
+  outline: 2px solid #79dced;
+  outline-offset: 3px;
+}
+.ow-shell {
+  border-color: rgba(105, 190, 215, .22);
+  box-shadow: 0 22px 58px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.045);
+}
+.ow-truthbar {
+  border-color: rgba(122, 179, 203, .15);
+  background: rgba(3, 13, 24, .36);
+}
+.ow-truthbar > div { min-width: 0; }
+.ow-truthbar b { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ow-card {
+  min-width: 0;
+  border-color: rgba(124, 178, 202, .16);
+  background: linear-gradient(145deg, rgba(15, 32, 49, .94), rgba(7, 17, 29, .96));
+  box-shadow: 0 12px 30px rgba(0,0,0,.1), inset 0 1px rgba(255,255,255,.03);
+}
+.ow-card-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(129, 177, 200, .11);
+}
+.ow-service,
+.ow-mini-list > div {
+  min-width: 0;
+  border-bottom-color: rgba(128, 174, 197, .09);
+}
+.ow-service-name { min-width: 0; overflow-wrap: anywhere; }
+.ow-pill { flex: 0 0 auto; }
+.ow-metric strong { font-variant-numeric: tabular-nums; }
+:root[data-kdo-theme="light"] .mc-hero {
+  border-color: #d3e3eb;
+  background: radial-gradient(ellipse at 90% 0%, rgba(44, 168, 190, .1), transparent 40%), linear-gradient(135deg, #fff, #f1f7fa);
+  box-shadow: 0 12px 30px rgba(31,58,82,.06);
+}
+:root[data-kdo-theme="light"] .mc-authority { border-color: #d9e5ec; background: #e5edf2; }
+:root[data-kdo-theme="light"] .mc-authority > div { background: linear-gradient(145deg, #fff, #f4f8fa); }
+:root[data-kdo-theme="light"] .mc-authority strong { color: #203e55; }
+:root[data-kdo-theme="light"] .mc-evidence,
+:root[data-kdo-theme="light"] .mc-panel {
+  border-color: #d6e3ea;
+  background: linear-gradient(145deg, #fff, #f5f8fa);
+  box-shadow: 0 9px 24px rgba(31,58,82,.055);
+}
+:root[data-kdo-theme="light"] .mc-source-row,
+:root[data-kdo-theme="light"] .mc-event { border-color: #e2ebf0; }
+:root[data-kdo-theme="light"] .mc-source-row:hover,
+:root[data-kdo-theme="light"] .mc-event:hover { background: #f0f8fa; }
+:root[data-kdo-theme="light"] .cd-shell,
+:root[data-kdo-theme="light"] .ow-shell {
+  border-color: #d4e2e9;
+  box-shadow: 0 14px 34px rgba(31,58,82,.07);
+}
+:root[data-kdo-theme="light"] .cd-operator-strip,
+:root[data-kdo-theme="light"] .cd-readiness,
+:root[data-kdo-theme="light"] .ow-truthbar {
+  border-color: #dce7ed;
+  background: #f1f6f9;
+}
+:root[data-kdo-theme="light"] .cd-readiness-item,
+:root[data-kdo-theme="light"] .cd-card,
+:root[data-kdo-theme="light"] .ow-card {
+  border-color: #dce6ec;
+  background: linear-gradient(145deg, #fff, #f5f8fa);
+  box-shadow: 0 8px 22px rgba(31,58,82,.05);
+}
+:root[data-kdo-theme="light"] .cd-readiness-item:hover { background: #eff8fa; }
+:root[data-kdo-theme="light"] .ow-card-head { border-color: #e2ebf0; }
+:root[data-kdo-theme="light"] .ow-service,
+:root[data-kdo-theme="light"] .ow-mini-list > div { border-color: #e6edf1; }
+@media (max-width: 760px) {
+  .mc-authority { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-authority > div { padding: 12px; }
+  .mc-hero { align-items: flex-start; }
+  .ow-truthbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cd-header { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-page *, .cd-shell *, .ow-shell * {
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
