@@ -1,7 +1,6 @@
 // src/pages/Auth/LoginPage.tsx
 import { useState, FormEvent } from 'react';
 import { apiClient } from '../../store/useStore';
-import { getIdentityProviderConfigStatus, signInForGateway } from '../../lib/supabase';
 import { Shield, Sparkles, Lock, Mail, ArrowRight, Terminal } from 'lucide-react';
 
 interface LoginPageProps {
@@ -13,7 +12,6 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const identityConfig = getIdentityProviderConfigStatus();
 
   const handleAuth = async (e: FormEvent) => {
     e.preventDefault();
@@ -24,11 +22,10 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
     setLoading(true);
     setErrorMsg(null);
     try {
-      // Authenticate the human with the identity provider first. The Gateway
-      // then resolves the user's workspace membership/role and derives scopes
-      // from that role. No role or scope is supplied by the browser.
-      const credential = await signInForGateway(email.trim().toLowerCase(), password);
-      await apiClient.post('/auth/session', { credential });
+      // KCPG is the only browser-facing authentication boundary. It forwards
+      // credentials over its authenticated service channel to KDO, which
+      // validates the human identity and resolves workspace/platform authority.
+      await apiClient.post('/auth/session', { email: email.trim().toLowerCase(), password });
       // Workspace authorization, role, scopes, and identity are resolved from
       // the authoritative Gateway session after login.
       localStorage.removeItem('auth_token');
@@ -72,14 +69,6 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
             </span>
             <Terminal className="w-4 h-4 text-cyan-400" />
           </div>
-
-          {!identityConfig.configured && (
-            <div role="alert" className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-mono space-y-1">
-              <p className="font-semibold">Identity provider configuration required</p>
-              <p>{identityConfig.problem}</p>
-              <p className="text-amber-100/70">This is a deployment/build configuration issue, not an email or password error.</p>
-            </div>
-          )}
 
           {errorMsg && (
             <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono">

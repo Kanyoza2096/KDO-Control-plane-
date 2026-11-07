@@ -19,7 +19,7 @@
     "test:kcpg-domain": "node scripts/kcpg-domain-certify.mjs",
     "test:mission": "node scripts/mission-center-certify.mjs",
     "test:contracts": "npm run test:contract",
-    "test:auth": "node scripts/auth-certify.mjs",
+    "test:auth": "node scripts/auth-config-certify.mjs && node scripts/auth-certify.mjs",
     "test:transport": "node scripts/kcpg-transport-certify.mjs",
     "test:guardian": "node scripts/guardian-autonomy-certify.mjs",
     "test:route-contract": "node scripts/phase66-route-contract-certify.mjs",
