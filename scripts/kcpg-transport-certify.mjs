@@ -7,6 +7,7 @@ const root = path.resolve(new URL('..', import.meta.url).pathname);
 const apiClient = fs.readFileSync(path.join(root, 'src/lib/apiClient.ts'), 'utf8');
 const store = fs.readFileSync(path.join(root, 'src/store/useStore.ts'), 'utf8');
 const socket = fs.readFileSync(path.join(root, 'src/hooks/useWebSocket.ts'), 'utf8');
+const transport = fs.readFileSync(path.join(root, 'src/lib/kcpgTransport.ts'), 'utf8');
 
 const failures = [];
 const ok = (condition, message) => { if (!condition) failures.push(message); };
@@ -27,6 +28,13 @@ ok(store.includes('isAllowedKCPGUrl(url)'), 'Store APIClient does not enforce KC
 ok(!socket.includes("restPolling: connected ? 'active' : 'inactive'"), 'REST health is still inferred from Socket.IO connectivity');
 ok(!socket.includes("supabaseRealtime: connected ? 'subscribed' : 'unsubscribed'"), 'Supabase health is still inferred from Socket.IO connectivity');
 ok(socket.includes("event.type === 'system.health.changed'") && socket.includes("event.type === 'organism.status.changed'"), 'Authoritative realtime event gate is missing');
+
+// Workspace subscription is reported only after the gateway's explicit join acknowledgement.
+ok(transport.includes("socket.emit('join', workspaceId, (ack: unknown) =>"), 'Workspace join does not capture the gateway acknowledgement');
+ok(transport.includes('response.ok === true && response.room === workspaceId'), 'Workspace subscription does not require a positive matching-room acknowledgement');
+ok(transport.includes('sockets.every((socket) => socket.connected && subscriptionResults.get(socket) === true)'), 'Realtime subscription is not gated on all namespace acknowledgements');
+ok(socket.includes('subscribed: connected ? (workspaceSubscribed ?? prev.subscribed) : false'), 'WebSocket status does not consume acknowledged subscription state');
+ok(!socket.includes("event.type === 'subscribed' ? true"), 'Subscription is still inferred from a synthetic subscribed event');
 
 // Behavioral URL assertions independent of browser/runtime dependencies.
 const cases = [
@@ -53,5 +61,5 @@ console.log('KCPG transport certification: PASS');
 console.log('✓ REST URL interpolation regression guarded');
 console.log('✓ Both REST clients enforce gateway URL policy');
 console.log('✓ Socket.IO cannot declare REST/Supabase healthy');
-console.log('✓ Authoritative realtime events are explicitly gated');
+console.log('✓ Workspace subscription requires a successful matching-room acknowledgement');
 console.log('✓ Canonical URL construction cases pass');
