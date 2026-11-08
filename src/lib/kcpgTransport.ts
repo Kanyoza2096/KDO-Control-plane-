@@ -16,9 +16,10 @@ const DEFAULT_EVENT_TYPES = [
 
 export async function createKCPGSocket(
   onEvent: (event: KCPGEvent) => void,
-  onStatus: (connected: boolean, transport: string) => void,
+  onStatus: (connected: boolean, transport: string, workspaceSubscribed?: boolean) => void,
 ): Promise<() => void> {
   const sockets: Socket[] = [];
+  const subscriptionResults = new Map<Socket, boolean>();
   let stopped = false;
   const workspaceId = useStore.getState().workspaceId;
   const origin = getKCPGOrigin();
@@ -34,6 +35,15 @@ export async function createKCPGSocket(
     onEvent(normalized);
   };
 
+  const reportSubscription = () => {
+    const connectedSockets = sockets.filter((socket) => socket.connected);
+    const allNamespacesSubscribed = Boolean(workspaceId) &&
+      sockets.length === Object.keys(KCPG_NAMESPACES).length &&
+      sockets.every((socket) => socket.connected && subscriptionResults.get(socket) === true);
+    const transport = connectedSockets[0]?.io.engine?.transport?.name || 'disconnected';
+    onStatus(connectedSockets.length > 0, transport, allNamespacesSubscribed);
+  };
+
   for (const namespace of Object.values(KCPG_NAMESPACES)) {
     const socket = io(`${origin}${namespace}`, {
       path: '/socket.io',
@@ -43,14 +53,25 @@ export async function createKCPGSocket(
     });
     sockets.push(socket);
     socket.on('connect', () => {
-      onStatus(true, socket.io.engine?.transport?.name || 'websocket');
-      if (workspaceId) socket.emit('join', workspaceId, () => undefined);
+      subscriptionResults.set(socket, false);
+      onStatus(true, socket.io.engine?.transport?.name || 'websocket', false);
+      if (workspaceId) {
+        // The gateway acknowledges only after checking this workspace against
+        // the authenticated principal's allowed workspace set.
+        socket.emit('join', workspaceId, (ack: unknown) => {
+          const response = ack && typeof ack === 'object' ? ack as Record<string, unknown> : {};
+          subscriptionResults.set(socket, response.ok === true && response.room === workspaceId);
+          reportSubscription();
+        });
+      }
     });
     socket.on('disconnect', () => {
-      if (!sockets.some((s) => s.connected)) onStatus(false, 'disconnected');
+      subscriptionResults.delete(socket);
+      reportSubscription();
     });
     socket.on('connect_error', () => {
-      if (!sockets.some((s) => s.connected)) onStatus(false, 'socket.io-error');
+      subscriptionResults.delete(socket);
+      reportSubscription();
     });
     for (const eventType of DEFAULT_EVENT_TYPES) socket.on(eventType, (payload) => handle(payload, eventType));
   }
