@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createKCPGSocket } from '../lib/kcpgTransport';
+import { hasDashboardEvidence } from '../lib/observability';
 import { useStore } from '../store/useStore';
 import { useFrontendResilienceStore } from '../store/useFrontendResilienceStore';
 import { observeCommandResult } from '../lib/commandEventReconciliation';
@@ -56,20 +57,21 @@ export function useWebSocket() {
           lastHeartbeat: event.ts || new Date().toISOString(),
         }));
 
-        // A realtime event proves that the realtime channel delivered an event.
-        // It does NOT by itself prove that REST, the gateway, or the organism is healthy.
-        // Only domain-health events may refresh the global authoritative timestamp.
         const authoritativeEvent = event.type === 'system.health.changed' ||
           event.type === 'organism.status.changed';
-        if (authoritativeEvent) {
+        const payload = event.data;
+        // A domain event name alone is not telemetry evidence. Empty or
+        // unrecognized event payloads must not advance global freshness.
+        const hasAuthoritativeEvidence = authoritativeEvent && hasDashboardEvidence(payload);
+        if (hasAuthoritativeEvidence) {
+          const eventTime = event.ts ? Date.parse(event.ts) : Date.now();
           useFrontendResilienceStore.getState().markAuthoritative(
-            event.ts ? Date.parse(event.ts) : Date.now()
+            Number.isFinite(eventTime) ? eventTime : Date.now()
           );
         }
 
         if (event.type === 'command.result') observeCommandResult(event);
 
-        const payload = event.data;
         if (event.type === 'organism.status.changed' && payload && typeof payload === 'object') {
           const record = payload as Record<string, unknown>;
           const status = String(
@@ -81,8 +83,10 @@ export function useWebSocket() {
           });
         }
         if (payload && typeof payload === 'object') {
-          useStore.getState().updateLiveStats?.(payload);
-          if (authoritativeEvent) {
+          // Only recognized evidence from an authoritative health event may
+          // update dashboard metrics or the global telemetry freshness clock.
+          if (hasAuthoritativeEvidence) {
+            useStore.getState().updateLiveStats?.(payload);
             useStore.getState().setIsUsingLiveBackendData?.(true);
             useStore.getState().setLastSyncAt?.(event.ts || new Date().toISOString());
           }

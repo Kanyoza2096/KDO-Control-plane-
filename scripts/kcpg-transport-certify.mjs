@@ -36,6 +36,12 @@ ok(transport.includes('sockets.every((socket) => socket.connected && subscriptio
 ok(socket.includes('subscribed: connected ? (workspaceSubscribed ?? prev.subscribed) : false'), 'WebSocket status does not consume acknowledged subscription state');
 ok(!socket.includes("event.type === 'subscribed' ? true"), 'Subscription is still inferred from a synthetic subscribed event');
 
+// Realtime domain events must contain recognized telemetry before refreshing global freshness.
+ok(socket.includes("import { hasDashboardEvidence } from '../lib/observability'"), 'Realtime freshness does not use the shared dashboard evidence validator');
+ok(socket.includes('const hasAuthoritativeEvidence = authoritativeEvent && hasDashboardEvidence(payload)'), 'Realtime freshness is not gated by both authoritative event type and payload evidence');
+ok(socket.includes('if (hasAuthoritativeEvidence) {\n          const eventTime'), 'Authoritative freshness timestamp is not evidence-gated');
+ok(socket.includes('if (hasAuthoritativeEvidence) {\n            useStore.getState().updateLiveStats?.(payload)'), 'Dashboard metrics are still updated from non-authoritative realtime events');
+
 // Behavioral URL assertions independent of browser/runtime dependencies.
 const cases = [
   ['https://kcpg.example.com/api/v1', '/topology', 'https://kcpg.example.com/api/v1/topology'],
@@ -62,4 +68,5 @@ console.log('✓ REST URL interpolation regression guarded');
 console.log('✓ Both REST clients enforce gateway URL policy');
 console.log('✓ Socket.IO cannot declare REST/Supabase healthy');
 console.log('✓ Workspace subscription requires a successful matching-room acknowledgement');
+console.log('✓ Realtime telemetry freshness requires recognized authoritative evidence');
 console.log('✓ Canonical URL construction cases pass');
