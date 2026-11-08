@@ -50,6 +50,7 @@ jobs:
       - run: npm ci
       - run: npm run test:auth
       - run: npm run test:p127
+      - run: npm run test:p128
       - run: npm run test:contracts
       - run: npm run test:kcpg-domain
       - run: npm run test:chaos

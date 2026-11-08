@@ -1,9 +1,11 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { useQuery, useQueryClient, UseQueryOptions } from '@tanstack/react-query';
 import { useStore } from '../store/useStore';
 
 /**
  * Standard query wrapper for pure-projector pages.
- * Uses the shared apiClient pattern; surfaces loading/error clearly.
+ * Workspace-scoped cache keys prevent one workspace's observations from
+ * being rendered in another workspace after an authoritative session change.
  */
 export function useBackendQuery<T = any>(
   key: string | readonly unknown[],
@@ -11,9 +13,30 @@ export function useBackendQuery<T = any>(
   options?: Omit<UseQueryOptions<T, Error>, 'queryKey' | 'queryFn'>
 ) {
   const isAuthenticated = useStore((s) => s.isAuthenticated);
+  const workspaceId = useStore((s) => s.workspaceId);
+  const queryClient = useQueryClient();
+  const previousWorkspace = useRef(workspaceId || null);
+  const baseKey: readonly unknown[] = typeof key === 'string' ? [key] : key;
+  // Keep the caller's key prefix first so existing prefix invalidations still work.
+  const queryKey = [...baseKey, '__workspace', workspaceId || '__unbound__'] as const;
+
+  useEffect(() => {
+    const previous = previousWorkspace.current;
+    const current = workspaceId || null;
+
+    if (previous && previous !== current) {
+      queryClient.removeQueries({
+        predicate: (query) =>
+          query.queryKey[query.queryKey.length - 2] === '__workspace' &&
+          query.queryKey[query.queryKey.length - 1] === previous,
+      });
+    }
+
+    previousWorkspace.current = current;
+  }, [workspaceId, queryClient]);
 
   return useQuery<T, Error>({
-    queryKey: Array.isArray(key) ? key : [key],
+    queryKey,
     queryFn: fetcher,
     enabled: isAuthenticated && (options?.enabled !== false),
     retry: 1,
