@@ -1,0 +1,137 @@
+/* Phase 9 — shared interface consistency and responsive safeguards.
+   Presentation-only: no state, data, authority, or interaction semantics are changed. */
+
+.kdo-app-shell {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.kdo-app-shell :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.kdo-app-shell :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid rgba(34, 211, 238, .92);
+  outline-offset: 3px;
+  border-radius: max(3px, var(--kdo-focus-radius, .35rem));
+}
+
+.kdo-app-shell :where(button, a, input, select, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kdo-app-shell :where(button, a) {
+  text-underline-offset: .18em;
+}
+
+.kdo-app-shell :where(button:not(:disabled), a) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+}
+
+.kdo-app-shell :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+.kdo-app-shell :where(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+  color-scheme: dark;
+}
+
+html[data-kdo-theme="light"] .kdo-app-shell :where(input, select, textarea) {
+  color-scheme: light;
+}
+
+.kdo-app-shell :where(input, select, textarea)::placeholder {
+  opacity: .72;
+}
+
+.kdo-app-shell :where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.kdo-app-shell :where(p, li, td, th, label, button, a) {
+  overflow-wrap: anywhere;
+}
+
+.kdo-app-shell :where(.kdo-page-scroll, .kdo-page-host, .kdo-content-frame, main, section, article) {
+  min-width: 0;
+}
+
+.kdo-app-shell :where(.table-scroll, [data-table-scroll]) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.kdo-app-shell :where(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kdo-app-shell :where(th) {
+  text-align: left;
+}
+
+.kdo-app-shell :where(td, th) {
+  vertical-align: middle;
+}
+
+.kdo-app-shell :where(pre, code) {
+  font-variant-ligatures: none;
+}
+
+.kdo-app-shell :where(pre) {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+
+.kdo-app-shell :where(img, video, canvas) {
+  max-width: 100%;
+  height: auto;
+}
+
+.kdo-app-shell :where(hr) {
+  border-color: rgba(148, 163, 184, .16);
+}
+
+@media (max-width: 900px) {
+  .kdo-app-shell :where(.kdo-page-scroll, .kdo-page-host) {
+    min-width: 0;
+  }
+
+  .kdo-app-shell :where(.table-scroll, [data-table-scroll], pre) {
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 640px) {
+  .kdo-app-shell :where(input, select, textarea) {
+    font-size: max(16px, 1em);
+  }
+
+  .kdo-app-shell :where(button, [role="button"]) {
+    scroll-margin-block: .5rem;
+  }
+
+  .kdo-app-shell :where(table) {
+    font-size: .875em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kdo-app-shell :where(*, *::before, *::after) {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
