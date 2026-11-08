@@ -54,7 +54,6 @@ export function useWebSocket() {
           ...prev,
           packetsReceived: prev.packetsReceived + 1,
           lastHeartbeat: event.ts || new Date().toISOString(),
-          subscribed: event.type === 'subscribed' ? true : prev.subscribed,
         }));
 
         // A realtime event proves that the realtime channel delivered an event.
@@ -105,16 +104,16 @@ export function useWebSocket() {
           }
         }
       },
-      (connected, transport) => {
+      (connected, transport, workspaceSubscribed) => {
         if (disposed) return;
         if (connected) connectedAtRef.current = Date.now();
         setStatus((prev) => ({
           ...prev,
           isConnected: connected,
-          // Socket.IO's connect callback is transport/session establishment; keep
-          // authentication semantics separate from mere TCP/WebSocket connectivity.
+          // A successful Socket.IO connection has passed the gateway's socketAuth
+          // handshake middleware. Workspace subscription remains a separate ack.
           authenticated: connected && isAuthenticated,
-          subscribed: prev.subscribed,
+          subscribed: connected ? (workspaceSubscribed ?? prev.subscribed) : false,
           latencyMs: connected && connectedAtRef.current ? Math.max(0, Date.now() - connectedAtRef.current) : prev.latencyMs,
         }));
         useStore.getState().setSocketTransport?.(transport);
@@ -126,7 +125,7 @@ export function useWebSocket() {
           authorized: Boolean(useStore.getState().workspaceId && useStore.getState().credentialScopes.length),
         });
 
-        // ✅ Sync resilience store
+        // Realtime transport health is independent of REST and Supabase health.
         useFrontendResilienceStore.getState().setRealtimeConnected(connected);
         useFrontendResilienceStore.getState().setConnectivity(
           connected ? 'online' : 'degraded'
@@ -134,8 +133,6 @@ export function useWebSocket() {
 
         useStore.getState().setDataChannelStatus?.({
           socketIO: connected ? 'connected' : 'disconnected',
-          // REST and Supabase are independent channels. Do not infer their health
-          // from Socket.IO connectivity.
           restPolling: useStore.getState().dataChannelStatus?.restPolling || 'unknown',
           supabaseRealtime: useStore.getState().dataChannelStatus?.supabaseRealtime || 'unsubscribed',
         });
