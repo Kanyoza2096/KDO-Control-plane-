@@ -21,7 +21,7 @@ export function LiveLogsHeader({ isRefreshing, onRefresh }: LiveLogsHeaderProps)
       </div>
 
       <div className="flex items-center gap-2">
-        <Badge variant="info">AUTO-REFRESH · 8s</Badge>
+        <Badge variant="cyan">AUTO-REFRESH · 8s</Badge>
         <Button
           size="sm"
           variant="secondary"
