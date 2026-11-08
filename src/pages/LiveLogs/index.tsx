@@ -10,21 +10,12 @@ import { LiveLogsStats } from './LiveLogsStats';
 import { LogViewer } from './LogViewer';
 import { FilterPanel } from './FilterPanel';
 import type { LogEntry } from './types';
-import { deriveTelemetryLink, formatAge, telemetryLabel } from '../../lib/observability';
-import { useStore } from '../../store/useStore';
+import { formatAge } from '../../lib/observability';
 
-/** Live Logs / Traces — backend rows only. */
+/** Backend log records refreshed through REST polling; this page is not a push stream. */
 export function LiveLogsPage() {
   const [filter, setFilter] = useState('');
   const [selectedLevel, setSelectedLevel] = useState('ALL');
-  const isLive = useStore((s) => s.isUsingLiveBackendData);
-  const lastSyncAt = useStore((s) => s.lastSyncAt);
-  const wsConnected = useStore((s) => s.wsConnected);
-  const link = deriveTelemetryLink({
-    isConnected: Boolean(wsConnected ?? isLive),
-    isUsingLiveBackendData: isLive,
-    lastSyncAt,
-  });
   const logsQuery = useBackendQuery(['logs', 'recent'], () => api.getRecentLogs(200), { refetchInterval: 8_000 });
   const tracesQuery = useBackendQuery(['traces', 'recent'], () => api.getTracesRecent(), { refetchInterval: 15_000 });
   const logs: LogEntry[] = useMemo(() => {
@@ -42,23 +33,31 @@ export function LiveLogsPage() {
     selectedLevel === 'ALL' || String(l.level).toUpperCase() === selectedLevel
   ), [logs, selectedLevel]);
   const traceCount = asList(tracesQuery.data, ['traces', 'items', 'data', 'spans']).length;
+  const lastLogUpdate = logsQuery.dataUpdatedAt
+    ? new Date(logsQuery.dataUpdatedAt).toISOString()
+    : null;
 
   return (
     <PageContainer>
       <div className="kdo-live-logs-page kdo-phase8-live-logs">
         <div className="kdo-live-logs-status flex items-center gap-2 mb-1">
           <Badge
-            variant={link === 'live' ? 'success' : link === 'stale' || link === 'degraded' ? 'warning' : 'default'}
-            liveDot={link === 'live'}
+            variant={logsQuery.isError ? 'error' : logsQuery.isFetching ? 'warning' : 'cyan'}
           >
-            {link === 'live' ? `LIVE · ${formatAge(lastSyncAt)}` : telemetryLabel(link)}
+            {logsQuery.isError
+              ? 'LOG API ERROR'
+              : logsQuery.isFetching
+                ? 'FETCHING LOGS'
+                : `REST POLLING · 8s · ${formatAge(lastLogUpdate)}`}
           </Badge>
           {traceCount > 0 && <Badge variant="cyan" size="sm">{traceCount} recent traces</Badge>}
         </div>
         <LiveLogsHeader
-          isStreaming={!logsQuery.isError && link === 'live'}
-          onToggleStream={() => logsQuery.refetch()}
-          onClear={() => {/* buffer is server-side; local clear not meaningful */}}
+          isRefreshing={logsQuery.isFetching || tracesQuery.isFetching}
+          onRefresh={() => {
+            void logsQuery.refetch();
+            void tracesQuery.refetch();
+          }}
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <LiveLogsStats />
@@ -68,7 +67,7 @@ export function LiveLogsPage() {
             <LogViewer
               logs={filteredLogs}
               filter={filter}
-              isStreaming={link === 'live'}
+              isPolling={!logsQuery.isError}
               sourceLabel={logsQuery.isLoading ? 'loading…' : logsQuery.isError ? 'backend error' : `${logs.length} lines from GET /logs/recent`}
             />
           </BentoItem>

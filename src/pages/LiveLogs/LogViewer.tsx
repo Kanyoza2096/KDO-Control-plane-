@@ -10,7 +10,7 @@ import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 interface LogViewerProps {
   logs: LogEntry[];
   filter: string;
-  isStreaming?: boolean;
+  isPolling?: boolean;
   sourceLabel?: string;
 }
 
@@ -18,7 +18,7 @@ interface LogViewerProps {
  * Pure projector log viewer — renders only rows provided by parent (backend).
  * No synthetic/sample log generation.
  */
-export function LogViewer({ logs, filter, isStreaming = false, sourceLabel }: LogViewerProps) {
+export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogViewerProps) {
   const { showToast } = useStore();
   const [autoScroll, setAutoScroll] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -60,9 +60,9 @@ export function LogViewer({ logs, filter, isStreaming = false, sourceLabel }: Lo
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-800/80">
         <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
           <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-          LOG STREAM
-          <Badge size="sm" variant={isStreaming ? 'success' : 'default'} liveDot={isStreaming}>
-            {isStreaming ? 'POLLING' : 'IDLE'}
+          LOG RECORDS
+          <Badge size="sm" variant={isPolling ? 'cyan' : 'default'}>
+            {isPolling ? 'AUTO-REFRESH' : 'IDLE'}
           </Badge>
           {sourceLabel && (
             <span className="text-[10px] text-slate-600">{sourceLabel}</span>
