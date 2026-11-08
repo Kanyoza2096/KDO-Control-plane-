@@ -16,8 +16,9 @@ export function useBackendQuery<T = any>(
   const workspaceId = useStore((s) => s.workspaceId);
   const queryClient = useQueryClient();
   const previousWorkspace = useRef(workspaceId || null);
-  const baseKey = Array.isArray(key) ? key : [key];
-  const queryKey = ['kdo-workspace', workspaceId || '__unbound__', ...baseKey] as const;
+  const baseKey: readonly unknown[] = typeof key === 'string' ? [key] : key;
+  // Keep the caller's key prefix first so existing prefix invalidations still work.
+  const queryKey = [...baseKey, '__workspace', workspaceId || '__unbound__'] as const;
 
   useEffect(() => {
     const previous = previousWorkspace.current;
@@ -26,7 +27,8 @@ export function useBackendQuery<T = any>(
     if (previous && previous !== current) {
       queryClient.removeQueries({
         predicate: (query) =>
-          query.queryKey[0] === 'kdo-workspace' && query.queryKey[1] === previous,
+          query.queryKey[query.queryKey.length - 2] === '__workspace' &&
+          query.queryKey[query.queryKey.length - 1] === previous,
       });
     }
 
