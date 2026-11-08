@@ -2,8 +2,8 @@ import { Badge } from '../../components/ui/Badge';
 import { Heart } from 'lucide-react';
 
 interface HeartbeatHeaderProps {
-  beatCount: number;
-  lastBeatTime: string;
+  beatCount: number | null;
+  lastBeatTime: string | null;
 }
 
 export function HeartbeatHeader({ beatCount, lastBeatTime }: HeartbeatHeaderProps) {
@@ -20,11 +20,11 @@ export function HeartbeatHeader({ beatCount, lastBeatTime }: HeartbeatHeaderProp
       </div>
 
       <div className="flex items-center gap-3">
-        <Badge variant="success" size="md">
-          LAST BEAT: {lastBeatTime}
+        <Badge variant={lastBeatTime ? 'success' : 'default'} size="md">
+          LAST BEAT: {lastBeatTime || '—'}
         </Badge>
         <Badge variant="cyan" size="md">
-          {beatCount.toLocaleString()} TOTAL BEATS
+          {beatCount === null ? '—' : beatCount.toLocaleString()} TOTAL BEATS
         </Badge>
       </div>
     </div>
