@@ -39,8 +39,8 @@ ok(!socket.includes("event.type === 'subscribed' ? true"), 'Subscription is stil
 // Realtime domain events must contain recognized telemetry before refreshing global freshness.
 ok(socket.includes("import { hasDashboardEvidence } from '../lib/observability'"), 'Realtime freshness does not use the shared dashboard evidence validator');
 ok(socket.includes('const hasAuthoritativeEvidence = authoritativeEvent && hasDashboardEvidence(payload)'), 'Realtime freshness is not gated by both authoritative event type and payload evidence');
-ok(socket.includes('if (hasAuthoritativeEvidence) {\\n          const eventTime'), 'Authoritative freshness timestamp is not evidence-gated');
-ok(socket.includes('if (hasAuthoritativeEvidence) {\\n            useStore.getState().updateLiveStats?.(payload)'), 'Dashboard metrics are still updated from non-authoritative realtime events');
+ok(socket.includes('if (hasAuthoritativeEvidence) {\n          const eventTime'), 'Authoritative freshness timestamp is not evidence-gated');
+ok(socket.includes('if (hasAuthoritativeEvidence) {\n            useStore.getState().updateLiveStats?.(payload)'), 'Dashboard metrics are still updated from non-authoritative realtime events');
 
 // Behavioral URL assertions independent of browser/runtime dependencies.
 const cases = [
