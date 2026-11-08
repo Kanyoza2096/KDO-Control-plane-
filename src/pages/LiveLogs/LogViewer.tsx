@@ -61,7 +61,7 @@ export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogV
         <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
           <Terminal className="w-3.5 h-3.5 text-cyan-400" />
           LOG RECORDS
-          <Badge size="sm" variant={isPolling ? 'info' : 'default'}>
+          <Badge size="sm" variant={isPolling ? 'cyan' : 'default'}>
             {isPolling ? 'AUTO-REFRESH' : 'IDLE'}
           </Badge>
           {sourceLabel && (
