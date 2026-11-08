@@ -6,7 +6,8 @@ import { api } from '../../lib/apiClient';
 import { Terminal } from 'lucide-react';
 
 /**
- * Guardian log panel — backend rows only. Simulation pool removed.
+ * Guardian log records — backend rows refreshed through REST polling.
+ * This panel does not claim a push-stream subscription.
  */
 export function LiveLogStreaming() {
   const q = useBackendQuery(['guardian', 'logs'], () => api.getRecentLogs(40), {
@@ -30,11 +31,11 @@ export function LiveLogStreaming() {
         <div className="flex items-center gap-2">
           <Terminal className="w-4 h-4 text-cyan-400" />
           <h3 className="text-sm font-bold font-mono text-white tracking-wide uppercase">
-            Guardian log stream
+            Guardian log records
           </h3>
         </div>
-        <Badge variant={q.isError ? 'error' : lines.length ? 'cyan' : 'default'} size="sm">
-          {q.isLoading ? 'LOADING' : q.isError ? 'ERROR' : `${lines.length} LINES`}
+        <Badge variant={q.isError ? 'error' : q.isFetching ? 'warning' : lines.length ? 'cyan' : 'default'} size="sm">
+          {q.isLoading ? 'LOADING' : q.isError ? 'ERROR' : q.isFetching ? 'FETCHING' : 'REST POLLING · 10s'}
         </Badge>
       </div>
 
@@ -47,7 +48,7 @@ export function LiveLogStreaming() {
       {!q.isLoading && !q.isError && lines.length === 0 && (
         <AwaitingTelemetry
           label="No log lines"
-          detail="GET /logs/recent empty — not simulated"
+          detail="GET /logs/recent returned no rows — refreshed every 10 seconds; not a push stream"
           className="border-0 py-8"
         />
       )}
