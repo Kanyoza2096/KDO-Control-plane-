@@ -15,6 +15,42 @@ export { makeObserved, makeUnknown, isStale, effectiveStatus };
 
 const DEFAULT_STALE_MS = 30_000;
 
+/**
+ * A successful HTTP response is not necessarily usable dashboard telemetry.
+ * Only recognized, non-empty observations advance the telemetry freshness clock.
+ */
+export function hasDashboardEvidence(input: unknown): boolean {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return false;
+  const record = input as Record<string, unknown>;
+  const hasSignal = (value: unknown, depth = 0): boolean => {
+    if (typeof value === 'number') return Number.isFinite(value);
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (typeof value === 'boolean') return true;
+    if (Array.isArray(value)) return value.length > 0;
+    if (value && typeof value === 'object' && depth < 2) {
+      return Object.values(value as Record<string, unknown>).some((nested) => hasSignal(nested, depth + 1));
+    }
+    return false;
+  };
+
+  const evidenceFields = [
+    'server_time',
+    'uptime_seconds',
+    'api_calls_today',
+    'posts_published',
+    'messages_today',
+    'active_users',
+    'version',
+    'status',
+    'counters',
+    'metrics',
+    'resources',
+    'services',
+    'integration_status',
+  ];
+  return evidenceFields.some((field) => hasSignal(record[field]));
+}
+
 /** Map raw backend status strings into canonical HealthStatus */
 export function normalizeHealth(raw: unknown): HealthStatus {
   if (raw == null) return 'unknown';

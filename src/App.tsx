@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { useStore, apiClient } from './store/useStore';
 import { parseLiveDashboard } from './lib/contracts';
+import { hasDashboardEvidence } from './lib/observability';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { CommandBar } from './components/layout/CommandBar';
@@ -184,24 +185,41 @@ export default function App() {
 
   // ─── Live telemetry ───
   const syncLiveStats = useCallback(async () => {
+    const markRestReachable = () => {
+      const state = useStore.getState();
+      state.setDataChannelStatus?.({
+        ...state.dataChannelStatus,
+        restPolling: 'healthy',
+      });
+      state.setAuthorityEvidence?.({
+        rest: 'healthy',
+        authenticated: state.credentialStatus === 'active',
+        authorized: Boolean(state.workspaceId && state.credentialScopes.length),
+      });
+    };
+
+    const markTelemetryFresh = () => {
+      setIsUsingLiveBackendData(true);
+      useStore.getState().setAuthorityEvidence?.({ telemetry: 'fresh' });
+      setTelemetryError(false);
+    };
+
+    const markTelemetryUnavailable = () => {
+      setIsUsingLiveBackendData(false);
+      useStore.getState().setAuthorityEvidence?.({ telemetry: 'stale' });
+      setTelemetryError(true);
+    };
+
     try {
       const stats = await apiClient.get('/dashboard/live');
-      if (stats) {
-        updateLiveStats(stats);
-        applyOrganismEvidence(stats);
-        useStore.getState().setDataChannelStatus?.({
-          ...useStore.getState().dataChannelStatus,
-          restPolling: 'healthy',
-        });
-        setIsUsingLiveBackendData(true);
-        useStore.getState().setAuthorityEvidence?.({
-          rest: 'healthy',
-          authenticated: useStore.getState().credentialStatus === 'active',
-          authorized: Boolean(useStore.getState().workspaceId && useStore.getState().credentialScopes.length),
-          telemetry: 'fresh',
-        });
-        setTelemetryError(false);
-        return;
+      if (stats !== null && stats !== undefined) {
+        markRestReachable();
+        if (hasDashboardEvidence(stats)) {
+          updateLiveStats(stats);
+          applyOrganismEvidence(stats);
+          markTelemetryFresh();
+          return;
+        }
       }
     } catch (err) {
       console.warn(
@@ -215,7 +233,8 @@ export default function App() {
         apiClient.get('/metrics').catch(() => null),
         apiClient.get('/metrics/resources').catch(() => null),
       ]);
-      if (metrics || resources) {
+      const hasMetricsResponse = metrics !== null || resources !== null;
+      if (hasMetricsResponse) {
         const metricsRecord = metrics && typeof metrics === 'object' && !Array.isArray(metrics)
           ? metrics as Record<string, any>
           : {};
@@ -232,20 +251,18 @@ export default function App() {
             resources: resourcesRecord.resources || resources || metricsRecord.resources,
           },
         });
-        if (parsed) { updateLiveStats(parsed); applyOrganismEvidence(parsed); }
-        else updateLiveStats({ ...metricsRecord, metrics: { resources } });
-        useStore.getState().setDataChannelStatus?.({
-          ...useStore.getState().dataChannelStatus,
-          restPolling: 'healthy',
-        });
-        setIsUsingLiveBackendData(true);
-        useStore.getState().setAuthorityEvidence?.({
-          rest: 'healthy',
-          authenticated: useStore.getState().credentialStatus === 'active',
-          authorized: Boolean(useStore.getState().workspaceId && useStore.getState().credentialScopes.length),
-          telemetry: 'fresh',
-        });
-        setTelemetryError(false);
+
+        markRestReachable();
+        if (parsed && hasDashboardEvidence(parsed)) {
+          updateLiveStats(parsed);
+          applyOrganismEvidence(parsed);
+          markTelemetryFresh();
+          return;
+        }
+
+        // HTTP reachability is healthy, but an empty or unrecognized payload
+        // must not refresh the dashboard's telemetry evidence timestamp.
+        markTelemetryUnavailable();
         return;
       }
     } catch (err) {
