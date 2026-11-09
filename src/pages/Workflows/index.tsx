@@ -109,6 +109,7 @@ export function WorkflowsPage() {
     setWorkflows(list.map(normalizeWorkflow).filter((row): row is WorkflowItem => row !== null));
   }, [wfQ.data, wfQ.isError, setWorkflows]);
 
+  const workflowSourceObserved = Array.isArray(wfQ.data) || ['workflows', 'items', 'data', 'pipelines'].some((key) => Array.isArray((wfQ.data as any)?.[key]) || Array.isArray((wfQ.data as any)?.data?.[key]));
   const workflows = storeWorkflows;
 
   const filtered = useMemo(() => {
@@ -162,7 +163,7 @@ export function WorkflowsPage() {
         title="WORKFLOW CONTROL"
         description="Execution pipelines projected from backend records. Missing latency, health, throughput, and failure evidence stays unknown."
         source="GET /workflow/status"
-        state={wfQ.isError ? 'ERROR' : wfQ.data ? 'LIVE' : 'UNKNOWN'}
+        state={wfQ.isError ? 'ERROR' : workflowSourceObserved ? 'LIVE' : 'UNKNOWN'}
       >
         <div className="flex items-center gap-2 flex-wrap">
           {(['all', 'running', 'paused', 'failed'] as const).map((st) => <Button key={st} size="sm" variant={filter === st ? 'cyber' : 'secondary'} onClick={() => setFilter(st)}>{st.toUpperCase()}</Button>)}
@@ -225,11 +226,13 @@ export function WorkflowsPage() {
       {!wfQ.isLoading && !wfQ.isError && filtered.length === 0 && (
         <div className="mt-4">
           <AwaitingTelemetry
-            label="No workflows"
+            label={filter !== 'all' ? 'No matching workflows' : workflowSourceObserved ? 'No workflows' : 'Workflow collection not exposed'}
             detail={
-              filter === 'all'
-                ? 'Backend returned an empty list'
-                : `No workflows match filter “${filter}”`
+              filter !== 'all'
+                ? `No workflows match filter “${filter}”`
+                : workflowSourceObserved
+                  ? 'Backend returned an explicitly empty workflow list'
+                  : 'The response did not contain a recognized workflow collection; inventory remains UNKNOWN.'
             }
           />
         </div>

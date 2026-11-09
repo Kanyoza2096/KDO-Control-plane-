@@ -11,11 +11,15 @@ import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { Badge } from '../../components/ui/Badge';
 
-/**
- * Autonomy governance page.
- * - Mode changes never report success on failure.
- * - Lists empty until backend answers (no fake 14.2M / 98.4%).
- */
+const phases: OODAPhase[] = ['OBSERVE', 'ORIENT', 'DECIDE', 'ACT'];
+const breakerStates: CircuitBreaker['status'][] = ['CLOSED', 'OPEN', 'HALF_OPEN'];
+
+function recordsFrom(payload: any, keys: string[]): any[] {
+  if (Array.isArray(payload)) return payload;
+  for (const key of keys) if (Array.isArray(payload?.[key])) return payload[key];
+  return [];
+}
+
 export function AutonomousLoopPage() {
   const { showToast } = useStore();
   const [currentPhase, setCurrentPhase] = useState<OODAPhase | null>(null);
@@ -25,78 +29,78 @@ export function AutonomousLoopPage() {
   const [modeSource, setModeSource] = useState<'backend' | 'unknown'>('unknown');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadData = useCallback(async () => {
-    setLoadError(null);
-    try {
-      const [statusRes, loopRes, cbRes, patRes] = await Promise.allSettled([
-        api.getAutonomyStatus(),
-        api.getAutonomousLoop(),
-        api.getCircuitBreakers(),
-        api.getLearnedPatterns(),
-      ]);
+    setRefreshing(true);
+    const [statusRes, loopRes, cbRes, patRes] = await Promise.allSettled([
+      api.getAutonomyStatus(),
+      api.getAutonomousLoop(),
+      api.getCircuitBreakers(),
+      api.getLearnedPatterns(),
+    ]);
+    const failures: string[] = [];
 
-      if (statusRes.status === 'fulfilled' && statusRes.value) {
-        const m = (statusRes.value as any).mode ?? (statusRes.value as any).status;
-        if (m) {
-          setMode(String(m).toUpperCase() as AutonomyMode);
-          setModeSource('backend');
-        }
-      }
-
-      if (loopRes.status === 'fulfilled' && loopRes.value) {
-        const phase = (loopRes.value as any).currentPhase ?? (loopRes.value as any).phase;
-        if (phase) setCurrentPhase(String(phase).toUpperCase() as OODAPhase);
-      }
-
-      if (cbRes.status === 'fulfilled' && cbRes.value) {
-        const list =
-          (cbRes.value as any).circuitBreakers ??
-          (cbRes.value as any).breakers ??
-          (cbRes.value as any).items ??
-          (Array.isArray(cbRes.value) ? cbRes.value : []);
-        setBreakers(
-          (list as any[]).map((c: any) => ({
-            id: String(c.id ?? c.name),
-            name: String(c.name ?? c.id),
-            status: (c.status ?? 'CLOSED') as CircuitBreaker['status'],
-            tripCount: Number(c.failureCount ?? c.tripCount ?? 0),
-            lastTripReason: c.lastTripReason ?? c.reason ?? (c.failureCount > 0 ? 'tripped' : '—'),
-            threshold: c.threshold ?? (c.maxOpsPerMin != null ? `${c.maxOpsPerMin} ops/min` : '—'),
-          }))
-        );
+    if (statusRes.status === 'fulfilled' && statusRes.value) {
+      const rawMode = String((statusRes.value as any).mode ?? (statusRes.value as any).status ?? '').toUpperCase();
+      if (['OBSERVE', 'SUPERVISED', 'AUTONOMOUS', 'EMERGENCY_LOCKDOWN'].includes(rawMode)) {
+        setMode(rawMode as AutonomyMode);
+        setModeSource('backend');
       } else {
-        setBreakers([]);
+        setMode('UNKNOWN');
+        setModeSource('unknown');
       }
-
-      if (patRes.status === 'fulfilled' && patRes.value) {
-        const list =
-          (patRes.value as any).patternsLearned ??
-          (patRes.value as any).patterns ??
-          (patRes.value as any).items ??
-          (Array.isArray(patRes.value) ? patRes.value : []);
-        setPatterns(
-          (list as any[]).map((p: any) => ({
-            id: String(p.id ?? p.pattern),
-            pattern: String(p.pattern ?? p.name ?? p.id),
-            confidence: Number(p.confidence ?? 0),
-            weightDelta: p.weightDelta ?? (p.appliedTimes != null ? `Applied: ${p.appliedTimes}x` : '—'),
-            lastVerified: p.lastVerified ?? p.updated_at ?? '—',
-          }))
-        );
-      } else {
-        setPatterns([]);
-      }
-    } catch (err: any) {
-      setLoadError(err?.message || 'Failed to load autonomy state');
+    } else {
+      setMode('UNKNOWN');
+      setModeSource('unknown');
+      failures.push('autonomy mode');
     }
+
+    if (loopRes.status === 'fulfilled' && loopRes.value) {
+      const rawPhase = String((loopRes.value as any).currentPhase ?? (loopRes.value as any).phase ?? '').toUpperCase();
+      setCurrentPhase(phases.includes(rawPhase as OODAPhase) ? rawPhase as OODAPhase : null);
+    } else {
+      setCurrentPhase(null);
+      failures.push('OODA phase');
+    }
+
+    if (cbRes.status === 'fulfilled' && cbRes.value) {
+      const list = recordsFrom(cbRes.value, ['circuitBreakers', 'breakers', 'items']);
+      setBreakers(list.filter((c: any) => c && (c.id != null || c.name != null)).map((c: any) => ({
+        id: String(c.id ?? c.name),
+        name: String(c.name ?? c.id),
+        status: breakerStates.includes(String(c.status ?? '').toUpperCase() as CircuitBreaker['status'])
+          ? String(c.status).toUpperCase() as CircuitBreaker['status'] : 'UNKNOWN',
+        tripCount: typeof (c.failureCount ?? c.tripCount) === 'number' ? (c.failureCount ?? c.tripCount) : null,
+        lastTripReason: typeof (c.lastTripReason ?? c.reason) === 'string' ? (c.lastTripReason ?? c.reason) : null,
+        threshold: typeof c.threshold === 'string' ? c.threshold : typeof c.maxOpsPerMin === 'number' ? `${c.maxOpsPerMin} ops/min` : null,
+      })));
+    } else {
+      setBreakers([]);
+      failures.push('circuit breakers');
+    }
+
+    if (patRes.status === 'fulfilled' && patRes.value) {
+      const list = recordsFrom(patRes.value, ['patternsLearned', 'patterns', 'items']);
+      setPatterns(list.filter((p: any) => p && (p.id != null || typeof p.pattern === 'string' || typeof p.name === 'string')).map((p: any) => ({
+        id: String(p.id ?? p.pattern ?? p.name),
+        pattern: String(p.pattern ?? p.name ?? p.id),
+        confidence: typeof p.confidence === 'number' ? p.confidence : null,
+        weightDelta: typeof p.weightDelta === 'string' ? p.weightDelta : typeof p.appliedTimes === 'number' ? `Applied: ${p.appliedTimes}x` : null,
+        lastVerified: typeof (p.lastVerified ?? p.updated_at) === 'string' ? (p.lastVerified ?? p.updated_at) : null,
+      })));
+    } else {
+      setPatterns([]);
+      failures.push('learned patterns');
+    }
+
+    setLoadError(failures.length ? `Unavailable backend evidence: ${failures.join(', ')}.` : null);
+    setRefreshing(false);
   }, []);
 
   useEffect(() => {
-    loadData();
-    const interval = setInterval(() => {
-      loadData();
-    }, 12_000);
+    void loadData();
+    const interval = setInterval(() => void loadData(), 30_000);
     return () => clearInterval(interval);
   }, [loadData]);
 
@@ -116,69 +120,34 @@ export function AutonomousLoopPage() {
 
   return (
     <PageContainer>
-      <AutonomousHeader
-        mode={mode}
-        onModeChange={(m) => {
-          setMode(m);
-          setModeSource(m === 'UNKNOWN' ? 'unknown' : 'backend');
-        }}
-        modeSource={modeSource}
-        busy={busy}
-      />
-
-      {loadError && (
-        <div className="mt-3">
-          <AwaitingTelemetry error={loadError} />
+      <div className="elite-autonomy-page">
+        <AutonomousHeader
+          mode={mode}
+          onModeChange={(m) => { setMode(m); setModeSource(m === 'UNKNOWN' ? 'unknown' : 'backend'); }}
+          modeSource={modeSource}
+          busy={busy || refreshing}
+        />
+        <div className="flex justify-end">
+          <button type="button" onClick={() => void loadData()} disabled={refreshing} className="elite-page-refresh">
+            {refreshing ? 'Refreshing evidence…' : 'Refresh autonomy evidence'}
+          </button>
         </div>
-      )}
-
-      <div className="mt-4 flex items-center gap-2">
-        <Badge variant="default" size="sm">
-          OODA phase: {currentPhase ?? '—'}
-        </Badge>
-        <Badge variant="default" size="sm">
-          Breakers: {breakers.length || '—'}
-        </Badge>
-        <Badge variant="default" size="sm">
-          Patterns: {patterns.length || '—'}
-        </Badge>
-      </div>
-
-      {currentPhase ? (
-        <div className="mt-4">
-          <OODALoopVisualizer currentPhase={currentPhase} />
+        {loadError && <div className="mt-3"><AwaitingTelemetry error={loadError} /></div>}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Badge variant="default" size="sm">OODA phase: {currentPhase ?? 'UNKNOWN'}</Badge>
+          <Badge variant="default" size="sm">Breakers: {breakers.length || 'UNKNOWN'}</Badge>
+          <Badge variant="default" size="sm">Patterns: {patterns.length || 'UNKNOWN'}</Badge>
         </div>
-      ) : (
-        !loadError && (
-          <div className="mt-4">
-            <AwaitingTelemetry
-              label="Waiting for the system to report its current step"
-              detail="This fills in once the loop runs its first cycle."
-            />
+        {currentPhase ? <div className="mt-4"><OODALoopVisualizer currentPhase={currentPhase} /></div> : (
+          <div className="mt-4"><AwaitingTelemetry label="OODA phase unknown" detail="The backend has not supplied a recognized current phase." /></div>
+        )}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-4">
+          <div className="lg:col-span-2">
+            {breakers.length > 0 ? <CircuitBreakersGrid breakers={breakers} onToggleBreaker={handleToggleBreaker} /> : <AwaitingTelemetry label="No circuit-breaker records observed" detail="No sample breaker states are inserted." />}
           </div>
-        )
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-4">
-        <div className="lg:col-span-2">
-          {breakers.length > 0 ? (
-            <CircuitBreakersGrid breakers={breakers} onToggleBreaker={handleToggleBreaker} />
-          ) : (
-            <AwaitingTelemetry
-              label="No circuit breakers yet"
-              detail="These appear once the system has monitored a service for a full cycle."
-            />
-          )}
-        </div>
-        <div>
-          {patterns.length > 0 ? (
-            <PatternsLearnedList patterns={patterns} />
-          ) : (
-            <AwaitingTelemetry
-              label="Nothing learned yet"
-              detail="The system hasn't seen enough activity to recognise patterns. This fills in as it runs."
-            />
-          )}
+          <div>
+            {patterns.length > 0 ? <PatternsLearnedList patterns={patterns} /> : <AwaitingTelemetry label="No learned-pattern records observed" detail="No confidence scores or learning events are inferred locally." />}
+          </div>
         </div>
       </div>
     </PageContainer>

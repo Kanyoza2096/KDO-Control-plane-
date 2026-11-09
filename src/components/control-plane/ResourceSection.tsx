@@ -12,7 +12,7 @@ interface ResourceSectionProps {
 
 export function ResourceSection({ title, eyebrow, description, actions, children, className }: ResourceSectionProps) {
   return (
-    <section className={cn('min-w-0', className)}>
+    <section className={cn('kdo-resource-section min-w-0', className)}>
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && <div className="mb-1 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-cyan-400/70">{eyebrow}</div>}

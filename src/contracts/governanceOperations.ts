@@ -9,6 +9,10 @@ export interface GovernanceOperationsSnapshot {
   decisions: Array<Record<string, unknown>>;
   council: Record<string, unknown> | null;
   approvals: Array<Record<string, unknown>>;
+  policiesObserved: boolean;
+  risksObserved: boolean;
+  decisionsObserved: boolean;
+  approvalsObserved: boolean;
   authority: Record<string, unknown> | null;
   evidence: string[];
   unavailableAreas: string[];
@@ -32,6 +36,10 @@ export function buildGovernanceOperationsSnapshot(sources: {
   const risks = Array.isArray(risksRaw) ? risksRaw.filter(Boolean) : [];
   const decisions = Array.isArray(decisionsRaw) ? decisionsRaw.filter(Boolean) : [];
   const approvals = Array.isArray(approvalsRaw) ? approvalsRaw.filter(Boolean) : [];
+  const policiesObserved = Array.isArray(governance?.policies) || Array.isArray(governance?.policy_registry);
+  const risksObserved = Array.isArray(governance?.risks) || Array.isArray(governance?.risk_register);
+  const decisionsObserved = Array.isArray(governance?.decisions) || Array.isArray(sources.council?.decisions);
+  const approvalsObserved = Array.isArray(governance?.approvals) || Array.isArray(governance?.human_approvals);
 
   const evidence: string[] = [];
   if (read) evidence.push('command-center/read-model');
@@ -40,10 +48,10 @@ export function buildGovernanceOperationsSnapshot(sources: {
 
   const unavailableAreas: string[] = [];
   if (!governance?.constitution) unavailableAreas.push('constitution');
-  if (!policies.length) unavailableAreas.push('policy registry');
-  if (!risks.length) unavailableAreas.push('risk register');
-  if (!decisions.length && !sources.council) unavailableAreas.push('decision history');
-  if (!approvals.length) unavailableAreas.push('human approval queue');
+  if (!policiesObserved) unavailableAreas.push('policy registry');
+  if (!risksObserved) unavailableAreas.push('risk register');
+  if (!decisionsObserved) unavailableAreas.push('decision history');
+  if (!approvalsObserved) unavailableAreas.push('human approval queue');
   if (!sources.authority) unavailableAreas.push('authority boundary');
 
   const state: GovernanceState = !read && !sources.council && !sources.authority
@@ -63,6 +71,10 @@ export function buildGovernanceOperationsSnapshot(sources: {
     decisions: decisions.length ? decisions : (Array.isArray(sources.council?.decisions) ? sources.council.decisions : []),
     council: sources.council ?? governance?.council ?? null,
     approvals,
+    policiesObserved,
+    risksObserved,
+    decisionsObserved,
+    approvalsObserved,
     authority: sources.authority ?? governance?.authority ?? null,
     evidence,
     unavailableAreas,

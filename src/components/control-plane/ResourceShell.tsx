@@ -70,9 +70,9 @@ export function ResourceShell({ resource, tabs, activeTab, onTabChange, actions,
   const tab = activeTab ?? tabs[0]?.id;
 
   return (
-    <section className={cn('w-full min-w-0', className)} data-resource-kind={resource.kind} data-resource-id={resource.id}>
-      <header className="border-b border-white/8 bg-slate-950/35">
-        <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 md:px-6 md:py-5">
+    <section className={cn('kdo-resource-shell w-full min-w-0', className)} data-resource-kind={resource.kind} data-resource-id={resource.id}>
+      <header className="kdo-resource-header border-b border-white/8 bg-slate-950/35">
+        <div className="kdo-resource-identity mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 md:px-6 md:py-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
               <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
@@ -91,7 +91,7 @@ export function ResourceShell({ resource, tabs, activeTab, onTabChange, actions,
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="kdo-resource-status-rail mt-4 flex flex-wrap items-center gap-2">
             <span className={cn('kdo-vx-status', healthTone[health])}>
               {health === 'healthy' ? <CheckCircle2 className="h-3.5 w-3.5" /> : health === 'blocked' ? <TriangleAlert className="h-3.5 w-3.5" /> : <Activity className="h-3.5 w-3.5" />}
               {label(health)}
@@ -106,7 +106,7 @@ export function ResourceShell({ resource, tabs, activeTab, onTabChange, actions,
         </div>
 
         {tabs.length > 0 && (
-          <nav className="mx-auto w-full max-w-[1600px] overflow-x-auto px-3 sm:px-4 md:px-6" aria-label={`${resource.name} views`}>
+          <nav className="kdo-resource-tabs mx-auto w-full max-w-[1600px] overflow-x-auto px-3 sm:px-4 md:px-6" aria-label={`${resource.name} views`}>
             <div className="flex min-w-max gap-1 pb-px">
               {tabs.map((item) => {
                 const selected = item.id === tab;
@@ -132,7 +132,7 @@ export function ResourceShell({ resource, tabs, activeTab, onTabChange, actions,
         )}
       </header>
 
-      <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6">
+      <div className="kdo-resource-body mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6">
         {children}
       </div>
     </section>

@@ -9,10 +9,11 @@ import { Radio, Zap } from 'lucide-react';
  * Visual map of director subsystems from store.
  * Empty store → honest empty state (not a fixed decorative node count).
  */
-export function SolarSystemOrbit() {
+export function SolarSystemOrbit({ filterQuery = '' }: { filterQuery?: string }) {
   const subsystems = useStore((s) => s.subsystems);
   const selectedSubsystem = useStore((s) => s.selectedSubsystem);
   const setSelectedSubsystem = useStore((s) => s.setSelectedSubsystem);
+  const visibleSubsystems = subsystems.filter((sub) => `${sub.name} ${sub.code} ${sub.status}`.toLowerCase().includes(filterQuery.trim().toLowerCase()));
 
   return (
     <Card className="h-full justify-between" glow={subsystems.length ? 'cyan' : 'none'}>
@@ -23,15 +24,15 @@ export function SolarSystemOrbit() {
             Director topology
           </h2>
         </div>
-        <Badge variant={subsystems.length ? 'cyan' : 'default'} size="sm" liveDot={subsystems.length > 0}>
-          {subsystems.length ? `${subsystems.length} NODES` : 'NO NODES'}
+        <Badge variant={visibleSubsystems.length ? 'cyan' : 'default'} size="sm" liveDot={subsystems.length > 0}>
+          {visibleSubsystems.length ? `${visibleSubsystems.length} / ${subsystems.length} NODES` : 'NO MATCHING NODES'}
         </Badge>
       </div>
 
-      {subsystems.length === 0 ? (
+      {visibleSubsystems.length === 0 ? (
         <AwaitingTelemetry
-          label="No subsystems"
-          detail="Director status has not reported nodes — not a decorative solar system"
+          label={subsystems.length ? "No matching subsystems" : "No subsystems"}
+          detail={subsystems.length ? "Adjust the search to reveal other backend-reported nodes." : "Director status has not reported nodes — not a decorative solar system"}
           className="border-0 bg-transparent py-16"
         />
       ) : (
@@ -49,7 +50,7 @@ export function SolarSystemOrbit() {
             </span>
           </div>
 
-          {subsystems.map((sub, idx) => {
+          {visibleSubsystems.map((sub, idx) => {
             const isSelected = selectedSubsystem?.id === sub.id;
             const orbitDiameter = 80 + idx * 52;
             const animDuration = 14 + idx * 5;
@@ -90,7 +91,7 @@ export function SolarSystemOrbit() {
         </div>
       )}
 
-      {selectedSubsystem && (
+      {selectedSubsystem && visibleSubsystems.some((sub) => sub.id === selectedSubsystem.id) && (
         <div className="mt-2 text-[11px] font-mono text-slate-400 flex flex-wrap gap-3">
           <span className="text-slate-200">{selectedSubsystem.name}</span>
           <span>status {selectedSubsystem.status}</span>

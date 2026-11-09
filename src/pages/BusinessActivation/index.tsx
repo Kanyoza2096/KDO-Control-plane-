@@ -265,7 +265,8 @@ export function BusinessActivationPage() {
   const requiredReady = requiredChecks.filter((c) => c.state === 'ready').length;
   const active = readiness?.activation?.status === 'active';
   const backendBlocked = Boolean(error);
-  const readinessPct = requiredChecks.length ? Math.round((requiredReady / requiredChecks.length) * 100) : 0;
+  const readinessPct = requiredChecks.length ? Math.round((requiredReady / requiredChecks.length) * 100) : null;
+  const profileConfidence = typeof profile?.confidence === 'number' ? profile.confidence : null;
 
   const summary = useMemo(() => {
     if (active) return 'Runtime activation is evidenced. External actions remain behind KDO governance, policy, approvals and the Action Kernel.';
@@ -309,11 +310,11 @@ export function BusinessActivationPage() {
           <p>{summary}</p>
           {error && <CanonicalReadModelError error={error} onRetry={() => void refresh()} />}
         </div>
-        <div className="cc-readiness-orbit" aria-label={"Readiness " + readinessPct + "%"}>
+        <div className="cc-readiness-orbit" aria-label={"Readiness " + (readinessPct == null ? 'unknown' : readinessPct + '%')}>
           <div className="cc-orbit-ring ring-one" />
           <div className="cc-orbit-ring ring-two" />
           <div className="cc-orbit-core">
-            <span>{readinessPct}%</span>
+            <span>{readinessPct == null ? '—' : readinessPct + '%'}</span>
             <small>READINESS</small>
           </div>
         </div>
@@ -390,9 +391,9 @@ export function BusinessActivationPage() {
 
       <section className="cc-activation-metrics">
         <Metric label="UNDERSTANDING" value={backendBlocked ? 'BLOCKED' : profile ? 'EVIDENCED' : 'WAITING'} icon={BrainCircuit} tone={profile ? 'ready' : 'neutral'} detail={profile ? String(profile.business_type || 'business') + ' · ' + String(profile.industry || 'industry') : 'No profile inferred'} />
-        <Metric label="WORKFORCE" value={plan?.workers?.length ?? 0} icon={UsersRound} tone={plan?.workers?.length ? 'ready' : 'neutral'} detail="proposed workers" />
-        <Metric label="RULES" value={plan?.rules?.length ?? 0} icon={Layers3} tone={plan?.rules?.length ? 'ready' : 'neutral'} detail="deterministic controls" />
-        <Metric label="CONNECTORS" value={plan?.connectors?.length ?? 0} icon={Database} tone={plan?.connectors?.length ? 'ready' : 'neutral'} detail="required external boundaries" />
+        <Metric label="WORKFORCE" value={plan ? (plan.workers?.length ?? '—') : '—'} icon={UsersRound} tone={plan?.workers?.length ? 'ready' : 'neutral'} detail="proposed workers" />
+        <Metric label="RULES" value={plan ? (plan.rules?.length ?? '—') : '—'} icon={Layers3} tone={plan?.rules?.length ? 'ready' : 'neutral'} detail="deterministic controls" />
+        <Metric label="CONNECTORS" value={plan ? (plan.connectors?.length ?? '—') : '—'} icon={Database} tone={plan?.connectors?.length ? 'ready' : 'neutral'} detail="required external boundaries" />
         <Metric label="GATE" value={checks.length ? String(readyCount) + '/' + String(checks.length) : '—'} icon={Gauge} tone={active ? 'ready' : readiness?.blockers?.length ? 'blocked' : 'neutral'} detail="readiness checks" />
       </section>
 
@@ -424,7 +425,7 @@ export function BusinessActivationPage() {
           </div>
           {profile && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="cc-profile-panel">
-              <div className="cc-profile-head"><span>BUSINESS UNDERSTANDING</span><strong>{Math.round(Number(profile.confidence || 0) * 100)}% confidence</strong></div>
+              <div className="cc-profile-head"><span>BUSINESS UNDERSTANDING</span><strong>{profileConfidence == null ? 'Confidence unavailable' : Math.round(profileConfidence * 100) + '% confidence'}</strong></div>
               <div className="cc-profile-grid">
                 {[['TYPE', profile.business_type], ['INDUSTRY', profile.industry], ['SIZE', profile.size], ['SOURCE', profile.source]].map(([label, value]) => <div key={String(label)}><span>{label}</span><strong>{String(value || 'UNKNOWN')}</strong></div>)}
               </div>
@@ -470,8 +471,8 @@ export function BusinessActivationPage() {
             }) : <div className="cc-empty-state compact"><Activity size={18} /><span>{backendBlocked ? 'Backend unavailable' : 'Awaiting backend evidence'}</span><small>{backendBlocked ? 'This is a transport/read-model failure, not an operator-not-started state.' : 'No readiness state is inferred locally.'}</small></div>}
           </div>
           <div className="cc-gate-panel">
-            <div className="cc-gate-top"><span>REQUIRED EVIDENCE</span><strong>{requiredReady}/{requiredChecks.length || 0}</strong></div>
-            <div className="cc-progress"><motion.div animate={{ width: String(readinessPct) + "%" }} transition={{ duration: 0.5 }} /></div>
+            <div className="cc-gate-top"><span>REQUIRED EVIDENCE</span><strong>{requiredChecks.length ? requiredReady + '/' + requiredChecks.length : 'UNKNOWN'}</strong></div>
+            <div className="cc-progress">{readinessPct == null ? <span className="cc-progress-unknown">Awaiting required evidence</span> : <motion.div animate={{ width: String(readinessPct) + "%" }} transition={{ duration: 0.5 }} />}</div>
             <div className="cc-gate-verdict"><span className={backendBlocked ? "cc-state-chip blocked" : active ? "cc-state-chip ready" : readiness?.blockers?.length ? "cc-state-chip blocked" : "cc-state-chip pending"}><CircleDot size={10} /> {backendBlocked ? 'BACKEND BLOCKED' : active ? 'ACTIVATION ACTIVE' : readiness?.activation_ready ? 'READY TO ACTIVATE' : 'NOT ADMITTED'}</span></div>
             {readiness?.blockers?.length ? <div className="cc-blockers"><div className="cc-micro-label">BLOCKERS</div>{readiness.blockers.map((blocker) => <div key={blocker}><AlertTriangle size={12} />{blocker}</div>)}</div> : readiness ? <div className="cc-no-blockers"><CheckCircle2 size={14} /> Backend reports no blockers in this readiness response.</div> : <div className="cc-empty-state compact"><Activity size={14} /><span>Blocker state unknown</span><small>Refresh readiness to obtain authoritative blocker evidence.</small></div>}
             <button type="button" onClick={activate} disabled={busy || !readiness?.activation_ready || active} className="cc-command-button activate full"><Play size={14} />{active ? 'Business runtime active' : 'Activate bounded runtime'}</button>

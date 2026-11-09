@@ -203,12 +203,17 @@ export function IncidentFeed() {
     try {
       const result = await runGovernedCommand('meta.incident.resolve', { incident_id: incident.id });
       if (!result.ok) throw new Error(result.message);
-      setIncidents(
-        incidents.map((i) =>
-          i.id === incident.id ? { ...i, status: 'resolved' } : i
-        )
-      );
-      showToast(`Resolved ${incident.id} through governed incident command`);
+      const latest = await api.getMetaIncidents();
+      const rows = Array.isArray(latest) ? latest : (latest as any)?.incidents || (latest as any)?.items || [];
+      const verified = Array.isArray(rows) ? rows.find((row: any) => String(row?.id ?? row?.incident_id ?? '') === incident.id) : null;
+      const verifiedStatus = String(verified?.status ?? '').toLowerCase();
+      if (!verified || !['resolved', 'closed', 'neutralized'].includes(verifiedStatus)) {
+        setStep(incident.id, 'failed');
+        showToast(`Command accepted, but resolution is NOT verified for ${incident.id}`);
+        return;
+      }
+      setIncidents(incidents.map((i) => i.id === incident.id ? { ...i, status: 'resolved' } : i));
+      showToast(`Resolution verified by backend for ${incident.id}`);
       setStep(incident.id, 'done');
     } catch (err: any) {
       showToast(`Resolve FAILED: ${err?.message || 'error'}`);

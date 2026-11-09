@@ -4,8 +4,9 @@ import { Button } from '../../components/ui/Button';
 import { useStore } from '../../store/useStore';
 import { Cpu, RefreshCw, Thermometer, Radio } from 'lucide-react';
 
-export function SubsystemStatusGrid() {
+export function SubsystemStatusGrid({ filterQuery = '' }: { filterQuery?: string }) {
   const { subsystems, selectedSubsystem, setSelectedSubsystem, recalibrateSubsystem } = useStore();
+  const visibleSubsystems = subsystems.filter((sub) => `${sub.name} ${sub.code} ${sub.status}`.toLowerCase().includes(filterQuery.trim().toLowerCase()));
   const operational = subsystems.filter((sub) => ['nominal', 'healthy', 'operational'].includes(String(sub.status ?? '').toLowerCase())).length;
   const statusTone = (status: unknown) => {
     const normalized = String(status ?? 'unknown').toLowerCase();
@@ -31,7 +32,7 @@ export function SubsystemStatusGrid() {
       </div>
 
       <div className="space-y-2.5 overflow-y-auto max-h-[260px] pr-1">
-        {subsystems.map((sub) => {
+        {visibleSubsystems.length === 0 ? <div className="py-8 text-center text-xs text-slate-500">{subsystems.length ? 'No subsystems match this search.' : 'No backend subsystem records observed.'}</div> : visibleSubsystems.map((sub) => {
           const isSelected = selectedSubsystem?.id === sub.id;
           const tone = statusTone(sub.status);
           return (
