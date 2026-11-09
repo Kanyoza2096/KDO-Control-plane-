@@ -1,0 +1,100 @@
+/* Phase 6 — command execution and approval presentation only. */
+.kdo-approval-workbench > header,
+.kdo-execution-operations > header {
+  position: relative;
+  isolation: isolate;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 18px 48px rgba(0,0,0,.12);
+}
+.kdo-approval-workbench > header::after,
+.kdo-execution-operations > header::after {
+  content: "";
+  position: absolute;
+  inset: auto 1.5rem 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(103,232,249,.28), transparent);
+  pointer-events: none;
+}
+.kdo-approval-workbench > section:first-of-type > div,
+.kdo-execution-operations > section:first-of-type > div {
+  min-width: 0;
+  background-image: linear-gradient(145deg, rgba(255,255,255,.025), transparent 70%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.kdo-approval-workbench > section,
+.kdo-execution-operations > section {
+  backdrop-filter: blur(10px);
+}
+.kdo-approval-record {
+  position: relative;
+  overflow: hidden;
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+.kdo-approval-record::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(251,191,36,.65), transparent 78%);
+  opacity: .7;
+  pointer-events: none;
+}
+.kdo-approval-record:hover {
+  border-color: rgba(103,232,249,.22);
+  background-color: rgba(255,255,255,.025);
+}
+.kdo-approval-record details summary {
+  padding: .55rem .7rem;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: .7rem;
+  transition: color .18s ease, border-color .18s ease;
+}
+.kdo-approval-record details[open] summary {
+  color: rgb(165 243 252);
+  border-color: rgba(103,232,249,.2);
+}
+.kdo-approval-workbench button,
+.kdo-execution-operations button {
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.kdo-approval-workbench button:focus-visible,
+.kdo-execution-operations button:focus-visible,
+.kdo-approval-workbench input:focus-visible {
+  outline: 2px solid rgba(103,232,249,.72);
+  outline-offset: 2px;
+}
+.kdo-command-safety-dialog {
+  max-height: min(90dvh, 820px);
+  overflow-y: auto;
+  border-color: rgba(103,232,249,.2);
+  box-shadow: 0 28px 100px rgba(0,0,0,.58), 0 0 0 1px rgba(103,232,249,.035);
+}
+.kdo-command-safety-dialog > header {
+  background: linear-gradient(115deg, rgba(34,211,238,.055), transparent 60%);
+}
+.kdo-command-safety-dialog > div > div:first-child {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.kdo-command-safety-dialog button:focus-visible,
+.kdo-command-safety-dialog input:focus-visible {
+  outline: 2px solid rgba(103,232,249,.8);
+  outline-offset: 3px;
+}
+.command-authority-status {
+  border-color: rgba(103,232,249,.18);
+  box-shadow: 0 12px 36px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.command-authority-status b {
+  letter-spacing: .12em;
+}
+@media (max-width: 640px) {
+  .kdo-approval-record { padding: .9rem; }
+  .kdo-command-safety-dialog { max-height: 94dvh; border-radius: 1.15rem; }
+  .kdo-command-safety-dialog > header,
+  .kdo-command-safety-dialog > div { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdo-approval-record,
+  .kdo-approval-record details summary,
+  .kdo-approval-workbench button,
+  .kdo-execution-operations button { transition: none; }
+}

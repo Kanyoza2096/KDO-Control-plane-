@@ -37,7 +37,7 @@ export function ExecutionOperationsPage() {
     ['UNCERTAIN', snapshot?.uncertain.length ?? 'NOT EXPOSED', 'awaiting reconciliation'],
     ['RECOVERY', snapshot?.reconciliation.length ?? 'NOT EXPOSED', 'reconciliation records'],
   ], [snapshot, loading]);
-  return <PageContainer><div className="space-y-5">
+  return <PageContainer><div className="kdo-execution-operations space-y-5">
     <header className="relative overflow-hidden rounded-[2rem] border border-cyan-300/15 bg-[radial-gradient(circle_at_80%_0%,rgba(34,211,238,.10),transparent_36%),linear-gradient(135deg,rgba(34,211,238,.055),transparent_55%)] p-5 sm:p-6">
       <div className="absolute right-5 top-5 hidden text-[9px] font-mono tracking-[.2em] text-cyan-300/40 sm:block">EXECUTION PLANE / OBSERVATORY</div>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div className="max-w-4xl"><div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-cyan-300"><Activity className="h-4 w-4" /> KDO / COMMAND CENTER / EXECUTION</div><h1 className="text-3xl font-semibold tracking-[-.03em] text-white sm:text-4xl">Execution Operations</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">The durable execution plane, viewed from above. Follow intent into the outbox, worker, connector, receipt, verification and reconciliation without creating a second executor.</p></div><button onClick={() => void load()} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-medium text-slate-200 transition hover:border-cyan-300/25 hover:bg-cyan-300/[.06]"><RefreshCw className="h-3.5 w-3.5" /> Refresh evidence</button></div>

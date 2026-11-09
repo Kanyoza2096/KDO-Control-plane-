@@ -81,7 +81,7 @@ export function CommandSafetyDialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="command-safety-title"
-        className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#080c14] shadow-2xl"
+        className="kdo-command-safety-dialog w-full max-w-lg rounded-2xl border border-white/10 bg-[#080c14] shadow-2xl"
       >
         <header className="flex items-start gap-3 border-b border-white/10 p-5">
           <div className={cn(
