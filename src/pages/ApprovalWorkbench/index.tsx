@@ -156,7 +156,7 @@ export function ApprovalWorkbenchPage() {
 
   return (
     <PageContainer>
-      <div className="kdo-phase6-approval space-y-5">
+      <div className="kdo-approval-workbench kdo-phase6-approval space-y-5">
         <header className="rounded-[2rem] border border-amber-300/15 bg-amber-300/[.025] p-5 sm:p-6">
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-amber-200">
             <ShieldCheck className="h-4 w-4" />
@@ -287,7 +287,7 @@ export function ApprovalWorkbenchPage() {
               return (
                 <article
                   key={`${id}-${index}`}
-                  className="rounded-2xl border border-white/[.08] bg-black/15 p-4"
+                  className="kdo-approval-record rounded-2xl border border-white/[.08] bg-black/15 p-4"
                 >
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1">
