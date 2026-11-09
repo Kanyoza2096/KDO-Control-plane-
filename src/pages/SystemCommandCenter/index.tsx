@@ -149,6 +149,33 @@ export function SystemCommandCenterPage() {
   const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [platformRole, setPlatformRole] = useState<string | null>(null);
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api.getSession()
+      .then((session: any) => {
+        if (!active) return;
+        const role = session?.platformRole === 'super_admin' || session?.platformRole === 'operator'
+          ? session.platformRole
+          : null;
+        setPlatformRole(role);
+      })
+      .catch(() => {
+        if (active) setPlatformRole(null);
+      })
+      .finally(() => {
+        if (active) setSessionLoaded(true);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (sessionLoaded && !platformRole && scope === 'species') {
+      setScope('workspace');
+    }
+  }, [sessionLoaded, platformRole, scope, setScope]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -348,18 +375,20 @@ export function SystemCommandCenterPage() {
               >
                 This Workspace
               </button>
-              <button
-                type="button"
-                onClick={() => setScope('species')}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.12em] transition',
-                  scope === 'species'
-                    ? 'bg-cyan-500/20 text-cyan-300'
-                    : 'text-slate-500 hover:text-slate-300'
-                )}
-              >
-                All Workspaces
-              </button>
+              {sessionLoaded && platformRole && (
+                <button
+                  type="button"
+                  onClick={() => setScope('species')}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.12em] transition',
+                    scope === 'species'
+                      ? 'bg-cyan-500/20 text-cyan-300'
+                      : 'text-slate-500 hover:text-slate-300'
+                  )}
+                >
+                  All Workspaces
+                </button>
+              )}
             </div>
             <button type="button" onClick={() => void load()} disabled={loading} className="kdo-refresh">
               <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
