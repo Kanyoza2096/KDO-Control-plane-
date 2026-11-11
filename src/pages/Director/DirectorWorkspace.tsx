@@ -1,0 +1,277 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { api } from '../../lib/apiClient';
+import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
+import { PageContainer } from '../../components/layout/PageContainer';
+import { DirectorHeader } from './DirectorHeader';
+import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
+import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
+
+type FeedState = { value: any; error: string | null; observed: boolean };
+type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState };
+type Tab = 'overview' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
+const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
+const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED };
+const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
+  { id: 'overview', label: 'Overview', icon: Activity },
+  { id: 'decisions', label: 'Decisions', icon: GitBranch },
+  { id: 'plans', label: 'Strategic plans', icon: Workflow },
+  { id: 'capabilities', label: 'Capabilities', icon: ListChecks },
+  { id: 'learning', label: 'Learning', icon: BrainCircuit },
+  { id: 'diagnostics', label: 'Diagnostics', icon: ShieldAlert },
+];
+
+function unwrap(value: any): any { return value?.data ?? value; }
+function rows(value: any, keys: string[]): any[] | null {
+  const payload = unwrap(value);
+  if (Array.isArray(payload)) return payload;
+  for (const key of keys) {
+    const candidate = payload?.[key] ?? payload?.data?.[key];
+    if (Array.isArray(candidate)) return candidate;
+    if (candidate && typeof candidate === 'object') return Object.entries(candidate).map(([id, item]) => item && typeof item === 'object' ? { id, ...item } : { id, value: item });
+  }
+  return null;
+}
+function stamp(value: any): number | null {
+  const raw = value?.timestamp ?? value?.created_at ?? value?.createdAt ?? value?.observed_at ?? value?.updated_at ?? value?.generated_at;
+  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+  const parsed = typeof raw === 'number' ? (raw < 100000000000 ? raw * 1000 : raw) : Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+function label(value: any, fallback = 'Unlabelled record'): string {
+  if (typeof value === 'string' && value.trim()) return value;
+  return fallback;
+}
+function dependencies(value: any): string[] {
+  const raw = value?.dependencies ?? value?.depends_on ?? value?.prerequisites;
+  return Array.isArray(raw) ? raw.map((item) => typeof item === 'string' ? item : String(item?.name ?? item?.id ?? 'Unlabelled dependency')) : [];
+}
+function pretty(value: any): string {
+  if (value == null) return 'UNKNOWN';
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return JSON.stringify(value, null, 2);
+}
+function posture(value: any): string {
+  const raw = String(value ?? '').toLowerCase();
+  if (['healthy', 'nominal', 'ok', 'running', 'ready'].includes(raw)) return 'HEALTHY';
+  if (['degraded', 'warning', 'partial'].includes(raw)) return 'DEGRADED';
+  if (['critical', 'failed', 'down', 'blocked'].includes(raw)) return 'CRITICAL';
+  if (['idle', 'stopped'].includes(raw)) return raw.toUpperCase();
+  return 'UNKNOWN';
+}
+function tone(status: string): string {
+  if (status === 'HEALTHY' || status === 'READY' || status === 'VERIFIED') return 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10';
+  if (status === 'DEGRADED' || status === 'PENDING' || status === 'IDLE') return 'text-amber-200 border-amber-500/30 bg-amber-500/10';
+  if (status === 'CRITICAL' || status === 'FAILED' || status === 'BLOCKED') return 'text-rose-300 border-rose-500/30 bg-rose-500/10';
+  return 'text-slate-300 border-slate-700 bg-slate-800/50';
+}
+function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: ReactNode; action?: ReactNode }) {
+  return <section className="rounded-2xl border border-white/10 bg-slate-950/65 p-4 md:p-5 shadow-[0_16px_50px_rgba(0,0,0,.16)]">
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div>{eyebrow && <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">{eyebrow}</div>}<h2 className="mt-1 text-sm font-semibold text-slate-100">{title}</h2></div>{action}</div>{children}
+  </section>;
+}
+function Metric({ title, value, detail, status }: { title: string; value: string; detail: string; status?: string }) {
+  return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex items-baseline gap-2"><div className="text-2xl font-semibold tracking-tight text-white">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
+}
+function Empty({ title, detail }: { title: string; detail: string }) {
+  return <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/35 px-4 py-7 text-center"><CircleHelp className="mx-auto h-5 w-5 text-slate-500"/><div className="mt-2 text-xs font-medium text-slate-300">{title}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
+}
+function FeedError({ name, error }: { name: string; error: string }) {
+  return <div role="status" className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3 text-xs text-rose-200">{name} unavailable: {error}</div>;
+}
+function RecordList({ items, empty, render }: { items: any[] | null; empty: string; render: (item: any, index: number) => ReactNode }) {
+  if (items === null) return <Empty title="Evidence unavailable" detail="The source has not returned a recognised collection. No zero count is inferred."/>;
+  if (!items.length) return <Empty title="No records reported" detail={empty}/>;
+  return <div className="space-y-2">{items.map((item, index) => <div key={String(item?.id ?? item?.decision_id ?? item?.plan_id ?? index)}>{render(item, index)}</div>)}</div>;
+}
+
+export function DirectorWorkspace() {
+  const [tab, setTab] = useState<Tab>('overview');
+  const [feeds, setFeeds] = useState<Feeds>(EMPTY_FEEDS);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState<number | null>(null);
+  const [selectedCapability, setSelectedCapability] = useState<string | null>(null);
+  const [command, setCommand] = useState<CommandRunResult | null>(null);
+  const [commandBusy, setCommandBusy] = useState(false);
+  const [capabilityHistory, setCapabilityHistory] = useState<{ value: any; error: string | null; loading: boolean }>({ value: null, error: null, loading: false });
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    const requests: [keyof Feeds, () => Promise<any>][] = [
+      ['meta', api.getDirectorMetaStatus],
+      ['decisions', () => api.getDirectorDecisions(50)],
+      ['alerts', () => api.getDirectorAlerts(50)],
+      ['capabilities', api.getDirectorCapabilities],
+      ['initiatives', api.getDirectorInitiatives],
+      ['recovery', api.getDirectorRecoveryPlans],
+      ['learningFailures', () => api.getDirectorLearningFailures(50)],
+      ['learningContexts', api.getDirectorLearningContexts],
+      ['diagnostics', api.getDirectorDiagnostics],
+    ];
+    const results = await Promise.all(requests.map(async ([key, load]) => {
+      try { return [key, { value: await load(), error: null, observed: true }] as const; }
+      catch (error) { return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false }] as const; }
+    }));
+    setFeeds((current) => ({ ...current, ...Object.fromEntries(results) }) as Feeds);
+    setLastRefresh(Date.now());
+    setLoading(false);
+    setRefreshing(false);
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!selectedCapability) { setCapabilityHistory({ value: null, error: null, loading: false }); return; }
+    setCapabilityHistory({ value: null, error: null, loading: true });
+    api.getDirectorCapabilityLearning(selectedCapability).then((value) => {
+      if (!cancelled) setCapabilityHistory({ value, error: null, loading: false });
+    }).catch((error) => {
+      if (!cancelled) setCapabilityHistory({ value: null, error: error instanceof Error ? error.message : 'Capability learning detail unavailable', loading: false });
+    });
+    return () => { cancelled = true; };
+  }, [selectedCapability]);
+
+  const capabilityRows = useMemo(() => rows(feeds.capabilities.value, ['capabilities', 'items']), [feeds.capabilities.value]);
+  const capabilitySummary = unwrap(feeds.capabilities.value)?.summary ?? null;
+  const decisionRows = useMemo(() => rows(feeds.decisions.value, ['decisions', 'items', 'results']), [feeds.decisions.value]);
+  const alertRows = useMemo(() => rows(feeds.alerts.value, ['alerts', 'items']), [feeds.alerts.value]);
+  const initiativeRows = useMemo(() => rows(feeds.initiatives.value, ['initiatives', 'plans', 'items']), [feeds.initiatives.value]);
+  const recoveryRows = useMemo(() => rows(feeds.recovery.value, ['recovery_plans', 'recoveryPlans', 'plans', 'items']), [feeds.recovery.value]);
+  const learningRows = useMemo(() => rows(feeds.learningFailures.value, ['failures', 'items', 'events']), [feeds.learningFailures.value]);
+  const learningContextRows = useMemo(() => rows(feeds.learningContexts.value, ['contexts', 'items']), [feeds.learningContexts.value]);
+  const meta = unwrap(feeds.meta.value);
+  const metaStatus = meta?.status && typeof meta.status === 'object' ? meta.status : meta;
+  const systemStatus = posture(metaStatus?.overall ?? metaStatus?.status);
+  const sourceObservedAt = stamp(metaStatus);
+  const readyCount = capabilityRows?.filter((item) => item?.ready === true).length ?? null;
+  const disabledCount = capabilityRows?.filter((item) => item?.enabled === false).length ?? null;
+  const blockedCount = capabilityRows?.filter((item) => item?.blocked === true || String(item?.status ?? '').toLowerCase() === 'blocked').length ?? null;
+  const activeAlerts = alertRows?.filter((item) => !['resolved', 'closed', 'dismissed'].includes(String(item?.status ?? '').toLowerCase())) ?? null;
+  const rootCause = unwrap(feeds.diagnostics.value)?.root_cause ?? unwrap(feeds.diagnostics.value)?.rootCause ?? null;
+
+  const attention = useMemo(() => {
+    const items: { id: string; title: string; detail: string; severity: string }[] = [];
+    (activeAlerts ?? []).forEach((item, index) => items.push({
+      id: String(item?.id ?? index), title: label(item?.title ?? item?.message ?? item?.name, 'Director alert'),
+      detail: [item?.severity ?? item?.level, item?.status].filter(Boolean).join(' · ') || 'Alert record returned',
+      severity: String(item?.severity ?? item?.level ?? 'attention').toLowerCase(),
+    }));
+    if (rootCause) items.unshift({ id: 'root-cause', title: 'Active root cause reported', detail: typeof rootCause === 'string' ? rootCause : pretty(rootCause), severity: 'critical' });
+    return items;
+  }, [activeAlerts, rootCause]);
+
+  const timeline = useMemo(() => [
+    ...(decisionRows ?? []).map((item, index) => ({ id: `decision-${item?.id ?? index}`, kind: 'Decision', title: label(item?.title ?? item?.decision ?? item?.action, 'Decision record'), detail: item?.outcome ?? item?.status ?? 'Outcome not supplied', at: stamp(item) })),
+    ...(alertRows ?? []).map((item, index) => ({ id: `alert-${item?.id ?? index}`, kind: 'Alert', title: label(item?.title ?? item?.message, 'Alert record'), detail: item?.severity ?? item?.level ?? 'Severity not supplied', at: stamp(item) })),
+  ].filter((item) => item.at !== null).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 12), [decisionRows, alertRows]);
+
+  const run = async (commandId: string) => {
+    setCommandBusy(true); setCommand(null);
+    try {
+      const result = await runGovernedCommand(commandId);
+      setCommand(result);
+      if (result.lifecycle === 'completed' || result.lifecycle === 'acknowledged' || result.lifecycle === 'uncertain') await refresh();
+    } catch (error) {
+      setCommand({ ok: false, message: error instanceof Error ? error.message : 'Command could not be prepared', lifecycle: 'failed', commandId, verification: 'not_supported' });
+    } finally { setCommandBusy(false); }
+  };
+
+  const sourceErrors = Object.entries(feeds).filter(([, feed]) => feed.error);
+  const observedTime = lastRefresh ? new Date(lastRefresh).toLocaleTimeString() : 'Not yet observed';
+
+  return <PageContainer>
+    <div className="elite-specialist-page space-y-5">
+      <DirectorHeader posture={systemStatus.toLowerCase() as any} version={metaStatus?.version ?? null} uptimeHours={typeof metaStatus?.uptime_hours === 'number' ? metaStatus.uptime_hours : null} observedAt={sourceObservedAt} />
+      <ModuleTruthBar source="Director backend evidence" detail="Executive posture, decisions, alerts, plans, capabilities and learning are read from dedicated Director endpoints. Missing or malformed collections remain unknown." />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3">
+        <div className="flex items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
+        <button onClick={() => void refresh()} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh evidence</button>
+      </div>
+      <nav aria-label="Director workspaces" className="flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-slate-950/70 p-1.5">
+        {TABS.map(({ id, label: title, icon: Icon }) => <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium transition ${tab === id ? 'bg-cyan-400/15 text-cyan-100 shadow-inner' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}><Icon className="h-3.5 w-3.5"/>{title}</button>)}
+      </nav>
+
+      {tab === 'overview' && <>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Metric title="Director posture" value={systemStatus} detail="Derived from explicit meta status only" status={systemStatus}/>
+          <Metric title="Capabilities ready" value={readyCount === null ? 'UNKNOWN' : String(readyCount)} detail={capabilityRows === null ? 'Registry not observed' : `of ${capabilityRows.length} returned capability records`}/>
+          <Metric title="Attention required" value={activeAlerts === null ? 'UNKNOWN' : String(attention.length)} detail="Open alert records and reported root cause"/>
+          <Metric title="Disabled capabilities" value={disabledCount === null ? 'UNKNOWN' : String(disabledCount)} detail={blockedCount === null ? 'Blocked count not reported' : `${blockedCount} explicitly blocked`}/>
+        </div>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_.9fr]">
+          <Panel title="Attention required" eyebrow="Operator priorities" action={<span className={`rounded-full border px-2 py-1 text-[9px] ${tone(attention.length ? 'DEGRADED' : alertRows === null ? 'UNKNOWN' : 'HEALTHY')}`}>{alertRows === null ? 'UNKNOWN' : `${attention.length} observed`}</span>}>
+            {feeds.alerts.error ? <FeedError name="Alerts" error={feeds.alerts.error}/> : attention.length ? <div className="space-y-2">{attention.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3 rounded-xl border border-amber-500/15 bg-amber-500/5 p-3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"/><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{item.title}</div><div className="mt-1 break-words text-[11px] text-slate-400">{item.detail}</div></div><span className="ml-auto h-fit rounded-full border border-amber-500/20 px-2 py-0.5 text-[9px] uppercase text-amber-200">{item.severity}</span></div>)}</div> : alertRows === null ? <Empty title="Attention state unknown" detail="Alerts or diagnostics have not supplied a recognised record collection."/> : <Empty title="No open alerts reported" detail="This is not a global health assertion; it reflects only the observed alert feed."/>}
+          </Panel>
+          <Panel title="Director controls" eyebrow="Governed runtime commands">
+            <div className="grid grid-cols-2 gap-2">
+              <button disabled={commandBusy} onClick={() => void run('director.observe')} className="rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 text-left text-xs text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50"><Activity className="mb-2 h-4 w-4"/>Observe now<span className="mt-1 block text-[10px] text-cyan-100/60">Request an observation cycle</span></button>
+              <button disabled={commandBusy} onClick={() => void run('director.plan')} className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-left text-xs text-violet-100 hover:bg-violet-500/15 disabled:opacity-50"><Sparkles className="mb-2 h-4 w-4"/>Build plan<span className="mt-1 block text-[10px] text-violet-100/60">Request a new execution plan</span></button>
+              <button disabled={commandBusy} onClick={() => void run('director.start')} className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-left text-xs text-emerald-100 hover:bg-emerald-500/15 disabled:opacity-50"><Play className="mb-2 h-4 w-4"/>Start Director<span className="mt-1 block text-[10px] text-emerald-100/60">Owner-authorised command</span></button>
+              <button disabled={commandBusy} onClick={() => void run('director.stop')} className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-left text-xs text-rose-100 hover:bg-rose-500/15 disabled:opacity-50"><Square className="mb-2 h-4 w-4"/>Stop Director<span className="mt-1 block text-[10px] text-rose-100/60">Owner-authorised command</span></button>
+            </div>
+            {commandBusy && <div className="mt-3 flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Command lifecycle in progress…</div>}
+            {command && <div role="status" className={`mt-3 rounded-xl border p-3 text-xs ${tone(command.lifecycle === 'completed' && command.verification === 'verified' ? 'VERIFIED' : command.lifecycle.toUpperCase())}`}><div className="font-semibold uppercase">{command.lifecycle} · verification {command.verification ?? 'not reported'}</div><div className="mt-1 break-words">{command.message}</div>{command.transactionId && <div className="mt-1 font-mono text-[10px] opacity-70">Transaction {command.transactionId}</div>}</div>}
+            <div className="mt-3 text-[10px] leading-relaxed text-slate-500">Commands require a live KCPG registration, active workspace session, matching role and scopes, and confirmation for consequential actions. Acknowledgement is not completion.</div>
+          </Panel>
+        </div>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel title="Recent decision and alert activity" eyebrow="Evidence timeline">
+            {timeline.length ? <div className="space-y-3">{timeline.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3"><div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300"/><div className="min-w-0 flex-1 border-b border-white/5 pb-3"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-200">{item.title}</span><span className="text-[10px] text-slate-500">{new Date(item.at!).toLocaleString()}</span></div><div className="mt-1 text-[10px] text-slate-500">{item.kind} · {String(item.detail)}</div></div></div>)}</div> : <Empty title="Timeline unavailable" detail="No timestamped decision or alert records were returned; no synthetic cycle events are displayed."/>}
+          </Panel>
+          <Panel title="Executive signal" eyebrow="Backend summary">
+            {feeds.meta.error ? <FeedError name="Meta status" error={feeds.meta.error}/> : <div className="space-y-3 text-xs text-slate-300">
+              <div className="grid grid-cols-2 gap-2"><div className="rounded-lg bg-slate-900 p-3"><div className="text-[10px] text-slate-500">Engine count</div><div className="mt-1 text-lg text-white">{typeof metaStatus?.engine_count === 'number' ? metaStatus.engine_count : 'UNKNOWN'}</div></div><div className="rounded-lg bg-slate-900 p-3"><div className="text-[10px] text-slate-500">Uptime</div><div className="mt-1 text-lg text-white">{typeof metaStatus?.uptime_hours === 'number' ? `${metaStatus.uptime_hours.toFixed(1)}h` : 'UNKNOWN'}</div></div></div>
+              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-white/5 bg-black/20 p-3 text-[10px] text-slate-400">{pretty(metaStatus)}</pre>
+            </div>}
+          </Panel>
+        </div>
+      </>}
+
+      {tab === 'decisions' && <Panel title="Decision ledger" eyebrow="Authoritative Director decisions">
+        {feeds.decisions.error ? <FeedError name="Decisions" error={feeds.decisions.error}/> : <RecordList items={decisionRows} empty="The decision endpoint returned an empty collection." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.decision_text ?? item?.decision ?? item?.action, `Decision ${index + 1}`)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.created_at ?? item?.timestamp ?? 'Timestamp not supplied'} · {item?.actor ?? item?.source ?? 'Actor not supplied'}{item?.reason ? ` · ${item.reason}` : ''}</div></div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(item?.outcome ?? item?.status))}`}>{posture(item?.outcome ?? item?.status)}</span></summary><div className="mt-3 space-y-2 border-t border-white/5 pt-3">{(item?.llm_output ?? item?.generated_output ?? item?.proposal) != null && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-violet-200/70">Generated proposal</div><pre className="mt-1 whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item?.llm_output ?? item?.generated_output ?? item?.proposal)}</pre></div>}{(item?.director_validated_decision ?? item?.validated_decision ?? item?.final_decision) != null && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-emerald-200/70">Director-validated decision</div><pre className="mt-1 whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item?.director_validated_decision ?? item?.validated_decision ?? item?.final_decision)}</pre></div>}{(item?.evidence ?? item?.sources ?? item?.context) != null && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Decision evidence</div><pre className="mt-1 whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item?.evidence ?? item?.sources ?? item?.context)}</pre></div>}<pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-[10px] text-slate-500">{pretty(item)}</pre></div></details>}/>}
+      </Panel>}
+
+      {tab === 'plans' && <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <Panel title="Strategic initiatives" eyebrow="Director initiatives">
+          {feeds.initiatives.error ? <FeedError name="Initiatives" error={feeds.initiatives.error}/> : <RecordList items={initiativeRows} empty="No initiatives were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, `Initiative ${index + 1}`)}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.objective ?? item?.description ?? 'Objective not supplied'}</div>{dependencies(item).length > 0 && <div className="mt-2 flex flex-wrap gap-1">{dependencies(item).map((dependency) => <span key={dependency} className="rounded-md border border-violet-500/20 bg-violet-500/5 px-2 py-1 text-[9px] text-violet-200">Depends on · {dependency}</span>)}</div>}</summary><pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre></details>}/>}
+        </Panel>
+        <Panel title="Recovery plans" eyebrow="Diagnostics recovery plan feed">
+          {feeds.recovery.error ? <FeedError name="Recovery plans" error={feeds.recovery.error}/> : <RecordList items={recoveryRows} empty="No recovery plans were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, `Recovery plan ${index + 1}`)}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.reason ?? item?.description ?? 'Plan rationale not supplied'}</div>{dependencies(item).length > 0 && <div className="mt-2 flex flex-wrap gap-1">{dependencies(item).map((dependency) => <span key={dependency} className="rounded-md border border-violet-500/20 bg-violet-500/5 px-2 py-1 text-[9px] text-violet-200">Depends on · {dependency}</span>)}</div>}</summary><pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre></details>}/>}
+        </Panel>
+      </div>}
+
+      {tab === 'capabilities' && <Panel title="Capability registry" eyebrow="Readiness and authority">\n        {capabilitySummary && <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">{[["Catalogued", capabilitySummary.total], ["Ready", capabilitySummary.ready], ["Runtime bound", capabilitySummary.runtime_bound], ["Dependencies verified", capabilitySummary.runtime_dependencies_verified]].map(([name, value]) => <div key={String(name)} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{typeof value === "number" ? value : "UNKNOWN"}</div></div>)}</div>}\n        {capabilitySummary && <div className="mb-3 rounded-lg border border-amber-500/15 bg-amber-500/5 p-3 text-[10px] text-amber-100/80">Readiness scope: {capabilitySummary.readiness_scope ?? "not supplied"}. End-to-end runtime verified: {capabilitySummary.end_to_end_runtime_verified === true ? "YES" : capabilitySummary.end_to_end_runtime_verified === false ? "NO" : "UNKNOWN"}. A ready capability is not an execution authorisation.</div>}
+        {feeds.capabilities.error ? <FeedError name="Capabilities" error={feeds.capabilities.error}/> : <RecordList items={capabilityRows} empty="The backend returned an explicitly empty capability collection." render={(item, index) => {
+          const id = String(item?.id ?? item?.name ?? `capability-${index}`);
+          const readiness = item?.ready === true ? 'READY' : item?.ready === false ? 'NOT READY' : 'NOT REPORTED';
+          return <div className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><button onClick={() => setSelectedCapability(selectedCapability === id ? null : id)} className="flex w-full flex-wrap items-center justify-between gap-3 text-left"><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{label(item?.name ?? item?.id, id)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.authority ?? item?.effective_authority ?? 'Authority not reported'} · {item?.enabled === true ? 'enabled' : item?.enabled === false ? 'disabled' : 'enabled state unknown'}</div></div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(readiness)}`}>{readiness}</span></button>{selectedCapability === id && <div className="mt-3 space-y-2 border-t border-white/5 pt-3"><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item)}</pre><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Capability learning detail</div>{capabilityHistory.loading ? <div className="text-[10px] text-slate-500">Loading capability learning evidence…</div> : capabilityHistory.error ? <FeedError name="Capability learning" error={capabilityHistory.error}/> : capabilityHistory.value == null ? <div className="text-[10px] text-slate-500">No capability learning detail observed.</div> : <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/20 p-2 text-[10px] text-slate-400">{pretty(unwrap(capabilityHistory.value))}</pre>}</div>}</div>;
+        }}/>}
+      </Panel>}
+
+      {tab === 'learning' && <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <Panel title="Learning failures" eyebrow="Failure investigation">
+          {feeds.learningFailures.error ? <FeedError name="Learning failures" error={feeds.learningFailures.error}/> : <RecordList items={learningRows} empty="No learning failure records were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="text-xs font-medium text-slate-100">{label(item?.capability ?? item?.name ?? item?.error ?? item?.id, `Learning failure ${index + 1}`)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.created_at ?? item?.timestamp ?? 'Timestamp not supplied'}</div></summary><pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre></details>}/>}
+        </Panel>
+        <Panel title="Learning context" eyebrow="Observed context records">
+          {feeds.learningContexts.error ? <FeedError name="Learning contexts" error={feeds.learningContexts.error}/> : <RecordList items={learningContextRows} empty="No learning contexts were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex items-center justify-between gap-2"><span className="text-xs text-slate-100">{label(item?.name ?? item?.id, 'Context ' + (index + 1))}</span><span className="text-[10px] text-slate-400">{item?.verdict ?? 'Verdict not supplied'}</span></div></summary><pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre></details>}/>}
+          <button onClick={() => void refresh()} disabled={refreshing} className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-300 hover:bg-white/5">Refresh learning evidence</button>
+        </Panel>
+      </div>}
+
+      {tab === 'diagnostics' && <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <Panel title="Diagnostics source" eyebrow="Director diagnostic response">
+          {feeds.diagnostics.error ? <FeedError name="Diagnostics" error={feeds.diagnostics.error}/> : <pre className="max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-black/25 p-3 text-[10px] text-slate-300">{pretty(unwrap(feeds.diagnostics.value))}</pre>}
+        </Panel>
+        <Panel title="Diagnostic coverage" eyebrow="Evidence availability">
+          <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(feed.error ? 'DEGRADED' : feed.observed ? 'HEALTHY' : 'UNKNOWN')}`}>{feed.error ? 'UNAVAILABLE' : feed.observed ? 'OBSERVED' : 'UNKNOWN'}</span></div>)}</div>
+          <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
+        </Panel>
+      </div>}
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-[10px] text-slate-600"><span>Director workspace · KCPG-governed command boundary</span><span>Last source observation: {sourceObservedAt ? new Date(sourceObservedAt).toLocaleString() : 'UNKNOWN'} · Last query: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'not observed'}</span></footer>
+    </div>
+  </PageContainer>;
+}
+
+export default DirectorWorkspace;
