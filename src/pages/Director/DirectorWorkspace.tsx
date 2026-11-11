@@ -144,6 +144,7 @@ export function DirectorWorkspace() {
   const meta = unwrap(feeds.meta.value);
   const metaStatus = meta?.status && typeof meta.status === 'object' ? meta.status : meta;
   const systemStatus = posture(metaStatus?.overall ?? metaStatus?.status);
+  const sourceObservedAt = stamp(metaStatus);
   const readyCount = capabilityRows?.filter((item) => item?.ready === true).length ?? null;
   const disabledCount = capabilityRows?.filter((item) => item?.enabled === false).length ?? null;
   const blockedCount = capabilityRows?.filter((item) => item?.blocked === true || String(item?.status ?? '').toLowerCase() === 'blocked').length ?? null;
@@ -182,7 +183,7 @@ export function DirectorWorkspace() {
 
   return <PageContainer>
     <div className="elite-specialist-page space-y-5">
-      <DirectorHeader posture={systemStatus.toLowerCase() as any} version={metaStatus?.version ?? null} uptimeHours={typeof metaStatus?.uptime_hours === 'number' ? metaStatus.uptime_hours : null} />
+      <DirectorHeader posture={systemStatus.toLowerCase() as any} version={metaStatus?.version ?? null} uptimeHours={typeof metaStatus?.uptime_hours === 'number' ? metaStatus.uptime_hours : null} observedAt={sourceObservedAt} />
       <ModuleTruthBar source="Director backend evidence" detail="Executive posture, decisions, alerts, plans, capabilities and learning are read from dedicated Director endpoints. Missing or malformed collections remain unknown." />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3">
         <div className="flex items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
@@ -268,7 +269,7 @@ export function DirectorWorkspace() {
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
       </div>}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-[10px] text-slate-600"><span>Director workspace · KCPG-governed command boundary</span><span>Last evidence query: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'not observed'}</span></footer>
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-[10px] text-slate-600"><span>Director workspace · KCPG-governed command boundary</span><span>Last source observation: {sourceObservedAt ? new Date(sourceObservedAt).toLocaleString() : 'UNKNOWN'} · Last query: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'not observed'}</span></footer>
     </div>
   </PageContainer>;
 }
