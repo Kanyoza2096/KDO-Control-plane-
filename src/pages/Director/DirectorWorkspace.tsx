@@ -8,10 +8,10 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
-type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState };
+type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState };
 type Tab = 'overview' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
-const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED };
+const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Overview', icon: Activity },
   { id: 'decisions', label: 'Decisions', icon: GitBranch },
@@ -33,7 +33,7 @@ function rows(value: any, keys: string[]): any[] | null {
   return null;
 }
 function stamp(value: any): number | null {
-  const raw = value?.timestamp ?? value?.created_at ?? value?.createdAt ?? value?.observed_at ?? value?.updated_at ?? value?.generated_at;
+  const raw = value?.timestamp ?? value?.created_at ?? value?.createdAt ?? value?.observed_at ?? value?.detected_at ?? value?.updated_at ?? value?.generated_at;
   if (typeof raw !== 'string' && typeof raw !== 'number') return null;
   const parsed = typeof raw === 'number' ? (raw < 100000000000 ? raw * 1000 : raw) : Date.parse(raw);
   return Number.isFinite(parsed) ? parsed : null;
@@ -108,6 +108,9 @@ export function DirectorWorkspace() {
       ['learningFailures', () => api.getDirectorLearningFailures(50)],
       ['learningContexts', api.getDirectorLearningContexts],
       ['diagnostics', api.getDirectorDiagnostics],
+      ['missionGraph', api.getDirectorMissionGraph],
+      ['decisionContext', api.getDirectorDecisionContext],
+      ['signals', () => api.getDirectorSignals(50)],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
       try { return [key, { value: await load(), error: null, observed: true }] as const; }
@@ -141,6 +144,11 @@ export function DirectorWorkspace() {
   const recoveryRows = useMemo(() => rows(feeds.recovery.value, ['recovery_plans', 'recoveryPlans', 'plans', 'items']), [feeds.recovery.value]);
   const learningRows = useMemo(() => rows(feeds.learningFailures.value, ['failures', 'items', 'events']), [feeds.learningFailures.value]);
   const learningContextRows = useMemo(() => rows(feeds.learningContexts.value, ['contexts', 'items']), [feeds.learningContexts.value]);
+  const signalRows = useMemo(() => rows(feeds.signals.value, ['signals', 'items']), [feeds.signals.value]);
+  const missionGraph = unwrap(feeds.missionGraph.value);
+  const missionNodes = Array.isArray(missionGraph?.nodes) ? missionGraph.nodes : null;
+  const missionEdges = Array.isArray(missionGraph?.edges) ? missionGraph.edges : null;
+  const decisionContext = unwrap(feeds.decisionContext.value);
   const meta = unwrap(feeds.meta.value);
   const metaStatus = meta?.status && typeof meta.status === 'object' ? meta.status : meta;
   const systemStatus = posture(metaStatus?.overall ?? metaStatus?.status);
@@ -163,9 +171,10 @@ export function DirectorWorkspace() {
   }, [activeAlerts, rootCause]);
 
   const timeline = useMemo(() => [
-    ...(decisionRows ?? []).map((item, index) => ({ id: `decision-${item?.id ?? index}`, kind: 'Decision', title: label(item?.title ?? item?.decision ?? item?.action, 'Decision record'), detail: item?.outcome ?? item?.status ?? 'Outcome not supplied', at: stamp(item) })),
+    ...(decisionRows ?? []).map((item, index) => ({ id: `decision-${item?.id ?? index}`, kind: 'Decision', title: label(item?.title ?? item?.decision_text ?? item?.decision ?? item?.action, 'Decision record'), detail: item?.outcome ?? item?.status ?? 'Outcome not supplied', at: stamp(item) })),
     ...(alertRows ?? []).map((item, index) => ({ id: `alert-${item?.id ?? index}`, kind: 'Alert', title: label(item?.title ?? item?.message, 'Alert record'), detail: item?.severity ?? item?.level ?? 'Severity not supplied', at: stamp(item) })),
-  ].filter((item) => item.at !== null).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 12), [decisionRows, alertRows]);
+    ...(signalRows ?? []).map((item, index) => ({ id: `signal-${item?.id ?? index}`, kind: 'Signal', title: label(item?.title ?? item?.name ?? item?.signal_type ?? item?.type, 'Director signal'), detail: item?.severity ?? item?.status ?? item?.outcome ?? 'Signal detail not supplied', at: stamp(item) })),
+  ].filter((item) => item.at !== null).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 12), [decisionRows, alertRows, signalRows]);
 
   const run = async (commandId: string) => {
     setCommandBusy(true); setCommand(null);
@@ -217,8 +226,8 @@ export function DirectorWorkspace() {
           </Panel>
         </div>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Panel title="Recent decision and alert activity" eyebrow="Evidence timeline">
-            {timeline.length ? <div className="space-y-3">{timeline.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3"><div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300"/><div className="min-w-0 flex-1 border-b border-white/5 pb-3"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-200">{item.title}</span><span className="text-[10px] text-slate-500">{new Date(item.at!).toLocaleString()}</span></div><div className="mt-1 text-[10px] text-slate-500">{item.kind} · {String(item.detail)}</div></div></div>)}</div> : <Empty title="Timeline unavailable" detail="No timestamped decision or alert records were returned; no synthetic cycle events are displayed."/>}
+          <Panel title="Recent signals, decisions and alerts" eyebrow="Evidence timeline">
+            {timeline.length ? <div className="space-y-3">{timeline.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3"><div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300"/><div className="min-w-0 flex-1 border-b border-white/5 pb-3"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-200">{item.title}</span><span className="text-[10px] text-slate-500">{new Date(item.at!).toLocaleString()}</span></div><div className="mt-1 text-[10px] text-slate-500">{item.kind} · {String(item.detail)}</div></div></div>)}</div> : <Empty title="Timeline unavailable" detail="No timestamped signal, decision or alert records were returned. No synthetic cycle events are displayed."/>}
           </Panel>
           <Panel title="Executive signal" eyebrow="Backend summary">
             {feeds.meta.error ? <FeedError name="Meta status" error={feeds.meta.error}/> : <div className="space-y-3 text-xs text-slate-300">
@@ -233,6 +242,14 @@ export function DirectorWorkspace() {
         {feeds.decisions.error ? <FeedError name="Decisions" error={feeds.decisions.error}/> : <RecordList items={decisionRows} empty="The decision endpoint returned an empty collection." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.decision_text ?? item?.decision ?? item?.action, `Decision ${index + 1}`)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.created_at ?? item?.timestamp ?? 'Timestamp not supplied'} · {item?.actor ?? item?.source ?? 'Actor not supplied'}{item?.reason ? ` · ${item.reason}` : ''}</div></div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(item?.outcome ?? item?.status))}`}>{posture(item?.outcome ?? item?.status)}</span></summary><div className="mt-3 space-y-2 border-t border-white/5 pt-3">{(item?.llm_output ?? item?.generated_output ?? item?.proposal) != null && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-violet-200/70">Generated proposal</div><pre className="mt-1 whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item?.llm_output ?? item?.generated_output ?? item?.proposal)}</pre></div>}{(item?.director_validated_decision ?? item?.validated_decision ?? item?.final_decision) != null && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-emerald-200/70">Director-validated decision</div><pre className="mt-1 whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item?.director_validated_decision ?? item?.validated_decision ?? item?.final_decision)}</pre></div>}{(item?.evidence ?? item?.sources ?? item?.context) != null && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Decision evidence</div><pre className="mt-1 whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item?.evidence ?? item?.sources ?? item?.context)}</pre></div>}<pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-[10px] text-slate-500">{pretty(item)}</pre></div></details>}/>}
       </Panel>}
 
+      {tab === 'decisions' && <Panel title="Decision context" eyebrow="Source facts · inferences · unknowns · conflicts">
+        {feeds.decisionContext.error ? <FeedError name="Decision context" error={feeds.decisionContext.error}/> : decisionContext == null ? <Empty title="Decision context unavailable" detail="The backend has not returned a decision-context record."/> : <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">{['facts', 'inferences', 'unknowns', 'conflicts'].map((key) => <div key={key} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{key}</div><div className="mt-1 text-lg font-semibold text-white">{Array.isArray(decisionContext[key]) ? decisionContext[key].length : 'UNKNOWN'}</div></div>)}</div>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{['facts', 'inferences', 'unknowns', 'conflicts'].map((key) => <div key={key} className="rounded-xl border border-white/10 bg-slate-900/45 p-3"><div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">{key}</div>{Array.isArray(decisionContext[key]) && decisionContext[key].length ? <div className="space-y-2">{decisionContext[key].slice(0, 8).map((item: any, index: number) => <details key={String(item?.observer ?? item?.kind ?? index)} className="rounded-lg border border-white/5 bg-black/15 p-2"><summary className="cursor-pointer text-[11px] text-slate-200">{label(item?.kind ?? item?.observer, key + ' record ' + (index + 1))}</summary><pre className="mt-2 whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item)}</pre></details>)}</div> : <div className="text-[10px] text-slate-500">{Array.isArray(decisionContext[key]) ? 'No records reported' : 'UNKNOWN — collection not supplied'}</div>}</div>)}</div>
+          <div className="rounded-lg border border-white/5 bg-black/15 p-3 text-[10px] text-slate-500">Evidence policy: {pretty(decisionContext.evidence_policy ?? 'Not supplied')}</div>
+        </div>}
+      </Panel>}
+
       {tab === 'plans' && <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Panel title="Strategic initiatives" eyebrow="Director initiatives">
           {feeds.initiatives.error ? <FeedError name="Initiatives" error={feeds.initiatives.error}/> : <RecordList items={initiativeRows} empty="No initiatives were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, `Initiative ${index + 1}`)}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.objective ?? item?.description ?? 'Objective not supplied'}</div>{dependencies(item).length > 0 && <div className="mt-2 flex flex-wrap gap-1">{dependencies(item).map((dependency) => <span key={dependency} className="rounded-md border border-violet-500/20 bg-violet-500/5 px-2 py-1 text-[9px] text-violet-200">Depends on · {dependency}</span>)}</div>}</summary><pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre></details>}/>}
@@ -242,7 +259,27 @@ export function DirectorWorkspace() {
         </Panel>
       </div>}
 
-      {tab === 'capabilities' && <Panel title="Capability registry" eyebrow="Readiness and authority">\n        {capabilitySummary && <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">{[["Catalogued", capabilitySummary.total], ["Ready", capabilitySummary.ready], ["Runtime bound", capabilitySummary.runtime_bound], ["Dependencies verified", capabilitySummary.runtime_dependencies_verified]].map(([name, value]) => <div key={String(name)} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{typeof value === "number" ? value : "UNKNOWN"}</div></div>)}</div>}\n        {capabilitySummary && <div className="mb-3 rounded-lg border border-amber-500/15 bg-amber-500/5 p-3 text-[10px] text-amber-100/80">Readiness scope: {capabilitySummary.readiness_scope ?? "not supplied"}. End-to-end runtime verified: {capabilitySummary.end_to_end_runtime_verified === true ? "YES" : capabilitySummary.end_to_end_runtime_verified === false ? "NO" : "UNKNOWN"}. A ready capability is not an execution authorisation.</div>}
+      {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+        {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
+          <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
+          {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
+            const prerequisites = missionEdges.filter((edge: any) => edge.dependent === node.task_id);
+            const dependents = missionEdges.filter((edge: any) => edge.prerequisite === node.task_id);
+            return <div key={String(node.task_id ?? index)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-xs font-semibold text-slate-100">{label(node.description ?? node.capability, 'Task ' + (index + 1))}</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(node.status))}`}>{posture(node.status)}</span></div>
+              <div className="mt-1 font-mono text-[9px] text-slate-500">{node.task_id ?? 'Task ID unavailable'} · {node.capability ?? 'Capability not supplied'}</div>
+              <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Prerequisites</div><div className="mt-1 text-xs text-slate-200">{prerequisites.length}</div></div><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Downstream tasks</div><div className="mt-1 text-xs text-slate-200">{dependents.length}</div></div></div>
+              {prerequisites.length > 0 && <div className="mt-2"><div className="text-[9px] uppercase tracking-wider text-slate-500">Depends on</div><div className="mt-1 flex flex-wrap gap-1">{prerequisites.map((edge: any, edgeIndex: number) => <span key={String(edge.prerequisite ?? edgeIndex)} className={`rounded-md border px-2 py-1 text-[9px] ${edge.resolved === true ? 'border-emerald-500/20 text-emerald-200' : edge.resolved === false ? 'border-rose-500/20 text-rose-200' : 'border-slate-700 text-slate-300'}`}>{edge.prerequisite ?? 'Unknown prerequisite'} · {edge.resolved === true ? 'resolved' : edge.resolved === false ? 'missing' : 'unknown'}</span>)}</div></div>}
+              <div className="mt-2 text-[9px] text-slate-500">Priority {typeof node.mission_priority === 'number' ? node.mission_priority : 'UNKNOWN'} · Impact {typeof node.impact_score === 'number' ? node.impact_score : 'UNKNOWN'} · Recovery policy {node.recovery_policy ?? 'UNKNOWN'}</div>
+            </div>;
+          })}</div> : <Empty title="No mission tasks reported" detail="The Director returned an explicitly empty task graph."/>}
+          {missionEdges.some((edge: any) => edge.resolved === false) && <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-200">One or more prerequisite references are unresolved in the returned task graph.</div>}
+        </div>}
+      </Panel>}
+
+      {tab === 'capabilities' && <Panel title="Capability registry" eyebrow="Readiness and authority">
+        {capabilitySummary && <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">{[["Catalogued", capabilitySummary.total], ["Ready", capabilitySummary.ready], ["Runtime bound", capabilitySummary.runtime_bound], ["Dependencies verified", capabilitySummary.runtime_dependencies_verified]].map(([name, value]) => <div key={String(name)} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{typeof value === "number" ? value : "UNKNOWN"}</div></div>)}</div>}
+        {capabilitySummary && <div className="mb-3 rounded-lg border border-amber-500/15 bg-amber-500/5 p-3 text-[10px] text-amber-100/80">Readiness scope: {capabilitySummary.readiness_scope ?? "not supplied"}. End-to-end runtime verified: {capabilitySummary.end_to_end_runtime_verified === true ? "YES" : capabilitySummary.end_to_end_runtime_verified === false ? "NO" : "UNKNOWN"}. A ready capability is not an execution authorisation.</div>}
         {feeds.capabilities.error ? <FeedError name="Capabilities" error={feeds.capabilities.error}/> : <RecordList items={capabilityRows} empty="The backend returned an explicitly empty capability collection." render={(item, index) => {
           const id = String(item?.id ?? item?.name ?? `capability-${index}`);
           const readiness = item?.ready === true ? 'READY' : item?.ready === false ? 'NOT READY' : 'NOT REPORTED';

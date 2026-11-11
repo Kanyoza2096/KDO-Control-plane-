@@ -22,7 +22,7 @@ const checks = [
   ['capability readiness scope is not overstated', workspace.includes('readiness_scope') && workspace.includes('end_to_end_runtime_verified') && workspace.includes('A ready capability is not an execution authorisation')],
   ['source freshness uses backend observation time', workspace.includes('const sourceObservedAt = stamp(metaStatus)') && workspace.includes('observedAt={sourceObservedAt}')],
   ['unknown collections are not represented as zero records', workspace.includes('items === null') && workspace.includes('No zero count is inferred')],
-  ['timeline requires source timestamps', workspace.includes('.filter((item) => item.at !== null)') && workspace.includes('Recent decision and alert activity')],
+  ['timeline requires source timestamps', workspace.includes('.filter((item) => item.at !== null)') && workspace.includes('Recent signals, decisions and alerts')],
   ['commands dispatch through governed command service', workspace.includes('runGovernedCommand(commandId)') && commands.includes('export async function runGovernedCommand')],
   ['command lifecycle and verification are shown separately', workspace.includes('command.lifecycle') && workspace.includes('command.verification')],
   ['no synthetic cycle feed or fabricated readiness ratio', !workspace.includes('18/20') && !workspace.includes('mockCycle') && !workspace.includes('fakeCycle')],
