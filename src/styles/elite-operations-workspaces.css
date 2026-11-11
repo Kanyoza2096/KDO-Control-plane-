@@ -319,3 +319,38 @@
     transition-duration: .001ms !important;
   }
 }
+
+/* Capability registry: command source and lifecycle evidence remain visually distinct. */
+.elite-capabilities-page {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+}
+.elite-capabilities-page :where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #83e3f1;
+  outline-offset: 3px;
+}
+.elite-capabilities-page article {
+  min-width: 0;
+}
+.elite-capabilities-page section {
+  min-width: 0;
+}
+:root[data-kdo-theme="light"] .elite-capabilities-page {
+  color: #203c52;
+}
+@media (max-width: 680px) {
+  .elite-capabilities-page header {
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elite-capabilities-page *,
+  .elite-capabilities-page *::before,
+  .elite-capabilities-page *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

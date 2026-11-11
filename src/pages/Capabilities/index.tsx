@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { Activity, CheckCircle2, CircleAlert, Command, RefreshCw, ShieldCheck, Workflow } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
@@ -20,6 +21,11 @@ type BackendCommand = Partial<ControlCommandDefinition> & {
   workspaceRequired?: boolean;
   workspace_required?: boolean;
 };
+
+function commandCollectionObserved(payload: unknown): boolean {
+  const value = payload as any;
+  return Array.isArray(value) || Array.isArray(value?.commands) || Array.isArray(value?.data?.commands);
+}
 
 function normalizeCommands(payload: unknown): BackendCommand[] {
   const value = payload as any;
@@ -66,6 +72,7 @@ function SourceBadge({ live }: { live: boolean }) {
 
 export function CapabilitiesPage() {
   const [backendCommands, setBackendCommands] = useState<BackendCommand[]>([]);
+  const [backendRegistryObserved, setBackendRegistryObserved] = useState(false);
   const [readModel, setReadModel] = useState<any>(null);
   const [state, setState] = useState<LoadState>('idle');
   const [query, setQuery] = useState('');
@@ -80,14 +87,16 @@ export function CapabilitiesPage() {
     ]);
 
     const commandPayload = commands.status === 'fulfilled' ? commands.value : null;
-    const normalized = normalizeCommands(commandPayload);
+    const registryObserved = commands.status === 'fulfilled' && commandCollectionObserved(commandPayload);
+    setBackendRegistryObserved(registryObserved);
+    const normalized = registryObserved ? normalizeCommands(commandPayload) : [];
     setBackendCommands(normalized);
     const readModelPayload = model.status === 'fulfilled' ? model.value : null;
     setReadModel(readModelPayload);
     const observed = readModelPayload?.observedAt ?? readModelPayload?.observed_at ?? readModelPayload?.timestamp ??
       (commandPayload?.observedAt ?? commandPayload?.observed_at ?? commandPayload?.timestamp);
     setLastSync(typeof observed === 'string' ? observed : null);
-    setState(commands.status === 'fulfilled' ? 'loaded' : 'error');
+    setState(registryObserved ? 'loaded' : 'error');
   };
 
   useEffect(() => {
@@ -98,7 +107,7 @@ export function CapabilitiesPage() {
     // The generated registry is the compile-time contract. The backend registry
     // is authoritative at runtime. If the runtime endpoint is unavailable we
     // still show the contract, explicitly marked as not runtime-observed.
-    const source = backendCommands.length > 0
+    const source = backendRegistryObserved
       ? backendCommands.map(normalizeCommand)
       : CANONICAL_CONTROL_COMMANDS.map(normalizeCommand);
 
@@ -108,19 +117,18 @@ export function CapabilitiesPage() {
       const matchesDomain = domain === 'all' || domainOf(item.id) === domain;
       return matchesSearch && matchesDomain;
     });
-  }, [backendCommands, query, domain]);
+  }, [backendCommands, backendRegistryObserved, query, domain]);
 
   const domains = useMemo(() => {
-    const source = backendCommands.length > 0 ? backendCommands : CANONICAL_CONTROL_COMMANDS;
+    const source = backendRegistryObserved ? backendCommands : CANONICAL_CONTROL_COMMANDS;
     return Array.from(new Set(source.map((item) => domainOf(String(item.id ?? 'system'))))).sort();
-  }, [backendCommands]);
+  }, [backendCommands, backendRegistryObserved]);
 
-  const observedCount = backendCommands.length;
   const commandCount = commands.length;
   const dangerous = commands.filter((item) => ['dangerous', 'critical'].includes(String(item.risk ?? '').toLowerCase())).length;
   const workspaceScoped = commands.filter((item) => Boolean(item.workspaceRequired ?? item.workspace_required)).length;
   const readModelState = String(readModel?.state ?? readModel?.status ?? 'UNKNOWN').toUpperCase();
-  const lifecycle = useMemo<CapabilityLifecycleProjection[]>(() => commands.map((item) => projectCapabilityLifecycle(String(item.id), observedCount > 0)), [commands, observedCount]);
+  const lifecycle = useMemo<CapabilityLifecycleProjection[]>(() => commands.map((item) => projectCapabilityLifecycle(String(item.id), backendRegistryObserved)), [commands, backendRegistryObserved]);
   const lifecycleCounts = useMemo(() => ({
     internal: lifecycle.filter((item) => item.state === 'internal_only').length,
     implemented: lifecycle.filter((item) => item.state === 'implemented').length,
@@ -130,7 +138,7 @@ export function CapabilitiesPage() {
 
   return (
     <PageContainer>
-      <div className="space-y-5">
+      <div className="elite-capabilities-page space-y-5">
         <header className="rounded-3xl border border-cyan-400/15 bg-gradient-to-br from-cyan-400/[0.08] via-transparent to-violet-400/[0.06] p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -140,7 +148,7 @@ export function CapabilitiesPage() {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-2xl font-semibold text-white sm:text-3xl">Capability Registry</h1>
-                <SourceBadge live={observedCount > 0} />
+                <SourceBadge live={backendRegistryObserved} />
               </div>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
                 The internal control plane's authoritative inventory of governed command capabilities. This surface observes the runtime command registry; it does not invent customer-facing capabilities or promote anything automatically.
@@ -154,7 +162,7 @@ export function CapabilitiesPage() {
         </header>
 
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric label="COMMAND CAPABILITIES" value={commandCount} detail={observedCount > 0 ? 'runtime commands observed' : 'compile-time contract only'} icon={<Command className="h-4 w-4" />} />
+          <Metric label="COMMAND CAPABILITIES" value={commandCount} detail={backendRegistryObserved ? 'runtime registry observed' : 'compile-time contract only'} icon={<Command className="h-4 w-4" />} />
           <Metric label="DANGEROUS" value={dangerous} detail="requires elevated governance" icon={<ShieldCheck className="h-4 w-4" />} />
           <Metric label="WORKSPACE SCOPED" value={workspaceScoped} detail="requires workspace context" icon={<Workflow className="h-4 w-4" />} />
           <Metric label="READ MODEL" value={readModelState} detail={lastSync ? `synced ${new Date(lastSync).toLocaleTimeString()}` : 'not synchronized'} icon={<Activity className="h-4 w-4" />} />
@@ -204,7 +212,7 @@ export function CapabilitiesPage() {
                 </div>
               </article>
             ))}
-            {commands.length === 0 && <div className="p-8 text-center text-sm text-slate-500">No capabilities match the current filter.</div>}
+            {commands.length === 0 && <div className="p-8 text-center text-sm text-slate-500">{backendRegistryObserved && !query.trim() && domain === 'all' ? 'The backend command registry explicitly returned no commands.' : 'No capabilities match the current filter.'}</div>}
           </div>
         </section>
 
