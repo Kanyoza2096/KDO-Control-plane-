@@ -707,8 +707,8 @@ export const useStore = create<ControlCenterState>()(
       setWorkflows: (workflows) => set({ workflows }),
       toggleWorkflowStatus: async (id) => {
         const result = await runGovernedCommand('workflow.toggle', { workflow_id: id });
-        get().showToast(result.message);
         if (!result.ok) throw new Error(result.message);
+        return result;
       },
 
       // ─── Council ─────────────────────────────────────────
