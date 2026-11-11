@@ -15,8 +15,13 @@ assert.ok((logs.match(/refetchIntervalInBackground: false/g) || []).length === 2
 assert.ok(logs.includes('selectedLevel === \'ALL\'') && logs.includes('filter.trim().toLowerCase()'), 'log filtering must apply level and text criteria');
 assert.ok(logs.includes('TRACE API ERROR'), 'trace transport errors must be visible independently from log errors');
 
+const security = read('src/pages/Security/index.tsx');
+assert.ok(security.includes('elite-security-page') && security.includes('elite-page-heading'), 'Security must use the shared elite page frame');
+const settings = read('src/pages/Settings/index.tsx');
+assert.ok(settings.includes('elite-settings-page') && settings.includes('elite-page-heading'), 'Settings must use the shared elite page frame');
+
 const styles = read('src/styles/elite-operations-workspaces.css');
-assert.ok(styles.includes('.elite-brands-page') && styles.includes('.elite-live-logs-page'), 'both operations pages must receive the shared visual layer');
+assert.ok(styles.includes('.elite-brands-page') && styles.includes('.elite-live-logs-page') && styles.includes('.elite-security-page') && styles.includes('.elite-settings-page'), 'both operations pages must receive the shared visual layer');
 assert.ok(styles.includes('prefers-reduced-motion: reduce'), 'operations pages must respect reduced motion');
 assert.ok(styles.includes('focus-visible'), 'operations pages must expose keyboard focus');
 
