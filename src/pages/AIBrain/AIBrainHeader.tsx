@@ -3,17 +3,17 @@ import { Sparkles } from 'lucide-react';
 
 export function AIBrainHeader() {
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
+    <div className="elite-page-heading flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
       <div>
         <div className="flex items-center gap-2.5">
           <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white font-mono flex items-center gap-2">
             <Sparkles className="w-6 h-6 text-violet-400" />
             AI BRAIN NEURAL FABRIC
           </h1>
-          <Badge variant="purple" liveDot>BACKEND STATUS</Badge>
+          <Badge variant="purple">BACKEND-REPORTED</Badge>
         </div>
         <p className="text-xs text-slate-400 font-mono mt-0.5">
-          FlashAttention-3, Dynamic Quantization &amp; Continuous Alignment Loss Monitoring
+          Model topology, performance and training signals are shown only when supplied by the connected backend.
         </p>
       </div>
       <div className="flex items-center gap-2.5">

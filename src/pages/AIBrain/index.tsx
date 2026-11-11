@@ -9,7 +9,7 @@ import { EnterpriseFilterBar } from '../../components/ui/EnterpriseFilterBar';
 
 export function AIBrainPage() {
   return (
-    <PageContainer>
+    <PageContainer className="elite-ai-brain-page">
       <AIBrainHeader />
 
       <EnterpriseFilterBar searchPlaceholder="Filter neural weights, Gemini models, token counts, or attention layers..." />

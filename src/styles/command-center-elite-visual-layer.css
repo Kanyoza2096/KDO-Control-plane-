@@ -1228,6 +1228,79 @@
   box-shadow: 0 16px 36px rgba(0,0,0,.13), inset 0 1px rgba(255,255,255,.025);
 }
 .elite-connector-page a:focus-visible { border-radius: 11px; }
+
+/* Additional intelligence and governance workspaces — shared page frame.
+   These surfaces reuse the specialist hierarchy without implying live status. */
+:where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) {
+  --elite-line: rgba(130, 177, 204, .16);
+  --elite-line-hot: rgba(108, 221, 238, .34);
+  --elite-surface: rgba(9, 23, 37, .82);
+  --elite-muted: #8fa7ba;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  color: #e7f1f8;
+}
+:where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -14px -10px;
+  pointer-events: none;
+  opacity: .3;
+  background:
+    radial-gradient(ellipse at 90% 0, rgba(26, 151, 178, .13), transparent 34%),
+    radial-gradient(ellipse at 8% 30%, rgba(76, 103, 173, .08), transparent 30%);
+}
+:where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) :where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #83e3f1;
+  outline-offset: 3px;
+}
+:where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) :where(.rounded-xl, .rounded-2xl, .rounded-3xl)[class*="border"] {
+  border-color: var(--elite-line);
+  box-shadow: inset 0 1px rgba(255,255,255,.025), 0 10px 28px rgba(0,0,0,.09);
+}
+:where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) > .grid {
+  gap: clamp(11px, 1.2vw, 17px);
+}
+.elite-ai-brain-page table,
+.elite-ai-engine-page table,
+.elite-ai-workforce-page table,
+.elite-council-page table,
+.elite-approval-page table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.elite-approval-page .kdo-approval-record {
+  border-color: var(--elite-line);
+  background: linear-gradient(145deg, rgba(12, 28, 44, .78), rgba(5, 16, 28, .84));
+}
+:root[data-kdo-theme="light"] :where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) {
+  color: #203c52;
+}
+:root[data-kdo-theme="light"] :where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) :where(.rounded-xl, .rounded-2xl, .rounded-3xl)[class*="border"] {
+  border-color: #d6e3eb;
+  box-shadow: 0 10px 28px rgba(31,58,82,.045);
+}
+:root[data-kdo-theme="light"] .elite-approval-page .kdo-approval-record {
+  background: linear-gradient(145deg, #fff, #f4f8fb);
+}
+@media (max-width: 760px) {
+  :where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) > .grid {
+    gap: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) *,
+  :where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) *::before,
+  :where(.elite-ai-brain-page, .elite-ai-engine-page, .elite-ai-workforce-page, .elite-council-page, .elite-approval-page) *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
 .cc-activation-page {
   border: 1px solid rgba(127, 178, 205, .13);
   border-radius: 22px;

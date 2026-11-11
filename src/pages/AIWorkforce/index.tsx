@@ -73,8 +73,8 @@ export function AIWorkforcePage() {
   const layerRows = useMemo(() => Array.isArray(layers) ? layers : [], [layers]);
 
   return (
-    <PageContainer>
-      <div className="mb-5 rounded-3xl border border-cyan-400/15 bg-gradient-to-br from-cyan-400/[0.08] via-transparent to-violet-400/[0.06] p-5">
+    <PageContainer className="elite-ai-workforce-page">
+      <div className="elite-page-heading mb-5 rounded-3xl border border-cyan-400/15 bg-gradient-to-br from-cyan-400/[0.08] via-transparent to-violet-400/[0.06] p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-cyan-300">
@@ -104,10 +104,10 @@ export function AIWorkforcePage() {
         <Card title="Agents" icon={<Bot className="h-4 w-4 text-cyan-300" />}>
           <div className="space-y-3 text-sm">
             <StatusPill ok={bootVerified === true}>IDENTITY / PLAN LAYER {bootVerified === true ? 'WIRED' : 'NOT PROVEN'}</StatusPill>
-            <p className="text-slate-400">The backend has durable agent identity, permissions, memory, planning, evaluation and budget registries. Individual agent records are not exposed by the current read-only control-plane contract, so this UI does not fabricate an agent roster.</p>
+            <p className="text-slate-400">The current control-plane read model does not expose per-capability readiness or individual agent records. Each capability is therefore listed as NOT EXPOSED until its own backend evidence is available.</p>
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               {['identity', 'permissions', 'memory', 'planning', 'evaluation', 'budgets'].map((name) => (
-                <div key={name} className="rounded-lg border border-white/8 bg-black/15 px-3 py-2 text-slate-400">{name.toUpperCase()} <span className="text-emerald-300">WIRED</span></div>
+                <div key={name} className="rounded-lg border border-white/8 bg-black/15 px-3 py-2 text-slate-400">{name.toUpperCase()} <span className="text-slate-500">NOT EXPOSED</span></div>
               ))}
             </div>
           </div>

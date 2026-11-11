@@ -155,9 +155,9 @@ export function ApprovalWorkbenchPage() {
   }
 
   return (
-    <PageContainer>
+    <PageContainer className="elite-approval-page">
       <div className="kdo-approval-workbench kdo-phase6-approval space-y-5">
-        <header className="rounded-[2rem] border border-amber-300/15 bg-amber-300/[.025] p-5 sm:p-6">
+        <header className="elite-page-heading rounded-[2rem] border border-amber-300/15 bg-amber-300/[.025] p-5 sm:p-6">
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-amber-200">
             <ShieldCheck className="h-4 w-4" />
             KDO / GOVERNANCE / HUMAN CONTROL
@@ -172,7 +172,7 @@ export function ApprovalWorkbenchPage() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono">
             <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[.05] px-3 py-1 text-emerald-200">
-              BACKEND-SOURCED
+              DIRECTOR APPROVAL QUEUE
             </span>
             <span className="rounded-full border border-white/10 px-3 py-1 text-slate-400">
               NO SYNTHETIC RECORDS
