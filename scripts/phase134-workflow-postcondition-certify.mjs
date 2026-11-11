@@ -5,6 +5,8 @@ const read = (path) => fs.readFileSync(path, 'utf8');
 const workflows = read('src/pages/Workflows/index.tsx');
 assert.ok(workflows.includes('refetchIntervalInBackground: false'), 'workflow polling must pause in background tabs');
 assert.ok(workflows.includes("workflowSourceObserved ? String(running) : '—'"), 'an observed empty workflow collection must display zero running workflows');
+assert.ok(workflows.includes('!wfQ.isError && (Array.isArray(wfQ.data)'), 'failed workflow requests must not masquerade as an observed empty list');
+assert.ok(workflows.includes("link === 'live' ? 'LIVE' : 'DEGRADED'"), 'workflow source state must distinguish live from stale/degraded telemetry');
 assert.ok(workflows.includes('const updated = asList(refreshed.data'), 'workflow commands must refresh the authoritative read model');
 assert.ok(workflows.includes('updated.status !== wf.status'), 'workflow status success must depend on an observed state transition');
 assert.ok(workflows.includes('new status is not yet verified'), 'accepted but unverified workflow commands must remain explicit');
