@@ -38,9 +38,13 @@ function stamp(value: any): number | null {
   const parsed = typeof raw === 'number' ? (raw < 100000000000 ? raw * 1000 : raw) : Date.parse(raw);
   return Number.isFinite(parsed) ? parsed : null;
 }
-function dependencies(value: any): string[] { const raw = value?.dependencies ?? value?.depends_on ?? value?.prerequisites; return Array.isArray(raw) ? raw.map((item) => typeof item === 'string' ? item : String(item?.name ?? item?.id ?? 'Unlabelled dependency')) : []; }
+function label(value: any, fallback = 'Unlabelled record'): string {
   if (typeof value === 'string' && value.trim()) return value;
   return fallback;
+}
+function dependencies(value: any): string[] {
+  const raw = value?.dependencies ?? value?.depends_on ?? value?.prerequisites;
+  return Array.isArray(raw) ? raw.map((item) => typeof item === 'string' ? item : String(item?.name ?? item?.id ?? 'Unlabelled dependency')) : [];
 }
 function pretty(value: any): string {
   if (value == null) return 'UNKNOWN';
