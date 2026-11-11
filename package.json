@@ -147,7 +147,8 @@
     "test:p131": "node scripts/phase131-intelligence-workspace-ui-certify.mjs",
     "test:p132": "node scripts/phase132-operations-workspace-certify.mjs",
     "test:p133": "node scripts/phase133-governance-workspace-certify.mjs",
-    "test:p134": "node scripts/phase134-workflow-postcondition-certify.mjs"
+    "test:p134": "node scripts/phase134-workflow-postcondition-certify.mjs",
+    "test:p135": "node scripts/phase135-reconciliation-postcondition-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
