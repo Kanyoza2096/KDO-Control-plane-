@@ -188,3 +188,45 @@
     transition-duration: .001ms !important;
   }
 }
+
+/* Workflow execution control — evidence-led metrics and operator actions. */
+.elite-workflow-ops-page {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+}
+.elite-workflow-ops-page > .grid {
+  gap: clamp(11px, 1.2vw, 17px);
+}
+.elite-workflow-ops-page :where(button, input, select, textarea, a):focus-visible,
+.elite-dashboard-workflows :where(button, a):focus-visible {
+  outline: 2px solid #83e3f1;
+  outline-offset: 3px;
+}
+.elite-workflow-ops-page article,
+.elite-workflow-ops-page .rounded-xl {
+  min-width: 0;
+  scroll-margin-top: 18px;
+}
+.elite-dashboard-workflows tr {
+  border-color: rgba(130, 177, 204, .12);
+}
+.elite-dashboard-workflows tr:hover {
+  background: rgba(74, 177, 199, .055);
+}
+:root[data-kdo-theme="light"] .elite-workflow-ops-page {
+  color: #203c52;
+}
+@media (max-width: 680px) {
+  .elite-workflow-ops-page > .grid { gap: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.elite-workflow-ops-page, .elite-dashboard-workflows) *,
+  :where(.elite-workflow-ops-page, .elite-dashboard-workflows) *::before,
+  :where(.elite-workflow-ops-page, .elite-dashboard-workflows) *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
