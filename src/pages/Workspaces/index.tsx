@@ -14,7 +14,7 @@ import { requestAuthoritativeSessionRefresh } from '../../lib/sessionAuthoritySy
 function asWorkspaceList(data: any): any[] {
   if (!data) return [];
   if (Array.isArray(data)) return data;
-  for (const k of ['workspaces', 'items', 'data']) {
+  for (const k of ['workspaces', 'items', 'data', 'results']) {
     if (Array.isArray(data[k])) return data[k];
     if (data.data && Array.isArray(data.data[k])) return data.data[k];
   }
@@ -24,8 +24,9 @@ function asWorkspaceList(data: any): any[] {
 export function WorkspacesPage() {
   const { showToast, workspaceId, setCredentialSession } = useStore();
   const queryClient = useQueryClient();
-  const { data, refetch } = useBackendQuery(['workspaces', 'live'], () => api.getWorkspaces());
+  const { data, refetch, isLoading, isError, error } = useBackendQuery(['workspaces', 'live'], () => api.getWorkspaces());
   const rows = asWorkspaceList(data);
+  const workspaceListObserved = Array.isArray(data) || ['workspaces', 'items', 'data', 'results'].some((key) => Array.isArray((data as any)?.[key]) || Array.isArray((data as any)?.data?.[key]));
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -40,6 +41,7 @@ export function WorkspacesPage() {
       return;
     }
     setBusy(true);
+    const knownWorkspaceIds = new Set(rows.map((row: any) => String(row?.id ?? row?.workspace_id ?? row?.workspaceId ?? '')).filter(Boolean));
     try {
       const result = await runGovernedCommand('workspace.create', {
         name: trimmed,
@@ -47,19 +49,27 @@ export function WorkspacesPage() {
         plan: plan || undefined,
       });
       if (!result.ok) throw new Error(result.message);
-      showToast(`Workspace created: ${trimmed}`);
       setName('');
       setSlug('');
       setOpen(false);
       await queryClient.invalidateQueries({ queryKey: ['workspaces', 'live'] });
       const refreshed = await refetch();
-      const created = asWorkspaceList(refreshed.data).find((row: any) => String(row?.name || '').trim() === trimmed);
-      if (created?.id) {
+      const created = asWorkspaceList(refreshed.data).find((row: any) => {
+        const id = String(row?.id ?? row?.workspace_id ?? row?.workspaceId ?? '');
+        return id && !knownWorkspaceIds.has(id) && String(row?.name || '').trim() === trimmed;
+      });
+      if (!created) {
+        showToast(`Workspace command accepted, but a new workspace record was not verified for “${trimmed}”. Refresh the inventory before relying on completion.`);
+      } else {
+        showToast(`Workspace creation verified: ${trimmed}`);
+      }
+      if (created?.id || created?.workspace_id || created?.workspaceId) {
         try {
-          const switched = await api.switchWorkspace(String(created.id));
+          const createdId = String(created.id ?? created.workspace_id ?? created.workspaceId);
+          const switched = await api.switchWorkspace(createdId);
           setCredentialSession(switched.session);
           requestAuthoritativeSessionRefresh('workspace-switch');
-          showToast(`Session bound to workspace: ${created.id}`);
+          showToast(`Session bound to workspace: ${createdId}`);
         } catch (err: any) {
           showToast(`Workspace created, but activation was blocked until gateway binding succeeds: ${err?.message || 'error'}`);
         }
@@ -101,13 +111,15 @@ export function WorkspacesPage() {
         </p>
       </Card>
 
+      {isError && <Card variant="glass" className="border-rose-400/20 bg-rose-400/[.03] p-3 text-xs text-rose-200">Workspace inventory unavailable: {error instanceof Error ? error.message : 'backend request failed'}. No empty inventory is inferred.</Card>}
+      {!isError && !isLoading && !workspaceListObserved && <Card variant="glass" className="border-amber-400/20 bg-amber-400/[.03] p-3 text-xs text-amber-200">Workspace inventory source not exposed in the returned payload. The list remains UNKNOWN.</Card>}
       <LiveResourceList
         queryKey={['workspaces', 'live']}
         fetcher={() => api.getWorkspaces()}
         listKeys={['workspaces', 'items', 'data']}
         title="Backend workspaces"
         columns={['Name / id', 'Status']}
-        emptyHint="No workspaces returned — create one below"
+        emptyHint={workspaceListObserved ? 'Backend returned no workspaces — create one below' : 'Workspace inventory not exposed — verify backend response before interpreting as empty'}
       />
 
       {rows.length > 0 && (

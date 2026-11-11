@@ -33,13 +33,13 @@ export function BackendContractCoverage() {
   const attention = rows.filter((r) => r.status === 'legacy-mutation' || r.status === 'unbound');
 
   return (
-    <section className="mx-4 mb-4 rounded-xl border border-white/10 bg-[#090c14] p-4 font-mono" aria-label="Backend contract coverage">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="mc-panel mc-contract-coverage mx-4 mb-4 font-mono" aria-label="Backend contract coverage">
+      <div className="mc-contract-head flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Command Center contract coverage</div>
           <div className="mt-1 text-sm font-semibold text-slate-100">UI-to-backend alignment is now explicit</div>
         </div>
-        <div className="flex flex-wrap gap-2 text-[9px]">
+        <div className="mc-contract-stats flex flex-wrap gap-2 text-[9px]">
           <span className={cn('rounded border px-2 py-1', tone.authoritative)}>AUTH {summary.authoritative}</span>
           <span className={cn('rounded border px-2 py-1', tone['backend-bound'])}>BOUND {summary['backend-bound']}</span>
           <span className={cn('rounded border px-2 py-1', tone['legacy-mutation'])}>LEGACY {summary['legacy-mutation']}</span>
@@ -49,7 +49,7 @@ export function BackendContractCoverage() {
       {attention.length > 0 && (
         <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
           {attention.map((row) => (
-            <div key={row.id} className={cn('rounded-lg border p-3', tone[row.status])} title={row.notes}>
+            <div key={row.id} className={cn('mc-contract-card rounded-lg border p-3', tone[row.status])} title={row.notes}>
               <div className="flex items-center gap-2 text-[10px] font-semibold">
                 <Icon status={row.status} />
                 <span>{row.label}</span>
@@ -59,7 +59,7 @@ export function BackendContractCoverage() {
           ))}
         </div>
       )}
-      <div className="mt-3 text-[9px] leading-relaxed text-slate-600">
+      <div className="mc-contract-note mt-3 text-[9px] leading-relaxed text-slate-600">
         Conservative classification: backend-bound means the page reads through the centralized API client; it does not imply that every mutation is already governed by KCPG + Action Kernel. Unknown/unbound is not treated as healthy.
       </div>
     </section>

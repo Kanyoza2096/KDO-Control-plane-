@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -16,6 +17,14 @@ interface PostListProps {
 
 export function PostList({ posts, loading = false, error = null, onRefresh, onDeleted }: PostListProps) {
   const { showToast } = useStore();
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const filteredPosts = useMemo(() => posts.filter((post) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch = !q || [post.title, post.channel, post.id, post.status].join(' ').toLowerCase().includes(q);
+    const matchesStatus = statusFilter === 'all' || String(post.status).toLowerCase() === statusFilter;
+    return matchesSearch && matchesStatus;
+  }), [posts, search, statusFilter]);
 
   const handleDelete = async (id: string) => {
     try {
@@ -67,15 +76,23 @@ export function PostList({ posts, loading = false, error = null, onRefresh, onDe
         </div>
       </div>
 
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_160px_auto] sm:items-center">
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search post content, channel or ID…" aria-label="Search posts" className="min-h-10 rounded-xl border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-200 placeholder:text-slate-500" />
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter posts by status" className="min-h-10 rounded-xl border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-200">
+          <option value="all">All statuses</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option><option value="failed">Failed</option>
+        </select>
+        <span className="text-[10px] text-slate-500">{filteredPosts.length} / {posts.length} shown</span>
+      </div>
+
       {error ? (
         <p role="alert" className="py-8 text-center text-rose-300">Posts could not be loaded: {error}</p>
       ) : loading && posts.length === 0 ? (
         <p className="py-8 text-center text-slate-500">Loading posts from backend…</p>
-      ) : posts.length === 0 ? (
-        <p className="py-8 text-center text-slate-600">No posts were returned by the backend for this workspace.</p>
+      ) : filteredPosts.length === 0 ? (
+        <p className="py-8 text-center text-slate-600">{posts.length === 0 ? 'No posts were returned by the backend for this workspace.' : 'No posts match the current search and status filters.'}</p>
       ) : (
         <div className="space-y-3">
-          {posts.map((post) => (
+          {filteredPosts.map((post) => (
             <div
               key={post.id}
               className="p-3.5 rounded-xl bg-white/5 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-white/10 transition-colors"

@@ -24,6 +24,8 @@ export function KnowledgeBasePage() {
   const { showToast, workspaceId } = useStore();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [truthFilter, setTruthFilter] = useState('all');
+  const [evidenceOnly, setEvidenceOnly] = useState(false);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -36,9 +38,13 @@ export function KnowledgeBasePage() {
   const unidentifiableRecords = normalizedRows.length - rows.length;
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
-  }, [rows, search]);
+    return rows.filter((r) => {
+      const matchesSearch = !q || JSON.stringify(r).toLowerCase().includes(q);
+      const matchesTruth = truthFilter === 'all' || r.truth === truthFilter;
+      const matchesEvidence = !evidenceOnly || Boolean(r.provenance.evidenceRefs.length || r.provenance.evidenceFingerprint);
+      return matchesSearch && matchesTruth && matchesEvidence;
+    });
+  }, [rows, search, truthFilter, evidenceOnly]);
   const observed = rows.filter((r) => r.truth === 'OBSERVED').length;
   const withEvidence = rows.filter((r) => r.provenance.evidenceRefs.length || r.provenance.evidenceFingerprint).length;
   const conflicts = rows.filter((r) => r.truth === 'CONFLICTED' || r.conflictRefs.length).length;
@@ -57,10 +63,10 @@ export function KnowledgeBasePage() {
     finally { setBusy(false); }
   };
 
-  return <PageContainer>
+  return <PageContainer><div className="elite-knowledge-page">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div><h1 className="text-xl md:text-2xl font-bold text-slate-100 flex items-center gap-2 font-mono"><BookOpen className="w-5 h-5 text-cyan-400" /> KNOWLEDGE PLANE</h1><p className="text-xs text-slate-400 font-mono mt-1">Evidence-aware knowledge inventory · {KNOWLEDGE_CONTRACT} · projection-only</p></div>
-      <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => void refetch()} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button><Button onClick={() => setOpen(v => !v)} variant="primary" icon={<Plus className="w-4 h-4" />}>Index Document</Button></div>
+      <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => void refetch()} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button><Button onClick={() => setOpen(v => !v)} variant="primary" disabled={!workspaceId} icon={<Plus className="w-4 h-4" />}>Index Document</Button></div>
     </div>
 
     <ModuleTruthBar source="Knowledge Plane" detail="Knowledge records are backend projections with explicit truth, provenance and conflict posture. Indexing is a governed mutation and does not itself establish truth." />
@@ -77,8 +83,8 @@ export function KnowledgeBasePage() {
 
     <Card className="p-4">
       {unidentifiableRecords > 0 && <p role="status" className="mb-3 rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-xs text-amber-200">{unidentifiableRecords} backend knowledge record(s) omitted because a stable record ID was missing. No synthetic IDs were generated.</p>}
-      <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between mb-3"><div className="relative flex-1"><Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" /><input value={search} onChange={e=>setSearch(e.target.value)} className="w-full min-h-11 rounded-xl border border-white/10 bg-slate-950/70 pl-9 pr-3 py-2.5 text-sm text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400" placeholder="Search knowledge, provenance, evidence…" aria-label="Search knowledge, provenance, and evidence" /></div><Badge variant={isError ? 'error' : rows.length ? 'success' : 'secondary'}>{isError ? 'BACKEND ERROR' : isLoading ? 'LOADING' : `${rows.length} RECORDS`}</Badge></div>
+      <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_170px_auto] sm:items-center"><div className="relative"><Search className="w-4 h-4 text-slate-500 absolute left-3 top-3" /><input value={search} onChange={e=>setSearch(e.target.value)} className="w-full min-h-11 rounded-xl border border-white/10 bg-slate-950/70 pl-9 pr-3 py-2.5 text-sm text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400" placeholder="Search knowledge, provenance, evidence…" aria-label="Search knowledge, provenance, and evidence" /></div><select value={truthFilter} onChange={e=>setTruthFilter(e.target.value)} aria-label="Filter knowledge truth state" className="min-h-11 rounded-xl border border-white/10 bg-slate-950/70 px-3 text-xs text-slate-200"><option value="all">All truth states</option><option value="OBSERVED">Observed</option><option value="UNPROVEN">Unproven</option><option value="DEGRADED">Degraded</option><option value="STALE">Stale</option><option value="CONFLICTED">Conflicted</option><option value="UNKNOWN">Unknown</option></select><div className="flex items-center justify-between gap-3"><label className="flex items-center gap-2 text-[10px] text-slate-400"><input type="checkbox" checked={evidenceOnly} onChange={e=>setEvidenceOnly(e.target.checked)} /> Evidence linked</label><Badge variant={isError ? 'error' : rows.length ? 'success' : 'secondary'}>{isError ? 'BACKEND ERROR' : isLoading ? 'LOADING' : `${filtered.length} / ${rows.length}`}</Badge></div></div>
       {isError ? <AwaitingTelemetry error="Knowledge endpoint is unreachable" /> : isLoading ? <AwaitingTelemetry label="Loading evidence-aware knowledge inventory" /> : !filtered.length ? <AwaitingTelemetry label="No authoritative knowledge records" detail="No simulated records are inserted when the backend returns no rows." /> : <div className="space-y-2">{filtered.map((row)=> <div key={row.id} className="rounded-xl border border-white/5 bg-slate-950/45 p-3"><div className="flex items-start gap-3"><Database className="w-4 h-4 text-cyan-400 mt-0.5"/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="font-mono text-sm text-slate-100 break-words">{row.title}</span><Badge variant={truthVariant(row.truth)} size="sm">{row.truth}</Badge>{row.provenance.evidenceRefs.length > 0 && <Badge variant="cyan" size="sm"><ShieldCheck className="w-3 h-3" /> EVIDENCE</Badge>}{row.conflictRefs.length > 0 && <Badge variant="error" size="sm"><AlertTriangle className="w-3 h-3" /> CONFLICT</Badge>}</div><div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px] font-mono text-slate-500"><span>id <b className="text-slate-300 break-all">{row.id}</b></span><span>class <b className="text-slate-300">{row.dataClass}</b></span><span>source <b className="text-slate-300 break-all">{row.provenance.sourceId}</b></span><span>version <b className="text-slate-300">{row.version == null ? '—' : String(row.version)}</b></span></div><div className="mt-2 flex flex-wrap gap-2 text-[11px] font-mono text-slate-500"><span>observed <b className="text-slate-300">{row.provenance.observedAt ?? 'UNKNOWN'}</b></span><span>authority <b className="text-slate-300">{row.provenance.authority}</b></span><span>evidence refs <b className="text-slate-300">{row.provenance.evidenceRefs.length}</b></span><span>proven <b className="text-slate-300">{knowledgeCanBeTreatedAsProven(row) ? 'YES' : 'NO'}</b></span>{row.supersedesId && <span className="inline-flex items-center gap-1"><GitBranch className="w-3 h-3" /> supersedes <b className="text-slate-300 break-all">{row.supersedesId}</b></span>}</div></div></div></div>)}</div>}
     </Card>
-  </PageContainer>;
+  </div></PageContainer>;
 }

@@ -1,4 +1,5 @@
-import { ExternalLink, GitBranch, CheckCircle2, XCircle, Clock, AlertCircle, Loader2 } from 'lucide-react';
+import { ExternalLink, GitBranch, CheckCircle2, XCircle, Clock, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 
@@ -104,6 +105,18 @@ export function CIPipelineList() {
   }>(['github', 'ci', 'live'], () => api.getGitHubCI(), { refetchInterval: 30_000 });
 
   const runs = query.data?.runs ?? [];
+  const [runSearch, setRunSearch] = useState('');
+  const [runFilter, setRunFilter] = useState<'all' | 'running' | 'failed' | 'successful' | 'queued'>('all');
+  const filteredRuns = useMemo(() => runs.filter((run) => {
+    const q = runSearch.trim().toLowerCase();
+    const matchesText = !q || [run.repo, run.name, run.branch ?? '', run.event].join(' ').toLowerCase().includes(q);
+    const matchesState = runFilter === 'all'
+      || (runFilter === 'running' && run.status === 'in_progress')
+      || (runFilter === 'queued' && ['queued', 'waiting', 'pending'].includes(run.status))
+      || (runFilter === 'failed' && run.status === 'completed' && ['failure', 'timed_out'].includes(run.conclusion ?? ''))
+      || (runFilter === 'successful' && run.status === 'completed' && run.conclusion === 'success');
+    return matchesText && matchesState;
+  }), [runs, runSearch, runFilter]);
   const message = query.data?.message;
   const error = query.data?.error;
   const source = query.data?.source;
@@ -147,6 +160,15 @@ export function CIPipelineList() {
         </div>
       </header>
 
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <input value={runSearch} onChange={(e) => setRunSearch(e.target.value)} placeholder="Search runs, repositories, branches…" aria-label="Search CI runs" className="min-h-10 flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-200 placeholder:text-slate-500" />
+        <select value={runFilter} onChange={(e) => setRunFilter(e.target.value as typeof runFilter)} aria-label="Filter CI run status" className="min-h-10 rounded-xl border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-200">
+          <option value="all">All runs</option><option value="running">Running</option><option value="queued">Queued</option><option value="failed">Failed</option><option value="successful">Successful</option>
+        </select>
+        <span className="text-[10px] font-mono text-slate-500">{filteredRuns.length} / {runs.length} shown</span>
+        <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching} className="min-h-10 rounded-xl border border-white/10 px-3 text-xs text-slate-300 hover:border-cyan-400/30 disabled:opacity-50"><RefreshCw className="mr-1 inline h-3 w-3" />Refresh</button>
+      </div>
+
       {query.isLoading && (
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading CI status…
@@ -181,9 +203,9 @@ export function CIPipelineList() {
         </details>
       )}
 
-      {runs.length > 0 && (
+      {filteredRuns.length > 0 && (
         <div className="mt-2 space-y-1.5">
-          {runs.map((run) => (
+          {filteredRuns.map((run) => (
             <a
               key={`${run.repo}-${run.id}`}
               href={run.html_url}
@@ -212,6 +234,9 @@ export function CIPipelineList() {
             </a>
           ))}
         </div>
+      )}
+      {!query.isLoading && !query.isError && runs.length > 0 && filteredRuns.length === 0 && (
+        <div className="rounded-xl border border-white/10 bg-black/15 p-5 text-center text-xs text-slate-400">No CI runs match the current filters.</div>
       )}
     </div>
   );

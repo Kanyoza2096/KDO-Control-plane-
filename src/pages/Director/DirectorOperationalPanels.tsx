@@ -47,10 +47,11 @@ export function DirectorOperationalPanels() {
   const diagData = diagnostics.data?.data ?? diagnostics.data ?? {};
   const diagRootCause = diagData?.root_cause;
   const diagEvidence = diagData?.evidence_gate ?? {};
-  const diagStatus = diagRootCause ? 'action_needed' : 'nominal';
-  const diagHealth = diagRootCause ? 'degraded' : 'healthy';
-  const diagIncidents = Array.isArray(diagData?.recovery_plans) ? diagData.recovery_plans.length : 0;
-  const diagDegraded = Array.isArray(diagEvidence?.rejected) ? diagEvidence.rejected.length : 0;
+  // Absence of a root cause is not proof of nominal health. Only explicit
+  // backend fields may assert status/health; otherwise retain UNKNOWN.
+  const diagStatus = typeof diagData?.status === 'string' ? diagData.status : 'unknown';
+  const diagHealth = typeof diagData?.health === 'string' ? diagData.health : 'unknown';
+  const diagDegraded = Array.isArray(diagEvidence?.rejected) ? diagEvidence.rejected.length : null;
 
   return <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
     {/* ── Executive Summary ─────────────────────────────────── */}
@@ -84,8 +85,8 @@ export function DirectorOperationalPanels() {
           <Bell className="w-4 h-4 text-amber-400"/>
           <span className="font-mono text-sm font-bold text-white uppercase">Alerts</span>
         </div>
-        <Badge variant={alertRows.length?'warning':'success'} size="sm">
-          {alerts.isLoading?'…':`${alertRows.length} observed`}
+        <Badge variant={alerts.isLoading || alerts.isError ? 'secondary' : alertRows.length ? 'warning' : 'success'} size="sm">
+          {alerts.isLoading ? '…' : alerts.isError ? 'UNKNOWN' : `${alertRows.length} observed`}
         </Badge>
       </div>
       {alerts.isError ? (
@@ -140,11 +141,11 @@ export function DirectorOperationalPanels() {
             </div>
             <div className="rounded-lg bg-slate-950/50 border border-white/5 p-2">
               <span className="text-slate-500">root cause</span>
-              <div className="text-slate-200 mt-1 break-words">{diagRootCause ?? 'none observed'}</div>
+              <div className="text-slate-200 mt-1 break-words">{diagRootCause ?? (diagData && Object.prototype.hasOwnProperty.call(diagData, 'root_cause') ? 'none observed' : 'UNKNOWN')}</div>
             </div>
             <div className="rounded-lg bg-slate-950/50 border border-white/5 p-2">
               <span className="text-slate-500">degraded evidence</span>
-              <div className="text-slate-200 mt-1 break-words">{diagDegraded} rejected</div>
+              <div className="text-slate-200 mt-1 break-words">{diagDegraded == null ? 'UNKNOWN' : `${diagDegraded} rejected`}</div>
             </div>
           </div>
           <div className="text-[11px] text-slate-500">

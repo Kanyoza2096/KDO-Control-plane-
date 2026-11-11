@@ -167,6 +167,7 @@ export default function AIControlPlanePage() {
   return (
     <PageContainer>
       <ResourceShell
+        className="ai-cp-shell"
         resource={{
           kind: 'AI Control Plane',
           id: AI_CONTROL_PLANE_CONTRACT,
@@ -194,14 +195,14 @@ export default function AIControlPlanePage() {
         }
       >
         {query.error && (
-          <div role="alert" className="mb-4 rounded-xl border border-rose-400/20 bg-rose-400/[0.04] p-3 text-sm text-rose-200">
+          <div role="alert" className="ai-cp-backend-alert mb-4 rounded-xl border border-rose-400/20 bg-rose-400/[0.04] p-3 text-sm text-rose-200">
             AI Control Plane data could not be refreshed from the backend: {query.error.message}. Displayed records may be stale; no replacement data has been generated.
           </div>
         )}
         <div className="mb-4 flex flex-col gap-2 sm:flex-row">
           <label className="relative block min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input value={queryText} onChange={(event) => setQueryText(event.target.value)} aria-label="Search AI control plane resources" placeholder="Search resource name, ID, kind, or state…" className="w-full rounded-xl border border-white/10 bg-slate-950/40 py-2.5 pl-9 pr-3 text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40" />
+            <input value={queryText} onChange={(event) => setQueryText(event.target.value)} aria-label="Search AI control plane resources" placeholder="Search resource name, ID, kind, or state…" className="ai-cp-search w-full rounded-xl border border-white/10 bg-slate-950/40 py-2.5 pl-9 pr-3 text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40" />
           </label>
           {queryText && <button type="button" onClick={() => setQueryText('')} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">Clear search</button>}
         </div>
@@ -233,8 +234,8 @@ function Overview({ onSelect, snapshot, queryText }: OverviewProps) {
     return matchingRecords || [kind, label, description, snapshot.kindStatus?.[kind]].some((v) => String(v ?? '').toLowerCase().includes(normalizedQuery));
   });
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="ai-cp-overview space-y-5">
+      <div className="ai-cp-resource-grid grid grid-cols-2 gap-3 sm:grid-cols-4">
         {visibleKinds.map(({ kind, label, icon: Icon }) => {
           const state = snapshot.kindStatus?.[kind] ?? 'UNKNOWN';
           const count = snapshot.resources.filter(
@@ -247,7 +248,7 @@ function Overview({ onSelect, snapshot, queryText }: OverviewProps) {
               key={kind}
               type="button"
               onClick={() => onSelect(kind)}
-              className="min-h-28 rounded-2xl border border-white/8 bg-white/[0.025] p-4 text-left hover:border-cyan-400/20"
+              className="ai-cp-resource-card min-h-28 rounded-2xl border border-white/8 bg-white/[0.025] p-4 text-left hover:border-cyan-400/20"
             >
               <Icon className="h-4 w-4 text-cyan-300" />
               <div className="mt-4 text-sm font-semibold text-slate-200">
@@ -271,11 +272,11 @@ function Overview({ onSelect, snapshot, queryText }: OverviewProps) {
 
       {visibleKinds.length === 0 && <div className="rounded-xl border border-white/8 p-4 text-sm text-slate-400">No AI resource kinds match this search. Nothing has been simulated.</div>}
 
-      <section className="rounded-2xl border border-white/8 bg-white/[0.02] p-4 sm:p-5">
+      <section className="ai-cp-authority rounded-2xl border border-white/8 bg-white/[0.02] p-4 sm:p-5">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
           <ShieldCheck className="h-4 w-4 text-cyan-300" /> Authority boundary
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-4">
+        <div className="ai-cp-authority-flow mt-4 grid gap-3 sm:grid-cols-4">
           {[
             'AI proposal',
             'Policy evaluation',
@@ -297,7 +298,7 @@ function Overview({ onSelect, snapshot, queryText }: OverviewProps) {
         </div>
       </section>
 
-      <div className="rounded-2xl border border-amber-400/15 bg-amber-400/[0.03] p-4 text-xs leading-6 text-slate-400">
+      <div className="ai-cp-invariants rounded-2xl border border-amber-400/15 bg-amber-400/[0.03] p-4 text-xs leading-6 text-slate-400">
         <strong className="text-amber-300">
           No AI authority is inferred.
         </strong>{' '}
@@ -365,7 +366,7 @@ function ResourceDetail({ selected, snapshot, queryText }: ResourceDetailProps) 
         }
       >
         {records.length === 0 ? (
-          <div className="rounded-xl border border-white/8 bg-slate-950/35 p-4">
+          <div className="ai-cp-empty-state rounded-xl border border-white/8 bg-slate-950/35 p-4">
             <div className="font-mono text-[10px] uppercase tracking-wider text-slate-600">
               AUTHORITATIVE READ MODEL
             </div>

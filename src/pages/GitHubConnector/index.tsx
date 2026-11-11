@@ -9,8 +9,8 @@ export function GitHubConnectorPage() {
   return (
     <PageContainer>
       <div className="elite-specialist-page elite-connector-page">
-        <GitHubRepoList />
-        <div className="mt-4"><GitHubHeader /></div>
+        <GitHubHeader />
+        <div className="mt-4"><GitHubRepoList /></div>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <GitHubStats />
         </div>

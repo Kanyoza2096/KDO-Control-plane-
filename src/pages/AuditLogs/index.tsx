@@ -22,9 +22,9 @@ import type { AuditRecord } from '../../types';
  * Empty backend ⇒ honest empty state, not hardcoded theater.
  */
 
-function normalizeAuditRow(row: any, idx: number): AuditRecord {
+function normalizeAuditRow(row: any): AuditRecord {
   return {
-    eventId: String(row.event_id ?? row.eventId ?? row.id ?? `evt-${idx}`),
+    eventId: String(row.event_id ?? row.eventId ?? row.id ?? 'UNKNOWN'),
     timestamp: String(row.timestamp ?? row.ts ?? row.created_at ?? row.time ?? ''),
     actor: String(row.actor ?? row.user ?? row.principal ?? '—'),
     actorType: (row.actor_type ?? row.actorType ?? 'system') as AuditRecord['actorType'],
@@ -59,9 +59,10 @@ export function AuditLogsPage() {
     refetchInterval: 20_000,
   });
 
+  const auditListObserved = Array.isArray(query.data) || ['logs', 'items', 'data', 'audit_logs', 'records', 'events'].some((key) => Array.isArray((query.data as any)?.[key]) || Array.isArray((query.data as any)?.data?.[key]));
   const rows = useMemo(() => {
     const list = asList(query.data, ['logs', 'items', 'data', 'audit_logs', 'records', 'events']);
-    return list.map(normalizeAuditRow);
+    return list.filter((row: any) => row && typeof row === 'object').map(normalizeAuditRow);
   }, [query.data]);
 
   const filtered = useMemo(() => {
@@ -80,7 +81,7 @@ export function AuditLogsPage() {
   const handleRefresh = () => {
     query.refetch().then((r) => {
       if (r.error) showToast(`Audit refresh failed: ${r.error.message}`);
-      else showToast(`Audit refreshed — ${asList(r.data, ['logs', 'items', 'data', 'audit_logs']).length} rows`);
+      else showToast(`Audit refreshed — ${asList(r.data, ['logs', 'items', 'data', 'audit_logs', 'records', 'events']).length} rows`);
     });
   };
 
@@ -142,11 +143,13 @@ export function AuditLogsPage() {
       {!query.isLoading && !query.isError && filtered.length === 0 && (
         <div className="mt-4">
           <AwaitingTelemetry
-            label="No audit events"
+            label={search ? 'No matching audit events' : auditListObserved ? 'No audit events' : 'Audit collection not exposed'}
             detail={
               search
                 ? 'No rows match filter'
-                : 'Backend returned an empty audit list — not simulated'
+                : auditListObserved
+                  ? 'Backend returned an empty audit list — not simulated'
+                  : 'The response did not contain a recognized audit collection; empty state is not inferred.'
             }
           />
         </div>
@@ -168,7 +171,7 @@ export function AuditLogsPage() {
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.eventId} className="border-b border-slate-900/80 text-slate-300 hover:bg-white/[0.02]">
+                  <tr key={`${r.eventId}-${r.timestamp}-${r.actor}-${r.action}`} className="border-b border-slate-900/80 text-slate-300 hover:bg-white/[0.02]">
                     <td className="px-3 py-2 whitespace-nowrap text-slate-500">
                       {r.timestamp
                         ? new Date(r.timestamp).toLocaleString()

@@ -45,7 +45,7 @@ export function PostsStats() {
         live={isLive && !isError}
       />
       <StatCard
-        label="Published today"
+        label={isLive ? "Published today" : "Published (list)"}
         value={waiting && publishedToday == null ? '—' : displayMetric(publishedToday)}
         delta={isLive ? 'live counter' : 'from list'}
         deltaType="neutral"
@@ -55,7 +55,7 @@ export function PostsStats() {
       <StatCard
         label="Scheduled queue"
         value={waiting ? '—' : displayMetric(scheduled)}
-        delta={scheduled > 0 ? 'pending publish' : 'empty'}
+        delta={isError ? 'backend unreachable' : scheduled > 0 ? 'pending publish' : 'no queued posts observed'}
         deltaType="neutral"
         icon={<Clock className="w-4 h-4 text-amber-400" />}
       />

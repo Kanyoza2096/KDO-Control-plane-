@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ExternalLink, GitBranch, Lock, Globe, Star, AlertCircle } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
@@ -72,6 +72,14 @@ export function GitHubRepoList() {
   }>(['repos', 'live'], () => api.getRepos(), { refetchInterval: 60_000 });
 
   const repos = query.data?.repos ?? [];
+  const [repoSearch, setRepoSearch] = useState('');
+  const [visibility, setVisibility] = useState<'all' | 'public' | 'private'>('all');
+  const filteredRepos = useMemo(() => repos.filter((repo) => {
+    const q = repoSearch.trim().toLowerCase();
+    const matchesQuery = !q || [repo.name, repo.full_name, repo.description ?? '', repo.language ?? '', repo.owner?.login ?? ''].join(' ').toLowerCase().includes(q);
+    const matchesVisibility = visibility === 'all' || (visibility === 'private' ? repo.private : !repo.private);
+    return matchesQuery && matchesVisibility;
+  }), [repos, repoSearch, visibility]);
   const message = query.data?.message;
   const error = query.data?.error;
   const source = query.data?.source;
@@ -95,7 +103,7 @@ export function GitHubRepoList() {
           </div>
           <h2 className="mt-1 text-lg font-semibold text-white">
             {repos.length} {repos.length === 1 ? 'repository' : 'repositories'}
-            {repos.length > 0 && (
+            {filteredRepos.length > 0 && (
               <span className="ml-2 text-xs font-normal text-slate-500">
                 {publicCount} public · {privateCount} private
               </span>
@@ -106,6 +114,15 @@ export function GitHubRepoList() {
           source: <span className="text-slate-300">{source ?? 'unknown'}</span>
         </div>
       </header>
+
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <input value={repoSearch} onChange={(e) => setRepoSearch(e.target.value)} placeholder="Search repositories, owners, languages…" aria-label="Search repositories" className="min-h-10 flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-200 placeholder:text-slate-500" />
+        <select value={visibility} onChange={(e) => setVisibility(e.target.value as 'all' | 'public' | 'private')} aria-label="Filter repository visibility" className="min-h-10 rounded-xl border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-200">
+          <option value="all">All visibility</option><option value="private">Private only</option><option value="public">Public only</option>
+        </select>
+        <span className="text-[10px] font-mono text-slate-500">{filteredRepos.length} / {repos.length} shown</span>
+        <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching} className="min-h-10 rounded-xl border border-white/10 px-3 text-xs text-slate-300 hover:border-cyan-400/30 disabled:opacity-50">Refresh</button>
+      </div>
 
       {query.isLoading && (
         <div className="mt-6 text-center text-sm text-slate-500">Loading repositories…</div>
@@ -133,7 +150,7 @@ export function GitHubRepoList() {
 
       {repos.length > 0 && (
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {repos.map((repo) => (
+          {filteredRepos.map((repo) => (
             <a
               key={repo.id}
               href={repo.html_url}
@@ -198,6 +215,9 @@ export function GitHubRepoList() {
             </a>
           ))}
         </div>
+      )}
+      {!query.isLoading && !query.isError && repos.length > 0 && filteredRepos.length === 0 && (
+        <div className="mt-5 rounded-xl border border-white/10 bg-black/15 p-5 text-center text-xs text-slate-400">No repositories match the current search and visibility filters.</div>
       )}
     </section>
   );

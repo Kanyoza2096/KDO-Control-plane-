@@ -11,9 +11,11 @@ import { useStore } from '../../store/useStore';
 interface Props {
   hasData?: boolean;
   onRefresh?: () => void;
+  refreshing?: boolean;
+  hasError?: boolean;
 }
 
-export function ConditionHeader({ hasData, onRefresh }: Props) {
+export function ConditionHeader({ hasData, onRefresh, refreshing = false, hasError = false }: Props) {
   const isLive = useStore((s) => s.isUsingLiveBackendData);
   const lastSyncAt = useStore((s) => s.lastSyncAt);
   const wsConnected = useStore((s) => s.wsConnected);
@@ -45,8 +47,8 @@ export function ConditionHeader({ hasData, onRefresh }: Props) {
           >
             {link === 'live' ? `LIVE · ${formatAge(lastSyncAt)}` : telemetryLabel(link)}
           </Badge>
-          <Badge variant={hasData ? 'cyan' : 'default'} size="sm">
-            {hasData ? 'DATA' : 'NO DATA'}
+          <Badge variant={hasError ? 'warning' : hasData ? 'cyan' : 'default'} size="sm">
+            {hasError ? 'PARTIAL / UNKNOWN' : hasData ? 'DATA' : 'NO DATA'}
           </Badge>
         </div>
         <p className="text-xs text-slate-400 font-mono mt-0.5">
@@ -58,9 +60,10 @@ export function ConditionHeader({ hasData, onRefresh }: Props) {
           size="sm"
           variant="cyber"
           onClick={onRefresh}
-          leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+          disabled={refreshing}
+          leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />}
         >
-          Refresh
+          {refreshing ? 'Refreshing…' : 'Refresh'}
         </Button>
       )}
     </div>
