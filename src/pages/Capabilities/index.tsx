@@ -124,7 +124,6 @@ export function CapabilitiesPage() {
     return Array.from(new Set(source.map((item) => domainOf(String(item.id ?? 'system'))))).sort();
   }, [backendCommands, backendRegistryObserved]);
 
-  const observedCount = backendCommands.length;
   const commandCount = commands.length;
   const dangerous = commands.filter((item) => ['dangerous', 'critical'].includes(String(item.risk ?? '').toLowerCase())).length;
   const workspaceScoped = commands.filter((item) => Boolean(item.workspaceRequired ?? item.workspace_required)).length;
