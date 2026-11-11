@@ -61,7 +61,7 @@ function tone(status: string): string {
   if (status === 'CRITICAL' || status === 'FAILED' || status === 'BLOCKED') return 'text-rose-300 border-rose-500/30 bg-rose-500/10';
   return 'text-slate-300 border-slate-700 bg-slate-800/50';
 }
-function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: ReactNode; action?: React.ReactNode }) {
+function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: ReactNode; action?: ReactNode }) {
   return <section className="rounded-2xl border border-white/10 bg-slate-950/65 p-4 md:p-5 shadow-[0_16px_50px_rgba(0,0,0,.16)]">
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div>{eyebrow && <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">{eyebrow}</div>}<h2 className="mt-1 text-sm font-semibold text-slate-100">{title}</h2></div>{action}</div>{children}
   </section>;
@@ -75,7 +75,7 @@ function Empty({ title, detail }: { title: string; detail: string }) {
 function FeedError({ name, error }: { name: string; error: string }) {
   return <div role="status" className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3 text-xs text-rose-200">{name} unavailable: {error}</div>;
 }
-function RecordList({ items, empty, render }: { items: any[] | null; empty: string; render: (item: any, index: number) => React.ReactNode }) {
+function RecordList({ items, empty, render }: { items: any[] | null; empty: string; render: (item: any, index: number) => ReactNode }) {
   if (items === null) return <Empty title="Evidence unavailable" detail="The source has not returned a recognised collection. No zero count is inferred."/>;
   if (!items.length) return <Empty title="No records reported" detail={empty}/>;
   return <div className="space-y-2">{items.map((item, index) => <div key={String(item?.id ?? item?.decision_id ?? item?.plan_id ?? index)}>{render(item, index)}</div>)}</div>;
@@ -90,6 +90,7 @@ export function DirectorWorkspace() {
   const [selectedCapability, setSelectedCapability] = useState<string | null>(null);
   const [command, setCommand] = useState<CommandRunResult | null>(null);
   const [commandBusy, setCommandBusy] = useState(false);
+  const [capabilityHistory, setCapabilityHistory] = useState<{ value: any; error: string | null; loading: boolean }>({ value: null, error: null, loading: false });
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -115,6 +116,18 @@ export function DirectorWorkspace() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!selectedCapability) { setCapabilityHistory({ value: null, error: null, loading: false }); return; }
+    setCapabilityHistory({ value: null, error: null, loading: true });
+    api.getDirectorCapabilityLearning(selectedCapability).then((value) => {
+      if (!cancelled) setCapabilityHistory({ value, error: null, loading: false });
+    }).catch((error) => {
+      if (!cancelled) setCapabilityHistory({ value: null, error: error instanceof Error ? error.message : 'Capability learning detail unavailable', loading: false });
+    });
+    return () => { cancelled = true; };
+  }, [selectedCapability]);
 
   const capabilityRows = useMemo(() => rows(feeds.capabilities.value, ['capabilities', 'items']), [feeds.capabilities.value]);
   const decisionRows = useMemo(() => rows(feeds.decisions.value, ['decisions', 'items', 'results']), [feeds.decisions.value]);
@@ -227,7 +240,7 @@ export function DirectorWorkspace() {
         {feeds.capabilities.error ? <FeedError name="Capabilities" error={feeds.capabilities.error}/> : <RecordList items={capabilityRows} empty="The backend returned an explicitly empty capability collection." render={(item, index) => {
           const id = String(item?.id ?? item?.name ?? `capability-${index}`);
           const readiness = item?.ready === true ? 'READY' : item?.ready === false ? 'NOT READY' : posture(item?.status);
-          return <div className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><button onClick={() => setSelectedCapability(selectedCapability === id ? null : id)} className="flex w-full flex-wrap items-center justify-between gap-3 text-left"><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{label(item?.name ?? item?.id, id)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.authority ?? item?.effective_authority ?? 'Authority not reported'} · {item?.enabled === true ? 'enabled' : item?.enabled === false ? 'disabled' : 'enabled state unknown'}</div></div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(readiness)}`}>{readiness}</span></button>{selectedCapability === id && <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre>}</div>;
+          return <div className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><button onClick={() => setSelectedCapability(selectedCapability === id ? null : id)} className="flex w-full flex-wrap items-center justify-between gap-3 text-left"><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{label(item?.name ?? item?.id, id)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.authority ?? item?.effective_authority ?? 'Authority not reported'} · {item?.enabled === true ? 'enabled' : item?.enabled === false ? 'disabled' : 'enabled state unknown'}</div></div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(readiness)}`}>{readiness}</span></button>{selectedCapability === id && <div className="mt-3 space-y-2 border-t border-white/5 pt-3"><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] text-slate-400">{pretty(item)}</pre><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Capability learning detail</div>{capabilityHistory.loading ? <div className="text-[10px] text-slate-500">Loading capability learning evidence…</div> : capabilityHistory.error ? <FeedError name="Capability learning" error={capabilityHistory.error}/> : capabilityHistory.value == null ? <div className="text-[10px] text-slate-500">No capability learning detail observed.</div> : <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/20 p-2 text-[10px] text-slate-400">{pretty(unwrap(capabilityHistory.value))}</pre>}</div>}</div>;
         }}/>}
       </Panel>}
 
