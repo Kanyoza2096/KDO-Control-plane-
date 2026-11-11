@@ -10,10 +10,10 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
-type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState };
+type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState };
 type Tab = 'overview' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
-const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED };
+const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Overview', icon: Activity },
   { id: 'decisions', label: 'Decisions', icon: GitBranch },
@@ -35,7 +35,7 @@ function rows(value: any, keys: string[]): any[] | null {
   return null;
 }
 function stamp(value: any): number | null {
-  const raw = value?.timestamp ?? value?.created_at ?? value?.createdAt ?? value?.observed_at ?? value?.detected_at ?? value?.updated_at ?? value?.updatedAt ?? value?.generated_at;
+  const raw = value?.executed_at ?? value?.completed_at ?? value?.timestamp ?? value?.created_at ?? value?.createdAt ?? value?.observed_at ?? value?.detected_at ?? value?.updated_at ?? value?.updatedAt ?? value?.generated_at;
   if (typeof raw !== 'string' && typeof raw !== 'number') return null;
   const parsed = typeof raw === 'number' ? (raw < 100000000000 ? raw * 1000 : raw) : Date.parse(raw);
   return Number.isFinite(parsed) ? parsed : null;
@@ -104,6 +104,7 @@ export function DirectorWorkspace() {
       ['meta', api.getDirectorMetaStatus],
       ['decisions', () => api.getDirectorDecisions(50)],
       ['alerts', () => api.getDirectorAlerts(50)],
+      ['tasks', api.getDirectorTasks],
       ['capabilities', api.getDirectorCapabilities],
       ['initiatives', api.getDirectorInitiatives],
       ['recovery', api.getDirectorRecoveryPlans],
@@ -144,6 +145,7 @@ export function DirectorWorkspace() {
   const capabilitySummary = unwrap(feeds.capabilities.value)?.summary ?? null;
   const decisionRows = useMemo(() => rows(feeds.decisions.value, ['decisions', 'items', 'results']), [feeds.decisions.value]);
   const alertRows = useMemo(() => rows(feeds.alerts.value, ['alerts', 'items']), [feeds.alerts.value]);
+  const taskRows = useMemo(() => rows(feeds.tasks.value, ['tasks', 'items', 'results']), [feeds.tasks.value]);
   const initiativeRows = useMemo(() => rows(feeds.initiatives.value, ['initiatives', 'plans', 'items']), [feeds.initiatives.value]);
   const recoveryRows = useMemo(() => rows(feeds.recovery.value, ['recovery_plans', 'recoveryPlans', 'plans', 'items']), [feeds.recovery.value]);
   const learningRows = useMemo(() => rows(feeds.learningFailures.value, ['failures', 'items', 'events']), [feeds.learningFailures.value]);
@@ -180,9 +182,10 @@ export function DirectorWorkspace() {
   const timeline = useMemo(() => [
     ...(decisionRows ?? []).map((item, index) => ({ id: `decision-${item?.id ?? index}`, kind: 'Decision', title: label(item?.title ?? item?.decision_text ?? item?.decision ?? item?.action, 'Decision record'), detail: item?.outcome ?? item?.status ?? 'Outcome not supplied', at: stamp(item) })),
     ...(alertRows ?? []).map((item, index) => ({ id: `alert-${item?.id ?? index}`, kind: 'Alert', title: label(item?.title ?? item?.message, 'Alert record'), detail: item?.severity ?? item?.level ?? 'Severity not supplied', at: stamp(item) })),
+    ...(taskRows ?? []).map((item, index) => ({ id: `task-${item?.id ?? index}`, kind: 'Director task', title: label(item?.description ?? item?.capability ?? item?.id, 'Director task'), detail: [item?.status ?? 'Status not supplied', item?.capability, item?.result?.status ?? item?.verification?.outcome, item?.error ? `Issue: ${item.error}` : null].filter(Boolean).join(' · '), at: stamp(item) })), 
     ...(signalRows ?? []).map((item, index) => ({ id: `signal-${item?.id ?? index}`, kind: 'Signal', title: label(item?.title ?? item?.name ?? item?.signal_type ?? item?.type, 'Director signal'), detail: item?.severity ?? item?.status ?? item?.outcome ?? 'Signal detail not supplied', at: stamp(item) })),
     ...(commandTransactionRows ?? []).map((item, index) => ({ id: `command-${item?.transactionId ?? item?.transaction_id ?? index}`, kind: 'Command transaction', title: label(item?.commandId ?? item?.command_id, 'Governed command'), detail: [item?.phase ?? 'Phase not supplied', item?.verification?.outcome ?? 'Verification not supplied', item?.actorId ? `Actor ${item.actorId}` : null].filter(Boolean).join(' · '), at: stamp(item) })), 
-  ].filter((item) => item.at !== null).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 12), [decisionRows, alertRows, signalRows, commandTransactionRows]);
+  ].filter((item) => item.at !== null).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 12), [decisionRows, alertRows, taskRows, signalRows, commandTransactionRows]);
 
   const runGuardianControl = async () => {
     if (!guardianConfirm) return;
@@ -283,9 +286,9 @@ export function DirectorWorkspace() {
           </div>}
           <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">Important boundary: the current KCPG lock denies non-low-risk actuation and fences outstanding autonomy leases. Low-risk mutations may still pass, and work already dispatched is not automatically rolled back or cancelled. This is not a full system shutdown. Source: KCPG authority/guardian.</div>
         </Panel>
-        <Panel title="Recent operational evidence" eyebrow="Signals · decisions · alerts · governed commands">
-            {timeline.length ? <div className="space-y-3">{timeline.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3"><div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300"/><div className="min-w-0 flex-1 border-b border-white/5 pb-3"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-200">{item.title}</span><span className="text-[10px] text-slate-500">{new Date(item.at!).toLocaleString()}</span></div><div className="mt-1 text-[10px] text-slate-500">{item.kind} · {String(item.detail)}</div></div></div>)}</div> : <Empty title="Timeline unavailable" detail="No timestamped signal, decision, alert or governed command records were returned. These source types are not represented as Director cycle history."/>}
-            <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">Command entries are recent KCPG transaction records with bounded retention. They are operational trace evidence, not a permanent Director cycle archive.</div>
+        <Panel title="Recent operational evidence" eyebrow="Tasks · signals · decisions · alerts · governed commands">
+            {timeline.length ? <div className="space-y-3">{timeline.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3"><div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300"/><div className="min-w-0 flex-1 border-b border-white/5 pb-3"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-200">{item.title}</span><span className="text-[10px] text-slate-500">{new Date(item.at!).toLocaleString()}</span></div><div className="mt-1 text-[10px] text-slate-500">{item.kind} · {String(item.detail)}</div></div></div>)}</div> : <Empty title="Timeline unavailable" detail="No timestamped task, signal, decision, alert or governed command records were returned. These source types are not represented as Director cycle history."/>}
+            <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">Task entries are Director task-lifecycle evidence, not scheduler-cycle records. Command entries are recent KCPG transaction records with bounded retention. A durable Director cycle archive is not exposed by the current API.</div>
           </Panel>
           <Panel title="Executive signal" eyebrow="Backend summary">
             {feeds.meta.error ? <FeedError name="Meta status" error={feeds.meta.error}/> : <div className="space-y-3 text-xs text-slate-300">
