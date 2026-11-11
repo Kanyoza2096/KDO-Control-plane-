@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -95,6 +96,7 @@ export function WorkflowsPage() {
 
   const wfQ = useBackendQuery(['workflows', 'status'], () => api.getWorkflows(), {
     refetchInterval: 12_000,
+    refetchIntervalInBackground: false,
   });
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export function WorkflowsPage() {
     setWorkflows(list.map(normalizeWorkflow).filter((row): row is WorkflowItem => row !== null));
   }, [wfQ.data, wfQ.isError, setWorkflows]);
 
-  const workflowSourceObserved = Array.isArray(wfQ.data) || ['workflows', 'items', 'data', 'pipelines'].some((key) => Array.isArray((wfQ.data as any)?.[key]) || Array.isArray((wfQ.data as any)?.data?.[key]));
+  const workflowSourceObserved = !wfQ.isError && (Array.isArray(wfQ.data) || ['workflows', 'items', 'data', 'pipelines'].some((key) => Array.isArray((wfQ.data as any)?.[key]) || Array.isArray((wfQ.data as any)?.data?.[key])));
   const workflows = storeWorkflows;
 
   const filtered = useMemo(() => {
@@ -158,12 +160,13 @@ export function WorkflowsPage() {
 
   return (
     <PageContainer>
+      <div className="elite-workflow-ops-page space-y-4">
       <EvidencePageChrome
         eyebrow="EXECUTION / WORKFLOWS"
         title="WORKFLOW CONTROL"
         description="Execution pipelines projected from backend records. Missing latency, health, throughput, and failure evidence stays unknown."
         source="GET /workflow/status"
-        state={wfQ.isError ? 'ERROR' : workflowSourceObserved ? 'LIVE' : 'UNKNOWN'}
+        state={wfQ.isError ? 'ERROR' : workflowSourceObserved ? link === 'live' ? 'LIVE' : 'DEGRADED' : 'UNKNOWN'}
       >
         <div className="flex items-center gap-2 flex-wrap">
           {(['all', 'running', 'paused', 'failed'] as const).map((st) => <Button key={st} size="sm" variant={filter === st ? 'cyber' : 'secondary'} onClick={() => setFilter(st)}>{st.toUpperCase()}</Button>)}
@@ -174,18 +177,18 @@ export function WorkflowsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
         <StatCard
           label="Running"
-          value={workflows.length ? String(running) : '—'}
-          delta={`${workflows.length || '—'} total`}
+          value={workflowSourceObserved ? String(running) : '—'}
+          delta={`${workflowSourceObserved ? workflows.length : '—'} total`}
           deltaType="neutral"
           icon={<Play className="w-5 h-5" />}
-          live={link === 'live'}
+          live={link === 'live' && workflowSourceObserved}
         />
         <StatCard
           label="Avg latency"
           value={
             avgLatObs.value != null ? `${displayMetric(avgLatObs)} ms` : '—'
           }
-          delta="from workflow rows"
+          delta={workflowSourceObserved ? "from workflow rows" : "source unknown"}
           deltaType="neutral"
           icon={<Clock className="w-5 h-5" />}
           live={link === 'live' && avgLatObs.value != null}
@@ -201,15 +204,15 @@ export function WorkflowsPage() {
         <StatCard
           label="Failed / fail rate"
           value={
-            workflows.length
+            workflowSourceObserved
               ? `${failed}${failObs.value != null ? ` · ${displayMetric(failObs, { digits: 1 })}%` : ''}`
               : '—'
           }
-          delta={failed > 0 ? 'needs attention' : 'from backend list'}
+          delta={failed > 0 ? 'needs attention' : workflowSourceObserved ? 'from backend list' : 'source unknown'}
           deltaType={failed > 0 ? 'negative' : 'neutral'}
           icon={<Pause className="w-5 h-5" />}
           glow={failed > 0 ? 'rose' : 'none'}
-          live={link === 'live'}
+          live={link === 'live' && workflowSourceObserved}
         />
       </div>
 
@@ -315,6 +318,19 @@ export function WorkflowsPage() {
                     onClick={async () => {
                       try {
                         await toggleWorkflowStatus(wf.id);
+                        const refreshed = await wfQ.refetch();
+                        if (refreshed.error) {
+                          showToast(`Workflow command accepted; status verification failed: ${refreshed.error.message}`);
+                          return;
+                        }
+                        const updated = asList(refreshed.data, ['workflows', 'items', 'data', 'pipelines'])
+                          .map(normalizeWorkflow)
+                          .find((row): row is WorkflowItem => row !== null && row.id === wf.id);
+                        if (updated && updated.status !== wf.status) {
+                          showToast(`Workflow status verified: ${wf.name} is now ${updated.status.toUpperCase()}`);
+                        } else {
+                          showToast(`Workflow command accepted, but the new status is not yet verified for ${wf.name}`);
+                        }
                       } catch (e: any) {
                         showToast(`Toggle FAILED: ${e?.message || 'error'}`);
                       }
@@ -335,6 +351,7 @@ export function WorkflowsPage() {
           </div>
         </Card>
       )}
+      </div>
     </PageContainer>
   );
 }

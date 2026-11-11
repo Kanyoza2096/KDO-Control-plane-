@@ -1,3 +1,4 @@
+import '../../styles/elite-operations-workspaces.css';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -7,12 +8,17 @@ import { Play, Pause, Workflow, Activity } from 'lucide-react';
 export function DashboardWorkflowsTable() {
   const { workflows, toggleWorkflowStatus, showToast } = useStore();
 
-  const handleToggle = (id: string, name: string, status: string) => {
-    toggleWorkflowStatus(id);
-    showToast(`Workflow "${name}" ${status === 'running' ? 'paused' : 'resumed'}.`);
+  const handleToggle = async (id: string, name: string) => {
+    try {
+      await toggleWorkflowStatus(id);
+      showToast(`Workflow command accepted for "${name}". Confirm the backend-reported status in Workflow Control.`);
+    } catch (error: any) {
+      showToast(`Workflow command failed: ${error?.message || 'backend error'}`);
+    }
   };
 
   return (
+    <div className="elite-dashboard-workflows">
     <Card className="w-full justify-between">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -50,13 +56,13 @@ export function DashboardWorkflowsTable() {
                 </td>
                 <td className="py-2.5 text-slate-400 hidden md:table-cell">{wf.runtime}</td>
                 <td className="py-2.5">
-                  <span className="text-emerald-400 font-bold tabular-nums">{wf.healthScore}%</span>
+                  <span className="text-emerald-400 font-bold tabular-nums">{wf.healthScore != null ? `${wf.healthScore}%` : '—'}</span>
                 </td>
                 <td className="py-2.5 text-cyan-300 font-bold tabular-nums hidden sm:table-cell">{wf.throughput}</td>
-                <td className="py-2.5 text-slate-300 tabular-nums hidden sm:table-cell">{wf.latencyMs}ms</td>
+                <td className="py-2.5 text-slate-300 tabular-nums hidden sm:table-cell">{wf.latencyMs != null ? `${wf.latencyMs}ms` : '—'}</td>
                 <td className="py-2.5">
                   <Badge
-                    variant={wf.status === 'running' ? 'success' : 'warning'}
+                    variant={wf.status === 'running' ? 'success' : wf.status === 'failed' ? 'error' : 'warning'}
                     size="sm"
                   >
                     {wf.status.toUpperCase()}
@@ -66,7 +72,7 @@ export function DashboardWorkflowsTable() {
                   <Button
                     size="sm"
                     variant={wf.status === 'running' ? 'outline' : 'cyber'}
-                    onClick={() => handleToggle(wf.id, wf.name, wf.status)}
+                    onClick={() => void handleToggle(wf.id, wf.name)}
                     className="text-[11px] py-1 px-2.5"
                     leftIcon={wf.status === 'running' ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                   >
@@ -79,5 +85,6 @@ export function DashboardWorkflowsTable() {
         </table>
       </div>
     </Card>
+    </div>
   );
 }
