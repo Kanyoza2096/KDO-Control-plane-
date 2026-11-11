@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -159,6 +160,7 @@ export function WorkflowsPage() {
 
   return (
     <PageContainer>
+      <div className="elite-workflow-ops-page space-y-4">
       <EvidencePageChrome
         eyebrow="EXECUTION / WORKFLOWS"
         title="WORKFLOW CONTROL"
@@ -349,6 +351,7 @@ export function WorkflowsPage() {
           </div>
         </Card>
       )}
+      </div>
     </PageContainer>
   );
 }
