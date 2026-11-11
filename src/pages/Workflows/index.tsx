@@ -111,7 +111,7 @@ export function WorkflowsPage() {
     setWorkflows(list.map(normalizeWorkflow).filter((row): row is WorkflowItem => row !== null));
   }, [wfQ.data, wfQ.isError, setWorkflows]);
 
-  const workflowSourceObserved = Array.isArray(wfQ.data) || ['workflows', 'items', 'data', 'pipelines'].some((key) => Array.isArray((wfQ.data as any)?.[key]) || Array.isArray((wfQ.data as any)?.data?.[key]));
+  const workflowSourceObserved = !wfQ.isError && (Array.isArray(wfQ.data) || ['workflows', 'items', 'data', 'pipelines'].some((key) => Array.isArray((wfQ.data as any)?.[key]) || Array.isArray((wfQ.data as any)?.data?.[key])));
   const workflows = storeWorkflows;
 
   const filtered = useMemo(() => {
@@ -166,7 +166,7 @@ export function WorkflowsPage() {
         title="WORKFLOW CONTROL"
         description="Execution pipelines projected from backend records. Missing latency, health, throughput, and failure evidence stays unknown."
         source="GET /workflow/status"
-        state={wfQ.isError ? 'ERROR' : workflowSourceObserved ? 'LIVE' : 'UNKNOWN'}
+        state={wfQ.isError ? 'ERROR' : workflowSourceObserved ? link === 'live' ? 'LIVE' : 'DEGRADED' : 'UNKNOWN'}
       >
         <div className="flex items-center gap-2 flex-wrap">
           {(['all', 'running', 'paused', 'failed'] as const).map((st) => <Button key={st} size="sm" variant={filter === st ? 'cyber' : 'secondary'} onClick={() => setFilter(st)}>{st.toUpperCase()}</Button>)}
@@ -188,7 +188,7 @@ export function WorkflowsPage() {
           value={
             avgLatObs.value != null ? `${displayMetric(avgLatObs)} ms` : '—'
           }
-          delta="from workflow rows"
+          delta={workflowSourceObserved ? "from workflow rows" : "source unknown"}
           deltaType="neutral"
           icon={<Clock className="w-5 h-5" />}
           live={link === 'live' && avgLatObs.value != null}
@@ -212,7 +212,7 @@ export function WorkflowsPage() {
           deltaType={failed > 0 ? 'negative' : 'neutral'}
           icon={<Pause className="w-5 h-5" />}
           glow={failed > 0 ? 'rose' : 'none'}
-          live={link === 'live'}
+          live={link === 'live' && workflowSourceObserved}
         />
       </div>
 
