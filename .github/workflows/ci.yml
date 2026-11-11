@@ -56,6 +56,7 @@ jobs:
       - run: npm run test:p131
       - run: npm run test:p132
       - run: npm run test:p133
+      - run: npm run test:p134
       - run: npm run test:transport
       - run: npm run test:contracts
       - run: npm run test:kcpg-domain
