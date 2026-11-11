@@ -230,3 +230,56 @@
     transition-duration: .001ms !important;
   }
 }
+
+/* Reconciliation Desk — workspace-safe evidence and governed postconditions. */
+.elite-reconciliation-page {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+}
+.elite-reconciliation-page :where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #f2c879;
+  outline-offset: 3px;
+}
+.elite-reconciliation-page > .elite-page-heading {
+  border-color: rgba(224, 177, 94, .2);
+  background: radial-gradient(ellipse at 90% 0, rgba(224,177,94,.08), transparent 38%), linear-gradient(135deg, rgba(22,27,37,.96), rgba(10,16,27,.96));
+  box-shadow: 0 18px 42px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.03);
+}
+.elite-reconciliation-filter input {
+  min-height: 43px;
+  border-color: rgba(224,177,94,.16);
+  background: rgba(5,13,22,.7);
+}
+:root[data-kdo-theme="light"] .elite-reconciliation-page {
+  color: #203c52;
+}
+:root[data-kdo-theme="light"] .elite-reconciliation-page > .elite-page-heading {
+  border-color: #e6d8bc;
+  background: linear-gradient(135deg, #fff, #f8f5ee);
+  box-shadow: 0 14px 32px rgba(31,58,82,.06);
+}
+:root[data-kdo-theme="light"] .elite-reconciliation-page > .elite-page-heading h1 {
+  color: #19374f;
+}
+:root[data-kdo-theme="light"] .elite-reconciliation-filter input {
+  border-color: #e3d6bf;
+  background: #fff;
+  color: #203c52;
+}
+@media (max-width: 680px) {
+  .elite-reconciliation-page > .elite-page-heading {
+    border-radius: 14px;
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elite-reconciliation-page *,
+  .elite-reconciliation-page *::before,
+  .elite-reconciliation-page *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
