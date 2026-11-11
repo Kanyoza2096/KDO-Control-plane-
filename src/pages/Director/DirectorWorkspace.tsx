@@ -259,6 +259,24 @@ export function DirectorWorkspace() {
         </Panel>
       </div>}
 
+      {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+        {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
+          <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
+          {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
+            const prerequisites = missionEdges.filter((edge: any) => edge.dependent === node.task_id);
+            const dependents = missionEdges.filter((edge: any) => edge.prerequisite === node.task_id);
+            return <div key={String(node.task_id ?? index)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-xs font-semibold text-slate-100">{label(node.description ?? node.capability, 'Task ' + (index + 1))}</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(node.status))}`}>{posture(node.status)}</span></div>
+              <div className="mt-1 font-mono text-[9px] text-slate-500">{node.task_id ?? 'Task ID unavailable'} · {node.capability ?? 'Capability not supplied'}</div>
+              <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Prerequisites</div><div className="mt-1 text-xs text-slate-200">{prerequisites.length}</div></div><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Downstream tasks</div><div className="mt-1 text-xs text-slate-200">{dependents.length}</div></div></div>
+              {prerequisites.length > 0 && <div className="mt-2"><div className="text-[9px] uppercase tracking-wider text-slate-500">Depends on</div><div className="mt-1 flex flex-wrap gap-1">{prerequisites.map((edge: any, edgeIndex: number) => <span key={String(edge.prerequisite ?? edgeIndex)} className={`rounded-md border px-2 py-1 text-[9px] ${edge.resolved === true ? 'border-emerald-500/20 text-emerald-200' : edge.resolved === false ? 'border-rose-500/20 text-rose-200' : 'border-slate-700 text-slate-300'}`}>{edge.prerequisite ?? 'Unknown prerequisite'} · {edge.resolved === true ? 'resolved' : edge.resolved === false ? 'missing' : 'unknown'}</span>)}</div></div>}
+              <div className="mt-2 text-[9px] text-slate-500">Priority {typeof node.mission_priority === 'number' ? node.mission_priority : 'UNKNOWN'} · Impact {typeof node.impact_score === 'number' ? node.impact_score : 'UNKNOWN'} · Recovery policy {node.recovery_policy ?? 'UNKNOWN'}</div>
+            </div>;
+          })}</div> : <Empty title="No mission tasks reported" detail="The Director returned an explicitly empty task graph."/>}
+          {missionEdges.some((edge: any) => edge.resolved === false) && <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-200">One or more prerequisite references are unresolved in the returned task graph.</div>}
+        </div>}
+      </Panel>}
+
       {tab === 'capabilities' && <Panel title="Capability registry" eyebrow="Readiness and authority">
         {capabilitySummary && <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">{[["Catalogued", capabilitySummary.total], ["Ready", capabilitySummary.ready], ["Runtime bound", capabilitySummary.runtime_bound], ["Dependencies verified", capabilitySummary.runtime_dependencies_verified]].map(([name, value]) => <div key={String(name)} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{typeof value === "number" ? value : "UNKNOWN"}</div></div>)}</div>}
         {capabilitySummary && <div className="mb-3 rounded-lg border border-amber-500/15 bg-amber-500/5 p-3 text-[10px] text-amber-100/80">Readiness scope: {capabilitySummary.readiness_scope ?? "not supplied"}. End-to-end runtime verified: {capabilitySummary.end_to_end_runtime_verified === true ? "YES" : capabilitySummary.end_to_end_runtime_verified === false ? "NO" : "UNKNOWN"}. A ready capability is not an execution authorisation.</div>}
