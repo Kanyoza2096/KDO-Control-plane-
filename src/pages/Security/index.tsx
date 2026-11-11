@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -119,7 +120,8 @@ export function SecurityPage() {
 
   return (
     <PageContainer>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-800/80">
+      <div className="elite-security-page space-y-4">
+      <div className="elite-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-800/80">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-mono">
@@ -278,6 +280,7 @@ export function SecurityPage() {
           </div>
         </Card>
       )}
+      </div>
     </PageContainer>
   );
 }
