@@ -283,3 +283,39 @@
     transition-duration: .001ms !important;
   }
 }
+
+/* Customer capability surfaces: clear status hierarchy without implying unbound features are live. */
+.elite-customer-capability-page {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+}
+.elite-customer-capability-page :where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #83e3f1;
+  outline-offset: 3px;
+}
+.elite-customer-capability-page > div:first-child {
+  min-width: 0;
+}
+.elite-customer-capability-page article,
+.elite-customer-capability-page section {
+  min-width: 0;
+}
+:root[data-kdo-theme="light"] .elite-customer-capability-page {
+  color: #203c52;
+}
+@media (max-width: 680px) {
+  .elite-customer-capability-page header {
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elite-customer-capability-page *,
+  .elite-customer-capability-page *::before,
+  .elite-customer-capability-page *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

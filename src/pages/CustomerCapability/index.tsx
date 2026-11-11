@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import {
   Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, CircleAlert,
   CreditCard, FileClock, FileKey2, FlaskConical, LifeBuoy, LockKeyhole,
@@ -39,6 +40,8 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
   const [supportCases, setSupportCases] = useState<any[]>([]);
   const [supportLoading, setSupportLoading] = useState(false);
   const [supportError, setSupportError] = useState('');
+  const [supportCollectionObserved, setSupportCollectionObserved] = useState(false);
+  const supportRequestVersion = useRef(0);
   const [supportSubmitting, setSupportSubmitting] = useState(false);
   const [activityEvents, setActivityEvents] = useState<any[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
@@ -75,12 +78,26 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
     } finally { if (requestVersion === activityRequestVersion.current) setActivityLoading(false); }
   };
   const loadSupportCases = async () => {
-    setSupportLoading(true); setSupportError('');
-    try { const result: any = await api.getCustomerSupportCases(); setSupportCases(Array.isArray(result?.cases) ? result.cases : []); }
-    catch (error) { setSupportError(error instanceof Error ? error.message : 'Support cases could not be loaded.'); }
-    finally { setSupportLoading(false); }
+    const requestVersion = ++supportRequestVersion.current;
+    setSupportLoading(true); setSupportError(''); setSupportCases([]); setSupportCollectionObserved(false);
+    try {
+      const result: any = await api.getCustomerSupportCases();
+      if (requestVersion !== supportRequestVersion.current) return;
+      if (!Array.isArray(result?.cases)) {
+        setSupportCases([]); setSupportError('Support response did not expose a recognized cases collection.');
+        return;
+      }
+      setSupportCollectionObserved(true); setSupportCases(result.cases);
+    } catch (error) {
+      if (requestVersion !== supportRequestVersion.current) return;
+      setSupportCases([]); setSupportCollectionObserved(false);
+      setSupportError(error instanceof Error ? error.message : 'Support cases could not be loaded.');
+    } finally { if (requestVersion === supportRequestVersion.current) setSupportLoading(false); }
   };
-  useEffect(() => { if (capabilityKey === 'support') void loadSupportCases(); }, [capabilityKey]);
+  useEffect(() => {
+    if (capabilityKey === 'support') void loadSupportCases();
+    return () => { supportRequestVersion.current += 1; };
+  }, [capabilityKey]);
   useEffect(() => { if (capabilityKey === 'activity') void loadActivity(activityPage); }, [capabilityKey, activityPage, activityCategory, activityEventType, activityFromDate, activityToDate]);
   const submitSupportCase = async () => {
     if (!(draft.subject || '').trim() || !(draft.details || '').trim()) { setFeedback('Enter a subject and issue details before submitting.'); return; }
@@ -95,9 +112,9 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
   const validateDraft = (keys: string[]) => { const missing = required(keys); const labels: Record<string, string> = { name: 'Organization name', slug: 'Workspace slug', plan: 'Plan display name', subject: 'Subject', details: 'Issue details', email: 'Invitee email', contact: 'Contact email' }; setFeedback(missing.length ? `Complete the required field${missing.length > 1 ? 's' : ''}: ${missing.map(key => labels[key] || key).join(', ')}.` : 'Draft validation passed. This remains a local draft; no request was sent and no server state changed.'); };
   const resetDraft = () => { setDraft({}); setFeedback(''); };
 
-  const summary = useMemo(() => ({ screens: 7, integrations: 0, liveWrites: 0 }), []);
+  const summary = useMemo(() => ({ screens: CAPABILITIES.length, integrations: CAPABILITIES.filter(item => item.key === 'support' || item.key === 'activity').length, liveWrites: CAPABILITIES.filter(item => item.key === 'support').length }), []);
   return <PageContainer>
-    <div className="space-y-5">
+    <div className="elite-customer-capability-page space-y-5">
       <div className="relative overflow-hidden rounded-2xl border border-cyan-400/15 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,0.13),transparent_45%),linear-gradient(135deg,rgba(15,23,42,0.96),rgba(7,12,24,0.98))] p-5 sm:p-7">
         <div className="absolute right-4 top-4 hidden opacity-[0.08] sm:block"><Icon className="h-36 w-36" /></div>
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -127,7 +144,7 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
             <div className="grid gap-4 sm:grid-cols-2"><TextField label="Subject *" value={draft.subject || ''} onChange={v => set('subject', v)} placeholder="Briefly describe the issue" /><SelectField label="Category" value={draft.category || 'Technical issue'} onChange={v => set('category', v)} options={['Technical issue', 'Account access', 'Billing', 'Data and privacy', 'Feature request', 'Other']} /><SelectField label="Priority" value={draft.priority || 'Normal'} onChange={v => set('priority', v)} options={['Low', 'Normal', 'High', 'Urgent']} /><TextField label="Related reference (optional)" value={draft.reference || ''} onChange={v => set('reference', v)} placeholder="Request or incident ID" /></div>
             <label className="block space-y-1.5 text-sm text-slate-300">Issue details *<textarea value={draft.details || ''} onChange={e => set('details', e.target.value)} rows={5} placeholder="Describe the expected result, what happened, and steps to reproduce…" className="w-full resize-y rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2.5 text-slate-100 outline-none focus:border-cyan-400/60" /></label>
             <div className="flex flex-wrap gap-2"><Button disabled={supportSubmitting} onClick={() => void submitSupportCase()} leftIcon={<LifeBuoy className="h-4 w-4" />}>{supportSubmitting ? 'Submitting…' : 'Submit support case'}</Button><Button variant="outline" onClick={() => { resetDraft(); }}>Clear draft</Button><Button variant="outline" onClick={() => void loadSupportCases()} leftIcon={<RefreshCw className="h-4 w-4" />}>Refresh cases</Button></div>
-            <div className="mt-6 border-t border-white/[0.08] pt-5"><div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-slate-100">Your support cases</h3><span className="text-xs text-slate-500">{supportCases.length} loaded</span></div>{supportLoading && <p className="text-sm text-slate-400">Loading cases from the customer API…</p>}{supportError && <div role="alert" className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] p-3 text-sm text-amber-200">Live support data unavailable: {supportError}</div>}{!supportLoading && !supportError && supportCases.length === 0 && <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">No support cases returned by the server. This is not replaced with sample data.</p>}<div className="space-y-2">{supportCases.map((item: any) => <div key={String(item.id)} className="rounded-xl border border-white/[0.08] bg-black/15 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium text-slate-200">{item.subject || 'Support case'}</div><span className="rounded-full border border-cyan-400/20 px-2 py-1 text-[10px] uppercase tracking-wide text-cyan-200">{String(item.status || 'unknown').replaceAll('_', ' ')}</span></div><p className="mt-1 text-xs text-slate-500">ID: {item.id} · Priority: {item.priority || 'unknown'} · Updated: {item.updated_at || item.created_at || 'unknown'}</p><p className="mt-2 whitespace-pre-wrap text-sm text-slate-400">{item.description}</p></div>)}</div></div>
+            <div className="mt-6 border-t border-white/[0.08] pt-5"><div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-slate-100">Your support cases</h3><span className="text-xs text-slate-500">{supportCollectionObserved ? `${supportCases.length} loaded` : "SOURCE UNKNOWN"}</span></div>{supportLoading && <p className="text-sm text-slate-400">Loading cases from the customer API…</p>}{supportError && <div role="alert" className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] p-3 text-sm text-amber-200">Live support data unavailable: {supportError}</div>}{!supportLoading && !supportError && supportCollectionObserved && supportCases.length === 0 && <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">The server returned an explicitly empty support-case collection. This is not replaced with sample data.</p>}<div className="space-y-2">{supportCases.map((item: any) => <div key={String(item.id)} className="rounded-xl border border-white/[0.08] bg-black/15 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium text-slate-200">{item.subject || 'Support case'}</div><span className="rounded-full border border-cyan-400/20 px-2 py-1 text-[10px] uppercase tracking-wide text-cyan-200">{String(item.status || 'unknown').replaceAll('_', ' ')}</span></div><p className="mt-1 text-xs text-slate-500">ID: {item.id} · Priority: {item.priority || 'unknown'} · Updated: {item.updated_at || item.created_at || 'unknown'}</p><p className="mt-2 whitespace-pre-wrap text-sm text-slate-400">{item.description}</p></div>)}</div></div>
           </>}
           {capabilityKey === 'team' && <>
             <PanelTitle icon={Users} title="Team access design" detail="Prepare an invitation with explicit role intent. Actual authorization must be enforced by the backend." />
