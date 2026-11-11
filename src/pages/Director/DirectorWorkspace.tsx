@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { DirectorHeader } from './DirectorHeader';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
-import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, CircleHelp, Clock3, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow, XCircle } from 'lucide-react';
+import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
 type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; diagnostics: FeedState };
@@ -60,7 +61,7 @@ function tone(status: string): string {
   if (status === 'CRITICAL' || status === 'FAILED' || status === 'BLOCKED') return 'text-rose-300 border-rose-500/30 bg-rose-500/10';
   return 'text-slate-300 border-slate-700 bg-slate-800/50';
 }
-function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: React.ReactNode; action?: React.ReactNode }) {
+function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: ReactNode; action?: React.ReactNode }) {
   return <section className="rounded-2xl border border-white/10 bg-slate-950/65 p-4 md:p-5 shadow-[0_16px_50px_rgba(0,0,0,.16)]">
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div>{eyebrow && <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">{eyebrow}</div>}<h2 className="mt-1 text-sm font-semibold text-slate-100">{title}</h2></div>{action}</div>{children}
   </section>;
