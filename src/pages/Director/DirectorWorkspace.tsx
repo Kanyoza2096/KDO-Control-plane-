@@ -231,6 +231,7 @@ export function DirectorWorkspace() {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Panel title="Recent operational evidence" eyebrow="Signals · decisions · alerts · governed commands">
             {timeline.length ? <div className="space-y-3">{timeline.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3"><div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300"/><div className="min-w-0 flex-1 border-b border-white/5 pb-3"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-200">{item.title}</span><span className="text-[10px] text-slate-500">{new Date(item.at!).toLocaleString()}</span></div><div className="mt-1 text-[10px] text-slate-500">{item.kind} · {String(item.detail)}</div></div></div>)}</div> : <Empty title="Timeline unavailable" detail="No timestamped signal, decision, alert or governed command records were returned. These source types are not represented as Director cycle history."/>}
+            <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">Command entries are recent KCPG transaction records with bounded retention. They are operational trace evidence, not a permanent Director cycle archive.</div>
           </Panel>
           <Panel title="Executive signal" eyebrow="Backend summary">
             {feeds.meta.error ? <FeedError name="Meta status" error={feeds.meta.error}/> : <div className="space-y-3 text-xs text-slate-300">
