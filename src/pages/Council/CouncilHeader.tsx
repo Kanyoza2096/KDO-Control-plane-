@@ -90,7 +90,7 @@ export function CouncilHeader() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
+    <div className="elite-page-heading flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
       <div>
         <div className="flex items-center gap-2.5 flex-wrap">
           <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white font-mono">
