@@ -154,7 +154,8 @@
     "test:p138": "node scripts/phase138-director-workspace-certify.mjs",
     "test:p139": "node scripts/phase139-director-mission-evidence-certify.mjs",
     "test:p140": "node scripts/phase140-director-command-trace-certify.mjs",
-    "test:p141": "node scripts/phase141-director-guardian-authority-certify.mjs"
+    "test:p141": "node scripts/phase141-director-guardian-authority-certify.mjs",
+    "test:p142": "node scripts/phase142-director-readable-data-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
