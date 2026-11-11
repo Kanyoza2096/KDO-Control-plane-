@@ -9,7 +9,7 @@ interface LiveLogsHeaderProps {
 
 export function LiveLogsHeader({ isRefreshing, onRefresh }: LiveLogsHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="elite-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-mono">
           <Terminal className="w-5 h-5 text-cyan-400" />
