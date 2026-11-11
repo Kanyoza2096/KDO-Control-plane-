@@ -1,3 +1,4 @@
+import '../../styles/elite-operations-workspaces.css';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -17,6 +18,7 @@ export function DashboardWorkflowsTable() {
   };
 
   return (
+    <div className="elite-dashboard-workflows">
     <Card className="w-full justify-between">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -83,5 +85,6 @@ export function DashboardWorkflowsTable() {
         </table>
       </div>
     </Card>
+    </div>
   );
 }
