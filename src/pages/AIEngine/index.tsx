@@ -76,7 +76,7 @@ export function AIEnginePage() {
 
   return (
     <div className="kdo-phase7-ai-engine">
-    <PageContainer>
+    <PageContainer className="elite-ai-engine-page">
       <AIEngineHeader />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
