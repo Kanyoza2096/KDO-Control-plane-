@@ -441,6 +441,9 @@ export const api = {
     ),
 
   // Guardian
+  getCommandAuthorityGuardian: () => request('/control-plane/authority/guardian'),
+  lockCommandAuthorityGuardian: (reason: string) => request('/control-plane/authority/guardian/lock', { method: 'POST', body: JSON.stringify({ reason }) }),
+  unlockCommandAuthorityGuardian: () => request('/control-plane/authority/guardian/unlock', { method: 'POST', body: JSON.stringify({}) }),
   getGuardianStatus: () => request('/guardian/status'),
   getGuardianIssues: () => request('/guardian/issues'),
   getGuardianBlocklist: () => request('/guardian/blocklist'),
