@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api } from '../../lib/apiClient';
+import { useStore } from '../../store/useStore';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { DirectorHeader } from './DirectorHeader';
@@ -8,10 +9,10 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
-type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState };
+type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState };
 type Tab = 'overview' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
-const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED };
+const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Overview', icon: Activity },
   { id: 'decisions', label: 'Decisions', icon: GitBranch },
@@ -94,6 +95,11 @@ export function DirectorWorkspace() {
   const [selectedCapability, setSelectedCapability] = useState<string | null>(null);
   const [command, setCommand] = useState<CommandRunResult | null>(null);
   const [commandBusy, setCommandBusy] = useState(false);
+  const operatorRole = useStore((state) => state.operatorRole);
+  const [guardianConfirm, setGuardianConfirm] = useState<'lock' | 'unlock' | null>(null);
+  const [guardianReason, setGuardianReason] = useState('');
+  const [guardianBusy, setGuardianBusy] = useState(false);
+  const [guardianMessage, setGuardianMessage] = useState<string | null>(null);
   const [capabilityHistory, setCapabilityHistory] = useState<{ value: any; error: string | null; loading: boolean }>({ value: null, error: null, loading: false });
 
   const refresh = useCallback(async () => {
@@ -112,6 +118,7 @@ export function DirectorWorkspace() {
       ['decisionContext', api.getDirectorDecisionContext],
       ['signals', () => api.getDirectorSignals(50)],
       ['commandTransactions', () => api.getRecentCommandTransactions(50)],
+      ['authorityGuardian', api.getCommandAuthorityGuardian],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
       try { return [key, { value: await load(), error: null, observed: true }] as const; }
@@ -147,6 +154,8 @@ export function DirectorWorkspace() {
   const learningContextRows = useMemo(() => rows(feeds.learningContexts.value, ['contexts', 'items']), [feeds.learningContexts.value]);
   const signalRows = useMemo(() => rows(feeds.signals.value, ['signals', 'items']), [feeds.signals.value]);
   const commandTransactionRows = useMemo(() => rows(feeds.commandTransactions.value, ['transactions', 'items']), [feeds.commandTransactions.value]);
+  const authorityGuardian = unwrap(feeds.authorityGuardian.value)?.guardian ?? null;
+  const guardianLocked = typeof authorityGuardian?.locked === 'boolean' ? authorityGuardian.locked : null;
   const missionGraph = unwrap(feeds.missionGraph.value);
   const missionNodes = Array.isArray(missionGraph?.nodes) ? missionGraph.nodes : null;
   const missionEdges = Array.isArray(missionGraph?.edges) ? missionGraph.edges : null;
@@ -178,6 +187,34 @@ export function DirectorWorkspace() {
     ...(signalRows ?? []).map((item, index) => ({ id: `signal-${item?.id ?? index}`, kind: 'Signal', title: label(item?.title ?? item?.name ?? item?.signal_type ?? item?.type, 'Director signal'), detail: item?.severity ?? item?.status ?? item?.outcome ?? 'Signal detail not supplied', at: stamp(item) })),
     ...(commandTransactionRows ?? []).map((item, index) => ({ id: `command-${item?.transactionId ?? item?.transaction_id ?? index}`, kind: 'Command transaction', title: label(item?.commandId ?? item?.command_id, 'Governed command'), detail: [item?.phase ?? 'Phase not supplied', item?.verification?.outcome ?? 'Verification not supplied', item?.actorId ? `Actor ${item.actorId}` : null].filter(Boolean).join(' · '), at: stamp(item) })), 
   ].filter((item) => item.at !== null).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 12), [decisionRows, alertRows, signalRows, commandTransactionRows]);
+
+  const runGuardianControl = async () => {
+    if (!guardianConfirm) return;
+    const action = guardianConfirm;
+    if (action === 'lock' && guardianReason.trim().length < 8) {
+      setGuardianMessage('Provide a clear lock reason of at least 8 characters.');
+      return;
+    }
+    setGuardianBusy(true);
+    setGuardianMessage(null);
+    try {
+      const result = action === 'lock'
+        ? await api.lockCommandAuthorityGuardian(guardianReason.trim())
+        : await api.unlockCommandAuthorityGuardian();
+      const confirmed = result?.guardian ?? result?.data?.guardian;
+      const expectedLocked = action === 'lock';
+      if (!confirmed || confirmed.locked !== expectedLocked) throw new Error('KCPG did not return the requested Guardian state; refresh and verify before relying on it.');
+      setFeeds((current) => ({ ...current, authorityGuardian: { value: result, error: null, observed: true } }));
+      setGuardianMessage(expectedLocked ? 'KCPG confirmed the global Guardian lock.' : 'KCPG confirmed the global Guardian unlock.');
+      setGuardianConfirm(null);
+      setGuardianReason('');
+      await refresh();
+    } catch (error) {
+      setGuardianMessage(error instanceof Error ? error.message : 'Guardian authority request failed.');
+    } finally {
+      setGuardianBusy(false);
+    }
+  };
 
   const run = async (commandId: string) => {
     setCommandBusy(true); setCommand(null);
@@ -229,7 +266,28 @@ export function DirectorWorkspace() {
           </Panel>
         </div>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Panel title="Recent operational evidence" eyebrow="Signals · decisions · alerts · governed commands">
+          <Panel title="Global Guardian authority gate" eyebrow="KCPG server-side actuation control">
+          {feeds.authorityGuardian.error ? <FeedError name="Guardian authority" error={feeds.authorityGuardian.error}/> : <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Metric title="Global lock" value={guardianLocked === null ? 'UNKNOWN' : guardianLocked ? 'LOCKED' : 'UNLOCKED'} detail="KCPG authoritative state" status={guardianLocked === null ? 'UNKNOWN' : guardianLocked ? 'CRITICAL' : 'HEALTHY'}/>
+              <Metric title="Generation" value={Number.isInteger(authorityGuardian?.generation) ? String(authorityGuardian.generation) : 'UNKNOWN'} detail="Lease-fencing generation"/>
+              <Metric title="Changed at" value={authorityGuardian?.changedAt ? new Date(authorityGuardian.changedAt).toLocaleString() : 'UNKNOWN'} detail={authorityGuardian?.changedBy ? `Actor ${authorityGuardian.changedBy}` : 'Actor not reported'}/>
+            </div>
+            {authorityGuardian?.reason && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-100">Reason: {String(authorityGuardian.reason)}</div>}
+            {operatorRole === 'owner' ? <div className="flex flex-wrap gap-2">
+              {guardianLocked === true ? <button disabled={guardianBusy} onClick={() => { setGuardianMessage(null); setGuardianConfirm('unlock'); }} className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-100 disabled:opacity-50">Request Guardian unlock</button> : <button disabled={guardianBusy || guardianLocked !== false} onClick={() => { setGuardianMessage(null); setGuardianConfirm('lock'); }} className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-100 disabled:opacity-50">Engage global Guardian lock</button>}
+            </div> : <div className="text-[10px] text-slate-500">Owner role required to change the global Guardian authority state. KCPG enforces this server-side.</div>}
+            {guardianConfirm && <div role="alertdialog" aria-modal="true" className="rounded-xl border border-amber-500/25 bg-slate-900 p-3">
+              <div className="text-xs font-semibold text-slate-100">{guardianConfirm === 'lock' ? 'Confirm global Guardian lock' : 'Confirm global Guardian unlock'}</div>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-400">{guardianConfirm === 'lock' ? 'This affects actuation across the KCPG gateway, not just this workspace.' : 'Unlocking restores eligibility for governed actuation subject to the normal authorization and lease checks.'}</p>
+              {guardianConfirm === 'lock' && <input value={guardianReason} onChange={(event) => setGuardianReason(event.target.value)} maxLength={240} placeholder="Reason for emergency lock" className="mt-3 w-full rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400/40"/>}
+              <div className="mt-3 flex flex-wrap gap-2"><button disabled={guardianBusy || (guardianConfirm === 'lock' && guardianReason.trim().length < 8)} onClick={() => void runGuardianControl()} className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-100 disabled:opacity-40">{guardianBusy ? 'Applying…' : guardianConfirm === 'lock' ? 'Confirm lock' : 'Confirm unlock'}</button><button disabled={guardianBusy} onClick={() => setGuardianConfirm(null)} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">Cancel</button></div>
+            </div>}
+            {guardianMessage && <div role="status" className="rounded-lg border border-white/10 bg-black/20 p-3 text-[10px] text-slate-300">{guardianMessage}</div>}
+          </div>}
+          <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">Important boundary: the current KCPG lock denies non-low-risk actuation and fences outstanding autonomy leases. Low-risk mutations may still pass, and work already dispatched is not automatically rolled back or cancelled. This is not a full system shutdown. Source: KCPG authority/guardian.</div>
+        </Panel>
+        <Panel title="Recent operational evidence" eyebrow="Signals · decisions · alerts · governed commands">
             {timeline.length ? <div className="space-y-3">{timeline.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3"><div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300"/><div className="min-w-0 flex-1 border-b border-white/5 pb-3"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-200">{item.title}</span><span className="text-[10px] text-slate-500">{new Date(item.at!).toLocaleString()}</span></div><div className="mt-1 text-[10px] text-slate-500">{item.kind} · {String(item.detail)}</div></div></div>)}</div> : <Empty title="Timeline unavailable" detail="No timestamped signal, decision, alert or governed command records were returned. These source types are not represented as Director cycle history."/>}
             <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">Command entries are recent KCPG transaction records with bounded retention. They are operational trace evidence, not a permanent Director cycle archive.</div>
           </Panel>
