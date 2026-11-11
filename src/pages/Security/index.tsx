@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -67,7 +67,12 @@ export function SecurityPage() {
     refetchInterval: 20_000,
   });
 
-  const payload = (deepQ.data as any) ?? (healthQ.data as any) ?? {};
+  const deepPayload = deepQ.data as any;
+  const healthPayload = healthQ.data as any;
+  const payload =
+    deepPayload && typeof deepPayload === 'object' && Object.keys(deepPayload).length > 0
+      ? deepPayload
+      : healthPayload ?? {};
   const securityBlock = payload.security ?? payload.iam ?? payload;
 
   const failedAuths = observeNumber(
@@ -119,7 +124,8 @@ export function SecurityPage() {
 
   return (
     <PageContainer>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-800/80">
+      <div className="elite-security-page space-y-4">
+      <div className="elite-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-800/80">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-mono">
@@ -177,7 +183,7 @@ export function SecurityPage() {
         />
         <StatCard
           label="API keys"
-          value={keysQ.isLoading ? '—' : String(keys.length)}
+          value={keysQ.isError ? 'UNKNOWN' : keysQ.isLoading ? '—' : String(keys.length)}
           delta={keysQ.isError ? 'keys endpoint error' : 'from GET /keys'}
           deltaType="neutral"
           icon={<Key className="w-5 h-5" />}
@@ -218,7 +224,7 @@ export function SecurityPage() {
 
         <Card variant="glass" className="p-4">
           <div className="text-[10px] font-mono uppercase text-slate-500 mb-2">
-            Alerts ({alerts.length || '—'})
+            Alerts ({alertsQ.isError ? 'UNAVAILABLE' : alertsQ.isLoading ? 'LOADING' : alerts.length})
           </div>
           {alertsQ.isLoading && <AwaitingTelemetry label="Loading alerts" className="border-0 py-8" />}
           {alertsQ.isError && (
@@ -251,9 +257,15 @@ export function SecurityPage() {
         </Card>
       </div>
 
-      {rateRows.length > 0 && (
-        <Card variant="glass" className="p-4 mt-4">
-          <div className="text-[10px] font-mono uppercase text-slate-500 mb-2">Rate limits</div>
+      <Card variant="glass" className="p-4 mt-4">
+        <div className="text-[10px] font-mono uppercase text-slate-500 mb-2">Rate limits</div>
+        {rateQ.isError ? (
+          <AwaitingTelemetry error={rateQ.error?.message || 'Rate-limit endpoint unreachable'} className="border-0 py-6" />
+        ) : rateQ.isLoading ? (
+          <AwaitingTelemetry label="Loading rate-limit telemetry" className="border-0 py-6" />
+        ) : rateRows.length === 0 ? (
+          <AwaitingTelemetry label="No rate-limit records reported" detail="An empty response is not interpreted as an unlimited policy." className="border-0 py-6" />
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-[11px]">
               <thead>
@@ -267,17 +279,16 @@ export function SecurityPage() {
                 {rateRows.slice(0, 20).map((r: any, i: number) => (
                   <tr key={r.id ?? i} className="border-b border-slate-900/80 text-slate-300">
                     <td className="py-1.5 pr-3">{r.name ?? r.target ?? r.key ?? r.id ?? '—'}</td>
-                    <td className="py-1.5 pr-3">
-                      {r.limit ?? r.max ?? r.rate ?? '—'}
-                    </td>
+                    <td className="py-1.5 pr-3">{r.limit ?? r.max ?? r.rate ?? '—'}</td>
                     <td className="py-1.5">{r.status ?? r.state ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </Card>
-      )}
+        )}
+      </Card>
+      </div>
     </PageContainer>
   );
 }

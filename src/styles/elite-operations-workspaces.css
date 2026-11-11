@@ -1,0 +1,121 @@
+/* Operations workspace refinement: restrained depth, legible evidence and accessible controls. */
+:where(.elite-brands-page, .elite-live-logs-page) {
+  --elite-ops-line: rgba(130, 177, 204, .16);
+  --elite-ops-line-hot: rgba(108, 221, 238, .34);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+}
+:where(.elite-brands-page, .elite-live-logs-page)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12px -8px;
+  pointer-events: none;
+  opacity: .24;
+  background:
+    radial-gradient(ellipse at 92% 0, rgba(26, 151, 178, .14), transparent 36%),
+    radial-gradient(ellipse at 8% 28%, rgba(76, 103, 173, .08), transparent 32%);
+}
+:where(.elite-brands-page, .elite-live-logs-page) :where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #83e3f1;
+  outline-offset: 3px;
+}
+.elite-brands-page article {
+  border-color: var(--elite-ops-line);
+  background: linear-gradient(145deg, rgba(12, 29, 46, .78), rgba(5, 16, 28, .82));
+  box-shadow: inset 0 1px rgba(255,255,255,.025), 0 12px 30px rgba(0,0,0,.1);
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.elite-brands-page article:hover {
+  border-color: var(--elite-ops-line-hot);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.035);
+}
+.elite-brands-page .elite-page-filter-row {
+  margin-top: 0;
+}
+.elite-live-logs-page .kdo-live-logs-status {
+  flex-wrap: wrap;
+}
+.elite-live-logs-page > .grid {
+  min-width: 0;
+}
+:root[data-kdo-theme="light"] :where(.elite-brands-page, .elite-live-logs-page) {
+  color: #203c52;
+}
+:root[data-kdo-theme="light"] .elite-brands-page article {
+  border-color: #d6e3eb;
+  background: linear-gradient(145deg, #fff, #f4f8fb);
+  box-shadow: 0 10px 26px rgba(31,58,82,.05);
+}
+@media (max-width: 680px) {
+  .elite-brands-page .elite-page-heading {
+    gap: 12px;
+    padding: 14px;
+  }
+  .elite-brands-page .elite-page-heading > div:last-child {
+    width: 100%;
+  }
+  .elite-brands-page .elite-page-heading > div:last-child > button {
+    flex: 1 1 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.elite-brands-page, .elite-live-logs-page) *,
+  :where(.elite-brands-page, .elite-live-logs-page) *::before,
+  :where(.elite-brands-page, .elite-live-logs-page) *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* Security and configuration surfaces share the same quiet, evidence-led frame. */
+:where(.elite-security-page, .elite-settings-page) {
+  --elite-ops-line: rgba(130, 177, 204, .16);
+  --elite-ops-line-hot: rgba(108, 221, 238, .34);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+}
+:where(.elite-security-page, .elite-settings-page) :where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #83e3f1;
+  outline-offset: 3px;
+}
+.elite-security-page > .elite-page-heading,
+.elite-settings-page > .elite-page-heading {
+  border-color: var(--elite-ops-line);
+  border-radius: 17px;
+  background: linear-gradient(120deg, rgba(13, 31, 49, .96), rgba(5, 16, 28, .94));
+  padding: clamp(15px, 1.8vw, 23px);
+  box-shadow: 0 16px 38px rgba(0,0,0,.13), inset 0 1px rgba(255,255,255,.035);
+}
+.elite-security-page > .grid,
+.elite-settings-page .grid { min-width: 0; }
+:root[data-kdo-theme="light"] :where(.elite-security-page, .elite-settings-page) {
+  color: #203c52;
+}
+:root[data-kdo-theme="light"] .elite-security-page > .elite-page-heading,
+:root[data-kdo-theme="light"] .elite-settings-page > .elite-page-heading {
+  border-color: #d6e3eb;
+  background: linear-gradient(120deg, #fff, #f2f7fb);
+  box-shadow: 0 14px 32px rgba(31,58,82,.06);
+}
+:root[data-kdo-theme="light"] .elite-security-page > .elite-page-heading h1,
+:root[data-kdo-theme="light"] .elite-settings-page > .elite-page-heading h1 { color: #19374f; }
+@media (max-width: 680px) {
+  .elite-security-page > .elite-page-heading,
+  .elite-settings-page > .elite-page-heading { border-radius: 14px; padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.elite-security-page, .elite-settings-page) *,
+  :where(.elite-security-page, .elite-settings-page) *::before,
+  :where(.elite-security-page, .elite-settings-page) *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
