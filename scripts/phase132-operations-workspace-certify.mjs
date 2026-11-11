@@ -15,6 +15,8 @@ assert.ok((logs.match(/refetchIntervalInBackground: false/g) || []).length === 2
 assert.ok(logs.includes('selectedLevel === \'ALL\'') && logs.includes('filter.trim().toLowerCase()'), 'log filtering must apply level and text criteria');
 assert.ok(logs.includes('TRACE API ERROR'), 'trace transport errors must be visible independently from log errors');
 
+const logHeader = read('src/pages/LiveLogs/LiveLogsHeader.tsx');
+assert.ok(logHeader.includes('elite-page-heading'), 'Live Logs must use the shared command-grade page heading');
 const security = read('src/pages/Security/index.tsx');
 assert.ok(security.includes('elite-security-page') && security.includes('elite-page-heading'), 'Security must use the shared elite page frame');
 const settings = read('src/pages/Settings/index.tsx');
