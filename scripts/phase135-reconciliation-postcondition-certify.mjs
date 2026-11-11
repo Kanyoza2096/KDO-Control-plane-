@@ -11,6 +11,7 @@ assert.ok(page.includes('const previousStatus=itemStatus(row)'), 'reconciliation
 assert.ok(page.includes('const payload=await api.getOutbox(workspaceId,100)'), 'reconciliation must re-read the authoritative outbox');
 assert.ok(page.includes('nextStatus!==previousStatus&&!isUncertain(nextStatus)'), 'reconciliation success must depend on an observed postcondition');
 assert.ok(page.includes('does not yet confirm a completed transition'), 'accepted but unverified reconciliation must be reported honestly');
+assert.ok(page.includes('catch(e){setRows([]);setSelected(null);setError(e instanceof Error?e.message'), 'failed reconciliation refresh must clear stale rows and detail');
 assert.ok(page.includes('if(!workspaceId||!id)return'), 'outbox detail inspection must require workspace scope');
 assert.ok(page.includes('elite-reconciliation-page') && page.includes('elite-page-heading'), 'Reconciliation Desk must use the shared elite page frame');
 const styles = read('src/styles/elite-operations-workspaces.css');
