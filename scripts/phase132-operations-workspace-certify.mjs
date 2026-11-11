@@ -19,6 +19,9 @@ const logHeader = read('src/pages/LiveLogs/LiveLogsHeader.tsx');
 assert.ok(logHeader.includes('elite-page-heading'), 'Live Logs must use the shared command-grade page heading');
 const security = read('src/pages/Security/index.tsx');
 assert.ok(security.includes('elite-security-page') && security.includes('elite-page-heading'), 'Security must use the shared elite page frame');
+assert.ok(security.includes("keysQ.isError ? 'UNKNOWN'"), 'failed API-key telemetry must remain unknown, not zero');
+assert.ok(security.includes('deepPayload && typeof deepPayload') && security.includes('healthPayload ?? {}'), 'empty deep-health payload must fall back to the available health payload');
+assert.ok(security.includes('Rate-limit endpoint unreachable') && security.includes('No rate-limit records reported'), 'rate-limit failures and empty responses must be distinguished');
 const settings = read('src/pages/Settings/index.tsx');
 assert.ok(settings.includes('elite-settings-page') && settings.includes('elite-page-heading'), 'Settings must use the shared elite page frame');
 
