@@ -143,7 +143,8 @@
     "test:p127": "node --import tsx scripts/p127-command-center-truth-provenance-certify.mjs",
     "test:p128": "node scripts/phase128-operational-readiness-ui-certify.mjs",
     "test:p129": "node --import tsx scripts/phase129-telemetry-evidence-certify.mjs",
-    "test:p130": "node scripts/phase130-log-polling-truth-certify.mjs"
+    "test:p130": "node scripts/phase130-log-polling-truth-certify.mjs",
+    "test:p131": "node scripts/phase131-intelligence-workspace-ui-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
