@@ -157,7 +157,8 @@
     "test:p141": "node scripts/phase141-director-guardian-authority-certify.mjs",
     "test:p142": "node scripts/phase142-director-readable-data-certify.mjs",
     "test:p143": "node scripts/phase143-director-shared-presentation-certify.mjs",
-    "test:p144": "node scripts/phase144-director-readable-evidence-certify.mjs"
+    "test:p144": "node scripts/phase144-director-readable-evidence-certify.mjs",
+    "test:p145": "node scripts/phase145-director-task-evidence-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
