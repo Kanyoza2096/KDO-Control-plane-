@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
 import { ChevronDown } from 'lucide-react';
+import { DirectorStructuredData } from './DirectorStructuredData';
 
 type Surface = { label: string; path: string; load: () => Promise<any> };
-
-const json = (value: any) => JSON.stringify(value, null, 2);
 
 export function DirectorContractCoverage() {
   const [data, setData] = useState<Record<string, any>>({});
@@ -114,7 +113,7 @@ export function DirectorContractCoverage() {
                   </span>
                 </summary>
                 <div className="mt-1.5 text-[9px] text-slate-600 font-mono">GET /director{surface.path}</div>
-                {ok && <pre className="mt-1.5 max-h-40 overflow-auto text-[9px] text-slate-500 whitespace-pre-wrap border-t border-slate-800/60 pt-1.5">{json(value).slice(0, 4000)}</pre>}
+                {ok && <div className="mt-2 max-h-64 overflow-auto border-t border-slate-800/60 pt-2"><DirectorStructuredData value={value}/></div>}
               </details>
             );
           })}
