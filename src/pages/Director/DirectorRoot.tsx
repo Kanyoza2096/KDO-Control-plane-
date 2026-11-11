@@ -1,12 +1,8 @@
-import { MemoryRouter } from 'react-router-dom';
-import { DirectorRoutes } from './routes';
+import { DirectorWorkspace } from './DirectorWorkspace';
 
+/** Compatibility entry point for the unified Director operator workspace. */
 export function DirectorRoot() {
-  return (
-    <MemoryRouter initialEntries={['/director']}>
-      <DirectorRoutes />
-    </MemoryRouter>
-  );
+  return <DirectorWorkspace />;
 }
 
 export default DirectorRoot;
