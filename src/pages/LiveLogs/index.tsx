@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { Badge } from '../../components/ui/Badge';
