@@ -8,10 +8,10 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
-type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; diagnostics: FeedState };
+type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState };
 type Tab = 'overview' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
-const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, diagnostics: EMPTY_FEED };
+const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Overview', icon: Activity },
   { id: 'decisions', label: 'Decisions', icon: GitBranch },
@@ -101,6 +101,7 @@ export function DirectorWorkspace() {
       ['initiatives', api.getDirectorInitiatives],
       ['recovery', api.getDirectorRecoveryPlans],
       ['learningFailures', () => api.getDirectorLearningFailures(50)],
+      ['learningContexts', api.getDirectorLearningContexts],
       ['diagnostics', api.getDirectorDiagnostics],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
@@ -121,8 +122,9 @@ export function DirectorWorkspace() {
   const initiativeRows = useMemo(() => rows(feeds.initiatives.value, ['initiatives', 'plans', 'items']), [feeds.initiatives.value]);
   const recoveryRows = useMemo(() => rows(feeds.recovery.value, ['recovery_plans', 'recoveryPlans', 'plans', 'items']), [feeds.recovery.value]);
   const learningRows = useMemo(() => rows(feeds.learningFailures.value, ['failures', 'items', 'events']), [feeds.learningFailures.value]);
+  const learningContextRows = useMemo(() => rows(feeds.learningContexts.value, ['contexts', 'items']), [feeds.learningContexts.value]);
   const meta = unwrap(feeds.meta.value);
-  const metaStatus = meta?.status ?? meta?.data?.status ?? meta;
+  const metaStatus = meta?.status && typeof meta.status === 'object' ? meta.status : meta;
   const systemStatus = posture(metaStatus?.overall ?? metaStatus?.status);
   const readyCount = capabilityRows?.filter((item) => item?.ready === true).length ?? null;
   const disabledCount = capabilityRows?.filter((item) => item?.enabled === false).length ?? null;
@@ -234,7 +236,7 @@ export function DirectorWorkspace() {
           {feeds.learningFailures.error ? <FeedError name="Learning failures" error={feeds.learningFailures.error}/> : <RecordList items={learningRows} empty="No learning failure records were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="text-xs font-medium text-slate-100">{label(item?.capability ?? item?.name ?? item?.error ?? item?.id, `Learning failure ${index + 1}`)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.created_at ?? item?.timestamp ?? 'Timestamp not supplied'}</div></summary><pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre></details>}/>}
         </Panel>
         <Panel title="Learning context" eyebrow="Observed context records">
-          {feeds.learningFailures.error ? <FeedError name="Learning feed" error={feeds.learningFailures.error}/> : <div className="text-xs text-slate-400">The failure feed is shown separately from learning contexts. Context verdicts and learning confidence are not inferred from failure counts.</div>}
+          {feeds.learningContexts.error ? <FeedError name="Learning contexts" error={feeds.learningContexts.error}/> : <RecordList items={learningContextRows} empty="No learning contexts were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex items-center justify-between gap-2"><span className="text-xs text-slate-100">{label(item?.name ?? item?.id, 'Context ' + (index + 1))}</span><span className="text-[10px] text-slate-400">{item?.verdict ?? 'Verdict not supplied'}</span></div></summary><pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400">{pretty(item)}</pre></details>}/>}
           <button onClick={() => void refresh()} disabled={refreshing} className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-300 hover:bg-white/5">Refresh learning evidence</button>
         </Panel>
       </div>}
