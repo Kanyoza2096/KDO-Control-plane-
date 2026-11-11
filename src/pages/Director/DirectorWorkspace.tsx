@@ -55,7 +55,6 @@ function StructuredData({ value, depth = 0 }: { value: any; depth?: number }) {
   if (typeof value === 'boolean') return <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] ${value ? 'border-emerald-500/20 bg-emerald-500/5 text-emerald-200' : 'border-slate-600 bg-slate-800/60 text-slate-300'}`}>{value ? 'Yes' : 'No'}</span>;
   if (typeof value === 'number') return <span className="font-medium tabular-nums text-slate-100">{value.toLocaleString()}</span>;
   if (typeof value === 'string') return <span className="whitespace-pre-wrap break-words text-slate-300">{value}</span>;
-  if (depth >= 4) return <span className="text-[10px] text-slate-500">Additional nested detail omitted from this summary view</span>;
   if (Array.isArray(value)) {
     if (!value.length) return <span className="text-slate-500">None reported</span>;
     return <div className="space-y-2">{value.map((item, index) => <div key={String(item?.id ?? item?.name ?? item?.task_id ?? index)} className="rounded-lg border border-white/5 bg-black/15 p-2"><StructuredData value={item} depth={depth + 1}/></div>)}</div>;
