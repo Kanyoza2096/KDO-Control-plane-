@@ -145,7 +145,8 @@
     "test:p129": "node --import tsx scripts/phase129-telemetry-evidence-certify.mjs",
     "test:p130": "node scripts/phase130-log-polling-truth-certify.mjs",
     "test:p131": "node scripts/phase131-intelligence-workspace-ui-certify.mjs",
-    "test:p132": "node scripts/phase132-operations-workspace-certify.mjs"
+    "test:p132": "node scripts/phase132-operations-workspace-certify.mjs",
+    "test:p133": "node scripts/phase133-governance-workspace-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

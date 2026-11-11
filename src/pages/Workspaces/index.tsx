@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
@@ -103,6 +104,7 @@ export function WorkspacesPage() {
 
   return (
     <PageContainer>
+      <div className="elite-workspaces-page space-y-4">
       <Card variant="glass" className="p-4 mb-2 font-mono text-xs">
         <div className="text-slate-500 uppercase tracking-wider text-[10px]">Active session workspace</div>
         <div className="mt-1 text-cyan-300 break-all">{workspaceId || '— none —'}</div>
@@ -153,7 +155,7 @@ export function WorkspacesPage() {
         </Card>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="elite-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-mono">
             <Building2 className="w-5 h-5 text-cyan-400" />
@@ -211,6 +213,7 @@ export function WorkspacesPage() {
           </Button>
         </Card>
       )}
+      </div>
     </PageContainer>
   );
 }

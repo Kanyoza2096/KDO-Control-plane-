@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import '../../styles/elite-operations-workspaces.css';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -57,6 +58,7 @@ export function AuditLogsPage() {
 
   const query = useBackendQuery(['audit-logs'], () => api.getAuditLogs(), {
     refetchInterval: 20_000,
+    refetchIntervalInBackground: false,
   });
 
   const auditListObserved = Array.isArray(query.data) || ['logs', 'items', 'data', 'audit_logs', 'records', 'events'].some((key) => Array.isArray((query.data as any)?.[key]) || Array.isArray((query.data as any)?.data?.[key]));
@@ -79,15 +81,28 @@ export function AuditLogsPage() {
   }, [rows, search]);
 
   const handleRefresh = () => {
-    query.refetch().then((r) => {
-      if (r.error) showToast(`Audit refresh failed: ${r.error.message}`);
-      else showToast(`Audit refreshed — ${asList(r.data, ['logs', 'items', 'data', 'audit_logs', 'records', 'events']).length} rows`);
+    query.refetch().then((result) => {
+      if (result.error) {
+        showToast(`Audit refresh failed: ${result.error.message}`);
+        return;
+      }
+      const payload = result.data as any;
+      const collectionObserved = Array.isArray(payload) ||
+        ['logs', 'items', 'data', 'audit_logs', 'records', 'events'].some((key) =>
+          Array.isArray(payload?.[key]) || Array.isArray(payload?.data?.[key])
+        );
+      if (!collectionObserved) {
+        showToast('Audit request completed, but the response did not expose a recognized audit collection.');
+        return;
+      }
+      showToast(`Audit refreshed — ${asList(result.data, ['logs', 'items', 'data', 'audit_logs', 'records', 'events']).length} rows`);
     });
   };
 
   return (
     <PageContainer>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-800/80">
+      <div className="elite-audit-logs-page space-y-4">
+      <div className="elite-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-800/80">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-mono">
@@ -122,7 +137,7 @@ export function AuditLogsPage() {
         </Button>
       </div>
 
-      <div className="relative mt-4">
+      <div className="elite-audit-filter relative mt-4">
         <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
         <input
           value={search}
@@ -196,6 +211,7 @@ export function AuditLogsPage() {
           </div>
         </Card>
       )}
+      </div>
     </PageContainer>
   );
 }
