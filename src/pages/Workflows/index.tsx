@@ -95,6 +95,7 @@ export function WorkflowsPage() {
 
   const wfQ = useBackendQuery(['workflows', 'status'], () => api.getWorkflows(), {
     refetchInterval: 12_000,
+    refetchIntervalInBackground: false,
   });
 
   useEffect(() => {
@@ -174,11 +175,11 @@ export function WorkflowsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
         <StatCard
           label="Running"
-          value={workflows.length ? String(running) : '—'}
-          delta={`${workflows.length || '—'} total`}
+          value={workflowSourceObserved ? String(running) : '—'}
+          delta={`${workflowSourceObserved ? workflows.length : '—'} total`}
           deltaType="neutral"
           icon={<Play className="w-5 h-5" />}
-          live={link === 'live'}
+          live={link === 'live' && workflowSourceObserved}
         />
         <StatCard
           label="Avg latency"
@@ -201,11 +202,11 @@ export function WorkflowsPage() {
         <StatCard
           label="Failed / fail rate"
           value={
-            workflows.length
+            workflowSourceObserved
               ? `${failed}${failObs.value != null ? ` · ${displayMetric(failObs, { digits: 1 })}%` : ''}`
               : '—'
           }
-          delta={failed > 0 ? 'needs attention' : 'from backend list'}
+          delta={failed > 0 ? 'needs attention' : workflowSourceObserved ? 'from backend list' : 'source unknown'}
           deltaType={failed > 0 ? 'negative' : 'neutral'}
           icon={<Pause className="w-5 h-5" />}
           glow={failed > 0 ? 'rose' : 'none'}
@@ -315,6 +316,19 @@ export function WorkflowsPage() {
                     onClick={async () => {
                       try {
                         await toggleWorkflowStatus(wf.id);
+                        const refreshed = await wfQ.refetch();
+                        if (refreshed.error) {
+                          showToast(`Workflow command accepted; status verification failed: ${refreshed.error.message}`);
+                          return;
+                        }
+                        const updated = asList(refreshed.data, ['workflows', 'items', 'data', 'pipelines'])
+                          .map(normalizeWorkflow)
+                          .find((row): row is WorkflowItem => row !== null && row.id === wf.id);
+                        if (updated && updated.status !== wf.status) {
+                          showToast(`Workflow status verified: ${wf.name} is now ${updated.status.toUpperCase()}`);
+                        } else {
+                          showToast(`Workflow command accepted, but the new status is not yet verified for ${wf.name}`);
+                        }
                       } catch (e: any) {
                         showToast(`Toggle FAILED: ${e?.message || 'error'}`);
                       }
