@@ -5,6 +5,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { LiveStatusDot } from '../../components/ui/LiveStatusDot';
 import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { useStore } from '../../store/useStore';
@@ -65,7 +66,7 @@ export function KnowledgeBasePage() {
 
   return <PageContainer><div className="elite-knowledge-page">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div><h1 className="text-xl md:text-2xl font-bold text-slate-100 flex items-center gap-2 font-mono"><BookOpen className="w-5 h-5 text-cyan-400" /> KNOWLEDGE PLANE</h1><p className="text-xs text-slate-400 font-mono mt-1">Evidence-aware knowledge inventory · {KNOWLEDGE_CONTRACT} · projection-only</p></div>
+      <div><h1 className="text-xl md:text-2xl font-bold text-slate-100 flex items-center gap-2 font-mono"><BookOpen className="w-5 h-5 text-cyan-400" /> KNOWLEDGE PLANE <LiveStatusDot active={!isLoading && !isError && data != null} label="Knowledge backend responded successfully" /></h1><p className="text-xs text-slate-400 font-mono mt-1">Evidence-aware knowledge inventory · {KNOWLEDGE_CONTRACT} · projection-only</p></div>
       <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => void refetch()} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button><Button onClick={() => setOpen(v => !v)} variant="primary" disabled={!workspaceId} icon={<Plus className="w-4 h-4" />}>Index Document</Button></div>
     </div>
 
