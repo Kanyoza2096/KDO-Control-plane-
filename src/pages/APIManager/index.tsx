@@ -72,7 +72,7 @@ export function APIManagerPage() {
     if (!workspaceId) { showToast('No active workspace is bound; credential generation is blocked.'); return; }
     setBusy(true);
     try {
-      const result = await runGovernedCommand('api_key.generate', { label, workspace_id: workspaceId, permissions: includeWriteScope ? ['read', 'write'] : ['read'], expires_in_days: Number(expiresInDays) });
+      const result = await runGovernedCommand('api_key.generate', { label, workspace_id: workspaceId, scopes: includeWriteScope ? ['read', 'write'] : ['read'], expires_in_days: Number(expiresInDays) });
       if (!result.ok) throw new Error(result.message);
       setNewKeyName('');
       setIncludeWriteScope(false);
