@@ -727,8 +727,8 @@ export const api = {
   getWebsiteIntegrations: () => request('/website-integrations/'),
   getRules: () => request('/rules'),
   getKeys: () => request('/keys'),
-  createKey: (name: string, scopes?: string[]) =>
-    dispatchGovernedCommand('api_key.generate', { label: name, ...(scopes ? { scopes } : {}) }),
+  createKey: (name: string, permissions: string[] = ['read'], expiresInDays = 30) =>
+    dispatchGovernedCommand('api_key.generate', { label: name, permissions, expires_in_days: expiresInDays }),
   revokeKey: (keyId: string) => dispatchGovernedCommand('api_key.revoke', { key_id: keyId }),
   getAlerts: () => request('/alerts'),
   getEvents: () => request('/events'),
