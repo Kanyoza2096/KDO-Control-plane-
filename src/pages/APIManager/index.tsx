@@ -20,6 +20,7 @@ type ApiKeyRecord = {
   role: string;
   createdAt: string;
   lastUsed: string;
+  expiresAt: string;
 };
 
 const firstText = (row: Record<string, unknown>, fields: string[], fallback = '—') => {
@@ -42,6 +43,7 @@ function normalizeKey(row: any, index: number): ApiKeyRecord {
     role: Array.isArray(safeRow.permissions) ? (safeRow.permissions as unknown[]).filter((v): v is string => typeof v === 'string').join(', ') || 'Not provided' : firstText(safeRow, ['role', 'access_role', 'scope_summary', 'scope'], 'Not provided'),
     createdAt: firstText(safeRow, ['created_at', 'createdAt', 'issued_at'], '—'),
     lastUsed: firstText(safeRow, ['last_used_at', 'lastUsed', 'last_used'], '—'),
+    expiresAt: firstText(safeRow, ['expires_at', 'expiresAt'], 'Not provided'),
   };
 }
 
@@ -165,7 +167,7 @@ export function APIManagerPage() {
         : <div className="space-y-2">{keys.map(key => <div key={`${key.id}-${key.name}`} className="rounded-xl border border-white/5 bg-white/[0.03] p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="min-w-0 space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-sm text-slate-100 break-words">{key.name}</span><Badge variant={key.status.toLowerCase() === 'active' ? 'success' : key.status.toLowerCase() === 'revoked' ? 'error' : 'secondary'}>{key.status}</Badge></div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400"><span>ID: <b className="text-slate-300 break-all">{key.id}</b></span><span>Safe identifier: <b className="text-cyan-300">{key.masked}</b></span><span>Role/scope: <b className="text-slate-300">{key.role}</b></span></div>
-            <div className="flex flex-wrap gap-x-4 text-slate-500"><span>Created: {key.createdAt}</span><span>Last used: {key.lastUsed}</span></div>
+            <div className="flex flex-wrap gap-x-4 text-slate-500"><span>Created: {key.createdAt}</span><span>Expires: {key.expiresAt}</span><span>Last used: {key.lastUsed}</span></div>
           </div>
           <Button size="sm" variant="danger" disabled={busy || key.id.startsWith('record-')} onClick={() => void revokeKey(key)} icon={<Trash2 className="w-3.5 h-3.5" />}>Revoke</Button>
         </div>)}</div>}
