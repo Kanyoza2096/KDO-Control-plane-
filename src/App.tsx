@@ -20,8 +20,6 @@ import { PAGE_BY_ID, resolvePageId, isPageVisible } from './pages/registry';
 import { ErrorBoundary } from './components/system/ErrorBoundary';
 import { SyncHealthStrip } from './components/system/SyncHealthStrip';
 import { SystemPulse } from './components/system/SystemPulse';
-import { BackendPayloadExplorer } from './components/system/BackendPayloadExplorer';
-import SystemDiagnostics from './components/diagnostics/SystemDiagnostics';
 import { GlobalConfirmHost } from './components/system/GlobalConfirmHost';
 import { AuthorityStateBar } from './components/system/AuthorityStateBar';
 import { CommandAuthorityStatus } from './components/system/CommandAuthorityStatus';
@@ -490,8 +488,7 @@ export default function App() {
       <Navbar />
       <SyncHealthStrip />
       <SystemPulse />
-      <BackendPayloadExplorer />
-      <SystemDiagnostics />
+      {/* Global floating diagnostics/payload launchers intentionally omitted: they obscured mobile page content. */}
       <AuthorityStateBar />
       <CommandAuthorityStatus />
       <OperatorContextBar />
