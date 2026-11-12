@@ -22,6 +22,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { api, ApiError } from '../../lib/apiClient';
+import { LiveStatusDot } from '../../components/ui/LiveStatusDot';
 import { CanonicalReadModelError } from '../../components/diagnostics/CanonicalReadModelError';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { useStore } from '../../store/useStore';
@@ -288,7 +289,7 @@ export function BusinessActivationPage() {
         <div className="cc-activation-title-block">
           <div className="cc-eyebrow"><span className="cc-live-orb" /> SYSTEM COMMAND CENTER <span>/</span> BUSINESS ACTIVATION</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="cc-activation-title">Business Activation</h1>
+            <h1 className="cc-activation-title inline-flex items-center gap-2">Business Activation <LiveStatusDot active={Boolean(readiness) && !error} label="Business activation backend responded successfully" /></h1>
             <span className={backendBlocked ? "cc-state-chip blocked" : active ? "cc-state-chip ready" : readiness?.blockers?.length ? "cc-state-chip blocked" : "cc-state-chip pending"}>
               <CircleDot size={11} /> {backendBlocked ? 'BACKEND BLOCKED' : active ? 'ACTIVE' : readiness?.blockers?.length ? 'GATE HELD' : 'WAITING'}
             </span>

@@ -152,7 +152,7 @@ export function PostsPage() {
   return (
     <PageContainer>
       <div className="elite-posts-page">
-      <PostsHeader />
+      <PostsHeader isLive={!loading && !postsError} />
       <ModuleTruthBar source="Content operations" detail="Posts and brand metadata are loaded from backend resources; publishing remains governed and the UI does not treat a draft or dry-run as a published outcome." />
       {unidentifiedPosts > 0 && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-xs text-amber-200">{unidentifiedPosts} backend post record(s) omitted because a stable post ID was missing. No synthetic post IDs were generated.</p>}
 

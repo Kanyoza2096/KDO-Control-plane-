@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { LiveStatusDot } from './LiveStatusDot';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   children: React.ReactNode;
@@ -61,9 +62,7 @@ export function Badge({
       )}
       {...props}
     >
-      {liveDot && (
-        <span className={cn('w-1.5 h-1.5 rounded-full status-live', dotClasses)} />
-      )}
+      {liveDot && <LiveStatusDot className={dotClasses} />}
       {children}
     </span>
   );

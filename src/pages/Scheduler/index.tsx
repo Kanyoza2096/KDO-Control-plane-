@@ -2,6 +2,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { LiveStatusDot } from '../../components/ui/LiveStatusDot';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { CalendarClock, Plus, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
@@ -26,7 +27,7 @@ export function SchedulerPage() {
       <div className="elite-scheduler-page">
         <div className="elite-page-heading">
           <div>
-            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK</h1>
+            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK <LiveStatusDot active={!query.isLoading && !query.isError && data != null} label="Scheduler backend responded successfully" /></h1>
             <p className="mt-1 text-xs text-slate-400">Schedules, execution windows and worker state as reported by the backend.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
