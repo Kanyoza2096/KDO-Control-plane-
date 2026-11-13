@@ -8,7 +8,6 @@ import { ActiveExperimentsTable } from './ActiveExperimentsTable';
 import { DecisionHistoryLog } from './DecisionHistoryLog';
 import { BrandHealthMetric, EngagementBaseline, ActiveExperiment, DecisionHistoryItem } from './types';
 import { api } from '../../lib/apiClient';
-import { LiveResourceList } from '../../components/ui/LiveResourceList';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 
 function asArray(value: any, key: string): any[] {
@@ -114,14 +113,6 @@ export function ConditionEnginePage() {
   return (
     <PageContainer>
       <div className="elite-condition-page">
-        <LiveResourceList
-          queryKey={['condition', 'live']}
-          fetcher={() => api.getConditionHealth()}
-          listKeys={['items', 'data']}
-          title="Backend records"
-          columns={['Name / id', 'Status']}
-          emptyHint="Connected endpoint returned no rows — not simulated"
-        />
         <ConditionHeader
           hasData={brands.length > 0 || baselines.length > 0 || experiments.length > 0 || decisions.length > 0}
           onRefresh={() => void loadData()}
