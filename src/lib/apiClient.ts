@@ -304,10 +304,22 @@ export const api = {
       body: JSON.stringify({ workspace_id: workspaceId, fact_type: 'business_knowledge', limit: 1 }),
     });
     const data = result?.data ?? result;
-    const ready = data?.status === 'COVERED' && data?.answerable === true;
+    const knowledgeCovered = data?.status === 'COVERED' && data?.answerable === true;
+    // Knowledge coverage is one business-intelligence signal, not proof that
+    // the workspace runtime has passed its activation gate or is already active.
     return {
-      activation: { status: ready ? 'active' : 'pending' },
-      activation_ready: ready,
+      activation: { status: 'unknown' },
+      activation_ready: false,
+      readiness_contract_available: false,
+      checks: [{
+        key: 'business knowledge coverage',
+        state: knowledgeCovered ? 'ready' : 'unknown',
+        detail: knowledgeCovered
+          ? 'Knowledge Plane confirms answerable business knowledge. Runtime activation readiness is not established by this endpoint.'
+          : 'Business knowledge coverage is not confirmed. Runtime activation readiness is not established by this endpoint.',
+        required: false,
+      }],
+      blockers: [],
       source: 'business_activation_knowledge_plane',
       knowledge: data,
     };
