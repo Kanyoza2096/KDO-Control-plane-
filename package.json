@@ -160,7 +160,8 @@
     "test:p144": "node scripts/phase144-director-readable-evidence-certify.mjs",
     "test:p145": "node scripts/phase145-director-task-evidence-certify.mjs",
     "test:p147": "node scripts/phase147-scheduler-evidence-integrity-certify.mjs",
-    "test:p148": "node scripts/phase148-business-activation-state-integrity-certify.mjs"
+    "test:p148": "node scripts/phase148-business-activation-state-integrity-certify.mjs",
+    "test:p149": "node scripts/phase149-knowledge-base-evidence-integrity-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
