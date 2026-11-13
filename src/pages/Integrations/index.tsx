@@ -96,6 +96,7 @@ export function IntegrationsPage() {
   const [issuedConnectorCredential, setIssuedConnectorCredential] = useState<{
     integration_id: string; key_id: string; token: string; expires_at: string;
   } | null>(null);
+  const [revokingConnectorCredential, setRevokingConnectorCredential] = useState(false);
   const isLive = useStore((s) => s.isUsingLiveBackendData);
   const lastSyncAt = useStore((s) => s.lastSyncAt);
   const wsConnected = useStore((s) => s.wsConnected);
@@ -300,6 +301,22 @@ export function IntegrationsPage() {
                 }
               }}>Copy one-time token</Button>
               <Button type="button" variant="secondary" onClick={() => setIssuedConnectorCredential(null)}>I have stored it · close</Button>
+              <Button type="button" variant="danger" loading={revokingConnectorCredential} disabled={revokingConnectorCredential} onClick={async () => {
+                if (!window.confirm('Immediately revoke this website connector credential? The website will no longer be able to submit events with it.')) return;
+                setRevokingConnectorCredential(true);
+                try {
+                  await api.revokeWebsiteConnectorCredential(
+                    issuedConnectorCredential.integration_id,
+                    issuedConnectorCredential.key_id,
+                  );
+                  setIssuedConnectorCredential(null);
+                  showToast('Website connector credential revoked.');
+                } catch (error: any) {
+                  showToast('Credential revocation failed: ' + String(error?.message ?? 'Backend rejected the request.'));
+                } finally {
+                  setRevokingConnectorCredential(false);
+                }
+              }}>Revoke credential</Button>
             </div>
             <p className="mt-2 text-[10px] text-amber-300">Closing this panel discards the only plaintext copy shown by KDO. The API Manager ledger retains metadata, never the secret.</p>
           </div>
