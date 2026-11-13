@@ -10,10 +10,10 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
-type Feeds = { meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState };
+type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState };
 type Tab = 'overview' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
-const EMPTY_FEEDS: Feeds = { meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED };
+const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Overview', icon: Activity },
   { id: 'decisions', label: 'Decisions', icon: GitBranch },
@@ -129,6 +129,7 @@ export function DirectorWorkspace() {
       ['signals', () => api.getDirectorSignals(50)],
       ['commandTransactions', () => api.getRecentCommandTransactions(50)],
       ['authorityGuardian', api.getCommandAuthorityGuardian],
+      ['platformAuthority', api.getPlatformAuthorityCheck],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
       try {
@@ -187,6 +188,7 @@ export function DirectorWorkspace() {
   const signalRows = useMemo(() => rows(feeds.signals.value, ['signals', 'items']), [feeds.signals.value]);
   const commandTransactionRows = useMemo(() => rows(feeds.commandTransactions.value, ['transactions', 'items']), [feeds.commandTransactions.value]);
   const authorityGuardian = unwrap(feeds.authorityGuardian.value)?.guardian ?? null;
+  const platformAuthority = unwrap(feeds.platformAuthority.value);
   const guardianLocked = typeof authorityGuardian?.locked === 'boolean' ? authorityGuardian.locked : null;
   const missionGraph = unwrap(feeds.missionGraph.value);
   const missionNodes = Array.isArray(missionGraph?.nodes) ? missionGraph.nodes : null;
@@ -299,6 +301,17 @@ export function DirectorWorkspace() {
           </Panel>
         </div>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel title="Platform authority" eyebrow="Canonical identity · read-only verification">
+            {feeds.platformAuthority.error ? <FeedError name="Platform authority" error={feeds.platformAuthority.error}/> : platformAuthority == null ? <Empty title="Authority not observed" detail="The authenticated KCPG session has not returned a platform authority result."/> : <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <Metric title="Authorization" value={platformAuthority.authorized === true ? 'VERIFIED' : platformAuthority.authorized === false ? 'NOT GRANTED' : 'UNKNOWN'} detail="Current authenticated Gateway session" status={platformAuthority.authorized === true ? 'VERIFIED' : platformAuthority.authorized === false ? 'BLOCKED' : 'UNKNOWN'}/>
+                <Metric title="Principal" value={String(platformAuthority.principal_type ?? 'UNKNOWN').toUpperCase()} detail="Canonical identity class"/>
+                <Metric title="Platform role" value={String(platformAuthority.platform_role ?? 'NONE').toUpperCase()} detail="Server-resolved platform grant"/>
+              </div>
+              <div className="rounded-lg border border-white/5 bg-black/15 p-3 text-[10px] text-slate-400">Grant source: {platformAuthority.grant_source ?? 'UNKNOWN'} · Authority type: {platformAuthority.authority_type ?? 'NONE'} · Read-only: {platformAuthority.read_only === true ? 'YES' : 'UNKNOWN'}</div>
+            </div>}
+            <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">This confirms the identity grant carried by the current session. It does not bypass command-specific scopes, risk checks, approvals, Guardian fencing or workspace evidence requirements.</div>
+          </Panel>
           <Panel title="Global Guardian authority gate" eyebrow="KCPG server-side actuation control">
           {feeds.authorityGuardian.error ? <FeedError name="Guardian authority" error={feeds.authorityGuardian.error}/> : <div className="space-y-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
