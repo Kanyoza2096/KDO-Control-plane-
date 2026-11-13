@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Activity,
@@ -102,20 +102,52 @@ export function BusinessActivationPage() {
   const [agentQuestion, setAgentQuestion] = useState('');
   const [agentAnswer, setAgentAnswer] = useState<any>(null);
   const [agentAnswering, setAgentAnswering] = useState(false);
+  const workspaceEpoch = useRef(0);
 
   const refresh = useCallback(async () => {
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
+    if (!requestedWorkspace) {
+      setReadiness(null);
+      return;
+    }
     setError(null);
     try {
       const r = await api.getBusinessActivationReadiness();
+      // A late response from a previous workspace must never replace the
+      // current workspace's readiness evidence.
+      if (requestEpoch !== workspaceEpoch.current || requestedWorkspace !== useStore.getState().workspaceId) return;
+      if (r?.workspace_id && r.workspace_id !== requestedWorkspace) {
+        throw new Error('Readiness response workspace does not match the active workspace. Evidence was rejected.');
+      }
       setReadiness(r);
       if (r?.activation?.status === 'active') setStage('activation');
       else if (r?.activation_ready) setStage('readiness');
     } catch (e) {
-      setError(e);
+      if (requestEpoch === workspaceEpoch.current && requestedWorkspace === useStore.getState().workspaceId) setError(e);
     }
-  }, []);
+  }, [workspaceId]);
 
-  useEffect(() => { if (workspaceId) void refresh(); }, [workspaceId, refresh]);
+  useEffect(() => {
+    // Business Activation contains workspace-owned plans, facts and answers.
+    // Clear them synchronously on context change so one tenant's evidence is
+    // never presented under another tenant's workspace heading.
+    workspaceEpoch.current += 1;
+    setDescription('');
+    setProfile(null);
+    setPlan(null);
+    setReadiness(null);
+    setStage('understanding');
+    setError(null);
+    setTeachingText('');
+    setExtraction(null);
+    setReviewEdits({});
+    setReviewConfirmed(false);
+    setRuntimeKnowledge([]);
+    setAgentQuestion('');
+    setAgentAnswer(null);
+    if (workspaceId) void refresh();
+  }, [workspaceId, refresh]);
 
   const extractTeachingFacts = async () => {
     if (!workspaceId) return;
