@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const api = fs.readFileSync('src/lib/apiClient.ts', 'utf8');
 const page = fs.readFileSync('src/pages/BusinessActivation/index.tsx', 'utf8');
+const commands = fs.readFileSync('src/lib/controlPlaneCommands.ts', 'utf8');
 const methodStart = api.indexOf('getBusinessActivationReadiness: async () => {');
 const methodEnd = api.indexOf('extractBusinessActivationFacts:', methodStart);
 assert.ok(methodStart >= 0 && methodEnd > methodStart, 'business activation read method exists');
@@ -16,6 +17,7 @@ const checks = [
   ['page does not claim no blockers without a readiness contract', page.includes('readiness?.readiness_contract_available === true') && page.includes('Activation gate not established') && page.includes('CONTRACT UNAVAILABLE') && page.includes('Activation remains locked')],
   ['activation command remains disabled without authoritative readiness', page.includes('disabled={busy || !readiness?.activation_ready || active}')],
   ['runtime active state still requires explicit activation evidence', page.includes("readiness?.activation?.status === 'active'")],
+  ['unavailable activation command is not advertised by the frontend command catalogue', !commands.includes("id: 'workspace.activate'")],
 ];
 for (const [name, passed] of checks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
