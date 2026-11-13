@@ -30,6 +30,23 @@ export interface GitHubRepoPayload {
   [key: string]: unknown;
 }
 
+function isGitHubRepositoryUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:'
+      && url.hostname === 'github.com'
+      && !url.username
+      && !url.password
+      && !url.port
+      && url.pathname.split('/').filter(Boolean).length === 2
+      && !url.search
+      && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
 export function normalizeGitHubRepoResponse(input: unknown) {
   const root = input && typeof input === 'object' ? input as Record<string, any> : {};
   const payload = root.data && typeof root.data === 'object' && !Array.isArray(root.data)
@@ -49,7 +66,9 @@ export function normalizeGitHubRepoResponse(input: unknown) {
       && typeof repo.id === 'number'
       && typeof repo.name === 'string'
       && typeof repo.full_name === 'string'
-      && typeof repo.html_url === 'string'
+      && typeof repo.private === 'boolean'
+      && typeof repo.default_branch === 'string'
+      && isGitHubRepositoryUrl(repo.html_url)
   );
   const repositories: GitHubRepository[] = recordsAvailable && Array.isArray(collection) ? collection as GitHubRepository[] : [];
   const mock = payload.mock === true;
