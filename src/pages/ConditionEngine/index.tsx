@@ -12,7 +12,8 @@ import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 
 function asArray(value: any, key: string): any[] | null {
   if (Array.isArray(value)) return value;
-  return Array.isArray(value?.[key]) ? value[key] : null;
+  if (Array.isArray(value?.[key])) return value[key];
+  return Array.isArray(value?.data?.[key]) ? value.data[key] : null;
 }
 
 export function ConditionEnginePage() {
