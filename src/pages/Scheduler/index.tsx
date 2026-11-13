@@ -12,7 +12,21 @@ import { api } from '../../lib/apiClient';
 export function SchedulerPage() {
   const query = useBackendQuery(['schedule', 'live'], () => api.getSchedule());
   const data = query.data as any;
-  const brands: BrandSchedulerStatus[] = Array.isArray(data?.schedule) ? data.schedule : [];
+  // Accept only collection envelopes the scheduler explicitly understands.
+  // A successful HTTP response with an unknown shape is unavailable evidence,
+  // not proof that the workspace has zero scheduled brands.
+  const scheduleCollection = Array.isArray(data) ? data
+    : Array.isArray(data?.schedule) ? data.schedule
+      : Array.isArray(data?.data?.schedule) ? data.data.schedule
+        : Array.isArray(data?.data) ? data.data
+          : null;
+  const scheduleResponseFailed = data?.ok === false || typeof data?.error === 'string'
+    || data?.data?.ok === false || typeof data?.data?.error === 'string';
+  const scheduleShapeValid = Array.isArray(scheduleCollection)
+    && scheduleCollection.every((item) => item && typeof item === 'object' && !Array.isArray(item)
+      && typeof item.brand_id === 'string' && item.brand_id.trim().length > 0);
+  const scheduleUnavailable = scheduleResponseFailed || !scheduleShapeValid;
+  const brands: BrandSchedulerStatus[] = scheduleUnavailable ? [] : scheduleCollection;
   const currentHourUtc = new Date().getUTCHours();
   const firedHoursToday: number[] = [];
   const totalPostsKnown = brands.every((b) => typeof b.posts_today === 'number');
@@ -27,7 +41,7 @@ export function SchedulerPage() {
       <div className="elite-scheduler-page">
         <div className="elite-page-heading">
           <div>
-            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK <LiveStatusDot active={!query.isLoading && !query.isError && data != null} label="Scheduler backend responded successfully" /></h1>
+            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK <LiveStatusDot active={!query.isLoading && !query.isError && !scheduleUnavailable} label="Scheduler backend responded successfully" /></h1>
             <p className="mt-1 text-xs text-slate-400">Schedules, execution windows and worker state as reported by the backend.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -39,7 +53,8 @@ export function SchedulerPage() {
 
         {query.isError ? <div className="mt-4"><AwaitingTelemetry error={query.error?.message || 'Scheduler endpoint unreachable'} /></div>
           : query.isLoading ? <div className="mt-4"><AwaitingTelemetry label="Loading scheduler state…" /></div>
-          : !brands.length ? <div className="mt-4"><AwaitingTelemetry label="No scheduler records observed" detail="The backend returned no per-brand scheduler records. No schedules are generated locally." /></div>
+          : scheduleUnavailable ? <div className="mt-4"><AwaitingTelemetry label="Scheduler response shape unavailable" detail="The endpoint responded, but did not provide a recognised schedule collection. This is not being reported as an empty schedule list." /></div>
+          : !brands.length ? <div className="mt-4"><AwaitingTelemetry label="No scheduler records observed" detail="The backend returned a valid, empty per-brand scheduler collection. No schedules are generated locally." /></div>
           : <>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <SummaryTile label="Brands running" value={unknownRunning ? `${runningCount} confirmed · ${unknownRunning} unknown` : `${runningCount} / ${brands.length}`} accent={unknownRunning ? 'slate' : runningCount === brands.length ? 'emerald' : 'amber'} />

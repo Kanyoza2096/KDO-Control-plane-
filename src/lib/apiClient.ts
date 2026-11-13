@@ -304,10 +304,22 @@ export const api = {
       body: JSON.stringify({ workspace_id: workspaceId, fact_type: 'business_knowledge', limit: 1 }),
     });
     const data = result?.data ?? result;
-    const ready = data?.status === 'COVERED' && data?.answerable === true;
+    const knowledgeCovered = data?.status === 'COVERED' && data?.answerable === true;
+    // Knowledge coverage is one business-intelligence signal, not proof that
+    // the workspace runtime has passed its activation gate or is already active.
     return {
-      activation: { status: ready ? 'active' : 'pending' },
-      activation_ready: ready,
+      activation: { status: 'unknown' },
+      activation_ready: false,
+      readiness_contract_available: false,
+      checks: [{
+        key: 'business knowledge coverage',
+        state: knowledgeCovered ? 'ready' : 'unknown',
+        detail: knowledgeCovered
+          ? 'Knowledge Plane confirms answerable business knowledge. Runtime activation readiness is not established by this endpoint.'
+          : 'Business knowledge coverage is not confirmed. Runtime activation readiness is not established by this endpoint.',
+        required: false,
+      }],
+      blockers: [],
       source: 'business_activation_knowledge_plane',
       knowledge: data,
     };
@@ -331,7 +343,6 @@ export const api = {
   understandBusiness: (description: string) => dispatchGovernedCommand('onboarding.understand', { description }),
   planBusiness: (description: string) => dispatchGovernedCommand('onboarding.plan', { description }),
   provisionBusiness: (plan: Record<string, unknown>) => dispatchGovernedCommand('onboarding.provision', { plan }),
-  activateBusiness: () => dispatchGovernedCommand('workspace.activate'),
 
   getCausalInvestigation: (correlationId: string, limit = 100) => request(`/command-center/investigations/correlation/${encodeURIComponent(correlationId)}?limit=${Math.min(Math.max(limit, 1), 500)}`),
   getWorkforceExecutionStatus: () => request('/runtime/workforce-execution'),
@@ -739,9 +750,8 @@ export const api = {
   getTracesRecent: () => request('/traces/recent'),
   getPersona: () => request('/persona'),
   getAIPersona: () => request('/ai/persona'),
-  getRepos: () => request('/repos'),
-  getGitHubCI: (repo?: string) =>
-    request(`/github/ci${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`),
+  getRepos: () => request('/github/repos'),
+  getGitHubCI: () => request('/github/ci'),
   getGitHubRepoPullRequests: (owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open') =>
     request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls?state=${state}`),
   getRepoDetail: (owner: string, repo: string) =>
