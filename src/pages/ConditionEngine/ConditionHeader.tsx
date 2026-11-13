@@ -15,7 +15,7 @@ interface Props {
   hasError?: boolean;
 }
 
-export function ConditionHeader({ hasData, onRefresh, refreshing = false, hasError = false }: Props) {
+export function ConditionHeader({ hasData = false, onRefresh, refreshing = false, hasError = false }: Props) {
   const isLive = useStore((s) => s.isUsingLiveBackendData);
   const lastSyncAt = useStore((s) => s.lastSyncAt);
   const wsConnected = useStore((s) => s.wsConnected);
@@ -26,6 +26,14 @@ export function ConditionHeader({ hasData, onRefresh, refreshing = false, hasErr
     lastSyncAt,
     forceDemo: false,
   });
+  const pageIsLive = link === 'live' && hasData && !hasError;
+  const statusLabel = pageIsLive
+    ? `LIVE · ${formatAge(lastSyncAt)}`
+    : hasError
+      ? 'PARTIAL / UNKNOWN'
+      : hasData
+        ? telemetryLabel(link)
+        : 'AWAITING DATA';
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -37,15 +45,17 @@ export function ConditionHeader({ hasData, onRefresh, refreshing = false, hasErr
           </h1>
           <Badge
             variant={
-              link === 'live'
+              pageIsLive
                 ? 'success'
-                : link === 'stale' || link === 'degraded'
+                : hasError
                   ? 'warning'
-                  : 'default'
+                  : hasData
+                    ? 'cyan'
+                    : 'default'
             }
-            liveDot={link === 'live'}
+            liveDot={pageIsLive}
           >
-            {link === 'live' ? `LIVE · ${formatAge(lastSyncAt)}` : telemetryLabel(link)}
+            {statusLabel}
           </Badge>
           <Badge variant={hasError ? 'warning' : hasData ? 'cyan' : 'default'} size="sm">
             {hasError ? 'PARTIAL / UNKNOWN' : hasData ? 'DATA' : 'NO DATA'}
