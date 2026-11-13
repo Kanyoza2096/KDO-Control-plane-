@@ -34,6 +34,7 @@ type ActivationState = {
   workspace_id?: string;
   plan_id?: string | null;
   activation_ready?: boolean;
+  readiness_contract_available?: boolean;
   status?: string;
   blockers?: string[];
   checks?: CheckItem[];
@@ -475,7 +476,7 @@ export function BusinessActivationPage() {
             <div className="cc-gate-top"><span>REQUIRED EVIDENCE</span><strong>{requiredChecks.length ? requiredReady + '/' + requiredChecks.length : 'UNKNOWN'}</strong></div>
             <div className="cc-progress">{readinessPct == null ? <span className="cc-progress-unknown">Awaiting required evidence</span> : <motion.div animate={{ width: String(readinessPct) + "%" }} transition={{ duration: 0.5 }} />}</div>
             <div className="cc-gate-verdict"><span className={backendBlocked ? "cc-state-chip blocked" : active ? "cc-state-chip ready" : readiness?.blockers?.length ? "cc-state-chip blocked" : "cc-state-chip pending"}><CircleDot size={10} /> {backendBlocked ? 'BACKEND BLOCKED' : active ? 'ACTIVATION ACTIVE' : readiness?.activation_ready ? 'READY TO ACTIVATE' : 'NOT ADMITTED'}</span></div>
-            {readiness?.blockers?.length ? <div className="cc-blockers"><div className="cc-micro-label">BLOCKERS</div>{readiness.blockers.map((blocker) => <div key={blocker}><AlertTriangle size={12} />{blocker}</div>)}</div> : readiness ? <div className="cc-no-blockers"><CheckCircle2 size={14} /> Backend reports no blockers in this readiness response.</div> : <div className="cc-empty-state compact"><Activity size={14} /><span>Blocker state unknown</span><small>Refresh readiness to obtain authoritative blocker evidence.</small></div>}
+            {readiness?.blockers?.length ? <div className="cc-blockers"><div className="cc-micro-label">BLOCKERS</div>{readiness.blockers.map((blocker) => <div key={blocker}><AlertTriangle size={12} />{blocker}</div>)}</div> : readiness?.readiness_contract_available === true ? <div className="cc-no-blockers"><CheckCircle2 size={14} /> Backend reports no blockers in this readiness response.</div> : <div className="cc-empty-state compact"><Activity size={14} /><span>Activation gate not established</span><small>Business knowledge coverage is not an activation-readiness contract. No authoritative activation verdict or blocker list was returned.</small></div>}
             <button type="button" onClick={activate} disabled={busy || !readiness?.activation_ready || active} className="cc-command-button activate full"><Play size={14} />{active ? 'Business runtime active' : 'Activate bounded runtime'}</button>
             <p>Activation never bypasses authorization, policy, approval, Action Kernel, connector governance, durable execution, verification or reconciliation.</p>
           </div>
