@@ -288,7 +288,7 @@ export function IntegrationsPage() {
             <div className="text-xs font-semibold text-emerald-300">ONE-TIME WEBSITE CONNECTOR CREDENTIAL</div>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
               This token can submit events only for {issuedConnectorCredential.integration_id}. It is not a workspace API key.
-              Store it in the matching website's KDO_WEBSITE_CONNECTOR_TOKEN secret. It expires {new Date(issuedConnectorCredential.expires_at).toLocaleString()}.
+              Store it in the matching GrowthBridge deployment as KDO_WEBSITE_INTEGRATION_TOKEN. It expires {new Date(issuedConnectorCredential.expires_at).toLocaleString()}.
             </p>
             <div className="mt-2 break-all rounded border border-white/10 bg-slate-950 p-2 text-[11px] text-slate-100">{issuedConnectorCredential.token}</div>
             <div className="mt-2 flex flex-wrap gap-2">
