@@ -19,7 +19,8 @@ const checks = [
   ['repository owner fallback supports backend mock records', repos.includes("repo.owner?.login ?? repo.full_name.split('/')[0]")],
   ['stats use only repository fields actually supplied by the API', stats.includes('GitHub token') && stats.includes('Private') && stats.includes('Public') && !stats.includes('asList(')],
   ['stats live state requires a successful authoritative response', stats.includes('hasAuthoritativeCollection') && stats.includes('!normalized.mock')],
-  ['CI panel consumes the normalized runs contract', ci.includes('query.data?.runs ?? []') && api.includes('/github/ci')],
+  ['CI panel consumes the backend runs contract with shape validation', ci.includes('Array.isArray(payload?.runs)') && ci.includes('runsAvailable') && api.includes('/github/ci')],
+  ['CI backend errors and malformed envelopes are not shown as empty runs', ci.includes('responseFailed') && ci.includes('CI response shape unavailable') && ci.includes('runs unavailable')],
 ];
 for (const [name, passed] of checks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
