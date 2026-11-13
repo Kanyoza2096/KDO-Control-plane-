@@ -320,6 +320,7 @@ export function BusinessActivationPage() {
     if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
     setPlan((p: any) => ({ ...p, ...((result as any).data?.data ?? (result as any).data ?? {}) }));
     await refresh();
+    if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
     setStage('readiness');
   });
 
