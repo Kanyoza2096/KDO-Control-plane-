@@ -103,6 +103,8 @@ export function BusinessActivationPage() {
   const [agentAnswer, setAgentAnswer] = useState<any>(null);
   const [agentAnswering, setAgentAnswering] = useState(false);
   const workspaceEpoch = useRef(0);
+  const isCurrentWorkspaceRequest = (epoch: number, requestedWorkspace: string | null) =>
+    epoch === workspaceEpoch.current && requestedWorkspace === useStore.getState().workspaceId;
 
   const refresh = useCallback(async () => {
     const requestEpoch = workspaceEpoch.current;
@@ -146,12 +148,20 @@ export function BusinessActivationPage() {
     setRuntimeKnowledge([]);
     setAgentQuestion('');
     setAgentAnswer(null);
+    setBusy(false);
+    setExtracting(false);
+    setReviewing(null);
+    setConfirming(false);
+    setRuntimeReading(false);
+    setAgentAnswering(false);
     if (workspaceId) void refresh();
   }, [workspaceId, refresh]);
 
   const extractTeachingFacts = async () => {
     if (!workspaceId) return;
     if (teachingText.trim().length < 10) { setError(new Error('Describe the business in at least 10 characters.')); return; }
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     setExtracting(true);
     setError(null);
     try {
@@ -160,15 +170,18 @@ export function BusinessActivationPage() {
         operator_text: teachingText.trim(),
         fact_types_in_scope: ['business_knowledge'],
       });
+      if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
       setExtraction(result?.data ?? result);
       setReviewEdits({});
       setReviewConfirmed(false);
-    } catch (e) { setError(e); }
-    finally { setExtracting(false); }
+    } catch (e) { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setError(e); }
+    finally { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setExtracting(false); }
   };
 
   const reextractFact = async (factType: string, correctionText: string) => {
     if (!workspaceId || !extraction || correctionText.trim().length < 2) return;
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     setReviewing(factType);
     setError(null);
     try {
@@ -179,6 +192,7 @@ export function BusinessActivationPage() {
         correction_text: correctionText.trim(),
       });
       const next = result?.data ?? result;
+      if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
       setExtraction((current: any) => ({
         ...(current || {}),
         proposed_facts: [
@@ -194,8 +208,8 @@ export function BusinessActivationPage() {
       }));
       setReviewEdits((current) => ({ ...current, [factType]: '' }));
       setReviewConfirmed(false);
-    } catch (e) { setError(e); }
-    finally { setReviewing(null); }
+    } catch (e) { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setError(e); }
+    finally { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setReviewing(null); }
   };
 
   const reviewFacts = extraction?.proposed_facts || [];
@@ -204,6 +218,8 @@ export function BusinessActivationPage() {
 
   const readConfirmedKnowledge = async (facts: any[]) => {
     if (!workspaceId || !facts.length) return;
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     setRuntimeReading(true);
     setError(null);
     try {
@@ -216,13 +232,16 @@ export function BusinessActivationPage() {
         limit: 100,
       });
       const next = result?.data ?? result;
+      if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
       setRuntimeKnowledge([next]);
-    } catch (e) { setError(e); }
-    finally { setRuntimeReading(false); }
+    } catch (e) { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setError(e); }
+    finally { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setRuntimeReading(false); }
   };
 
   const confirmReviewedFacts = async () => {
     if (!workspaceId || !extraction || reviewBlocked) return;
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     setConfirming(true);
     setError(null);
     try {
@@ -232,18 +251,21 @@ export function BusinessActivationPage() {
         proposed_fact_ids: reviewFacts.map((fact: any) => fact.fact_id),
       });
       const next = result?.data ?? result;
+      if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
       if (next?.confirmed !== true || !Array.isArray(next?.facts) || next.facts.length === 0) {
         throw new Error('The confirmation endpoint did not return authoritative confirmed facts. The review remains unconfirmed.');
       }
       setReviewConfirmed(true);
       setExtraction((current: any) => ({ ...(current || {}), confirmed_facts: next.facts }));
       await readConfirmedKnowledge(next.facts);
-    } catch (e) { setError(e); }
-    finally { setConfirming(false); }
+    } catch (e) { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setError(e); }
+    finally { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setConfirming(false); }
   };
 
   const askBusinessAgent = async () => {
     if (!workspaceId || agentQuestion.trim().length < 3) return;
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     setAgentAnswering(true);
     setError(null);
     try {
@@ -251,38 +273,54 @@ export function BusinessActivationPage() {
         workspace_id: workspaceId,
         question: agentQuestion.trim(),
       });
+      if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
       setAgentAnswer(result?.data ?? result);
-    } catch (e) { setError(e); }
-    finally { setAgentAnswering(false); }
+    } catch (e) { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setError(e); }
+    finally { if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setAgentAnswering(false); }
   };
 
   const run = async (next: () => Promise<void>) => {
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     setBusy(true); setError(null);
-    try { await next(); } catch (e) { setError(e instanceof ApiError ? e.message : String(e)); }
-    finally { setBusy(false); }
+    try { await next(); } catch (e) {
+      if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      if (isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) setBusy(false);
+    }
   };
 
   const understand = () => run(async () => {
     if (description.trim().length < 10) throw new Error('Describe the business in at least 10 characters.');
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     const result = await runGovernedCommand('onboarding.understand', { description: description.trim(), workspace_id: workspaceId });
     if (!result.ok) throw new Error(result.message);
+    if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
     setProfile((result as any).data?.data ?? (result as any).data?.profile ?? (result as any).data ?? null);
     setStage('planning');
   });
 
   const createPlan = () => run(async () => {
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     const result = await runGovernedCommand('onboarding.plan', { description: description.trim(), workspace_id: workspaceId });
     if (!result.ok) throw new Error(result.message);
+    if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
     setPlan((result as any).data?.data ?? (result as any).data?.plan ?? (result as any).data ?? null);
     setStage('provisioning');
   });
 
   const provision = () => run(async () => {
     if (!plan) throw new Error('Business plan is not available.');
+    const requestEpoch = workspaceEpoch.current;
+    const requestedWorkspace = workspaceId;
     const result = await runGovernedCommand('onboarding.provision', { plan, workspace_id: workspaceId });
     if (!result.ok) throw new Error(result.message);
+    if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
     setPlan((p: any) => ({ ...p, ...((result as any).data?.data ?? (result as any).data ?? {}) }));
     await refresh();
+    if (!isCurrentWorkspaceRequest(requestEpoch, requestedWorkspace)) return;
     setStage('readiness');
   });
 
