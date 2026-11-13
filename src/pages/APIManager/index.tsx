@@ -156,9 +156,9 @@ export function APIManagerPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="rounded-lg bg-slate-950/50 p-2"><div className="text-cyan-300 font-semibold">Workspace API</div><div className="mt-1 text-slate-400">Current governed issuance flow</div><Badge variant="success">Available</Badge></div>
           <div className="rounded-lg bg-slate-950/50 p-2"><div className="text-slate-200 font-semibold">Service integration</div><div className="mt-1 text-slate-400">Requires purpose-specific authorization and resource policy</div><Badge variant="warning">Not enabled</Badge></div>
-          <div className="rounded-lg bg-slate-950/50 p-2"><div className="text-slate-200 font-semibold">Website connector</div><div className="mt-1 text-slate-400">Reserved for separately governed connector credentials</div><Badge variant="warning">Not enabled</Badge></div>
+          <div className="rounded-lg bg-slate-950/50 p-2"><div className="text-cyan-300 font-semibold">Website connector</div><div className="mt-1 text-slate-400">Dedicated issuance for a registered integration, restricted to its event ingress</div><Badge variant="success">Available</Badge></div>
         </div>
-        <p className="text-slate-500">This screen continues to issue Workspace API credentials only. Other purposes cannot be selected or issued until their dedicated backend authorization flow is available.</p>
+        <p className="text-slate-500">This screen issues Workspace API credentials. Website connector credentials are issued from Plugins / Integrations only after an integration is registered. Service integration remains disabled until its dedicated authorization and resource policy are implemented.</p>
       </div>
       <div className="space-y-3 border-b border-white/5 pb-4">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_180px] gap-2">
