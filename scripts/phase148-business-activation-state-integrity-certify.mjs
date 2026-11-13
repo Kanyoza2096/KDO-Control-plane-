@@ -13,7 +13,7 @@ const checks = [
   ['knowledge read cannot unlock runtime activation', method.includes('activation_ready: false')],
   ['readiness contract absence is explicit', method.includes('readiness_contract_available: false')],
   ['knowledge coverage is shown as a non-required check', method.includes("key: 'business knowledge coverage'") && method.includes('required: false')],
-  ['page does not claim no blockers without a readiness contract', page.includes('readiness?.readiness_contract_available === true') && page.includes('Activation gate not established')],
+  ['page does not claim no blockers without a readiness contract', page.includes('readiness?.readiness_contract_available === true') && page.includes('Activation gate not established') && page.includes('CONTRACT UNAVAILABLE') && page.includes('Activation remains locked')],
   ['activation command remains disabled without authoritative readiness', page.includes('disabled={busy || !readiness?.activation_ready || active}')],
   ['runtime active state still requires explicit activation evidence', page.includes("readiness?.activation?.status === 'active'")],
 ];
