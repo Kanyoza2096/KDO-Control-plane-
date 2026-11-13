@@ -255,6 +255,9 @@ export function BusinessActivationPage() {
   });
 
   const activate = () => run(async () => {
+    if (readiness?.readiness_contract_available !== true || readiness.activation_ready !== true) {
+      throw new Error('Runtime activation is unavailable until an authoritative readiness contract and activation command are implemented.');
+    }
     const result = await runGovernedCommand('workspace.activate', { workspace_id: workspaceId });
     if (!result.ok) throw new Error(result.message);
     setReadiness(((result as any).data?.data ?? (result as any).data ?? null) as ActivationState | null);
@@ -477,7 +480,7 @@ export function BusinessActivationPage() {
             <div className="cc-progress">{readinessPct == null ? <span className="cc-progress-unknown">Awaiting required evidence</span> : <motion.div animate={{ width: String(readinessPct) + "%" }} transition={{ duration: 0.5 }} />}</div>
             <div className="cc-gate-verdict"><span className={backendBlocked ? "cc-state-chip blocked" : active ? "cc-state-chip ready" : readiness?.blockers?.length ? "cc-state-chip blocked" : "cc-state-chip pending"}><CircleDot size={10} /> {backendBlocked ? 'BACKEND BLOCKED' : active ? 'ACTIVATION ACTIVE' : readiness?.activation_ready ? 'READY TO ACTIVATE' : 'NOT ADMITTED'}</span></div>
             {readiness?.blockers?.length ? <div className="cc-blockers"><div className="cc-micro-label">BLOCKERS</div>{readiness.blockers.map((blocker) => <div key={blocker}><AlertTriangle size={12} />{blocker}</div>)}</div> : readiness?.readiness_contract_available === true ? <div className="cc-no-blockers"><CheckCircle2 size={14} /> Backend reports no blockers in this readiness response.</div> : <div className="cc-empty-state compact"><Activity size={14} /><span>Activation gate not established</span><small>Runtime activation is unavailable: the backend exposes knowledge reads and provisioning, but no verified activation-readiness or activation result. Activation remains locked.</small></div>}
-            <button type="button" onClick={activate} disabled={busy || !readiness?.activation_ready || active} className="cc-command-button activate full"><Play size={14} />{active ? 'Business runtime active' : 'Activate bounded runtime'}</button>
+            <button type="button" onClick={activate} disabled={busy || readiness?.readiness_contract_available !== true || !readiness?.activation_ready || active} className="cc-command-button activate full"><Play size={14} />{active ? 'Business runtime active' : readiness?.readiness_contract_available === false ? 'Activation unavailable' : 'Activate bounded runtime'}</button>
             <p>Activation never bypasses authorization, policy, approval, Action Kernel, connector governance, durable execution, verification or reconciliation.</p>
           </div>
         </div>
