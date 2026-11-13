@@ -26,6 +26,8 @@ export function AutonomousLoopPage() {
   const [currentPhase, setCurrentPhase] = useState<OODAPhase | null>(null);
   const [breakers, setBreakers] = useState<CircuitBreaker[]>([]);
   const [patterns, setPatterns] = useState<LearnedPattern[]>([]);
+  const [breakersAvailable, setBreakersAvailable] = useState(false);
+  const [patternsAvailable, setPatternsAvailable] = useState(false);
   const [mode, setMode] = useState<AutonomyMode>('UNKNOWN');
   const [modeSource, setModeSource] = useState<'backend' | 'unknown'>('unknown');
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -71,7 +73,10 @@ export function AutonomousLoopPage() {
 
     if (cbRes.status === 'fulfilled' && cbRes.value) {
       const list = recordsFrom(cbRes.value, ['circuitBreakers', 'breakers', 'items']);
-      if (list === null) failures.push('recognized circuit-breaker collection');
+      const validList = list !== null && list.every((c: any) => c && typeof c === 'object' && !Array.isArray(c) && (c.id != null || c.name != null));
+      const responseFailed = (cbRes.value as any).ok === false || typeof (cbRes.value as any).error === 'string';
+      setBreakersAvailable(validList && !responseFailed);
+      if (!validList || responseFailed) failures.push('valid circuit-breaker evidence');
       setBreakers((list ?? []).filter((c: any) => c && (c.id != null || c.name != null)).map((c: any) => ({
         id: String(c.id ?? c.name),
         name: String(c.name ?? c.id),
@@ -83,12 +88,16 @@ export function AutonomousLoopPage() {
       })));
     } else {
       setBreakers([]);
+      setBreakersAvailable(false);
       failures.push('circuit breakers');
     }
 
     if (patRes.status === 'fulfilled' && patRes.value) {
       const list = recordsFrom(patRes.value, ['patternsLearned', 'patterns', 'items']);
-      if (list === null) failures.push('recognized learned-pattern collection');
+      const validList = list !== null && list.every((p: any) => p && typeof p === 'object' && !Array.isArray(p) && (p.id != null || typeof p.pattern === 'string' || typeof p.name === 'string'));
+      const responseFailed = (patRes.value as any).ok === false || typeof (patRes.value as any).error === 'string';
+      setPatternsAvailable(validList && !responseFailed);
+      if (!validList || responseFailed) failures.push('valid learned-pattern evidence');
       setPatterns((list ?? []).filter((p: any) => p && (p.id != null || typeof p.pattern === 'string' || typeof p.name === 'string')).map((p: any) => ({
         id: String(p.id ?? p.pattern ?? p.name),
         pattern: String(p.pattern ?? p.name ?? p.id),
@@ -98,6 +107,7 @@ export function AutonomousLoopPage() {
       })));
     } else {
       setPatterns([]);
+      setPatternsAvailable(false);
       failures.push('learned patterns');
     }
 
@@ -144,18 +154,18 @@ export function AutonomousLoopPage() {
         {loadError && <div className="mt-3"><AwaitingTelemetry error={loadError} /></div>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Badge variant="default" size="sm">OODA phase: {currentPhase ?? 'UNKNOWN'}</Badge>
-          <Badge variant="default" size="sm">Breakers: {breakers.length || 'UNKNOWN'}</Badge>
-          <Badge variant="default" size="sm">Patterns: {patterns.length || 'UNKNOWN'}</Badge>
+          <Badge variant="default" size="sm">Breakers: {breakersAvailable ? breakers.length : 'UNKNOWN'}</Badge>
+          <Badge variant="default" size="sm">Patterns: {patternsAvailable ? patterns.length : 'UNKNOWN'}</Badge>
         </div>
         {currentPhase ? <div className="mt-4"><OODALoopVisualizer currentPhase={currentPhase} /></div> : (
           <div className="mt-4"><AwaitingTelemetry label="OODA phase unknown" detail="The backend has not supplied a recognized current phase." /></div>
         )}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-4">
           <div className="lg:col-span-2">
-            {breakers.length > 0 ? <CircuitBreakersGrid breakers={breakers} onToggleBreaker={handleToggleBreaker} /> : <AwaitingTelemetry label="No circuit-breaker records observed" detail="No sample breaker states are inserted." />}
+            {breakersAvailable && breakers.length > 0 ? <CircuitBreakersGrid breakers={breakers} onToggleBreaker={handleToggleBreaker} /> : <AwaitingTelemetry label={breakersAvailable ? 'No circuit-breaker records observed' : 'Circuit-breaker evidence unavailable'} detail={breakersAvailable ? 'The backend returned a valid, empty breaker collection. No sample breaker states are inserted.' : 'The backend did not provide a valid breaker collection. This is not being represented as an empty inventory.'} />}
           </div>
           <div>
-            {patterns.length > 0 ? <PatternsLearnedList patterns={patterns} /> : <AwaitingTelemetry label="No learned-pattern records observed" detail="No confidence scores or learning events are inferred locally." />}
+            {patternsAvailable && patterns.length > 0 ? <PatternsLearnedList patterns={patterns} /> : <AwaitingTelemetry label={patternsAvailable ? 'No learned-pattern records observed' : 'Learned-pattern evidence unavailable'} detail={patternsAvailable ? 'The backend returned a valid, empty learned-pattern collection. No confidence scores or learning events are inferred locally.' : 'The backend did not provide a valid learned-pattern collection. This is not being represented as an empty inventory.'} />}
           </div>
         </div>
       </div>
