@@ -18,6 +18,7 @@ const checks = [
   ['activation command remains disabled without authoritative readiness', page.includes('disabled={busy || readiness?.readiness_contract_available !== true || !readiness?.activation_ready || active}')],
   ['activation callback fails closed before command dispatch', page.includes('if (readiness?.readiness_contract_available !== true || readiness.activation_ready !== true)')],
   ['page does not dispatch the removed workspace activation command', !page.includes("runGovernedCommand('workspace.activate'")],
+  ['fact confirmation uses the governed KCPG command', api.includes("dispatchGovernedCommand('business_activation.facts.confirm'")],
   ['unavailable activation is named explicitly in the control', page.includes("'Activation unavailable'")],
   ['runtime active state still requires explicit activation evidence', page.includes("readiness?.activation?.status === 'active'")],
   ['unavailable activation command is not advertised by the frontend command catalogue', !commands.includes("id: 'workspace.activate'")],
