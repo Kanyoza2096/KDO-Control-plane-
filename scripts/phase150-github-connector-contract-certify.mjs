@@ -19,6 +19,7 @@ const checks = [
   ['repository owner fallback supports backend mock records', repos.includes("repo.owner?.login ?? repo.full_name.split('/')[0]")],
   ['stats use only repository fields actually supplied by the API', stats.includes('GitHub token') && stats.includes('Private') && stats.includes('Public') && !stats.includes('asList(')],
   ['stats live state requires a successful authoritative response', stats.includes('hasAuthoritativeCollection') && stats.includes('!normalized.mock')],
+  ['repository list and metrics share one cached read to avoid duplicate GitHub requests', stats.includes("useBackendQuery(['repos', 'live']") && repos.includes("useBackendQuery<GitHubRepoPayload>(['repos', 'live']")],
   ['CI panel consumes the backend runs contract with shape validation', ci.includes('Array.isArray(payload?.runs)') && ci.includes('runsAvailable') && api.includes('/github/ci')],
   ['CI backend errors and malformed envelopes are not shown as empty runs', ci.includes('responseFailed') && ci.includes('CI response shape unavailable') && ci.includes('runs unavailable')],
 ];
