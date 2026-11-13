@@ -11,21 +11,24 @@ export function SchedulerTimeline({
   contentHours,
   newsHours,
   currentHourUtc,
+  timezone,
   firedHours,
 }: {
   contentHours: number[];
   newsHours: number[];
   currentHourUtc: number;
+  timezone?: string;
   firedHours?: number[];
 }) {
   const fired = useMemo(() => new Set(firedHours ?? []), [firedHours]);
+  const zoneLabel = timezone || 'UTC';
   const content = useMemo(() => new Set(contentHours), [contentHours]);
   const news = useMemo(() => new Set(newsHours), [newsHours]);
 
   return (
     <div className="mt-3">
       <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-600">
-        <span>00:00 UTC</span>
+        <span>00:00 {zoneLabel}</span>
         <span>12:00</span>
         <span>23:00</span>
       </div>
@@ -55,10 +58,10 @@ export function SchedulerTimeline({
               )}
               title={
                 isContent
-                  ? `Content slot ${String(h).padStart(2, '0')}:00 UTC${isFired ? ' (fired)' : ''}`
+                  ? `Content slot ${String(h).padStart(2, '0')}:00 ${zoneLabel}${isFired ? ' (fired)' : ''}`
                   : isNews
-                  ? `News slot ${String(h).padStart(2, '0')}:00 UTC${isFired ? ' (fired)' : ''}`
-                  : `No slot at ${String(h).padStart(2, '0')}:00 UTC`
+                  ? `News slot ${String(h).padStart(2, '0')}:00 ${zoneLabel}${isFired ? ' (fired)' : ''}`
+                  : `No slot at ${String(h).padStart(2, '0')}:00 ${zoneLabel}`
               }
             />
           );
@@ -81,10 +84,10 @@ export function SchedulerTimeline({
           <span className="inline-block h-2 w-2 rounded-sm ring-1 ring-cyan-400/80" />
           Current
         </span>
-        <span className="flex items-center gap-1">
+        {fired.size > 0 && <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-sm outline outline-1 outline-emerald-400" />
           Fired
-        </span>
+        </span>}
       </div>
     </div>
   );
