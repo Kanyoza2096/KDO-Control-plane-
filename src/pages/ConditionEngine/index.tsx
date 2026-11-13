@@ -10,6 +10,10 @@ import { BrandHealthMetric, EngagementBaseline, ActiveExperiment, DecisionHistor
 import { api } from '../../lib/apiClient';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 
+function responseFailed(value: any): boolean {
+  return value?.ok === false || typeof value?.error === 'string';
+}
+
 function asArray(value: any, key: string): any[] | null {
   if (Array.isArray(value)) return value;
   if (Array.isArray(value?.[key])) return value[key];
@@ -51,14 +55,14 @@ export function ConditionEnginePage() {
       errors.push('brand health');
     }
 
-    if (baselineRes.status === 'fulfilled') {
+    if (baselineRes.status === 'fulfilled' && !responseFailed(baselineRes.value)) {
       const records = asArray(baselineRes.value, 'baselines');
       if (records === null) {
         setBaselines([]);
         errors.push('engagement baselines');
       } else setBaselines(records.filter((b: any) => b && typeof b.metric === 'string').map((b: any) => ({
         metric: b.metric,
-        baselineValue: b.baseline == null ? '—' : String(b.baseline),
+        baselineValue: (b.baseline ?? b.mean) == null ? '—' : String(b.baseline ?? b.mean),
         currentValue: b.current == null ? '—' : String(b.current),
         variance: b.delta == null ? '—' : String(b.delta),
         status: ['above', 'below', 'nominal'].includes(String(b.status))
@@ -72,7 +76,7 @@ export function ConditionEnginePage() {
       errors.push('engagement baselines');
     }
 
-    if (experimentRes.status === 'fulfilled') {
+    if (experimentRes.status === 'fulfilled' && !responseFailed(experimentRes.value)) {
       const records = asArray(experimentRes.value, 'experiments');
       if (records === null) {
         setExperiments([]);
@@ -80,9 +84,12 @@ export function ConditionEnginePage() {
       } else setExperiments(records.filter((e: any) => e && (e.id != null || e.experiment_id != null)).map((e: any) => ({
         id: String(e.id ?? e.experiment_id),
         experimentName: String(e.name ?? e.title ?? 'Unnamed experiment'),
-        variantA: String(e.variantA ?? '—'),
-        variantB: String(e.variantB ?? '—'),
-        sampleSize: typeof e.sampleSize === 'number' ? e.sampleSize : null,
+        variantA: String(e.variantA ?? e.control ?? '—'),
+        variantB: String(e.variantB ?? e.variant ?? '—'),
+        sampleSize: typeof e.sampleSize === 'number' ? e.sampleSize
+          : Array.isArray(e.control_results) && Array.isArray(e.variant_results)
+            ? e.control_results.length + e.variant_results.length
+            : null,
         conversionDelta: e.conversionDelta == null ? '—' : String(e.conversionDelta),
         status: ['running', 'completed', 'paused'].includes(String(e.status)) ? e.status : 'unknown',
       })));
@@ -91,16 +98,16 @@ export function ConditionEnginePage() {
       errors.push('experiments');
     }
 
-    if (decisionRes.status === 'fulfilled') {
+    if (decisionRes.status === 'fulfilled' && !responseFailed(decisionRes.value)) {
       const records = asArray(decisionRes.value, 'decisions');
       if (records === null) {
         setDecisions([]);
         errors.push('decision history');
       } else setDecisions(records.filter((d: any) => d && (d.id != null || d.decision_id != null)).map((d: any) => ({
         id: String(d.id ?? d.decision_id),
-        timestamp: typeof d.timestamp === 'string' ? d.timestamp : 'UNKNOWN',
-        ruleTrigger: typeof d.condition === 'string' ? d.condition : 'UNKNOWN TRIGGER',
-        decision: [d.action, d.result].filter((v) => typeof v === 'string' && v.length).join(' → ') || 'Decision detail unavailable',
+        timestamp: typeof d.timestamp === 'string' ? d.timestamp : typeof d.created_at === 'string' ? d.created_at : 'UNKNOWN',
+        ruleTrigger: typeof d.condition === 'string' ? d.condition : typeof d.reason === 'string' ? d.reason : typeof d.state === 'string' ? d.state : 'UNKNOWN TRIGGER',
+        decision: [d.action ?? d.recommended_action, d.result ?? d.status].filter((v) => typeof v === 'string' && v.length).join(' → ') || 'Decision detail unavailable',
         impactScore: typeof d.impactScore === 'number' ? d.impactScore : null,
       })));
     } else {
