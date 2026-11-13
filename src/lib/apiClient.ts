@@ -737,6 +737,17 @@ export const api = {
   updateBusinessAutomationRule: (ruleId: string, patch: Record<string, unknown>) => request(`/business-automation/rules/${encodeURIComponent(ruleId)}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   getIntegrations: () => request('/integrations'),
   getWebsiteIntegrations: () => request('/website-integrations/'),
+  registerWebsiteIntegration: (payload: {
+    integration_id: string;
+    app_name: string;
+    environment: string;
+    base_url: string;
+    publish_path: string;
+    event_types: string[];
+    capabilities: string[];
+    publish_status: 'draft';
+    website_api_token: string;
+  }) => request('/website-integrations', { method: 'POST', body: JSON.stringify(payload) }),
   getRules: () => request('/rules'),
   getKeys: () => request('/keys'),
   createKey: (name: string, scopes: string[] = ['read'], expiresInDays = 30) =>
