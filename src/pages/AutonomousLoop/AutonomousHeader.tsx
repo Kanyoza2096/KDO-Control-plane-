@@ -4,12 +4,6 @@ import { Button } from '../../components/ui/Button';
 import { useStore } from '../../store/useStore';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { Bot, ShieldAlert, Eye, Hand, Zap } from 'lucide-react';
-import {
-  deriveTelemetryLink,
-  formatAge,
-  telemetryLabel,
-} from '../../lib/observability';
-import type { TelemetryLinkState } from '../../types';
 
 export type AutonomyMode = 'OBSERVE' | 'SUPERVISED' | 'AUTONOMOUS' | 'EMERGENCY_LOCKDOWN' | 'UNKNOWN';
 
@@ -18,6 +12,8 @@ interface Props {
   onModeChange: (mode: AutonomyMode) => void;
   modeSource: 'backend' | 'unknown';
   busy?: boolean;
+  /** True only when every required Autonomy feed returned a recognized payload. */
+  pageIsLive: boolean;
 }
 
 const MODES: { id: AutonomyMode; label: string; risk: 'safe' | 'caution' | 'dangerous'; icon: ReactNode }[] = [
@@ -27,17 +23,8 @@ const MODES: { id: AutonomyMode; label: string; risk: 'safe' | 'caution' | 'dang
   { id: 'EMERGENCY_LOCKDOWN', label: 'Lockdown', risk: 'dangerous', icon: <ShieldAlert className="w-3.5 h-3.5" /> },
 ];
 
-export function AutonomousHeader({ mode, onModeChange, modeSource, busy }: Props) {
+export function AutonomousHeader({ mode, onModeChange, modeSource, pageIsLive, busy }: Props) {
   const showToast = useStore((s) => s.showToast);
-  const isLive = useStore((s) => s.isUsingLiveBackendData);
-  const lastSyncAt = useStore((s) => s.lastSyncAt);
-  const wsConnected = useStore((s) => s.wsConnected);
-
-  const link: TelemetryLinkState = deriveTelemetryLink({
-    isConnected: Boolean(wsConnected ?? isLive),
-    isUsingLiveBackendData: isLive,
-    lastSyncAt,
-  });
 
   const handleSetMode = async (next: AutonomyMode) => {
     if (next === 'UNKNOWN' || next === mode) return;
@@ -72,12 +59,10 @@ export function AutonomousHeader({ mode, onModeChange, modeSource, busy }: Props
               AUTONOMY
             </h1>
             <Badge
-              variant={
-                link === 'live' ? 'success' : link === 'stale' || link === 'degraded' ? 'warning' : 'default'
-              }
-              liveDot={link === 'live'}
+              variant={pageIsLive ? 'success' : 'warning'}
+              liveDot={pageIsLive}
             >
-              {link === 'live' ? `LIVE · ${formatAge(lastSyncAt)}` : telemetryLabel(link)}
+              {pageIsLive ? 'LIVE · ALL FEEDS' : 'PARTIAL / UNKNOWN'}
             </Badge>
             <Badge
               variant={
