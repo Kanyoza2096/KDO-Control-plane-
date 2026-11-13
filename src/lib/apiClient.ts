@@ -343,7 +343,6 @@ export const api = {
   understandBusiness: (description: string) => dispatchGovernedCommand('onboarding.understand', { description }),
   planBusiness: (description: string) => dispatchGovernedCommand('onboarding.plan', { description }),
   provisionBusiness: (plan: Record<string, unknown>) => dispatchGovernedCommand('onboarding.provision', { plan }),
-  activateBusiness: () => dispatchGovernedCommand('workspace.activate'),
 
   getCausalInvestigation: (correlationId: string, limit = 100) => request(`/command-center/investigations/correlation/${encodeURIComponent(correlationId)}?limit=${Math.min(Math.max(limit, 1), 500)}`),
   getWorkforceExecutionStatus: () => request('/runtime/workforce-execution'),
