@@ -49,7 +49,8 @@ function languageColor(lang: string | null): string {
 export function GitHubRepoList() {
   const query = useBackendQuery<GitHubRepoPayload>(['repos', 'live'], () => api.getRepos(), { refetchInterval: 60_000 });
   const normalized = useMemo(() => normalizeGitHubRepoResponse(query.data), [query.data]);
-  const repos: GitHubRepository[] = normalized.repositories;
+  const hasAuthoritativeCollection = normalized.recordsAvailable && !normalized.responseFailed;
+  const repos: GitHubRepository[] = hasAuthoritativeCollection ? normalized.repositories : [];
   const [repoSearch, setRepoSearch] = useState('');
   const [visibility, setVisibility] = useState<'all' | 'public' | 'private'>('all');
   const filteredRepos = useMemo(() => repos.filter((repo) => {
@@ -79,7 +80,7 @@ export function GitHubRepoList() {
         <div>
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300">
             <GitBranch className="h-4 w-4" />
-            {normalized.mock ? 'SAMPLE REPOSITORY PREVIEW' : normalized.recordsAvailable ? 'LIVE REPOSITORY INVENTORY' : 'GITHUB REPOSITORY INVENTORY'}
+            {normalized.mock ? 'SAMPLE REPOSITORY PREVIEW' : hasAuthoritativeCollection ? 'LIVE REPOSITORY INVENTORY' : 'GITHUB REPOSITORY INVENTORY'}
           </div>
           <h2 className="mt-1 text-lg font-semibold text-white">
             {repos.length} {repos.length === 1 ? 'repository' : 'repositories'}
@@ -135,7 +136,7 @@ export function GitHubRepoList() {
         </div>
       )}
 
-      {!query.isLoading && !query.isError && normalized.recordsAvailable && repos.length === 0 && (
+      {!query.isLoading && !query.isError && hasAuthoritativeCollection && repos.length === 0 && (
         <div className="mt-6 rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-4 text-sm text-amber-200">
           <div className="font-medium">{message || 'No repositories returned by GitHub.'}</div>
           {error && <div className="mt-1 text-xs text-amber-300/80">{error}</div>}
