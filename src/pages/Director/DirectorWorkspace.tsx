@@ -138,7 +138,18 @@ export function DirectorWorkspace() {
         return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false }] as const;
       }
     }));
-    setFeeds((current) => ({ ...current, ...Object.fromEntries(results) }) as Feeds);
+    setFeeds((current) => {
+      const nextFeeds = { ...current };
+      for (const [key, nextFeed] of results) {
+        // Failed refreshes must not erase the last successful evidence snapshot.
+        // Keep the previous value visible while marking this source unavailable;
+        // the source error banner makes its stale/unverified state explicit.
+        nextFeeds[key] = nextFeed.observed
+          ? nextFeed
+          : { ...nextFeed, value: current[key].value, observed: current[key].observed };
+      }
+      return nextFeeds;
+    });
     setLastRefresh(Date.now());
     setLoading(false);
     setRefreshing(false);
