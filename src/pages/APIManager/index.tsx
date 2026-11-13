@@ -21,6 +21,8 @@ type ApiKeyRecord = {
   createdAt: string;
   lastUsed: string;
   expiresAt: string;
+  credentialPurpose: 'workspace_api' | 'service_integration' | 'website_connector';
+  resourceConstraints: Record<string, unknown> | null;
 };
 
 function extractOneTimeToken(value: unknown, depth = 0): string | null {
@@ -55,6 +57,8 @@ function normalizeKey(row: any, index: number): ApiKeyRecord {
     createdAt: firstText(safeRow, ['created_at', 'createdAt', 'issued_at'], '—'),
     lastUsed: firstText(safeRow, ['last_used_at', 'lastUsed', 'last_used'], '—'),
     expiresAt: firstText(safeRow, ['expires_at', 'expiresAt'], 'Not provided'),
+    credentialPurpose: ['service_integration', 'website_connector'].includes(String(safeRow.credential_purpose ?? safeRow.credentialPurpose)) ? safeRow.credential_purpose as ApiKeyRecord['credentialPurpose'] : 'workspace_api',
+    resourceConstraints: (() => { const value = safeRow.resource_constraints ?? safeRow.resourceConstraints; return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null; })(),
   };
 }
 
@@ -147,6 +151,15 @@ export function APIManagerPage() {
         <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
         <div><div className="font-bold">Privileged operation</div><p className="mt-1 text-slate-400">Generation and revocation pass through the governed command gateway. Server-side authorization remains authoritative. A completed command is not, by itself, proof that the ledger has reached the requested state.</p></div>
       </div>
+      <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 space-y-2">
+        <div className="font-bold text-slate-100">Credential purpose contract</div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="rounded-lg bg-slate-950/50 p-2"><div className="text-cyan-300 font-semibold">Workspace API</div><div className="mt-1 text-slate-400">Current governed issuance flow</div><Badge variant="success">Available</Badge></div>
+          <div className="rounded-lg bg-slate-950/50 p-2"><div className="text-slate-200 font-semibold">Service integration</div><div className="mt-1 text-slate-400">Requires purpose-specific authorization and resource policy</div><Badge variant="warning">Not enabled</Badge></div>
+          <div className="rounded-lg bg-slate-950/50 p-2"><div className="text-slate-200 font-semibold">Website connector</div><div className="mt-1 text-slate-400">Reserved for separately governed connector credentials</div><Badge variant="warning">Not enabled</Badge></div>
+        </div>
+        <p className="text-slate-500">This screen continues to issue Workspace API credentials only. Other purposes cannot be selected or issued until their dedicated backend authorization flow is available.</p>
+      </div>
       <div className="space-y-3 border-b border-white/5 pb-4">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_180px] gap-2">
           <input aria-label="Credential label" placeholder="Credential label (e.g. KDO_TEST_AUTOMATION)" value={newKeyName} onChange={e => setNewKeyName(e.target.value)} maxLength={64} className="min-w-0 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-200 outline-none focus:border-cyan-500/60" />
@@ -192,9 +205,10 @@ export function APIManagerPage() {
         : isError ? <AwaitingTelemetry error={error?.message || 'Credential ledger request failed'} />
         : !keys.length ? <AwaitingTelemetry label="No credential records returned" detail="The backend returned no recognized credential rows. This view does not insert simulated records." />
         : <div className="space-y-2">{keys.map(key => <div key={`${key.id}-${key.name}`} className="rounded-xl border border-white/5 bg-white/[0.03] p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="min-w-0 space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-sm text-slate-100 break-words">{key.name}</span><Badge variant={key.status.toLowerCase() === 'active' ? 'success' : key.status.toLowerCase() === 'revoked' ? 'error' : 'secondary'}>{key.status}</Badge></div>
+          <div className="min-w-0 space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-sm text-slate-100 break-words">{key.name}</span><Badge variant={key.status.toLowerCase() === 'active' ? 'success' : key.status.toLowerCase() === 'revoked' ? 'error' : 'secondary'}>{key.status}</Badge><Badge variant={key.credentialPurpose === 'workspace_api' ? 'cyan' : 'info'}>{key.credentialPurpose === 'website_connector' ? 'Website connector' : key.credentialPurpose === 'service_integration' ? 'Service integration' : 'Workspace API'}</Badge></div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400"><span>ID: <b className="text-slate-300 break-all">{key.id}</b></span><span>Safe identifier: <b className="text-cyan-300">{key.masked}</b></span><span>Role/scope: <b className="text-slate-300">{key.role}</b></span></div>
             <div className="flex flex-wrap gap-x-4 text-slate-500"><span>Created: {key.createdAt}</span><span>Expires: {key.expiresAt}</span><span>Last used: {key.lastUsed}</span></div>
+            {key.resourceConstraints && Object.keys(key.resourceConstraints).length > 0 && <div className="text-[10px] text-slate-500 break-all">Resource constraints: {JSON.stringify(key.resourceConstraints)}</div>}
           </div>
           <Button size="sm" variant="danger" disabled={busy || key.id.startsWith('record-')} onClick={() => void revokeKey(key)} icon={<Trash2 className="w-3.5 h-3.5" />}>Revoke</Button>
         </div>)}</div>}
