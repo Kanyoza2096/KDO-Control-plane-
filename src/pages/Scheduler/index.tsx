@@ -26,7 +26,11 @@ export function SchedulerPage() {
     && scheduleCollection.every((item) => item && typeof item === 'object' && !Array.isArray(item)
       && typeof item.brand_id === 'string' && item.brand_id.trim().length > 0);
   const scheduleUnavailable = scheduleResponseFailed || !scheduleShapeValid;
-  const brands: BrandSchedulerStatus[] = scheduleUnavailable ? [] : scheduleCollection;
+  // Retain React Query's last successful data after a failed background refresh,
+  // but explicitly mark it stale instead of presenting it as current.
+  const hasUsableSnapshot = !scheduleUnavailable;
+  const scheduleStale = query.isError && hasUsableSnapshot;
+  const brands: BrandSchedulerStatus[] = hasUsableSnapshot ? scheduleCollection : [];
   const currentHourUtc = new Date().getUTCHours();
   const firedHoursToday: number[] = [];
   const totalPostsKnown = brands.every((b) => typeof b.posts_today === 'number');
@@ -51,11 +55,16 @@ export function SchedulerPage() {
           </div>
         </div>
 
-        {query.isError ? <div className="mt-4"><AwaitingTelemetry error={query.error?.message || 'Scheduler endpoint unreachable'} /></div>
-          : query.isLoading ? <div className="mt-4"><AwaitingTelemetry label="Loading scheduler state…" /></div>
+        {query.isError && !hasUsableSnapshot ? <div className="mt-4"><AwaitingTelemetry error={query.error?.message || 'Scheduler endpoint unreachable'} /></div>
+          : query.isLoading && !hasUsableSnapshot ? <div className="mt-4"><AwaitingTelemetry label="Loading scheduler state…" /></div>
           : scheduleUnavailable ? <div className="mt-4"><AwaitingTelemetry label="Scheduler response shape unavailable" detail="The endpoint responded, but did not provide a recognised schedule collection. This is not being reported as an empty schedule list." /></div>
           : !brands.length ? <div className="mt-4"><AwaitingTelemetry label="No scheduler records observed" detail="The backend returned a valid, empty per-brand scheduler collection. No schedules are generated locally." /></div>
           : <>
+            {scheduleStale && <div role="alert" className="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/[.05] p-3 text-xs text-amber-200">
+              <div className="font-semibold">Showing last successful scheduler snapshot · not current</div>
+              <p className="mt-1 text-amber-100/75">{query.error?.message || 'The latest refresh failed.'} Previously observed records remain visible until a refresh succeeds.</p>
+              <p className="mt-1 text-[10px] text-amber-100/55">Last successful read: {query.dataUpdatedAt ? new Date(query.dataUpdatedAt).toLocaleString() : 'time unavailable'}</p>
+            </div>}
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <SummaryTile label="Brands running" value={unknownRunning ? `${runningCount} confirmed · ${unknownRunning} unknown` : `${runningCount} / ${brands.length}`} accent={unknownRunning ? 'slate' : runningCount === brands.length ? 'emerald' : 'amber'} />
               <SummaryTile label="Posts today" value={totalPosts == null ? 'UNKNOWN' : String(totalPosts)} accent="cyan" />
@@ -67,7 +76,7 @@ export function SchedulerPage() {
             </div>
             <div className="mt-3 flex items-center justify-between text-[10px] text-slate-600">
               <span>{brands.length} brand{brands.length === 1 ? '' : 's'} · backend read-only projection</span>
-              <span>Times shown in UTC unless a card declares another timezone</span>
+              <span>Each brand timeline and next-fire estimate uses its declared timezone</span>
             </div>
           </>}
 
