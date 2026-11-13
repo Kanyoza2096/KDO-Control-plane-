@@ -51,7 +51,7 @@ export function normalizeGitHubRepoResponse(input: unknown) {
       && typeof repo.full_name === 'string'
       && typeof repo.html_url === 'string'
   );
-  const repositories: GitHubRepository[] = recordsAvailable ? collection : [];
+  const repositories: GitHubRepository[] = recordsAvailable && Array.isArray(collection) ? collection as GitHubRepository[] : [];
   const mock = payload.mock === true;
   const error = typeof payload.error === 'string' ? payload.error : undefined;
   const tokenConfigured = typeof payload.token_configured === 'boolean'
