@@ -99,6 +99,20 @@ export function APIManagerPage() {
     } finally { setBusy(false); }
   };
 
+  const copyOneTimeToken = async () => {
+    if (!oneTimeToken) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+      await navigator.clipboard.writeText(oneTimeToken);
+      showToast('API token copied to clipboard.');
+    } catch {
+      const tokenInput = document.querySelector<HTMLInputElement>('[aria-label="New API token"]');
+      tokenInput?.focus();
+      tokenInput?.select();
+      showToast('Clipboard access is unavailable; the token is selected so you can copy it manually.');
+    }
+  };
+
   const revokeKey = async (key: ApiKeyRecord) => {
     const ok = await confirmAction({
       title: 'Revoke API credential',
@@ -161,7 +175,7 @@ export function APIManagerPage() {
       {oneTimeToken && <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3" role="status">
         <div className="font-bold text-emerald-300">Token created — copy it now</div>
         <p className="text-slate-400">This plaintext is shown only once. It will not appear in the ledger or be recoverable after you leave this view.</p>
-        <div className="flex flex-col sm:flex-row gap-2"><input aria-label="New API token" readOnly value={oneTimeToken} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-slate-100" /><Button variant="primary" onClick={() => { void navigator.clipboard.writeText(oneTimeToken).then(() => showToast('API token copied to clipboard.')).catch(() => showToast('Clipboard access failed; select and copy the token manually.')); }} icon={<Copy className="w-4 h-4" />}>Copy token</Button></div>
+        <div className="flex flex-col sm:flex-row gap-2"><input aria-label="New API token" readOnly value={oneTimeToken} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-slate-100" /><Button variant="primary" onClick={() => void copyOneTimeToken()} icon={<Copy className="w-4 h-4" />}>Copy token</Button></div>
         <button type="button" onClick={() => setOneTimeToken(null)} className="text-xs text-slate-400 underline">Hide token</button>
       </div>}
       {!oneTimeToken && !busy && <p className="text-slate-500">The generated secret will appear here once, after the backend confirms creation.</p>}
