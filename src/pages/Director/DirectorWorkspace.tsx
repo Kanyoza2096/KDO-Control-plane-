@@ -24,6 +24,16 @@ const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
 ];
 
 function unwrap(value: any): any { return value?.data ?? value; }
+function responseError(value: any): string | null {
+  const payload = value?.data ?? value;
+  if (value?.ok === false || payload?.ok === false) {
+    return label(value?.message ?? payload?.message ?? value?.error ?? payload?.error, 'Backend reported an unsuccessful response');
+  }
+  if (typeof value?.error === 'string' || typeof payload?.error === 'string') {
+    return value?.error ?? payload.error;
+  }
+  return null;
+}
 function rows(value: any, keys: string[]): any[] | null {
   const payload = unwrap(value);
   if (Array.isArray(payload)) return payload;
@@ -118,8 +128,15 @@ export function DirectorWorkspace() {
       ['authorityGuardian', api.getCommandAuthorityGuardian],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
-      try { return [key, { value: await load(), error: null, observed: true }] as const; }
-      catch (error) { return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false }] as const; }
+      try {
+        const value = await load();
+        const responseFailure = responseError(value);
+        return [key, responseFailure
+          ? { value: null, error: responseFailure, observed: false }
+          : { value, error: null, observed: true }] as const;
+      } catch (error) {
+        return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false }] as const;
+      }
     }));
     setFeeds((current) => ({ ...current, ...Object.fromEntries(results) }) as Feeds);
     setLastRefresh(Date.now());
@@ -134,7 +151,10 @@ export function DirectorWorkspace() {
     if (!selectedCapability) { setCapabilityHistory({ value: null, error: null, loading: false }); return; }
     setCapabilityHistory({ value: null, error: null, loading: true });
     api.getDirectorCapabilityLearning(selectedCapability).then((value) => {
-      if (!cancelled) setCapabilityHistory({ value, error: null, loading: false });
+      if (!cancelled) {
+        const failure = responseError(value);
+        setCapabilityHistory({ value: failure ? null : value, error: failure, loading: false });
+      }
     }).catch((error) => {
       if (!cancelled) setCapabilityHistory({ value: null, error: error instanceof Error ? error.message : 'Capability learning detail unavailable', loading: false });
     });
