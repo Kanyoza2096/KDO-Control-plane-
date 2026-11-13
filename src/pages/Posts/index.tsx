@@ -33,6 +33,7 @@ export function PostsPage() {
   const [loading, setLoading] = useState(true);
   const [postsError, setPostsError] = useState<string | null>(null);
   const [postsLive, setPostsLive] = useState(false);
+  const [postsObservedAt, setPostsObservedAt] = useState<string | null>(null);
   const [unidentifiedPosts, setUnidentifiedPosts] = useState(0);
   const [brands, setBrands] = useState<any[]>([]);
   const [brandId, setBrandId] = useState('');
@@ -52,14 +53,15 @@ export function PostsPage() {
       const identified = normalized.filter((post) => post.id !== 'UNKNOWN');
       setUnidentifiedPosts(normalized.length - identified.length);
       setPosts(identified);
+      setPostsObservedAt(new Date().toISOString());
       setPostsLive(true);
     } catch (err: any) {
       const message = String(err?.message || 'request failed');
       setPostsError(message);
       setPostsLive(false);
-      setUnidentifiedPosts(0);
-      showToast(`Posts API error: ${message}`);
-      setPosts([]);
+      // Keep the last successfully observed records visible. The error state
+      // marks them stale; a failed refresh is not evidence that records vanished.
+      showToast(`Posts refresh failed; last successful snapshot retained: ${message}`);
     } finally {
       setLoading(false);
     }
@@ -68,17 +70,20 @@ export function PostsPage() {
   const fetchBrands = async () => {
     if (!workspaceId) {
       setBrands([]);
+      setBrandId('');
       return;
     }
     try {
       const res = await api.getBrands();
       const list = asList(res, ['brands', 'items', 'data']);
       setBrands(list);
-      if (!brandId && list.length) {
-        setBrandId(String(list[0].id || list[0].brand_id || ''));
-      }
+      setBrandId((current) => current && list.some((b) => String(b.id || b.brand_id || '') === current)
+        ? current
+        : String(list[0]?.id || list[0]?.brand_id || ''));
     } catch {
+      // Do not silently turn a failed brand read into a selectable empty inventory.
       setBrands([]);
+      setBrandId('');
     }
   };
 
@@ -103,7 +108,6 @@ export function PostsPage() {
         channel === 'X/Twitter' ? 'twitter' : channel === 'LinkedIn' ? 'linkedin' : channel.toLowerCase();
 
       const newPostData: Record<string, unknown> = {
-        // Backend PostCreateRequest contract
         caption: title,
         topic: title.slice(0, 200),
         category: platform,
@@ -111,15 +115,12 @@ export function PostsPage() {
         platforms: [platform],
         workspace_id: workspaceId,
         risk_level: 'low',
-        // UI / flexible fields
         title,
         content: title,
         channel,
         status: 'draft',
       };
-      if (brandId) {
-        newPostData.brand_id = brandId;
-      }
+      if (brandId) newPostData.brand_id = brandId;
 
       const ok = await confirmAction({
         title: 'Create draft post',
@@ -155,7 +156,18 @@ export function PostsPage() {
     <PageContainer>
       <div className="elite-posts-page">
       <PostsHeader isLive={!loading && postsLive && !postsError} />
-      <ModuleTruthBar source="Content operations" detail="Posts and brand metadata are loaded from backend resources; publishing remains governed and the UI does not treat a draft or dry-run as a published outcome." />
+      <ModuleTruthBar source="Content operations" detail={postsError
+        ? "Posts source is unavailable. The last successful backend snapshot is retained for context and must be treated as stale."
+        : "Posts and brand metadata are loaded from backend resources; publishing remains governed and the UI does not treat a draft or dry-run as a published outcome."} />
+      {postsError && (
+        <div role="alert" className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200">
+          <div className="font-semibold">Posts source unavailable · snapshot not current</div>
+          <p className="mt-1 text-amber-100/80">{postsError}</p>
+          <p className="mt-1 text-amber-100/60">
+            {posts.length ? `Showing ${posts.length} previously observed post records${postsObservedAt ? ` · last successful read ${new Date(postsObservedAt).toLocaleString()}` : ''}. Refresh to verify current state.` : 'No successful post snapshot is available yet.'}
+          </p>
+        </div>
+      )}
       {unidentifiedPosts > 0 && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-xs text-amber-200">{unidentifiedPosts} backend post record(s) omitted because a stable post ID was missing. No synthetic post IDs were generated.</p>}
 
       <Card variant="glass" className="p-4 mb-2 font-mono text-xs space-y-2">
@@ -175,11 +187,7 @@ export function PostsPage() {
               <option value="">(none)</option>
               {brands.map((b) => {
                 const id = String(b.id || b.brand_id || '');
-                return (
-                  <option key={id} value={id}>
-                    {b.name || id}
-                  </option>
-                );
+                return <option key={id} value={id}>{b.name || id}</option>;
               })}
             </select>
           </label>
