@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { KeyRound, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
+import { Copy, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -22,6 +22,17 @@ type ApiKeyRecord = {
   lastUsed: string;
   expiresAt: string;
 };
+
+function extractOneTimeToken(value: unknown, depth = 0): string | null {
+  if (!value || typeof value !== 'object' || depth > 4) return null;
+  const record = value as Record<string, unknown>;
+  if (typeof record.token === 'string' && record.token.trim()) return record.token.trim();
+  for (const key of ['data', 'result', 'response', 'payload']) {
+    const nested = extractOneTimeToken(record[key], depth + 1);
+    if (nested) return nested;
+  }
+  return null;
+}
 
 const firstText = (row: Record<string, unknown>, fields: string[], fallback = '—') => {
   for (const field of fields) {
@@ -51,8 +62,9 @@ export function APIManagerPage() {
   const { showToast, workspaceId } = useStore();
   const queryClient = useQueryClient();
   const [newKeyName, setNewKeyName] = useState('');
-  const [includeWriteScope, setIncludeWriteScope] = useState(false);
+  const [apiType, setApiType] = useState<'read' | 'read_write'>('read');
   const [expiresInDays, setExpiresInDays] = useState('30');
+  const [oneTimeToken, setOneTimeToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { data, isLoading, isError, error, refetch, dataUpdatedAt } = useBackendQuery(
     ['keys', 'live'],
@@ -72,10 +84,13 @@ export function APIManagerPage() {
     if (!workspaceId) { showToast('No active workspace is bound; credential generation is blocked.'); return; }
     setBusy(true);
     try {
-      const result = await runGovernedCommand('api_key.generate', { label, workspace_id: workspaceId, scopes: includeWriteScope ? ['read', 'write'] : ['read'], expires_in_days: Number(expiresInDays) });
+      setOneTimeToken(null);
+      const result = await runGovernedCommand('api_key.generate', { label, workspace_id: workspaceId, scopes: apiType === 'read_write' ? ['read', 'write'] : ['read'], expires_in_days: expiresInDays === 'never' ? null : Number(expiresInDays) });
       if (!result.ok) throw new Error(result.message);
+      const token = extractOneTimeToken(result.data);
+      if (token) setOneTimeToken(token);
       setNewKeyName('');
-      setIncludeWriteScope(false);
+      setApiType('read');
       setExpiresInDays('30');
       await refreshLedger();
       showToast('Governed generation command completed. Verify the refreshed backend ledger for the resulting record.');
@@ -108,7 +123,7 @@ export function APIManagerPage() {
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 className="text-xl md:text-2xl font-bold text-slate-100 flex items-center gap-2 font-mono"><KeyRound className="w-5 h-5 text-cyan-400" /> API CREDENTIALS & TOKEN MANAGEMENT</h1>
-        <p className="text-xs text-slate-400 font-mono mt-1">Governed credential lifecycle · backend ledger is authoritative · secret material is never displayed here</p>
+        <p className="text-xs text-slate-400 font-mono mt-1">Governed credential lifecycle · backend ledger is authoritative · new secrets are shown once only</p>
       </div>
       <Badge variant={isError ? 'error' : isLoading ? 'warning' : 'cyan'}>{isError ? 'LEDGER ERROR' : isLoading ? 'SYNCING' : `${keys.length} LEDGER RECORDS`}</Badge>
     </div>
@@ -121,20 +136,10 @@ export function APIManagerPage() {
       <div className="space-y-3 border-b border-white/5 pb-4">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_180px] gap-2">
           <input aria-label="Credential label" placeholder="Credential label (e.g. KDO_TEST_AUTOMATION)" value={newKeyName} onChange={e => setNewKeyName(e.target.value)} maxLength={64} className="min-w-0 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-200 outline-none focus:border-cyan-500/60" />
-          <div className="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-300" aria-label="Credential type"><span className="text-slate-500">Type</span><div className="mt-0.5 font-semibold">KDO API token</div></div>
+          <label className="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-300"><span className="text-slate-500">API type</span><select aria-label="API type" value={apiType} onChange={e => setApiType(e.target.value as 'read' | 'read_write')} className="mt-0.5 w-full bg-transparent font-semibold text-slate-100 outline-none"><option value="read">Read-only API token</option><option value="read_write">Read / write API token</option></select></label>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <fieldset className="rounded-xl border border-white/10 bg-slate-950/50 p-3">
-            <legend className="px-1 text-slate-400">Permissions</legend>
-            <label className="flex items-start gap-2 py-1.5 text-slate-200">
-              <input type="checkbox" checked disabled className="mt-0.5 accent-cyan-400" />
-              <span><span className="font-semibold">read</span><span className="block text-slate-500">Required · inspect workspace resources</span></span>
-            </label>
-            <label className="flex items-start gap-2 py-1.5 text-slate-200">
-              <input type="checkbox" checked={includeWriteScope} onChange={e => setIncludeWriteScope(e.target.checked)} className="mt-0.5 accent-cyan-400" />
-              <span><span className="font-semibold">write</span><span className="block text-slate-500">Optional · create or modify permitted workspace resources</span></span>
-            </label>
-          </fieldset>
+          <div className="rounded-xl border border-white/10 bg-slate-950/50 p-3 text-slate-400"><div>Granted scopes</div><div className="mt-2 font-semibold text-slate-100">{apiType === 'read_write' ? 'read + write' : 'read'}</div><p className="mt-2 text-slate-500">Choose the narrowest access level required by the integration.</p></div>
           <label className="rounded-xl border border-white/10 bg-slate-950/50 p-3 text-slate-400">
             <span>Expiration</span>
             <select value={expiresInDays} onChange={e => setExpiresInDays(e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-slate-200">
@@ -143,8 +148,9 @@ export function APIManagerPage() {
               <option value="90">90 days</option>
               <option value="180">180 days</option>
               <option value="365">365 days</option>
+              <option value="never">Never expires</option>
             </select>
-            <span className="mt-2 block text-slate-500">Tokens always expire; maximum lifetime is 365 days.</span>
+            <span className="mt-2 block text-slate-500">Never-expiring tokens remain active until revoked. Store them securely and rotate when exposure is suspected.</span>
           </label>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
@@ -152,6 +158,13 @@ export function APIManagerPage() {
           <Button onClick={() => void refreshLedger()} disabled={busy} variant="outline" leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh ledger</Button>
         </div>
       </div>
+      {oneTimeToken && <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3" role="status">
+        <div className="font-bold text-emerald-300">Token created — copy it now</div>
+        <p className="text-slate-400">This plaintext is shown only once. It will not appear in the ledger or be recoverable after you leave this view.</p>
+        <div className="flex flex-col sm:flex-row gap-2"><input aria-label="New API token" readOnly value={oneTimeToken} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-slate-100" /><Button variant="primary" onClick={() => { void navigator.clipboard.writeText(oneTimeToken).then(() => showToast('API token copied to clipboard.')).catch(() => showToast('Clipboard access failed; select and copy the token manually.')); }} icon={<Copy className="w-4 h-4" />}>Copy token</Button></div>
+        <button type="button" onClick={() => setOneTimeToken(null)} className="text-xs text-slate-400 underline">Hide token</button>
+      </div>}
+      {!oneTimeToken && !busy && <p className="text-slate-500">The generated secret will appear here once, after the backend confirms creation.</p>}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-400">
         <div className="rounded-lg bg-white/[0.03] p-3"><div className="text-slate-500">Workspace scope</div><div className="mt-1 break-all text-slate-200">{workspaceId || 'UNBOUND — generation disabled'}</div></div>
         <div className="rounded-lg bg-white/[0.03] p-3"><div className="text-slate-500">Ledger refresh</div><div className="mt-1 text-slate-200">{dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleString() : 'Not yet observed'}</div></div>
