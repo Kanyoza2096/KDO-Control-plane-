@@ -1,52 +1,48 @@
 import { StatCard } from '../../components/ui/StatCard';
-import { Activity } from 'lucide-react';
+import { Activity, Lock, Globe, GitBranch } from 'lucide-react';
 import { api } from '../../lib/apiClient';
-import { useBackendQuery, metricNum } from '../../hooks/useBackendQuery';
-import { displayMetric } from '../../utils/formatters';
-import { asList } from '../../components/ui/AwaitingTelemetry';
+import { useBackendQuery } from '../../hooks/useBackendQuery';
+import { useMemo } from 'react';
+import { normalizeGitHubRepoResponse } from './repoContract';
 
-/** Pure projector — values only from backend `getRepos`. */
+/** Pure projector — metrics are derived only from the GitHub repository contract. */
 export function GitHubStats() {
-  const { data, isLoading, isError, error } = useBackendQuery(['getRepos'], () => api.getRepos());
-  const payload: any = (data as any)?.data ?? data ?? {};
-  const list = asList(data, ['items', 'data', 'results', 'issues', 'events', 'messages', 'repos', 'rules', 'logs', 'runs', 'workflows']);
-
-  const pick = (...keys: string[]) => {
-    for (const k of keys) {
-      if (k === '_list_len') return list.length;
-      if (payload[k] !== undefined && payload[k] !== null) return payload[k];
-    }
-    return null;
-  };
+  const query = useBackendQuery(['getRepos'], () => api.getRepos());
+  const normalized = useMemo(() => normalizeGitHubRepoResponse(query.data), [query.data]);
+  const repos = normalized.repositories;
+  const privateCount = repos.filter((repo) => repo.private).length;
+  const publicCount = repos.length - privateCount;
+  const tokenLabel = normalized.tokenConfigured === null
+    ? '—'
+    : normalized.tokenConfigured
+      ? 'yes'
+      : 'no';
+  const provenance = normalized.mock
+    ? 'sample preview'
+    : normalized.responseFailed
+      ? 'backend error'
+      : normalized.recordsAvailable
+        ? 'GitHub API'
+        : 'contract unknown';
 
   const cards = [
-    { label: 'Repos', value: pick('_list_len'), delta: 'from backend' },
-    { label: 'Configured', value: pick('configured', 'ok'), delta: 'from backend' },
-    { label: 'Open PRs', value: pick('open_prs', 'pulls'), delta: 'from backend' },
-    { label: 'Issues', value: pick('open_issues', 'issues'), delta: 'from backend' },
+    { label: 'Repositories', value: normalized.recordsAvailable ? repos.length : '—', icon: <GitBranch className="w-4 h-4 text-cyan-400" /> },
+    { label: 'Private', value: normalized.recordsAvailable ? privateCount : '—', icon: <Lock className="w-4 h-4 text-cyan-400" /> },
+    { label: 'Public', value: normalized.recordsAvailable ? publicCount : '—', icon: <Globe className="w-4 h-4 text-cyan-400" /> },
+    { label: 'GitHub token', value: tokenLabel, icon: <Activity className="w-4 h-4 text-cyan-400" /> },
   ];
 
   return (
     <>
-      {cards.map((c) => (
+      {cards.map((card) => (
         <StatCard
-          key={c.label}
-          label={c.label}
-          value={
-            isLoading
-              ? '—'
-              : c.value === null || c.value === undefined
-                ? '—'
-                : typeof c.value === 'boolean'
-                  ? c.value
-                    ? 'yes'
-                    : 'no'
-                  : displayMetric(c.value as any)
-          }
-          delta={isError ? 'backend unreachable' : isLoading ? 'loading' : c.delta}
+          key={card.label}
+          label={card.label}
+          value={query.isLoading || query.isError ? '—' : card.value}
+          delta={query.isError ? 'backend unreachable' : query.isLoading ? 'loading' : provenance}
           deltaType="neutral"
-          icon={<Activity className="w-4 h-4 text-cyan-400" />}
-          live={!isError && !isLoading && c.value != null}
+          icon={card.icon}
+          live={!query.isError && !query.isLoading && normalized.recordsAvailable && !normalized.mock}
         />
       ))}
     </>
