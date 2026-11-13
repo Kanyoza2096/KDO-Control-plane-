@@ -258,10 +258,7 @@ export function BusinessActivationPage() {
     if (readiness?.readiness_contract_available !== true || readiness.activation_ready !== true) {
       throw new Error('Runtime activation is unavailable until an authoritative readiness contract and activation command are implemented.');
     }
-    const result = await runGovernedCommand('workspace.activate', { workspace_id: workspaceId });
-    if (!result.ok) throw new Error(result.message);
-    setReadiness(((result as any).data?.data ?? (result as any).data ?? null) as ActivationState | null);
-    setStage('activation');
+    throw new Error('KCPG does not expose an authoritative runtime activation command. Activation remains unavailable until that command and its verified postcondition are implemented.');
   });
 
   const checks = readiness?.checks || [];
