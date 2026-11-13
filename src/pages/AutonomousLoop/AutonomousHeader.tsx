@@ -36,8 +36,10 @@ export function AutonomousHeader({ mode, onModeChange, modeSource, pageIsLive, b
     }
     try {
       const result = await runGovernedCommand('autonomy.mode.set', { mode: next });
-      if (!result.ok) throw new Error(result.message);
-      // Only update UI after confirmed success
+      if (!result.ok || result.lifecycle !== 'completed' || result.verification !== 'verified') {
+        throw new Error(result.message || 'KCPG acknowledgement is not authoritative verification; mode remains UNKNOWN.');
+      }
+      // Only update UI after authoritative transaction verification
       onModeChange(next);
       showToast(`Autonomy mode set to ${next}`);
     } catch (err: any) {
