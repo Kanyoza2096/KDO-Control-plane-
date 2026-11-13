@@ -9,10 +9,11 @@ import { normalizeGitHubRepoResponse } from './repoContract';
 export function GitHubStats() {
   const query = useBackendQuery(['getRepos'], () => api.getRepos());
   const normalized = useMemo(() => normalizeGitHubRepoResponse(query.data), [query.data]);
-  const repos = normalized.repositories;
+  const hasAuthoritativeCollection = normalized.recordsAvailable && !normalized.responseFailed;
+  const repos = hasAuthoritativeCollection ? normalized.repositories : [];
   const privateCount = repos.filter((repo) => repo.private).length;
   const publicCount = repos.length - privateCount;
-  const tokenLabel = normalized.tokenConfigured === null
+  const tokenLabel = !hasAuthoritativeCollection || normalized.tokenConfigured === null
     ? '—'
     : normalized.tokenConfigured
       ? 'yes'
@@ -26,9 +27,9 @@ export function GitHubStats() {
         : 'contract unknown';
 
   const cards = [
-    { label: 'Repositories', value: normalized.recordsAvailable ? repos.length : '—', icon: <GitBranch className="w-4 h-4 text-cyan-400" /> },
-    { label: 'Private', value: normalized.recordsAvailable ? privateCount : '—', icon: <Lock className="w-4 h-4 text-cyan-400" /> },
-    { label: 'Public', value: normalized.recordsAvailable ? publicCount : '—', icon: <Globe className="w-4 h-4 text-cyan-400" /> },
+    { label: 'Repositories', value: hasAuthoritativeCollection ? repos.length : '—', icon: <GitBranch className="w-4 h-4 text-cyan-400" /> },
+    { label: 'Private', value: hasAuthoritativeCollection ? privateCount : '—', icon: <Lock className="w-4 h-4 text-cyan-400" /> },
+    { label: 'Public', value: hasAuthoritativeCollection ? publicCount : '—', icon: <Globe className="w-4 h-4 text-cyan-400" /> },
     { label: 'GitHub token', value: tokenLabel, icon: <Activity className="w-4 h-4 text-cyan-400" /> },
   ];
 
@@ -42,7 +43,7 @@ export function GitHubStats() {
           delta={query.isError ? 'backend unreachable' : query.isLoading ? 'loading' : provenance}
           deltaType="neutral"
           icon={card.icon}
-          live={!query.isError && !query.isLoading && normalized.recordsAvailable && !normalized.mock}
+          live={!query.isError && !query.isLoading && hasAuthoritativeCollection && !normalized.mock}
         />
       ))}
     </>
