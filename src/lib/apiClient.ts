@@ -751,8 +751,7 @@ export const api = {
   getPersona: () => request('/persona'),
   getAIPersona: () => request('/ai/persona'),
   getRepos: () => request('/github/repos'),
-  getGitHubCI: (repo?: string) =>
-    request(`/github/ci${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`),
+  getGitHubCI: () => request('/github/ci'),
   getGitHubRepoPullRequests: (owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open') =>
     request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls?state=${state}`),
   getRepoDetail: (owner: string, repo: string) =>
