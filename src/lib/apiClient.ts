@@ -750,7 +750,7 @@ export const api = {
   getTracesRecent: () => request('/traces/recent'),
   getPersona: () => request('/persona'),
   getAIPersona: () => request('/ai/persona'),
-  getRepos: () => request('/repos'),
+  getRepos: () => request('/github/repos'),
   getGitHubCI: (repo?: string) =>
     request(`/github/ci${repo ? `?repo=${encodeURIComponent(repo)}` : ''}`),
   getGitHubRepoPullRequests: (owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open') =>
