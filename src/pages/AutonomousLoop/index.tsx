@@ -45,7 +45,7 @@ export function AutonomousLoopPage() {
     ]);
     const failures: string[] = [];
 
-    if (statusRes.status === 'fulfilled' && statusRes.value) {
+    if (statusRes.status === 'fulfilled' && statusRes.value && (statusRes.value as any).ok !== false && typeof (statusRes.value as any).error !== 'string') {
       const rawMode = String((statusRes.value as any).mode ?? (statusRes.value as any).status ?? '').toUpperCase();
       if (['OBSERVE', 'SUPERVISED', 'AUTONOMOUS', 'EMERGENCY_LOCKDOWN'].includes(rawMode)) {
         setMode(rawMode as AutonomyMode);
@@ -61,7 +61,7 @@ export function AutonomousLoopPage() {
       failures.push('autonomy mode');
     }
 
-    if (loopRes.status === 'fulfilled' && loopRes.value) {
+    if (loopRes.status === 'fulfilled' && loopRes.value && (loopRes.value as any).ok !== false && typeof (loopRes.value as any).error !== 'string') {
       const rawPhase = String((loopRes.value as any).currentPhase ?? (loopRes.value as any).phase ?? '').toUpperCase();
       const recognizedPhase = phases.includes(rawPhase as OODAPhase) ? rawPhase as OODAPhase : null;
       setCurrentPhase(recognizedPhase);
