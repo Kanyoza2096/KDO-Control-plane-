@@ -748,6 +748,10 @@ export const api = {
     publish_status: 'draft';
     website_api_token: string;
   }) => request('/website-integrations', { method: 'POST', body: JSON.stringify(payload) }),
+  issueWebsiteConnectorCredential: (integrationId: string) =>
+    request(`/website-integrations/${encodeURIComponent(integrationId)}/credentials`, { method: 'POST', body: JSON.stringify({}) }),
+  revokeWebsiteConnectorCredential: (integrationId: string, credentialId: string) =>
+    request(`/website-integrations/${encodeURIComponent(integrationId)}/credentials/${encodeURIComponent(credentialId)}`, { method: 'DELETE' }),
   getRules: () => request('/rules'),
   getKeys: () => request('/keys'),
   createKey: (name: string, scopes: string[] = ['read'], expiresInDays = 30) =>

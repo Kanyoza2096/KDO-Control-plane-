@@ -92,6 +92,11 @@ export function IntegrationsPage() {
   const [websiteApiToken, setWebsiteApiToken] = useState('');
   const [eventTypes, setEventTypes] = useState<string[]>(['project.created', 'project.updated', 'service.created', 'service.updated', 'blog.created', 'blog.published', 'testimonial.created']);
   const [registering, setRegistering] = useState(false);
+  const [issuingCredentialFor, setIssuingCredentialFor] = useState<string | null>(null);
+  const [issuedConnectorCredential, setIssuedConnectorCredential] = useState<{
+    integration_id: string; key_id: string; token: string; expires_at: string;
+  } | null>(null);
+  const [revokingConnectorCredential, setRevokingConnectorCredential] = useState(false);
   const isLive = useStore((s) => s.isUsingLiveBackendData);
   const lastSyncAt = useStore((s) => s.lastSyncAt);
   const wsConnected = useStore((s) => s.wsConnected);
@@ -278,6 +283,44 @@ export function IntegrationsPage() {
             <Button type="submit" disabled={registering || !websiteApiToken.trim()} loading={registering} variant="primary">Register website integration</Button>
           </form>
         </div>
+        {issuedConnectorCredential && (
+          <div className="mb-4 rounded-lg border border-emerald-500/20 bg-emerald-500/[.04] p-3">
+            <div className="text-xs font-semibold text-emerald-300">ONE-TIME WEBSITE CONNECTOR CREDENTIAL</div>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+              This token can submit events only for {issuedConnectorCredential.integration_id}. It is not a workspace API key.
+              Store it in the matching GrowthBridge deployment as KDO_WEBSITE_INTEGRATION_TOKEN. It expires {new Date(issuedConnectorCredential.expires_at).toLocaleString()}.
+            </p>
+            <div className="mt-2 break-all rounded border border-white/10 bg-slate-950 p-2 text-[11px] text-slate-100">{issuedConnectorCredential.token}</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button type="button" variant="primary" onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(issuedConnectorCredential.token);
+                  showToast('Connector token copied. Store it in the website secret manager.');
+                } catch {
+                  showToast('Clipboard access failed. Copy the token manually before closing this panel.');
+                }
+              }}>Copy one-time token</Button>
+              <Button type="button" variant="secondary" onClick={() => setIssuedConnectorCredential(null)}>I have stored it · close</Button>
+              <Button type="button" variant="danger" loading={revokingConnectorCredential} disabled={revokingConnectorCredential} onClick={async () => {
+                if (!window.confirm('Immediately revoke this website connector credential? The website will no longer be able to submit events with it.')) return;
+                setRevokingConnectorCredential(true);
+                try {
+                  await api.revokeWebsiteConnectorCredential(
+                    issuedConnectorCredential.integration_id,
+                    issuedConnectorCredential.key_id,
+                  );
+                  setIssuedConnectorCredential(null);
+                  showToast('Website connector credential revoked.');
+                } catch (error: any) {
+                  showToast('Credential revocation failed: ' + String(error?.message ?? 'Backend rejected the request.'));
+                } finally {
+                  setRevokingConnectorCredential(false);
+                }
+              }}>Revoke credential</Button>
+            </div>
+            <p className="mt-2 text-[10px] text-amber-300">Closing this panel discards the only plaintext copy shown by KDO. The API Manager ledger retains metadata, never the secret.</p>
+          </div>
+        )}
         {websiteQ.isLoading && <AwaitingTelemetry label="Loading website integration registry" />}
         {!websiteQ.isLoading && !websiteQ.isError && (
           <div className="space-y-2">
@@ -294,6 +337,43 @@ export function IntegrationsPage() {
                 </div>
                 <div className="mt-2 text-[10px] text-slate-400">Capabilities: {Array.isArray(item.capabilities) && item.capabilities.length ? item.capabilities.join(' · ') : 'none declared'}</div>
                 <div className="mt-1 text-[10px] text-slate-500">Authority: WebsiteConnector → canonical Action Kernel · side effects remain outside this Command Center surface.</div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={issuingCredentialFor !== null || !['configured', 'connected'].includes(String(item.status))}
+                    loading={issuingCredentialFor === String(item.integration_id)}
+                    onClick={async () => {
+                      const id = String(item.integration_id);
+                      if (!window.confirm('Issue a 90-day event-ingress credential restricted to ' + id + '? The secret will be shown once.')) return;
+                      setIssuingCredentialFor(id);
+                      setIssuedConnectorCredential(null);
+                      try {
+                        const response: any = await api.issueWebsiteConnectorCredential(id);
+                        const issued = response?.credential ?? response?.data?.credential;
+                        if (!issued?.token || !issued?.key_id || !issued?.expires_at) {
+                          throw new Error('Backend did not return the one-time credential payload.');
+                        }
+                        setIssuedConnectorCredential({
+                          integration_id: id,
+                          key_id: String(issued.key_id),
+                          token: String(issued.token),
+                          expires_at: String(issued.expires_at),
+                        });
+                        showToast('Website connector credential issued. Copy it now; it will not be shown again.');
+                      } catch (error: any) {
+                        const status = typeof error?.status === 'number' ? ' (HTTP ' + error.status + ')' : '';
+                        showToast('Connector credential issuance failed' + status + ': ' + String(error?.message ?? 'Backend rejected the request.'));
+                      } finally {
+                        setIssuingCredentialFor(null);
+                      }
+                    }}
+                  >
+                    Issue event-ingress credential
+                  </Button>
+                  <span className="text-[10px] text-slate-500">Human admin only · integration-scoped · 90-day expiry</span>
+                </div>
               </div>
             ))}
           </div>
