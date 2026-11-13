@@ -66,12 +66,12 @@ export function PostList({ posts, loading = false, error = null, onRefresh, onDe
         </h2>
         <div className="flex items-center gap-2">
           {onRefresh && (
-            <Button size="sm" variant="secondary" onClick={() => onRefresh()} icon={<RefreshCw className="w-3 h-3" />}>
-              Refresh
+            <Button size="sm" variant="secondary" onClick={() => onRefresh()} disabled={loading} icon={<RefreshCw className="w-3 h-3" />}>
+              {loading ? 'Refreshing…' : 'Refresh'}
             </Button>
           )}
-          <Badge variant="cyan" size="sm">
-            FROM BACKEND
+          <Badge variant={error ? 'warning' : 'cyan'} size="sm">
+            {error ? 'STALE SNAPSHOT' : 'FROM BACKEND'}
           </Badge>
         </div>
       </div>
@@ -84,60 +84,31 @@ export function PostList({ posts, loading = false, error = null, onRefresh, onDe
         <span className="text-[10px] text-slate-500">{filteredPosts.length} / {posts.length} shown</span>
       </div>
 
-      {error ? (
-        <p role="alert" className="py-8 text-center text-rose-300">Posts could not be loaded: {error}</p>
-      ) : loading && posts.length === 0 ? (
+      {error && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[11px] text-amber-200">Refresh failed. Previously observed records remain visible and may be out of date.</p>}
+      {loading && posts.length === 0 ? (
         <p className="py-8 text-center text-slate-500">Loading posts from backend…</p>
       ) : filteredPosts.length === 0 ? (
-        <p className="py-8 text-center text-slate-600">{posts.length === 0 ? 'No posts were returned by the backend for this workspace.' : 'No posts match the current search and status filters.'}</p>
+        <p className="py-8 text-center text-slate-600">{posts.length === 0 ? (error ? 'No successful post snapshot is available.' : 'No posts were returned by the backend for this workspace.') : 'No posts match the current search and status filters.'}</p>
       ) : (
         <div className="space-y-3">
           {filteredPosts.map((post) => (
-            <div
-              key={post.id}
-              className="p-3.5 rounded-xl bg-white/5 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-white/10 transition-colors"
-            >
+            <div key={post.id} className="p-3.5 rounded-xl bg-white/5 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-white/10 transition-colors">
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-cyan-400 border border-white/5 font-semibold">
-                    {post.channel}
-                  </span>
-                  <Badge variant={statusBadgeVariant(post.status)} size="sm">
-                    {String(post.status).toUpperCase()}
-                  </Badge>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-cyan-400 border border-white/5 font-semibold">{post.channel}</span>
+                  <Badge variant={statusBadgeVariant(post.status)} size="sm">{String(post.status).toUpperCase()}</Badge>
                   <span className="text-[10px] text-slate-600 font-mono truncate">{post.id}</span>
                 </div>
                 <p className="font-semibold text-slate-200 text-sm break-words">{post.title}</p>
                 <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <Eye className="w-3.5 h-3.5 text-cyan-400" /> {post.impressions == null ? '—' : post.impressions.toLocaleString()} views
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Heart className="w-3.5 h-3.5 text-rose-400" /> {post.likes == null ? '—' : post.likes.toLocaleString()} likes
-                  </span>
+                  <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 text-cyan-400" /> {post.impressions == null ? '—' : post.impressions.toLocaleString()} views</span>
+                  <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5 text-rose-400" /> {post.likes == null ? '—' : post.likes.toLocaleString()} likes</span>
                   <span>Time: {post.scheduledTime}</span>
                 </div>
               </div>
-
               <div className="flex flex-wrap gap-2">
-                {isFailed(post.status) && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => void handleRetry(post)}
-                    icon={<RotateCcw className="w-3 h-3" />}
-                  >
-                    Retry as draft
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => void handleDelete(post.id)}
-                  icon={<Trash2 className="w-3 h-3" />}
-                >
-                  Delete
-                </Button>
+                {isFailed(post.status) && <Button size="sm" variant="secondary" onClick={() => void handleRetry(post)} icon={<RotateCcw className="w-3 h-3" />}>Retry as draft</Button>}
+                <Button size="sm" variant="secondary" onClick={() => void handleDelete(post.id)} icon={<Trash2 className="w-3 h-3" />}>Delete</Button>
               </div>
             </div>
           ))}
