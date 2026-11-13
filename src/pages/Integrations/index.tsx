@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
@@ -11,7 +13,7 @@ import {
   formatAge,
   telemetryLabel,
 } from '../../lib/observability';
-import { Blocks } from 'lucide-react';
+import { Blocks, ShieldCheck } from 'lucide-react';
 
 /**
  * Plugins / Integrations — organs of the organism.
@@ -63,7 +65,26 @@ function normalize(row: any, idx: number): Organ {
   };
 }
 
+const GROWTHBRIDGE_EVENT_TYPES = [
+  'article.created',
+  'article.updated',
+  'article.published',
+  'blog.created',
+  'blog.published',
+  'project.created',
+  'project.updated',
+] as const;
+
 export function IntegrationsPage() {
+  const queryClient = useQueryClient();
+  const { showToast } = useStore();
+  const [integrationId, setIntegrationId] = useState('growthbridge-production');
+  const [appName, setAppName] = useState('GrowthBridge');
+  const [environment, setEnvironment] = useState('production');
+  const [baseUrl, setBaseUrl] = useState('https://growthbridgevirtual.onrender.com');
+  const [websiteApiToken, setWebsiteApiToken] = useState('');
+  const [eventTypes, setEventTypes] = useState<string[]>(['article.created', 'article.updated', 'article.published', 'blog.created', 'blog.published']);
+  const [registering, setRegistering] = useState(false);
   const isLive = useStore((s) => s.isUsingLiveBackendData);
   const lastSyncAt = useStore((s) => s.lastSyncAt);
   const wsConnected = useStore((s) => s.wsConnected);
@@ -180,6 +201,75 @@ export function IntegrationsPage() {
             <div className="text-[11px] text-slate-500 mt-1">External websites use the existing WebsiteConnector; this surface is observability, not a second executor.</div>
           </div>
           <Badge variant={websiteQ.isError ? 'error' : 'cyan'}>{websiteQ.isError ? 'UNAVAILABLE' : 'CANONICAL CONNECTOR'}</Badge>
+        </div>
+        <div className="mb-4 rounded-lg border border-cyan-500/15 bg-cyan-500/[.04] p-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-200"><ShieldCheck className="h-4 w-4" /> REGISTER A WEBSITE CONNECTOR</div>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Registration is sent through the authenticated Gateway session. The backend independently enforces workspace-admin authority; this form does not elevate API tokens or grant permissions.</p>
+          <form className="mt-3 space-y-3" onSubmit={async (event) => {
+            event.preventDefault();
+            if (!websiteApiToken.trim()) { showToast('Enter the website connector token.'); return; }
+            if (!baseUrl.trim().startsWith('https://')) { showToast('Website base URL must use HTTPS.'); return; }
+            setRegistering(true);
+            try {
+              await api.registerWebsiteIntegration({
+                integration_id: integrationId.trim(),
+                app_name: appName.trim(),
+                environment: environment.trim(),
+                base_url: baseUrl.trim().replace(/\/+$/, ''),
+                publish_path: '/api/kdo/content',
+                event_types: eventTypes,
+                capabilities: ['CREATE_DRAFT'],
+                publish_status: 'draft',
+                website_api_token: websiteApiToken.trim(),
+              });
+              setWebsiteApiToken('');
+              await queryClient.invalidateQueries({ queryKey: ['website-integrations'] });
+              await websiteQ.refetch();
+              showToast('Website integration registered. Confirm its status in the refreshed backend registry.');
+            } catch (error: any) {
+              const status = typeof error?.status === 'number' ? ' (HTTP ' + error.status + ')' : '';
+              showToast('Website integration registration was rejected by the backend' + status + '. Check workspace-admin authorization and the backend response.');
+            } finally {
+              setRegistering(false);
+            }
+          }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="text-[10px] text-slate-400">Integration ID
+                <input required minLength={3} maxLength={128} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]*" value={integrationId} onChange={(e) => setIntegrationId(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100" />
+              </label>
+              <label className="text-[10px] text-slate-400">Application name
+                <input required maxLength={160} value={appName} onChange={(e) => setAppName(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100" />
+              </label>
+              <label className="text-[10px] text-slate-400">Environment
+                <select value={environment} onChange={(e) => setEnvironment(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100">
+                  <option value="production">Production</option>
+                  <option value="staging">Staging</option>
+                  <option value="development">Development</option>
+                </select>
+              </label>
+              <label className="text-[10px] text-slate-400">Website base URL (HTTPS)
+                <input required type="url" pattern="https://.*" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100" />
+              </label>
+            </div>
+            <label className="block text-[10px] text-slate-400">Website connector token
+              <input required type="password" autoComplete="new-password" value={websiteApiToken} onChange={(e) => setWebsiteApiToken(e.target.value)} maxLength={4096} placeholder="Paste the GrowthBridge connector token" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100" />
+            </label>
+            <div>
+              <div className="mb-2 text-[10px] text-slate-400">Events to send to KDO</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {GROWTHBRIDGE_EVENT_TYPES.map((eventType) => (
+                  <label key={eventType} className="flex items-center gap-2 text-[10px] text-slate-300">
+                    <input type="checkbox" checked={eventTypes.includes(eventType)} onChange={(e) => setEventTypes((current) => e.target.checked ? [...current, eventType] : current.filter((value) => value !== eventType))} />
+                    {eventType}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-2 text-[10px] leading-relaxed text-amber-200">
+              Safe initial mode: CREATE_DRAFT only · publish_status=draft · no public publishing permission is granted. The token is held only in this form's transient state, sent over HTTPS, then cleared after successful registration.
+            </div>
+            <Button type="submit" disabled={registering || !websiteApiToken.trim()} loading={registering} variant="primary">Register website integration</Button>
+          </form>
         </div>
         {websiteQ.isLoading && <AwaitingTelemetry label="Loading website integration registry" />}
         {!websiteQ.isLoading && !websiteQ.isError && (
