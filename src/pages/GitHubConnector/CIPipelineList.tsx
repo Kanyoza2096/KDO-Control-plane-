@@ -18,6 +18,23 @@ interface CIRun {
   workflow_id?: number;
 }
 
+function isGitHubActionsRunUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    const segments = url.pathname.split('/').filter(Boolean);
+    return url.protocol === 'https:'
+      && url.hostname === 'github.com'
+      && !url.username
+      && !url.password
+      && segments.length >= 5
+      && segments[2] === 'actions'
+      && segments[3] === 'runs';
+  } catch {
+    return false;
+  }
+}
+
 function timeAgo(iso: string | null | undefined): string {
   if (!iso) return '—';
   const then = new Date(iso).getTime();
@@ -112,7 +129,7 @@ export function CIPipelineList() {
       && typeof run.repo === 'string'
       && typeof run.name === 'string'
       && typeof run.status === 'string'
-      && typeof run.html_url === 'string'
+      && isGitHubActionsRunUrl(run.html_url)
   );
   const responseFailed = payload?.ok === false || typeof payload?.error === 'string';
   const runsAvailable = recordsAvailable && !responseFailed;
