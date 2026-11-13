@@ -14,10 +14,11 @@ import { Badge } from '../../components/ui/Badge';
 const phases: OODAPhase[] = ['OBSERVE', 'ORIENT', 'DECIDE', 'ACT'];
 const breakerStates: CircuitBreaker['status'][] = ['CLOSED', 'OPEN', 'HALF_OPEN'];
 
-function recordsFrom(payload: any, keys: string[]): any[] {
-  if (Array.isArray(payload)) return payload;
-  for (const key of keys) if (Array.isArray(payload?.[key])) return payload[key];
-  return [];
+function recordsFrom(payload: any, keys: string[]): any[] | null {
+  const source = payload?.data ?? payload;
+  if (Array.isArray(source)) return source;
+  for (const key of keys) if (Array.isArray(source?.[key])) return source[key];
+  return null;
 }
 
 export function AutonomousLoopPage() {
@@ -30,6 +31,7 @@ export function AutonomousLoopPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [pageIsLive, setPageIsLive] = useState(false);
 
   const loadData = useCallback(async () => {
     setRefreshing(true);
@@ -49,6 +51,7 @@ export function AutonomousLoopPage() {
       } else {
         setMode('UNKNOWN');
         setModeSource('unknown');
+        failures.push('recognized autonomy mode');
       }
     } else {
       setMode('UNKNOWN');
@@ -58,7 +61,9 @@ export function AutonomousLoopPage() {
 
     if (loopRes.status === 'fulfilled' && loopRes.value) {
       const rawPhase = String((loopRes.value as any).currentPhase ?? (loopRes.value as any).phase ?? '').toUpperCase();
-      setCurrentPhase(phases.includes(rawPhase as OODAPhase) ? rawPhase as OODAPhase : null);
+      const recognizedPhase = phases.includes(rawPhase as OODAPhase) ? rawPhase as OODAPhase : null;
+      setCurrentPhase(recognizedPhase);
+      if (!recognizedPhase) failures.push('recognized OODA phase');
     } else {
       setCurrentPhase(null);
       failures.push('OODA phase');
@@ -66,7 +71,8 @@ export function AutonomousLoopPage() {
 
     if (cbRes.status === 'fulfilled' && cbRes.value) {
       const list = recordsFrom(cbRes.value, ['circuitBreakers', 'breakers', 'items']);
-      setBreakers(list.filter((c: any) => c && (c.id != null || c.name != null)).map((c: any) => ({
+      if (list === null) failures.push('recognized circuit-breaker collection');
+      setBreakers((list ?? []).filter((c: any) => c && (c.id != null || c.name != null)).map((c: any) => ({
         id: String(c.id ?? c.name),
         name: String(c.name ?? c.id),
         status: breakerStates.includes(String(c.status ?? '').toUpperCase() as CircuitBreaker['status'])
@@ -82,7 +88,8 @@ export function AutonomousLoopPage() {
 
     if (patRes.status === 'fulfilled' && patRes.value) {
       const list = recordsFrom(patRes.value, ['patternsLearned', 'patterns', 'items']);
-      setPatterns(list.filter((p: any) => p && (p.id != null || typeof p.pattern === 'string' || typeof p.name === 'string')).map((p: any) => ({
+      if (list === null) failures.push('recognized learned-pattern collection');
+      setPatterns((list ?? []).filter((p: any) => p && (p.id != null || typeof p.pattern === 'string' || typeof p.name === 'string')).map((p: any) => ({
         id: String(p.id ?? p.pattern ?? p.name),
         pattern: String(p.pattern ?? p.name ?? p.id),
         confidence: typeof p.confidence === 'number' ? p.confidence : null,
@@ -95,6 +102,7 @@ export function AutonomousLoopPage() {
     }
 
     setLoadError(failures.length ? `Unavailable backend evidence: ${failures.join(', ')}.` : null);
+    setPageIsLive(failures.length === 0);
     setRefreshing(false);
   }, []);
 
@@ -125,6 +133,7 @@ export function AutonomousLoopPage() {
           mode={mode}
           onModeChange={(m) => { setMode(m); setModeSource(m === 'UNKNOWN' ? 'unknown' : 'backend'); }}
           modeSource={modeSource}
+          pageIsLive={pageIsLive && !refreshing}
           busy={busy || refreshing}
         />
         <div className="flex justify-end">
