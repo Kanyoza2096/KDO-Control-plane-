@@ -36,7 +36,7 @@ export function ConditionEnginePage() {
     ]);
     const errors: string[] = [];
 
-    if (healthRes.status === 'fulfilled' && healthRes.value?.health && typeof healthRes.value.health === 'object') {
+    if (healthRes.status === 'fulfilled' && healthRes.value?.health && typeof healthRes.value.health === 'object' && !Array.isArray(healthRes.value.health)) {
       const h = healthRes.value.health;
       setBrands([{
         brandName: typeof h.brandName === 'string' && h.brandName.trim() ? h.brandName : 'Unnamed backend brand',
