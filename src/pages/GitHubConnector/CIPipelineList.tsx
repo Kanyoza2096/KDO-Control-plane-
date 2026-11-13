@@ -104,7 +104,20 @@ export function CIPipelineList() {
     errors?: string[] | null;
   }>(['github', 'ci', 'live'], () => api.getGitHubCI(), { refetchInterval: 30_000 });
 
-  const runs = query.data?.runs ?? [];
+  const payload = query.data as any;
+  const runCollection = Array.isArray(payload?.runs) ? payload.runs : null;
+  const recordsAvailable = Array.isArray(runCollection) && runCollection.every((run: any) =>
+    run && typeof run === 'object' && !Array.isArray(run)
+      && typeof run.id === 'number'
+      && typeof run.repo === 'string'
+      && typeof run.name === 'string'
+      && typeof run.status === 'string'
+      && typeof run.html_url === 'string'
+  );
+  const responseFailed = payload?.ok === false || typeof payload?.error === 'string';
+  const runsAvailable = recordsAvailable && !responseFailed;
+  const responseUnavailable = !recordsAvailable && !responseFailed;
+  const runs: CIRun[] = runsAvailable ? runCollection as CIRun[] : [];
   const [runSearch, setRunSearch] = useState('');
   const [runFilter, setRunFilter] = useState<'all' | 'running' | 'failed' | 'successful' | 'queued'>('all');
   const filteredRuns = useMemo(() => runs.filter((run) => {
@@ -138,24 +151,24 @@ export function CIPipelineList() {
             <GitBranch className="h-4 w-4" /> GITHUB ACTIONS · CI PIPELINE
           </div>
           <div className="mt-1 flex items-center gap-3 text-[10px] text-slate-500">
-            {summary.running > 0 && (
+            {runsAvailable && summary.running > 0 && (
               <span className="flex items-center gap-1 text-cyan-300">
                 <Loader2 className="h-2.5 w-2.5 animate-spin" /> {summary.running} running
               </span>
             )}
-            {summary.queued > 0 && (
+            {runsAvailable && summary.queued > 0 && (
               <span className="text-amber-300">{summary.queued} queued</span>
             )}
-            {summary.success > 0 && (
+            {runsAvailable && summary.success > 0 && (
               <span className="text-emerald-300">{summary.success} success</span>
             )}
-            {summary.failure > 0 && (
+            {runsAvailable && summary.failure > 0 && (
               <span className="text-rose-300">{summary.failure} failure</span>
             )}
           </div>
         </div>
         <div className="text-[10px] font-mono uppercase tracking-[.12em] text-slate-500">
-          {runs.length} {runs.length === 1 ? 'run' : 'runs'} · source: <span className="text-slate-300">{source ?? 'unknown'}</span>
+          {runsAvailable ? `${runs.length} ${runs.length === 1 ? 'run' : 'runs'}` : 'runs unavailable'} · source: <span className="text-slate-300">{source ?? 'unknown'}</span>
           {reposScanned !== undefined && ` · ${reposScanned} repos`}
         </div>
       </header>
@@ -181,7 +194,20 @@ export function CIPipelineList() {
         </div>
       )}
 
-      {!query.isLoading && !query.isError && runs.length === 0 && (
+      {!query.isLoading && !query.isError && responseFailed && (
+        <div className="rounded-lg border border-rose-500/20 bg-rose-500/[0.06] p-3 text-sm text-rose-300">
+          {error || message || 'GitHub could not return CI workflow data.'}
+        </div>
+      )}
+
+      {!query.isLoading && !query.isError && responseUnavailable && (
+        <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-3 text-sm text-amber-200">
+          <div className="font-medium">CI response shape unavailable</div>
+          <div className="mt-1 text-xs text-amber-300/80">The connector did not return a recognised workflow-runs collection. This is not being reported as zero CI runs.</div>
+        </div>
+      )}
+
+      {!query.isLoading && !query.isError && runsAvailable && runs.length === 0 && (
         <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-3 text-sm text-amber-200">
           <div className="font-medium">{message || 'No CI workflow runs observed.'}</div>
           {!message && (
@@ -192,7 +218,7 @@ export function CIPipelineList() {
         </div>
       )}
 
-      {partialErrors && partialErrors.length > 0 && (
+      {Array.isArray(partialErrors) && partialErrors.length > 0 && (
         <details className="mt-3 rounded-lg border border-amber-500/15 bg-amber-500/[0.03] p-2 text-[10px] text-amber-300/80">
           <summary className="cursor-pointer">
             {partialErrors.length} repo{partialErrors.length === 1 ? '' : 's'} failed to fetch CI status
@@ -235,7 +261,7 @@ export function CIPipelineList() {
           ))}
         </div>
       )}
-      {!query.isLoading && !query.isError && runs.length > 0 && filteredRuns.length === 0 && (
+      {!query.isLoading && !query.isError && runsAvailable && runs.length > 0 && filteredRuns.length === 0 && (
         <div className="rounded-xl border border-white/10 bg-black/15 p-5 text-center text-xs text-slate-400">No CI runs match the current filters.</div>
       )}
     </div>
