@@ -32,6 +32,7 @@ export function PostsPage() {
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [postsError, setPostsError] = useState<string | null>(null);
+  const [postsLive, setPostsLive] = useState(false);
   const [unidentifiedPosts, setUnidentifiedPosts] = useState(0);
   const [brands, setBrands] = useState<any[]>([]);
   const [brandId, setBrandId] = useState('');
@@ -41,20 +42,21 @@ export function PostsPage() {
       setLoading(true);
       setPostsError(null);
       const res = await api.getPosts();
-      const list =
-        (Array.isArray(res) && res) ||
-        (Array.isArray(res?.posts) && res.posts) ||
-        (Array.isArray(res?.items) && res.items) ||
-        (Array.isArray(res?.data) && res.data) ||
-        (Array.isArray(res?.data?.posts) && res.data.posts) ||
-        [];
+      const payload = res?.data ?? res;
+      const list = Array.isArray(payload) ? payload
+        : Array.isArray(payload?.posts) ? payload.posts
+        : Array.isArray(payload?.items) ? payload.items
+        : null;
+      if (list === null) throw new Error('Posts endpoint returned an unrecognized collection shape');
       const normalized = list.map((row: any, i: number) => normalizePost(row, i));
       const identified = normalized.filter((post) => post.id !== 'UNKNOWN');
       setUnidentifiedPosts(normalized.length - identified.length);
       setPosts(identified);
+      setPostsLive(true);
     } catch (err: any) {
       const message = String(err?.message || 'request failed');
       setPostsError(message);
+      setPostsLive(false);
       setUnidentifiedPosts(0);
       showToast(`Posts API error: ${message}`);
       setPosts([]);
@@ -152,7 +154,7 @@ export function PostsPage() {
   return (
     <PageContainer>
       <div className="elite-posts-page">
-      <PostsHeader isLive={!loading && !postsError} />
+      <PostsHeader isLive={!loading && postsLive && !postsError} />
       <ModuleTruthBar source="Content operations" detail="Posts and brand metadata are loaded from backend resources; publishing remains governed and the UI does not treat a draft or dry-run as a published outcome." />
       {unidentifiedPosts > 0 && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-xs text-amber-200">{unidentifiedPosts} backend post record(s) omitted because a stable post ID was missing. No synthetic post IDs were generated.</p>}
 
