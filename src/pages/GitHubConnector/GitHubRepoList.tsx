@@ -2,23 +2,8 @@ import { useMemo, useState } from 'react';
 import { ExternalLink, GitBranch, Lock, Globe, Star, AlertCircle } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
+import { normalizeGitHubRepoResponse, type GitHubRepoPayload, type GitHubRepository } from './repoContract';
 
-interface GitHubRepo {
-  id: number;
-  name: string;
-  full_name: string;
-  private: boolean;
-  html_url: string;
-  description: string | null;
-  language: string | null;
-  default_branch: string;
-  stargazers_count: number;
-  open_issues_count: number;
-  pushed_at: string;
-  updated_at: string;
-  owner: { login: string; avatar_url: string };
-  permissions?: { admin?: boolean; maintain?: boolean; push?: boolean; pull?: boolean };
-}
 
 function timeAgo(iso: string | null | undefined): string {
   if (!iso) return '—';
@@ -62,16 +47,9 @@ function languageColor(lang: string | null): string {
 }
 
 export function GitHubRepoList() {
-  const query = useBackendQuery<{
-    ok: boolean;
-    repos: GitHubRepo[];
-    count?: number;
-    source: string;
-    message?: string;
-    error?: string;
-  }>(['repos', 'live'], () => api.getRepos(), { refetchInterval: 60_000 });
-
-  const repos = query.data?.repos ?? [];
+  const query = useBackendQuery<GitHubRepoPayload>(['repos', 'live'], () => api.getRepos(), { refetchInterval: 60_000 });
+  const normalized = useMemo(() => normalizeGitHubRepoResponse(query.data), [query.data]);
+  const repos: GitHubRepository[] = normalized.repositories;
   const [repoSearch, setRepoSearch] = useState('');
   const [visibility, setVisibility] = useState<'all' | 'public' | 'private'>('all');
   const filteredRepos = useMemo(() => repos.filter((repo) => {
@@ -80,9 +58,11 @@ export function GitHubRepoList() {
     const matchesVisibility = visibility === 'all' || (visibility === 'private' ? repo.private : !repo.private);
     return matchesQuery && matchesVisibility;
   }), [repos, repoSearch, visibility]);
-  const message = query.data?.message;
-  const error = query.data?.error;
-  const source = query.data?.source;
+  const message = normalized.message;
+  const error = normalized.error;
+  const source = normalized.source;
+  const responseError = normalized.responseFailed;
+  const responseUnavailable = !normalized.recordsAvailable && !responseError;
 
   const { privateCount, publicCount } = useMemo(() => {
     let priv = 0, pub = 0;
@@ -99,7 +79,7 @@ export function GitHubRepoList() {
         <div>
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300">
             <GitBranch className="h-4 w-4" />
-            AUTHORITATIVE REPOSITORY RECORDS
+            {normalized.mock ? 'SAMPLE REPOSITORY PREVIEW' : normalized.recordsAvailable ? 'LIVE REPOSITORY INVENTORY' : 'GITHUB REPOSITORY INVENTORY'}
           </div>
           <h2 className="mt-1 text-lg font-semibold text-white">
             {repos.length} {repos.length === 1 ? 'repository' : 'repositories'}
@@ -111,9 +91,17 @@ export function GitHubRepoList() {
           </h2>
         </div>
         <div className="text-[10px] font-mono uppercase tracking-[.12em] text-slate-500">
-          source: <span className="text-slate-300">{source ?? 'unknown'}</span>
+          source: <span className="text-slate-300">{source}</span>
+          {normalized.tokenConfigured !== null && <span className={normalized.tokenConfigured ? 'ml-2 text-emerald-300' : 'ml-2 text-amber-300'}>· token {normalized.tokenConfigured ? 'configured' : 'not configured'}</span>}
         </div>
       </header>
+
+      {normalized.mock && (
+        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-400/[0.05] p-3 text-xs text-amber-200">
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>Preview records only — the GitHub token is not configured. These sample repositories are not live GitHub inventory.</span>
+        </div>
+      )}
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
         <input value={repoSearch} onChange={(e) => setRepoSearch(e.target.value)} placeholder="Search repositories, owners, languages…" aria-label="Search repositories" className="min-h-10 flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-200 placeholder:text-slate-500" />
@@ -134,17 +122,24 @@ export function GitHubRepoList() {
         </div>
       )}
 
-      {!query.isLoading && !query.isError && repos.length === 0 && (
+      {!query.isLoading && !query.isError && responseError && (
+        <div className="mt-4 rounded-lg border border-rose-500/20 bg-rose-500/[0.06] p-3 text-sm text-rose-300">
+          {error || message || 'GitHub did not return repository records.'}
+        </div>
+      )}
+
+      {!query.isLoading && !query.isError && responseUnavailable && (
+        <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-4 text-sm text-amber-200">
+          <div className="font-medium">Repository response shape unavailable</div>
+          <div className="mt-1 text-xs text-amber-300/80">The connector responded without a recognised repositories collection. This is not being reported as an empty inventory.</div>
+        </div>
+      )}
+
+      {!query.isLoading && !query.isError && normalized.recordsAvailable && repos.length === 0 && (
         <div className="mt-6 rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-4 text-sm text-amber-200">
-          <div className="font-medium">
-            {message || 'No repositories observed.'}
-          </div>
+          <div className="font-medium">{message || 'No repositories returned by GitHub.'}</div>
           {error && <div className="mt-1 text-xs text-amber-300/80">{error}</div>}
-          {!message && !error && (
-            <div className="mt-1 text-xs text-amber-300/80">
-              The backend returned an empty repository list. No sample repositories are inserted.
-            </div>
-          )}
+          {!message && !error && <div className="mt-1 text-xs text-amber-300/80">The connector returned a valid, empty repository collection.</div>}
         </div>
       )}
 
@@ -165,7 +160,7 @@ export function GitHubRepoList() {
                     <ExternalLink className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-100" />
                   </div>
                   <div className="mt-0.5 truncate text-[11px] text-slate-500">
-                    {repo.owner.login} / {repo.default_branch}
+                    {repo.owner?.login ?? repo.full_name.split('/')[0] ?? 'unknown'} / {repo.default_branch}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -208,8 +203,8 @@ export function GitHubRepoList() {
                     </span>
                   )}
                 </div>
-                <span title={repo.pushed_at}>
-                  pushed {timeAgo(repo.pushed_at)}
+                <span title={repo.pushed_at ?? repo.updated_at}>
+                  updated {timeAgo(repo.pushed_at ?? repo.updated_at)}
                 </span>
               </div>
             </a>
