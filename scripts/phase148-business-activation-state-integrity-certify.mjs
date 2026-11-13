@@ -17,6 +17,7 @@ const checks = [
   ['page does not claim no blockers without a readiness contract', page.includes('readiness?.readiness_contract_available === true') && page.includes('Activation gate not established') && page.includes('CONTRACT UNAVAILABLE') && page.includes('Activation remains locked')],
   ['activation command remains disabled without authoritative readiness', page.includes('disabled={busy || readiness?.readiness_contract_available !== true || !readiness?.activation_ready || active}')],
   ['activation callback fails closed before command dispatch', page.includes('if (readiness?.readiness_contract_available !== true || readiness.activation_ready !== true)')],
+  ['page does not dispatch the removed workspace activation command', !page.includes("runGovernedCommand('workspace.activate'")],
   ['unavailable activation is named explicitly in the control', page.includes("'Activation unavailable'")],
   ['runtime active state still requires explicit activation evidence', page.includes("readiness?.activation?.status === 'active'")],
   ['unavailable activation command is not advertised by the frontend command catalogue', !commands.includes("id: 'workspace.activate'")],
