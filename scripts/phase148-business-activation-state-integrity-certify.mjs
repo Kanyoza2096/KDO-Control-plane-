@@ -20,6 +20,7 @@ const checks = [
   ['unavailable activation is named explicitly in the control', page.includes("'Activation unavailable'")],
   ['runtime active state still requires explicit activation evidence', page.includes("readiness?.activation?.status === 'active'")],
   ['unavailable activation command is not advertised by the frontend command catalogue', !commands.includes("id: 'workspace.activate'")],
+  ['no stale direct activation helper remains in the API client', !api.includes('activateBusiness:') && !api.includes("dispatchGovernedCommand('workspace.activate')")],
 ];
 for (const [name, passed] of checks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
