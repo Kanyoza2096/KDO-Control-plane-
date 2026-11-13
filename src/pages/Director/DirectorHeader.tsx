@@ -8,11 +8,7 @@ import { formatAge } from '../../lib/observability';
 type HeaderPosture = 'healthy' | 'degraded' | 'critical' | 'unknown' | 'idle';
 
 type Props = {
-  /**
-   * Overall posture, derived from the page's evidence.
-   * If not passed, the header falls back to transport state only.
-   * When passed, the header and the page can never disagree.
-   */
+  /** Overall posture, derived from the page's evidence. */
   posture?: HeaderPosture;
   version?: string | null;
   uptimeHours?: number | null;
@@ -42,6 +38,23 @@ function postureToLabel(p: HeaderPosture): string {
   }
 }
 
+function payloadError(value: any): string | null {
+  const payload = value?.data ?? value;
+  if (value?.ok === false || payload?.ok === false) return String(value?.message ?? payload?.message ?? value?.error ?? payload?.error ?? 'Backend reported an unsuccessful response');
+  if (typeof value?.error === 'string' || typeof payload?.error === 'string') return String(value?.error ?? payload?.error);
+  return null;
+}
+
+function collection(value: any, keys: string[]): any[] | null {
+  const payload = value?.data ?? value;
+  if (Array.isArray(payload)) return payload;
+  for (const key of keys) {
+    const candidate = payload?.[key] ?? payload?.data?.[key];
+    if (Array.isArray(candidate)) return candidate;
+  }
+  return null;
+}
+
 export function DirectorHeader({
   posture,
   version,
@@ -54,16 +67,9 @@ export function DirectorHeader({
   const setSelectedSubsystem = useStore((s) => s.setSelectedSubsystem);
   const subsystems = useStore((s) => s.subsystems);
 
-  // ── Posture: prefer the derived value passed in.
-  // If not provided, fall back to UNKNOWN — never claim LIVE from transport alone.
   const effectivePosture: HeaderPosture = posture ?? 'unknown';
-
-  // Age of the evidence behind the posture, not age of last sync.
-  const evidenceAgeMs =
-    observedAt != null ? Date.now() - observedAt : null;
-  const evidenceStale =
-    evidenceAgeMs != null && evidenceAgeMs > freshnessBudgetMs;
-
+  const evidenceAgeMs = observedAt != null ? Date.now() - observedAt : null;
+  const evidenceStale = evidenceAgeMs != null && evidenceAgeMs > freshnessBudgetMs;
   const badgeVariant = postureToBadgeVariant(effectivePosture);
   const badgeLabel = postureToLabel(effectivePosture);
   const badgeSuffix =
@@ -79,76 +85,55 @@ export function DirectorHeader({
         api.getDirectorBriefing(),
       ]);
 
-      let updatedSubsystemCount = 0;
+      const statusValue = status.status === 'fulfilled' ? status.value : null;
+      const statusRows = statusValue && !payloadError(statusValue)
+        ? collection(statusValue, ['subsystems', 'nodes', 'components', 'items'])
+        : null;
+      let updatedSubsystemCount: number | null = null;
 
-      if (status.status === 'fulfilled' && status.value) {
-        const nodes =
-          (status.value as any)?.subsystems ||
-          (status.value as any)?.nodes ||
-          (status.value as any)?.components ||
-          [];
-        const normalizedNodes = Array.isArray(nodes)
-          ? nodes.filter((n: any) => n && (n.id != null || n.subsystem_id != null || (typeof n.name === 'string' && n.name.trim())))
-          : [];
-        if (normalizedNodes.length) {
-          setSubsystems(
-            normalizedNodes.map((n: any) => ({
-              id: String(n.id ?? n.subsystem_id ?? n.name),
-              name: String(n.name ?? n.id ?? n.subsystem_id),
-              code: String(n.code ?? n.kind ?? n.type ?? 'UNKNOWN'),
-              orbitRadius: typeof n.orbitRadius === 'number' ? n.orbitRadius : null,
-              speed: typeof n.speed === 'number' ? n.speed : null,
-              status: (n.status ?? 'unknown') as any,
-              loadPercentage:
-                typeof n.loadPercentage === 'number'
-                  ? n.loadPercentage
-                  : typeof n.load === 'number'
-                    ? n.load
-                    : null,
-              temperatureC:
-                typeof n.temperatureC === 'number'
-                  ? n.temperatureC
-                  : typeof n.temp === 'number'
-                    ? n.temp
-                    : null,
-              connections:
-                typeof n.connections === 'number' ? n.connections : null,
-              health: typeof n.health === 'number' ? n.health : null,
-              latencyMs:
-                typeof n.latencyMs === 'number'
-                  ? n.latencyMs
-                  : typeof n.latency_ms === 'number'
-                    ? n.latency_ms
-                    : null,
-            }))
-          );
-          updatedSubsystemCount = normalizedNodes.length;
+      // Preserve the last known subsystem snapshot when the new response is missing,
+      // malformed, or explicitly unsuccessful. Only an observed array may replace it.
+      if (statusRows !== null) {
+        const normalizedNodes = statusRows.filter((node: any) =>
+          node && typeof node === 'object' && !Array.isArray(node) &&
+          (node.id != null || node.subsystem_id != null || (typeof node.name === 'string' && node.name.trim()))
+        );
+        if (normalizedNodes.length !== statusRows.length) {
+          updatedSubsystemCount = null;
         } else {
-          setSubsystems([]);
-          setSelectedSubsystem(null);
+          setSubsystems(normalizedNodes.map((node: any) => ({
+            id: String(node.id ?? node.subsystem_id ?? node.name),
+            name: String(node.name ?? node.id ?? node.subsystem_id),
+            code: String(node.code ?? node.kind ?? node.type ?? 'UNKNOWN'),
+            orbitRadius: typeof node.orbitRadius === 'number' ? node.orbitRadius : null,
+            speed: typeof node.speed === 'number' ? node.speed : null,
+            status: (node.status ?? 'unknown') as any,
+            loadPercentage: typeof node.loadPercentage === 'number' ? node.loadPercentage : typeof node.load === 'number' ? node.load : null,
+            temperatureC: typeof node.temperatureC === 'number' ? node.temperatureC : typeof node.temp === 'number' ? node.temp : null,
+            connections: typeof node.connections === 'number' ? node.connections : null,
+            health: typeof node.health === 'number' ? node.health : null,
+            latencyMs: typeof node.latencyMs === 'number' ? node.latencyMs : typeof node.latency_ms === 'number' ? node.latency_ms : null,
+          })));
+          updatedSubsystemCount = normalizedNodes.length;
+          if (normalizedNodes.length === 0) setSelectedSubsystem(null);
         }
-      } else {
-        setSubsystems([]);
-        setSelectedSubsystem(null);
       }
 
-      const taskPayload = tasks.status === 'fulfilled' ? tasks.value : null;
-      const taskCollection = Array.isArray(taskPayload)
-        ? taskPayload
-        : (taskPayload as any)?.tasks ?? (taskPayload as any)?.items;
-      const taskCount = Array.isArray(taskCollection) ? taskCollection.length : null;
-      const failures = [status, tasks, briefing].filter((result) => result.status === 'rejected').length;
+      const taskValue = tasks.status === 'fulfilled' ? tasks.value : null;
+      const taskRows = taskValue && !payloadError(taskValue) ? collection(taskValue, ['tasks', 'items', 'results']) : null;
+      const taskCount = taskRows?.length ?? null;
+      const briefingOk = briefing.status === 'fulfilled' && !payloadError(briefing.value);
       const unavailable = [
-        status.status === 'fulfilled' ? null : 'status',
-        tasks.status === 'fulfilled' && taskCount !== null ? null : 'tasks',
-        briefing.status === 'fulfilled' ? null : 'briefing',
+        statusRows === null || updatedSubsystemCount === null ? 'status' : null,
+        taskCount === null ? 'tasks' : null,
+        !briefingOk ? 'briefing' : null,
       ].filter(Boolean);
+      const subsystemLabel = updatedSubsystemCount === null ? 'subsystems UNKNOWN (last known view preserved)' : `${updatedSubsystemCount} subsystems reported`;
 
-      // A failed request is not an observed zero. Report partial evidence explicitly.
       showToast(
-        failures === 0 && taskCount !== null
-          ? `Director refreshed — ${updatedSubsystemCount} subsystems reported · ${taskCount} tasks · briefing ok`
-          : `Director refresh partial — ${updatedSubsystemCount} subsystems reported · tasks ${taskCount === null ? 'UNKNOWN' : taskCount} · unavailable: ${unavailable.join(', ') || 'task payload shape'}`
+        unavailable.length === 0
+          ? `Director refreshed — ${subsystemLabel} · ${taskCount} tasks · briefing ok`
+          : `Director refresh partial — ${subsystemLabel} · tasks ${taskCount === null ? 'UNKNOWN' : taskCount} · unavailable: ${unavailable.join(', ')}`
       );
     } catch (err: any) {
       showToast(`Director refresh FAILED: ${err?.message || 'error'}`);
@@ -175,15 +160,8 @@ export function DirectorHeader({
           Executive brain — status, tasks, briefing from backend{version ? ` · ${version}` : ''}{typeof uptimeHours === 'number' ? ` · ${uptimeHours.toFixed(1)}h uptime` : ''}
         </p>
       </div>
-
       <div className="flex items-center gap-2.5">
-        <Button
-          variant="cyber"
-          size="sm"
-          onClick={handleRefresh}
-          leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
-          className="text-xs font-mono"
-        >
+        <Button variant="cyber" size="sm" onClick={handleRefresh} leftIcon={<RefreshCw className="w-3.5 h-3.5" />} className="text-xs font-mono">
           Refresh Director
         </Button>
       </div>
