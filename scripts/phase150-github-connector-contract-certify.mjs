@@ -20,6 +20,7 @@ const checks = [
   ['stats use only repository fields actually supplied by the API', stats.includes('GitHub token') && stats.includes('Private') && stats.includes('Public') && !stats.includes('asList(')],
   ['stats live state requires a successful authoritative response', stats.includes('hasAuthoritativeCollection') && stats.includes('!normalized.mock')],
   ['repository list and metrics share one cached read to avoid duplicate GitHub requests', stats.includes("useBackendQuery(['repos', 'live']") && repos.includes("useBackendQuery<GitHubRepoPayload>(['repos', 'live']")],
+  ['CI client matches the bounded backend endpoint without an unsupported repo filter', api.includes("getGitHubCI: () => request('/github/ci')") && !api.includes('getGitHubCI: (repo?: string)')],
   ['CI panel consumes the backend runs contract with shape validation', ci.includes('Array.isArray(payload?.runs)') && ci.includes('runsAvailable') && api.includes('/github/ci')],
   ['CI backend errors and malformed envelopes are not shown as empty runs', ci.includes('responseFailed') && ci.includes('CI response shape unavailable') && ci.includes('runs unavailable')],
   ['CI run links are restricted to canonical GitHub Actions URLs', ci.includes("url.hostname === 'github.com'") && ci.includes("segments[2] === 'actions'") && ci.includes('isGitHubActionsRunUrl(run.html_url)')],
