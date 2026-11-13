@@ -66,13 +66,20 @@ function normalize(row: any, idx: number): Organ {
 }
 
 const GROWTHBRIDGE_EVENT_TYPES = [
-  'article.created',
-  'article.updated',
-  'article.published',
-  'blog.created',
-  'blog.published',
   'project.created',
   'project.updated',
+  'project.deleted',
+  'service.created',
+  'service.updated',
+  'blog.created',
+  'blog.published',
+  'application.created',
+  'application.updated',
+  'contact.submitted',
+  'partnership.requested',
+  'talent.profile.created',
+  'testimonial.created',
+  'settings.updated',
 ] as const;
 
 export function IntegrationsPage() {
@@ -83,7 +90,7 @@ export function IntegrationsPage() {
   const [environment, setEnvironment] = useState('production');
   const [baseUrl, setBaseUrl] = useState('https://growthbridgevirtual.onrender.com');
   const [websiteApiToken, setWebsiteApiToken] = useState('');
-  const [eventTypes, setEventTypes] = useState<string[]>(['article.created', 'article.updated', 'article.published', 'blog.created', 'blog.published']);
+  const [eventTypes, setEventTypes] = useState<string[]>(['project.created', 'project.updated', 'service.created', 'service.updated', 'blog.created', 'blog.published', 'testimonial.created']);
   const [registering, setRegistering] = useState(false);
   const isLive = useStore((s) => s.isUsingLiveBackendData);
   const lastSyncAt = useStore((s) => s.lastSyncAt);
