@@ -9,6 +9,8 @@ const ci = fs.readFileSync('src/pages/GitHubConnector/CIPipelineList.tsx', 'utf8
 const checks = [
   ['repository read uses the mounted GitHub plugin path', api.includes("getRepos: () => request('/github/repos')")],
   ['backend repositories envelope is recognised', contract.includes('Array.isArray(payload.repositories) ? payload.repositories')],
+  ['repository visibility is validated before public/private classification', contract.includes("typeof repo.private === 'boolean'")],
+  ['repository links are restricted to canonical HTTPS GitHub URLs', contract.includes("url.hostname === 'github.com'") && contract.includes("url.protocol === 'https:'")],
   ['legacy repos envelope remains supported', contract.includes('Array.isArray(payload.repos) ? payload.repos')],
   ['mock response is explicitly identified', contract.includes('const mock = payload.mock === true') && repos.includes('SAMPLE REPOSITORY PREVIEW')],
   ['mock repositories are not described as authoritative live data', repos.includes('not live GitHub inventory') && repos.includes('LIVE REPOSITORY INVENTORY')],
