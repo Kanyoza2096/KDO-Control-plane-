@@ -27,7 +27,7 @@ export function AutonomousHeader({ mode, onModeChange, modeSource, pageIsLive, b
   const showToast = useStore((s) => s.showToast);
 
   const handleSetMode = async (next: AutonomyMode) => {
-    if (next === 'UNKNOWN' || next === mode) return;
+    if (next === 'UNKNOWN' || next === mode || modeSource !== 'backend' || busy) return;
     if (next === 'AUTONOMOUS' || next === 'EMERGENCY_LOCKDOWN') {
       const ok = window.confirm(
         `Confirm autonomy mode change to ${next}?\n\nThis is a governance action. Failure will be reported as FAILED — not success.`
@@ -92,7 +92,7 @@ export function AutonomousHeader({ mode, onModeChange, modeSource, pageIsLive, b
             key={m.id}
             size="sm"
             variant={mode === m.id ? 'cyber' : 'outline'}
-            disabled={busy || mode === m.id}
+            disabled={busy || mode === m.id || modeSource !== 'backend'}
             onClick={() => handleSetMode(m.id)}
             leftIcon={m.icon as any}
             className="text-[11px] font-mono"
