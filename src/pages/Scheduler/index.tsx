@@ -20,10 +20,13 @@ export function SchedulerPage() {
       : Array.isArray(data?.data?.schedule) ? data.data.schedule
         : Array.isArray(data?.data) ? data.data
           : null;
+  const scheduleResponseFailed = data?.ok === false || typeof data?.error === 'string'
+    || data?.data?.ok === false || typeof data?.data?.error === 'string';
   const scheduleShapeValid = Array.isArray(scheduleCollection)
-    && scheduleCollection.every((item) => item && typeof item === 'object' && !Array.isArray(item));
-  const scheduleUnavailable = !scheduleShapeValid;
-  const brands: BrandSchedulerStatus[] = scheduleShapeValid ? scheduleCollection : [];
+    && scheduleCollection.every((item) => item && typeof item === 'object' && !Array.isArray(item)
+      && typeof item.brand_id === 'string' && item.brand_id.trim().length > 0);
+  const scheduleUnavailable = scheduleResponseFailed || !scheduleShapeValid;
+  const brands: BrandSchedulerStatus[] = scheduleUnavailable ? [] : scheduleCollection;
   const currentHourUtc = new Date().getUTCHours();
   const firedHoursToday: number[] = [];
   const totalPostsKnown = brands.every((b) => typeof b.posts_today === 'number');
