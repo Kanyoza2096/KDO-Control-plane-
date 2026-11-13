@@ -84,7 +84,10 @@ function Empty({ title, detail }: { title: string; detail: string }) {
   return <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/35 px-4 py-7 text-center"><CircleHelp className="mx-auto h-5 w-5 text-slate-500"/><div className="mt-2 text-xs font-medium text-slate-300">{title}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
 }
 function FeedError({ name, error }: { name: string; error: string }) {
-  return <div role="status" className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3 text-xs text-rose-200">{name} unavailable: {error}</div>;
+  return <div role="status" className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3 text-xs text-rose-200">
+    <div>{name} unavailable: {error}</div>
+    <div className="mt-1 text-[10px] text-rose-200/70">Any previously observed snapshot is retained for context, but must be treated as stale until this source refreshes successfully.</div>
+  </div>;
 }
 function RecordList({ items, empty, render }: { items: any[] | null; empty: string; render: (item: any, index: number) => ReactNode }) {
   if (items === null) return <Empty title="Evidence unavailable" detail="The source has not returned a recognised collection. No zero count is inferred."/>;
