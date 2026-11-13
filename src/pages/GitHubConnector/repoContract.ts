@@ -1,0 +1,84 @@
+export interface GitHubRepository {
+  id: number;
+  name: string;
+  full_name: string;
+  private: boolean;
+  html_url: string;
+  description: string | null;
+  language: string | null;
+  default_branch: string;
+  stargazers_count: number;
+  open_issues_count: number;
+  pushed_at?: string;
+  updated_at?: string;
+  owner?: { login?: string; avatar_url?: string };
+  permissions?: { admin?: boolean; maintain?: boolean; push?: boolean; pull?: boolean };
+}
+
+export interface GitHubRepoPayload {
+  ok?: boolean;
+  mock?: boolean;
+  source?: string;
+  repositories?: GitHubRepository[];
+  repos?: GitHubRepository[];
+  count?: number;
+  token_configured?: boolean;
+  configured?: boolean;
+  message?: string;
+  error?: string;
+  data?: unknown;
+  [key: string]: unknown;
+}
+
+export function normalizeGitHubRepoResponse(input: unknown) {
+  const root = input && typeof input === 'object' ? input as Record<string, any> : {};
+  const payload = root.data && typeof root.data === 'object' && !Array.isArray(root.data)
+    ? root.data as Record<string, any>
+    : root;
+
+  const collection = Array.isArray(input) ? input
+    : Array.isArray(payload.repositories) ? payload.repositories
+      : Array.isArray(payload.repos) ? payload.repos
+        : Array.isArray(payload.data?.repositories) ? payload.data.repositories
+          : Array.isArray(payload.data?.repos) ? payload.data.repos
+            : Array.isArray(payload.data) ? payload.data
+              : null;
+
+  const recordsAvailable = Array.isArray(collection) && collection.every((repo) =>
+    repo && typeof repo === 'object' && !Array.isArray(repo)
+      && typeof repo.id === 'number'
+      && typeof repo.name === 'string'
+      && typeof repo.full_name === 'string'
+      && typeof repo.html_url === 'string'
+  );
+  const repositories: GitHubRepository[] = recordsAvailable ? collection : [];
+  const mock = payload.mock === true;
+  const error = typeof payload.error === 'string' ? payload.error : undefined;
+  const tokenConfigured = typeof payload.token_configured === 'boolean'
+    ? payload.token_configured
+    : typeof payload.configured === 'boolean'
+      ? payload.configured
+      : mock
+        ? false
+        : payload.mock === false
+          ? true
+          : null;
+
+  return {
+    payload,
+    repositories,
+    recordsAvailable,
+    responseFailed: payload.ok === false || Boolean(error),
+    mock,
+    source: typeof payload.source === 'string'
+      ? payload.source
+      : mock
+        ? 'mock preview'
+        : payload.mock === false
+          ? 'GitHub API'
+          : 'unknown',
+    tokenConfigured,
+    message: typeof payload.message === 'string' ? payload.message : undefined,
+    error,
+  };
+}
