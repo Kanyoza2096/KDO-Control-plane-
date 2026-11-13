@@ -22,6 +22,7 @@ const checks = [
   ['repository list and metrics share one cached read to avoid duplicate GitHub requests', stats.includes("useBackendQuery(['repos', 'live']") && repos.includes("useBackendQuery<GitHubRepoPayload>(['repos', 'live']")],
   ['CI panel consumes the backend runs contract with shape validation', ci.includes('Array.isArray(payload?.runs)') && ci.includes('runsAvailable') && api.includes('/github/ci')],
   ['CI backend errors and malformed envelopes are not shown as empty runs', ci.includes('responseFailed') && ci.includes('CI response shape unavailable') && ci.includes('runs unavailable')],
+  ['CI run links are restricted to canonical GitHub Actions URLs', ci.includes("url.hostname === 'github.com'") && ci.includes("segments[2] === 'actions'") && ci.includes('isGitHubActionsRunUrl(run.html_url)')],
 ];
 for (const [name, passed] of checks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
