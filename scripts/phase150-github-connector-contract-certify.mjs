@@ -13,8 +13,10 @@ const checks = [
   ['mock response is explicitly identified', contract.includes('const mock = payload.mock === true') && repos.includes('SAMPLE REPOSITORY PREVIEW')],
   ['mock repositories are not described as authoritative live data', repos.includes('not live GitHub inventory') && repos.includes('LIVE REPOSITORY INVENTORY')],
   ['unknown repository response shape is not rendered as empty', repos.includes('Repository response shape unavailable') && repos.includes('responseUnavailable')],
+  ['failed repository payloads cannot be shown as live inventory', repos.includes('normalized.recordsAvailable && !normalized.responseFailed') && repos.includes('hasAuthoritativeCollection')],
   ['repository owner fallback supports backend mock records', repos.includes("repo.owner?.login ?? repo.full_name.split('/')[0]")],
   ['stats use only repository fields actually supplied by the API', stats.includes('GitHub token') && stats.includes('Private') && stats.includes('Public') && !stats.includes('asList(')],
+  ['stats live state requires a successful authoritative response', stats.includes('hasAuthoritativeCollection') && stats.includes('!normalized.mock')],
   ['CI panel consumes the normalized runs contract', ci.includes('query.data?.runs ?? []') && api.includes('/github/ci')],
 ];
 for (const [name, passed] of checks) {
