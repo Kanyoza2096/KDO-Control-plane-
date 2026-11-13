@@ -7,7 +7,7 @@ import { normalizeGitHubRepoResponse } from './repoContract';
 
 /** Pure projector — metrics are derived only from the GitHub repository contract. */
 export function GitHubStats() {
-  const query = useBackendQuery(['getRepos'], () => api.getRepos());
+  const query = useBackendQuery(['repos', 'live'], () => api.getRepos(), { refetchInterval: 60_000 });
   const normalized = useMemo(() => normalizeGitHubRepoResponse(query.data), [query.data]);
   const hasAuthoritativeCollection = normalized.recordsAvailable && !normalized.responseFailed;
   const repos = hasAuthoritativeCollection ? normalized.repositories : [];
