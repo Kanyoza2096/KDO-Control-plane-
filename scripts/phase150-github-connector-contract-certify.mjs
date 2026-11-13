@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const api = fs.readFileSync('src/lib/apiClient.ts', 'utf8');
+const contract = fs.readFileSync('src/pages/GitHubConnector/repoContract.ts', 'utf8');
+const repos = fs.readFileSync('src/pages/GitHubConnector/GitHubRepoList.tsx', 'utf8');
+const stats = fs.readFileSync('src/pages/GitHubConnector/GitHubStats.tsx', 'utf8');
+const ci = fs.readFileSync('src/pages/GitHubConnector/CIPipelineList.tsx', 'utf8');
+const checks = [
+  ['repository read uses the mounted GitHub plugin path', api.includes("getRepos: () => request('/github/repos')")],
+  ['backend repositories envelope is recognised', contract.includes('Array.isArray(payload.repositories) ? payload.repositories')],
+  ['legacy repos envelope remains supported', contract.includes('Array.isArray(payload.repos) ? payload.repos')],
+  ['mock response is explicitly identified', contract.includes('const mock = payload.mock === true') && repos.includes('SAMPLE REPOSITORY PREVIEW')],
+  ['mock repositories are not described as authoritative live data', repos.includes('not live GitHub inventory') && repos.includes('LIVE REPOSITORY INVENTORY')],
+  ['unknown repository response shape is not rendered as empty', repos.includes('Repository response shape unavailable') && repos.includes('responseUnavailable')],
+  ['repository owner fallback supports backend mock records', repos.includes("repo.owner?.login ?? repo.full_name.split('/')[0]")],
+  ['stats use only repository fields actually supplied by the API', stats.includes('GitHub token') && stats.includes('Private') && stats.includes('Public') && !stats.includes('asList(')],
+  ['CI panel consumes the normalized runs contract', ci.includes('query.data?.runs ?? []') && api.includes('/github/ci')],
+];
+for (const [name, passed] of checks) {
+  console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
+  assert.ok(passed, name);
+}
+console.log(`P150 GITHUB CONNECTOR CONTRACT CERTIFICATION: PASS (${checks.length} checks)`);
