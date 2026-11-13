@@ -75,7 +75,7 @@ export function BrandSchedulerCard({ sched, currentHourUtc, firedHoursToday }: {
         <Metric icon={<AlertTriangle className="h-3.5 w-3.5 text-rose-400" />} label="Dead letters" value={String(sched.dead_letter_count ?? '—')} warn={(sched.dead_letter_count ?? 0) > 0} />
       </div>
 
-      <SchedulerTimeline contentHours={sched.content_hours ?? []} newsHours={sched.news_hours ?? []} currentHourUtc={scheduleHour ?? -1} firedHours={firedHoursToday} />
+      <SchedulerTimeline contentHours={sched.content_hours ?? []} newsHours={sched.news_hours ?? []} currentHourUtc={scheduleHour ?? -1} timezone={sched.timezone || 'Timezone unknown'} firedHours={firedHoursToday} />
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-800/60 pt-3 text-[10px] text-slate-500">
         <span><span className="text-slate-600">Published:</span> {sched.job_stats?.published ?? '—'}</span>
