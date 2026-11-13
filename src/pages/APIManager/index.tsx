@@ -57,7 +57,7 @@ function normalizeKey(row: any, index: number): ApiKeyRecord {
     createdAt: firstText(safeRow, ['created_at', 'createdAt', 'issued_at'], '—'),
     lastUsed: firstText(safeRow, ['last_used_at', 'lastUsed', 'last_used'], '—'),
     expiresAt: firstText(safeRow, ['expires_at', 'expiresAt'], 'Not provided'),
-    credentialPurpose: ['service_integration', 'website_connector'].includes(String(safeRow.credential_purpose ?? safeRow.credentialPurpose)) ? safeRow.credential_purpose as ApiKeyRecord['credentialPurpose'] : 'workspace_api',
+    credentialPurpose: (() => { const value = safeRow.credential_purpose ?? safeRow.credentialPurpose; return value === 'service_integration' || value === 'website_connector' ? value : 'workspace_api'; })(),
     resourceConstraints: (() => { const value = safeRow.resource_constraints ?? safeRow.resourceConstraints; return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null; })(),
   };
 }
@@ -205,7 +205,7 @@ export function APIManagerPage() {
         : isError ? <AwaitingTelemetry error={error?.message || 'Credential ledger request failed'} />
         : !keys.length ? <AwaitingTelemetry label="No credential records returned" detail="The backend returned no recognized credential rows. This view does not insert simulated records." />
         : <div className="space-y-2">{keys.map(key => <div key={`${key.id}-${key.name}`} className="rounded-xl border border-white/5 bg-white/[0.03] p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="min-w-0 space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-sm text-slate-100 break-words">{key.name}</span><Badge variant={key.status.toLowerCase() === 'active' ? 'success' : key.status.toLowerCase() === 'revoked' ? 'error' : 'secondary'}>{key.status}</Badge><Badge variant={key.credentialPurpose === 'workspace_api' ? 'cyan' : 'info'}>{key.credentialPurpose === 'website_connector' ? 'Website connector' : key.credentialPurpose === 'service_integration' ? 'Service integration' : 'Workspace API'}</Badge></div>
+          <div className="min-w-0 space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-sm text-slate-100 break-words">{key.name}</span><Badge variant={key.status.toLowerCase() === 'active' ? 'success' : key.status.toLowerCase() === 'revoked' ? 'error' : 'secondary'}>{key.status}</Badge><Badge variant={key.credentialPurpose === 'workspace_api' ? 'cyan' : 'warning'}>{key.credentialPurpose === 'website_connector' ? 'Website connector' : key.credentialPurpose === 'service_integration' ? 'Service integration' : 'Workspace API'}</Badge></div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400"><span>ID: <b className="text-slate-300 break-all">{key.id}</b></span><span>Safe identifier: <b className="text-cyan-300">{key.masked}</b></span><span>Role/scope: <b className="text-slate-300">{key.role}</b></span></div>
             <div className="flex flex-wrap gap-x-4 text-slate-500"><span>Created: {key.createdAt}</span><span>Expires: {key.expiresAt}</span><span>Last used: {key.lastUsed}</span></div>
             {key.resourceConstraints && Object.keys(key.resourceConstraints).length > 0 && <div className="text-[10px] text-slate-500 break-all">Resource constraints: {JSON.stringify(key.resourceConstraints)}</div>}
