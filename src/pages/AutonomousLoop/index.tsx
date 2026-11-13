@@ -45,8 +45,11 @@ export function AutonomousLoopPage() {
     ]);
     const failures: string[] = [];
 
-    if (statusRes.status === 'fulfilled' && statusRes.value && (statusRes.value as any).ok !== false && typeof (statusRes.value as any).error !== 'string') {
-      const rawMode = String((statusRes.value as any).mode ?? (statusRes.value as any).status ?? '').toUpperCase();
+    const statusPayload = statusRes.status === 'fulfilled' ? statusRes.value : null;
+    const statusData = statusPayload?.data ?? statusPayload;
+    const statusFailed = !statusPayload || statusPayload.ok === false || statusData?.ok === false || typeof statusPayload.error === 'string' || typeof statusData?.error === 'string';
+    if (!statusFailed && statusData && typeof statusData === 'object') {
+      const rawMode = String(statusData.mode ?? statusData.status ?? '').toUpperCase();
       if (['OBSERVE', 'SUPERVISED', 'AUTONOMOUS', 'EMERGENCY_LOCKDOWN'].includes(rawMode)) {
         setMode(rawMode as AutonomyMode);
         setModeSource('backend');
@@ -61,8 +64,11 @@ export function AutonomousLoopPage() {
       failures.push('autonomy mode');
     }
 
-    if (loopRes.status === 'fulfilled' && loopRes.value && (loopRes.value as any).ok !== false && typeof (loopRes.value as any).error !== 'string') {
-      const rawPhase = String((loopRes.value as any).currentPhase ?? (loopRes.value as any).phase ?? '').toUpperCase();
+    const loopPayload = loopRes.status === 'fulfilled' ? loopRes.value : null;
+    const loopData = loopPayload?.data ?? loopPayload;
+    const loopFailed = !loopPayload || loopPayload.ok === false || loopData?.ok === false || typeof loopPayload.error === 'string' || typeof loopData?.error === 'string';
+    if (!loopFailed && loopData && typeof loopData === 'object') {
+      const rawPhase = String(loopData.currentPhase ?? loopData.current_phase ?? loopData.phase ?? '').toUpperCase();
       const recognizedPhase = phases.includes(rawPhase as OODAPhase) ? rawPhase as OODAPhase : null;
       setCurrentPhase(recognizedPhase);
       if (!recognizedPhase) failures.push('recognized OODA phase');
@@ -74,10 +80,10 @@ export function AutonomousLoopPage() {
     if (cbRes.status === 'fulfilled' && cbRes.value) {
       const list = recordsFrom(cbRes.value, ['circuitBreakers', 'breakers', 'items']);
       const validList = list !== null && list.every((c: any) => c && typeof c === 'object' && !Array.isArray(c) && (c.id != null || c.name != null));
-      const responseFailed = (cbRes.value as any).ok === false || typeof (cbRes.value as any).error === 'string';
+      const responseFailed = (cbRes.value as any).ok === false || (cbRes.value as any).data?.ok === false || typeof (cbRes.value as any).error === 'string' || typeof (cbRes.value as any).data?.error === 'string';
       setBreakersAvailable(validList && !responseFailed);
       if (!validList || responseFailed) failures.push('valid circuit-breaker evidence');
-      setBreakers((list ?? []).filter((c: any) => c && (c.id != null || c.name != null)).map((c: any) => ({
+      if (validList && !responseFailed) setBreakers(list.map((c: any) => ({
         id: String(c.id ?? c.name),
         name: String(c.name ?? c.id),
         status: breakerStates.includes(String(c.status ?? '').toUpperCase() as CircuitBreaker['status'])
@@ -87,7 +93,6 @@ export function AutonomousLoopPage() {
         threshold: typeof c.threshold === 'string' ? c.threshold : typeof c.maxOpsPerMin === 'number' ? `${c.maxOpsPerMin} ops/min` : null,
       })));
     } else {
-      setBreakers([]);
       setBreakersAvailable(false);
       failures.push('circuit breakers');
     }
@@ -95,10 +100,10 @@ export function AutonomousLoopPage() {
     if (patRes.status === 'fulfilled' && patRes.value) {
       const list = recordsFrom(patRes.value, ['patternsLearned', 'patterns', 'items']);
       const validList = list !== null && list.every((p: any) => p && typeof p === 'object' && !Array.isArray(p) && (p.id != null || typeof p.pattern === 'string' || typeof p.name === 'string'));
-      const responseFailed = (patRes.value as any).ok === false || typeof (patRes.value as any).error === 'string';
+      const responseFailed = (patRes.value as any).ok === false || (patRes.value as any).data?.ok === false || typeof (patRes.value as any).error === 'string' || typeof (patRes.value as any).data?.error === 'string';
       setPatternsAvailable(validList && !responseFailed);
       if (!validList || responseFailed) failures.push('valid learned-pattern evidence');
-      setPatterns((list ?? []).filter((p: any) => p && (p.id != null || typeof p.pattern === 'string' || typeof p.name === 'string')).map((p: any) => ({
+      if (validList && !responseFailed) setPatterns(list.map((p: any) => ({
         id: String(p.id ?? p.pattern ?? p.name),
         pattern: String(p.pattern ?? p.name ?? p.id),
         confidence: typeof p.confidence === 'number' ? p.confidence : null,
@@ -106,7 +111,6 @@ export function AutonomousLoopPage() {
         lastVerified: typeof (p.lastVerified ?? p.updated_at) === 'string' ? (p.lastVerified ?? p.updated_at) : null,
       })));
     } else {
-      setPatterns([]);
       setPatternsAvailable(false);
       failures.push('learned patterns');
     }
