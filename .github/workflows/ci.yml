@@ -68,6 +68,7 @@ jobs:
       - run: npm run test:p143
       - run: npm run test:p144
       - run: npm run test:p145
+      - run: npm run test:p146
       - run: npm run test:p147
       - run: npm run test:p148
       - run: npm run test:p149
