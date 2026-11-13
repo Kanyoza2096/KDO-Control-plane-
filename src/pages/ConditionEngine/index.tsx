@@ -10,8 +10,10 @@ import { BrandHealthMetric, EngagementBaseline, ActiveExperiment, DecisionHistor
 import { api } from '../../lib/apiClient';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 
-function asArray(value: any, key: string): any[] {
-  return Array.isArray(value?.[key]) ? value[key] : [];
+function asArray(value: any, key: string): any[] | null {
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value?.[key])) return value[key];
+  return Array.isArray(value?.data?.[key]) ? value.data[key] : null;
 }
 
 export function ConditionEnginePage() {
@@ -34,7 +36,7 @@ export function ConditionEnginePage() {
     ]);
     const errors: string[] = [];
 
-    if (healthRes.status === 'fulfilled' && healthRes.value?.health) {
+    if (healthRes.status === 'fulfilled' && healthRes.value?.health && typeof healthRes.value.health === 'object') {
       const h = healthRes.value.health;
       setBrands([{
         brandName: typeof h.brandName === 'string' && h.brandName.trim() ? h.brandName : 'Unnamed backend brand',
@@ -46,11 +48,15 @@ export function ConditionEnginePage() {
       }]);
     } else {
       setBrands([]);
-      if (healthRes.status === 'rejected') errors.push('brand health');
+      errors.push('brand health');
     }
 
     if (baselineRes.status === 'fulfilled') {
-      setBaselines(asArray(baselineRes.value, 'baselines').filter((b: any) => b && typeof b.metric === 'string').map((b: any) => ({
+      const records = asArray(baselineRes.value, 'baselines');
+      if (records === null) {
+        setBaselines([]);
+        errors.push('engagement baselines');
+      } else setBaselines(records.filter((b: any) => b && typeof b.metric === 'string').map((b: any) => ({
         metric: b.metric,
         baselineValue: b.baseline == null ? '—' : String(b.baseline),
         currentValue: b.current == null ? '—' : String(b.current),
@@ -67,7 +73,11 @@ export function ConditionEnginePage() {
     }
 
     if (experimentRes.status === 'fulfilled') {
-      setExperiments(asArray(experimentRes.value, 'experiments').filter((e: any) => e && (e.id != null || e.experiment_id != null)).map((e: any) => ({
+      const records = asArray(experimentRes.value, 'experiments');
+      if (records === null) {
+        setExperiments([]);
+        errors.push('experiments');
+      } else setExperiments(records.filter((e: any) => e && (e.id != null || e.experiment_id != null)).map((e: any) => ({
         id: String(e.id ?? e.experiment_id),
         experimentName: String(e.name ?? e.title ?? 'Unnamed experiment'),
         variantA: String(e.variantA ?? '—'),
@@ -82,7 +92,11 @@ export function ConditionEnginePage() {
     }
 
     if (decisionRes.status === 'fulfilled') {
-      setDecisions(asArray(decisionRes.value, 'decisions').filter((d: any) => d && (d.id != null || d.decision_id != null)).map((d: any) => ({
+      const records = asArray(decisionRes.value, 'decisions');
+      if (records === null) {
+        setDecisions([]);
+        errors.push('decision history');
+      } else setDecisions(records.filter((d: any) => d && (d.id != null || d.decision_id != null)).map((d: any) => ({
         id: String(d.id ?? d.decision_id),
         timestamp: typeof d.timestamp === 'string' ? d.timestamp : 'UNKNOWN',
         ruleTrigger: typeof d.condition === 'string' ? d.condition : 'UNKNOWN TRIGGER',
