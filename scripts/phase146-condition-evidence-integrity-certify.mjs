@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const page = fs.readFileSync('src/pages/ConditionEngine/index.tsx', 'utf8');
 const checks = [
+  ['health payload must be a non-array object', page.includes("!Array.isArray(healthRes.value.health)")],
   ['collection normalizer accepts direct arrays', page.includes('if (Array.isArray(value)) return value;')],
   ['unsupported collection shape remains distinguishable from empty', page.includes('any[] | null') && page.includes(': null;')],
   ['nested data envelopes are recognized without inventing empty arrays', page.includes('Array.isArray(value?.data?.[key]) ? value.data[key] : null')],
