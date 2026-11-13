@@ -5,6 +5,7 @@ const page = fs.readFileSync('src/pages/ConditionEngine/index.tsx', 'utf8');
 const checks = [
   ['collection normalizer accepts direct arrays', page.includes('if (Array.isArray(value)) return value;')],
   ['unsupported collection shape remains distinguishable from empty', page.includes('any[] | null') && page.includes(': null;')],
+  ['nested data envelopes are recognized without inventing empty arrays', page.includes('Array.isArray(value?.data?.[key]) ? value.data[key] : null')],
   ['missing health payload is reported as unavailable', page.includes("healthRes.value?.health && typeof healthRes.value.health === 'object'") && page.includes("errors.push('brand health')")],
   ['unsupported baseline envelope is not silently treated as empty', page.includes("const records = asArray(baselineRes.value, 'baselines')") && page.includes('if (records === null)') && page.includes("errors.push('engagement baselines')")],
   ['unsupported experiment envelope is reported', page.includes("const records = asArray(experimentRes.value, 'experiments')") && page.includes("errors.push('experiments')")],
