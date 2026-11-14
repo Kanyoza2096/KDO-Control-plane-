@@ -65,7 +65,7 @@ export function WorkflowRunsPage() {
         <h1 className="mt-1 text-2xl font-bold font-mono text-slate-100">RUN CONTROL</h1>
         <p className="mt-1 text-xs font-mono text-slate-500">One operator run identity across workflow, transaction, steps and evidence. This surface observes execution; it does not execute it.</p>
       </div>
-      <div className="flex items-center gap-2"><Badge variant={query.isError ? 'danger' : query.data ? 'success' : 'secondary'} size="md">{query.isError ? 'BACKEND ERROR' : query.data ? 'LIVE SOURCE' : 'UNKNOWN'}</Badge><Button size="sm" variant="outline" onClick={() => query.refetch()} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>Refresh</Button></div>
+      <div className="flex items-center gap-2"><Badge variant={query.isError ? (runs.length ? 'warning' : 'danger') : query.data ? 'success' : 'secondary'} size="md">{query.isError ? (runs.length ? 'STALE SNAPSHOT' : 'BACKEND ERROR') : query.data ? 'LIVE SOURCE' : 'UNKNOWN'}</Badge><Button size="sm" variant="outline" onClick={() => query.refetch()} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>Refresh</Button></div>
     </div>
 
     <EvidenceMetricGrid metrics={metrics} />
@@ -76,7 +76,7 @@ export function WorkflowRunsPage() {
       </div>
     </Card>
 
-    {query.isError ? <AwaitingTelemetry error={query.error?.message} label="Workflow history unavailable" detail="The canonical run projection cannot be proven while its authoritative source is unavailable." /> : runs.length === 0 ? <AwaitingTelemetry label="No run records observed" detail={filter === 'ALL' ? 'Backend returned no supported run collection.' : `No observed runs match ${filter}.`} /> : <Card variant="glass" className="p-4 mt-4"><div className="flex items-center justify-between pb-3 border-b border-white/5"><h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-300">Canonical runs</h2><Badge variant="secondary" size="sm">{runs.length}</Badge></div><div className="mt-3 grid gap-2">{runs.slice(0, 100).map((run) => <RunRow key={run.id} run={run} />)}</div></Card>}
+    {query.isError && !runs.length ? <AwaitingTelemetry error={query.error?.message} label="Workflow history unavailable" detail="The canonical run projection cannot be proven while its authoritative source is unavailable." /> : runs.length === 0 ? <AwaitingTelemetry label="No run records observed" detail={filter === 'ALL' ? 'Backend returned no supported run collection.' : `No observed runs match ${filter}.`} /> : <Card variant="glass" className="p-4 mt-4">{query.isError && <div className="mb-3 rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-[10px] text-amber-200">Refresh failed · retained workflow runs may be stale.</div>}<div className="flex items-center justify-between pb-3 border-b border-white/5"><h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-300">Canonical runs</h2><Badge variant="secondary" size="sm">{runs.length}</Badge></div><div className="mt-3 grid gap-2">{runs.slice(0, 100).map((run) => <RunRow key={run.id} run={run} />)}</div></Card>}
 
     <Card variant="glass" className="p-4 mt-4">
       <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-300">Authority boundary</h2>
