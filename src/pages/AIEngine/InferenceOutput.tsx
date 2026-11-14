@@ -2,6 +2,16 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Terminal, Play, Sparkles } from 'lucide-react';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
+
+function parseStructuredOutput(value: string): unknown | null {
+  try {
+    const parsed = JSON.parse(value);
+    return parsed !== null && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 interface InferenceOutputProps {
   prompt: string;
@@ -52,9 +62,7 @@ export function InferenceOutput({
       {output && (
         <div className="pt-2">
           <label className="text-slate-400 block text-[11px] mb-1">Generated Output Stream</label>
-          <pre className="p-3.5 rounded-xl bg-slate-950/90 border border-cyan-500/30 text-cyan-300 text-xs font-mono whitespace-pre-wrap leading-relaxed">
-            {output}
-          </pre>
+          {parseStructuredOutput(output) ? <div className="rounded-xl border border-cyan-500/20 bg-slate-950/70 p-3"><StructuredRecord value={parseStructuredOutput(output)} /></div> : <pre className="overflow-x-auto p-3.5 rounded-xl bg-slate-950/90 border border-cyan-500/30 text-cyan-300 text-xs font-mono whitespace-pre-wrap break-words leading-relaxed">{output}</pre>}
         </div>
       )}
     </Card>
