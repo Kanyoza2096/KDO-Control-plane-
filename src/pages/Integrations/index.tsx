@@ -325,28 +325,22 @@ export function IntegrationsPage() {
         {websiteQ.isError && !websiteRows.length && <AwaitingTelemetry error={websiteQ.error?.message || 'Website integration registry unavailable'}/>}
         {!websiteQ.isLoading && !websiteQ.isError && !websiteRows.length && <div className="text-xs text-slate-500">No Next.js website integrations registered for this workspace.</div>}
         {websiteRows.length > 0 && (
-          <div>{websiteQ.isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · retained website connector records may be stale.</div>}<div className="space-y-2">
-            {websiteRows.map((item: any) => (
-              <div className="text-xs text-slate-500">No Next.js website integrations registered for this workspace.</div>
-            )
-              <div key={String(item.integration_id)} className="rounded border border-white/5 bg-slate-950/50 p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-sm text-slate-100">{String(item.app_name ?? item.integration_id)}</div>
-                    <div className="text-[10px] text-slate-500 mt-1">{String(item.integration_id)} · {String(item.environment ?? 'production')}</div>
+          <div>
+            {websiteQ.isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · retained website connector records may be stale.</div>}
+            <div className="space-y-2">
+              {websiteRows.map((item: any) => (
+                <div key={String(item.integration_id)} className="rounded border border-white/5 bg-slate-950/50 p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm text-slate-100">{String(item.app_name ?? item.integration_id)}</div>
+                      <div className="text-[10px] text-slate-500 mt-1">{String(item.integration_id)} · {String(item.environment ?? 'production')}</div>
+                    </div>
+                    <Badge variant={item.status === 'connected' ? 'success' : item.status === 'degraded' ? 'warning' : 'default'}>{String(item.status ?? 'unknown').toUpperCase()}</Badge>
                   </div>
-                  <Badge variant={item.status === 'connected' ? 'success' : item.status === 'degraded' ? 'warning' : 'default'}>{String(item.status ?? 'unknown').toUpperCase()}</Badge>
-                </div>
-                <div className="mt-2 text-[10px] text-slate-400">Capabilities: {Array.isArray(item.capabilities) && item.capabilities.length ? item.capabilities.join(' · ') : 'none declared'}</div>
-                <div className="mt-1 text-[10px] text-slate-500">Authority: WebsiteConnector → canonical Action Kernel · side effects remain outside this Command Center surface.</div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    disabled={websiteQ.isError || issuingCredentialFor !== null || !['configured', 'connected'].includes(String(item.status))}
-                    loading={issuingCredentialFor === String(item.integration_id)}
-                    onClick={async () => {
+                  <div className="mt-2 text-[10px] text-slate-400">Capabilities: {Array.isArray(item.capabilities) && item.capabilities.length ? item.capabilities.join(' · ') : 'none declared'}</div>
+                  <div className="mt-1 text-[10px] text-slate-500">Authority: WebsiteConnector → canonical Action Kernel · side effects remain outside this Command Center surface.</div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <Button type="button" size="sm" variant="secondary" disabled={websiteQ.isError || issuingCredentialFor !== null || !['configured', 'connected'].includes(String(item.status))} loading={issuingCredentialFor === String(item.integration_id)} onClick={async () => {
                       const id = String(item.integration_id);
                       if (!window.confirm('Issue a 90-day event-ingress credential restricted to ' + id + '? The secret will be shown once.')) return;
                       setIssuingCredentialFor(id);
@@ -354,31 +348,20 @@ export function IntegrationsPage() {
                       try {
                         const response: any = await api.issueWebsiteConnectorCredential(id);
                         const issued = response?.credential ?? response?.data?.credential;
-                        if (!issued?.token || !issued?.key_id || !issued?.expires_at) {
-                          throw new Error('Backend did not return the one-time credential payload.');
-                        }
-                        setIssuedConnectorCredential({
-                          integration_id: id,
-                          key_id: String(issued.key_id),
-                          token: String(issued.token),
-                          expires_at: String(issued.expires_at),
-                        });
+                        if (!issued?.token || !issued?.key_id || !issued?.expires_at) throw new Error('Backend did not return the one-time credential payload.');
+                        setIssuedConnectorCredential({ integration_id: id, key_id: String(issued.key_id), token: String(issued.token), expires_at: String(issued.expires_at) });
                         showToast('Website connector credential issued. Copy it now; it will not be shown again.');
                       } catch (error: any) {
                         const status = typeof error?.status === 'number' ? ' (HTTP ' + error.status + ')' : '';
                         showToast('Connector credential issuance failed' + status + ': ' + String(error?.message ?? 'Backend rejected the request.'));
-                      } finally {
-                        setIssuingCredentialFor(null);
-                      }
-                    }}
-                  >
-                    Issue event-ingress credential
-                  </Button>
-                  <span className="text-[10px] text-slate-500">Human admin only · integration-scoped · 90-day expiry</span>
+                      } finally { setIssuingCredentialFor(null); }
+                    }}>Issue event-ingress credential</Button>
+                    <span className="text-[10px] text-slate-500">Human admin only · integration-scoped · 90-day expiry</span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div></div>
+              ))}
+            </div>
+          </div>
         )}
       </Card>
 
