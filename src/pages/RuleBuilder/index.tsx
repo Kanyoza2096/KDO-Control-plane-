@@ -8,16 +8,16 @@ import { RefreshCw, Plus, Power, AlertTriangle, LoaderCircle } from 'lucide-reac
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 
 type Rule = { id?: string; rule_id?: string; name?: string; enabled?: boolean; action?: string; condition?: unknown; parameters?: unknown; risk?: string; version?: number; created_at?: string; updated_at?: string };
-function extractRules(value: any): Rule[] {
+function extractRules(value: any): Rule[] | null {
   if (Array.isArray(value)) return value;
   if (Array.isArray(value?.rules)) return value.rules;
   if (Array.isArray(value?.data?.rules)) return value.data.rules;
   if (Array.isArray(value?.data)) return value.data;
-  return [];
+  return null;
 }
 
 export function RuleBuilderPage() {
-  const { showToast } = useStore();
+  const { showToast, workspaceId } = useStore();
   const [rules, setRules] = useState<Rule[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -28,11 +28,23 @@ export function RuleBuilderPage() {
   const [action, setAction] = useState('log');
 
   const load = useCallback(async () => {
+    const requestedWorkspace = workspaceId;
+    if (!requestedWorkspace) { setRules([]); setError('Workspace scope is required to load automation rules.'); setLoading(false); return; }
     setLoading(true); setError('');
-    try { const response = await api.getBusinessAutomationRules(); setRules(extractRules(response)); }
-    catch (cause: any) { setError(cause?.message || 'Automation rules could not be loaded from the backend.'); }
-    finally { setLoading(false); }
-  }, []);
+    try {
+      const response = await api.getBusinessAutomationRules();
+      if (useStore.getState().workspaceId !== requestedWorkspace) return;
+      if (response?.ok === false || typeof response?.error === 'string') throw new Error(response?.message || response?.error || 'Automation rules endpoint reported failure.');
+      const nextRules = extractRules(response);
+      if (nextRules === null) throw new Error('Backend response did not expose a recognized rules collection.');
+      setRules(nextRules);
+    } catch (cause: any) {
+      if (useStore.getState().workspaceId !== requestedWorkspace) return;
+      setError(cause?.message || 'Automation rules could not be loaded from the backend. Last successful rules are retained.');
+    } finally {
+      if (useStore.getState().workspaceId === requestedWorkspace) setLoading(false);
+    }
+  }, [workspaceId]);
   useEffect(() => { void load(); }, [load]);
 
   const createRule = async (event: FormEvent) => {
@@ -68,8 +80,8 @@ export function RuleBuilderPage() {
     <div className="mt-5 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] gap-4">
       <Card variant="glass" className="p-4 space-y-4">
         <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-100">Workspace automation rules</h2><p className="text-xs text-slate-400 mt-1">Loaded from the workspace-scoped business automation API.</p></div><button type="button" onClick={() => void load()} className="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/5" aria-label="Refresh rules"><RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /></button></div>
-        {error && <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300 flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{error}</div>}
-        {loading ? <div className="py-8 text-center text-sm text-slate-400">Loading rules from backend…</div> : rules.length === 0 ? <div className="rounded-lg border border-white/10 p-6 text-center"><p className="text-sm text-slate-300">No automation rules were returned.</p><p className="text-xs text-slate-500 mt-1">This is a real backend empty state; no example rules are inserted.</p></div> : <div className="space-y-2">{rules.map((rule,index) => { const id=String(rule.rule_id || rule.id || `record-${index}`); return <div key={id} className="rounded-lg border border-white/10 p-3 flex items-start justify-between gap-3"><div className="min-w-0"><div className="text-sm font-medium text-slate-100">{rule.name || rule.action || id}</div><div className="text-xs text-slate-400 mt-1">Action: {rule.action || '—'} · Risk: {rule.risk || '—'} · Version: {rule.version ?? '—'}</div><details className="mt-2"><summary className="cursor-pointer text-xs text-cyan-300">Inspect condition and parameters</summary><StructuredRecord value={{condition:rule.condition,parameters:rule.parameters}} className="mt-2"/></details></div><button type="button" onClick={() => void toggleRule(rule)} disabled={!rule.id && !rule.rule_id} className="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200 disabled:opacity-40 flex items-center gap-2"><Power className="w-3.5 h-3.5" />{rule.enabled ? 'Disable' : 'Enable'}</button></div>; })}</div>}
+        {error && <div role="alert" className={'rounded-lg p-3 text-sm flex gap-2 ' + (rules.length ? 'border border-amber-400/20 bg-amber-400/5 text-amber-200' : 'border border-red-500/30 bg-red-500/10 text-red-300')}><AlertTriangle className="w-4 h-4 shrink-0" />{error}</div>}
+        {loading && !rules.length ? <div className="py-8 text-center text-sm text-slate-400">Loading rules from backend…</div> : rules.length === 0 ? <div className="rounded-lg border border-white/10 p-6 text-center"><p className="text-sm text-slate-300">No automation rules were returned.</p><p className="text-xs text-slate-500 mt-1">This is a real backend empty state; no example rules are inserted.</p></div> : <div className="space-y-2">{rules.map((rule,index) => { const id=String(rule.rule_id || rule.id || `record-${index}`); return <div key={id} className="rounded-lg border border-white/10 p-3 flex items-start justify-between gap-3"><div className="min-w-0"><div className="text-sm font-medium text-slate-100">{rule.name || rule.action || id}</div><div className="text-xs text-slate-400 mt-1">Action: {rule.action || '—'} · Risk: {rule.risk || '—'} · Version: {rule.version ?? '—'}</div><details className="mt-2"><summary className="cursor-pointer text-xs text-cyan-300">Inspect condition and parameters</summary><StructuredRecord value={{condition:rule.condition,parameters:rule.parameters}} className="mt-2"/></details></div><button type="button" onClick={() => void toggleRule(rule)} disabled={!rule.id && !rule.rule_id} className="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200 disabled:opacity-40 flex items-center gap-2"><Power className="w-3.5 h-3.5" />{rule.enabled ? 'Disable' : 'Enable'}</button></div>; })}</div>}
       </Card>
       <Card variant="glass" className="p-4 h-fit">
         <h2 className="font-semibold text-slate-100 flex items-center gap-2"><Plus className="w-4 h-4 text-cyan-400" /> Create automation rule</h2>
