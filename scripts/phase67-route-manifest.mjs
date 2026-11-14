@@ -77,6 +77,7 @@ while ((match = callStart.exec(source))) {
   if (endpoint.startsWith('http')) continue;
   endpoint = endpoint.split('?')[0].replace(/\/+/g, '/');
   if (!endpoint.startsWith('/')) continue;
+  if (endpoint.length > 1) endpoint = endpoint.replace(/\/+$/, '');
   routes.set(method + ' ' + endpoint, {
     method,
     path: endpoint,
@@ -91,7 +92,8 @@ const payload = {
   generatedFrom: 'api-client-static-analysis',
   parser: 'balanced-request-call-scanner/v2',
   routes: [...routes.values()].sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method)),
-  gatewayNativePrefixes: ['/auth', '/commands', '/control-plane', '/command-center', '/director', '/engineering/console'],
+  gatewayNativePrefixes: ['/auth', '/commands', '/control-plane', '/command-center', '/director'],
+  dedicatedGatewayPrefixes: ['/engineering/console'],
 };
 fs.writeFileSync(output, JSON.stringify(payload, null, 2) + '\n');
 console.log(`wrote ${output} routes=${payload.routes.length}`);

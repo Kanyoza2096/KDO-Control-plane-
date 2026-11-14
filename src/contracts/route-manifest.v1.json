@@ -317,7 +317,7 @@
     },
     {
       "method": "GET",
-      "path": "/connectors/fabric/",
+      "path": "/connectors/fabric",
       "source": "src/lib/apiClient.ts",
       "line": 346
     },
@@ -899,7 +899,7 @@
     },
     {
       "method": "GET",
-      "path": "/sector-packs/",
+      "path": "/sector-packs",
       "source": "src/lib/apiClient.ts",
       "line": 352
     },
@@ -1023,7 +1023,9 @@
     "/commands",
     "/control-plane",
     "/command-center",
-    "/director",
+    "/director"
+  ],
+  "dedicatedGatewayPrefixes": [
     "/engineering/console"
   ]
 }

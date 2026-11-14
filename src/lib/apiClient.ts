@@ -365,13 +365,13 @@ export const api = {
   getExecutionDetail: (executionId: string) => request(`/command-center/executions/${encodeURIComponent(executionId)}`),
   getOperatorInvestigation: (executionId: string, limit = 100) => request(`/command-center/investigations/executions/${encodeURIComponent(executionId)}?limit=${Math.min(Math.max(limit, 1), 500)}`),
   getIntegrationsStatus: () => request('/integrations/status'),
-  getConnectorFabricReadModel: () => request('/connectors/fabric/'),
+  getConnectorFabricReadModel: () => request('/connectors/fabric'),
   getConnectorFabricEvidenceCoverage: () => request('/connectors/fabric/evidence-coverage'),
   getDeepHealth: () => request('/health/deep'),
   getSystemTopology: () => request('/topology'),
   getSystemConnectors: () => request('/system/connectors'),
   getCapabilities: async () => {
-    const payload: any = await request('/sector-packs/');
+    const payload: any = await request('/sector-packs');
     const packs = Array.isArray(payload?.packs) ? payload.packs : [];
     const capabilities = [...new Set(packs.flatMap((pack: any) => Array.isArray(pack?.capabilities) ? pack.capabilities : []))];
     return { capabilities, packs, source: 'sector_pack_portfolio' };
