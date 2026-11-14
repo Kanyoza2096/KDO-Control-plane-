@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -36,6 +36,7 @@ type Snapshot = {
   readModel: any | null;
   health: any | null;
   commands: any[];
+  commandsAvailable: boolean;
   workforce: any | null;
   bridge: any | null;
   connectors: any | null;
@@ -45,6 +46,7 @@ type Snapshot = {
   refreshedAt: string | null;
   provenance: TruthProvenance[];
   scope: Scope;
+  workspaceId: string | null;
 };
 
 const EMPTY: Snapshot = {
@@ -52,6 +54,7 @@ const EMPTY: Snapshot = {
   readModel: null,
   health: null,
   commands: [],
+  commandsAvailable: false,
   workforce: null,
   bridge: null,
   connectors: null,
@@ -61,6 +64,7 @@ const EMPTY: Snapshot = {
   refreshedAt: null,
   provenance: [],
   scope: 'workspace',
+  workspaceId: null,
 };
 
 function asArray(value: any): any[] {
@@ -71,10 +75,6 @@ function asArray(value: any): any[] {
   if (Array.isArray(value?.connectors)) return value.connectors;
   if (Array.isArray(value?.workspaces)) return value.workspaces;
   return [];
-}
-
-function fulfilled(result: PromiseSettledResult<any>): any | null {
-  return result.status === 'fulfilled' ? result.value : null;
 }
 
 function text(value: unknown, fallback = 'UNKNOWN'): string {
@@ -145,10 +145,14 @@ function observedCount(...values: unknown[]): number | null {
 export function SystemCommandCenterPage() {
   const setCurrentPage = useStore((s) => s.setCurrentPage);
   const scope = useStore((s) => s.commandCenterScope);
+  const workspaceId = useStore((s) => s.workspaceId);
+  const requestVersion = useRef(0);
+  const snapshotRef = useRef<Snapshot>(EMPTY);
   const setScope = useStore((s) => s.setCommandCenterScope);
   const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastPartialRead, setLastPartialRead] = useState<string | null>(null);
   const [platformRole, setPlatformRole] = useState<string | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
 
@@ -178,57 +182,66 @@ export function SystemCommandCenterPage() {
   }, [sessionLoaded, platformRole, scope, setScope]);
 
   const load = useCallback(async () => {
+    const requestedScope = scope;
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    const previous = snapshotRef.current.scope === requestedScope
+      && (requestedScope === 'species' || snapshotRef.current.workspaceId === requestedWorkspace)
+      ? snapshotRef.current
+      : { ...EMPTY, scope: requestedScope, workspaceId: requestedWorkspace };
+
     setLoading(true);
     setError(null);
+    const valid = (value: any) => value != null && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const listValid = (value: any) => valid(value) && (Array.isArray(value) || Array.isArray(value.commands) || Array.isArray(value.items) || Array.isArray(value.data));
 
-    if (scope === 'species') {
-      // Species scope: only fetch platform-wide sources
+    if (requestedScope === 'species') {
       const results = await Promise.allSettled([
         api.getCommandCenterSituation('species'),
         api.getSystemHealth(),
       ]);
+      if (version !== requestVersion.current || useStore.getState().commandCenterScope !== requestedScope || useStore.getState().workspaceId !== requestedWorkspace) return;
 
       const [situation, health] = results;
-      const successfulSources = results.filter((result) => result.status === 'fulfilled').length;
+      const situationValid = situation.status === 'fulfilled' && valid(situation.value);
+      const healthValid = health.status === 'fulfilled' && valid(health.value);
       const next: Snapshot = {
-        situation: fulfilled(situation),
+        ...previous,
+        situation: situationValid ? situation.value : previous.situation,
         readModel: null,
-        health: fulfilled(health),
+        health: healthValid ? health.value : previous.health,
         commands: [],
+        commandsAvailable: false,
         workforce: null,
         bridge: null,
         connectors: null,
         diagnostics: null,
         sourceState: 'unknown',
         truthConflict: null,
-        refreshedAt: new Date().toISOString(),
+        refreshedAt: situationValid && healthValid ? new Date().toISOString() : previous.refreshedAt,
         provenance: [],
         scope: 'species',
+        workspaceId: requestedWorkspace,
       };
-
       next.provenance = [
         ['situation', next.situation],
         ['health', next.health],
       ].map(([source, value]) => buildTruthProvenance(String(source), value));
-
       next.truthConflict = detectTruthConflict('system-state', [
         { source: 'situation', semanticKey: next.situation?.truthClaim?.key, value: next.situation?.truthClaim?.value, observedAt: observedAtOf(next.situation), authority: next.situation?.evidenceProvenance?.authority },
         { source: 'health', semanticKey: next.health?.truthClaim?.key, value: next.health?.truthClaim?.value, observedAt: observedAtOf(next.health), authority: next.health?.evidenceProvenance?.authority },
       ]);
-
-      next.sourceState = successfulSources < results.length || next.truthConflict?.severity !== 'NONE' ? 'degraded' : sourceState(next);
+      const successfulSources = Number(situationValid) + Number(healthValid);
+      next.sourceState = successfulSources === 0 ? 'unknown' : successfulSources < results.length || next.truthConflict?.severity !== 'NONE' ? 'degraded' : sourceState(next);
+      snapshotRef.current = next;
       setSnapshot(next);
-
-      if (successfulSources === 0) {
-        setError('No authoritative platform source was observed. KDO is not manufacturing a healthy state.');
-      } else if (successfulSources < results.length) {
-        setError(`${results.length - successfulSources} platform source(s) were unavailable.`);
-      }
+      if (successfulSources === 0) setError('No authoritative platform source was observed. Last-known evidence is retained when available; otherwise state remains UNKNOWN.');
+      else if (successfulSources < results.length) setError('One platform source is unavailable. The last-known snapshot is retained and marked degraded.');
+      setLastPartialRead(successfulSources < results.length ? new Date().toISOString() : null);
       setLoading(false);
       return;
     }
 
-    // Workspace scope: full fetch
     const results = await Promise.allSettled([
       api.getCommandCenterSituation('workspace'),
       api.getCommandCenterReadModel(),
@@ -239,26 +252,40 @@ export function SystemCommandCenterPage() {
       api.getSystemConnectors(),
       api.getRuntimeDiagnostics(),
     ]);
+    if (version !== requestVersion.current || useStore.getState().commandCenterScope !== requestedScope || useStore.getState().workspaceId !== requestedWorkspace) return;
 
     const [situation, readModel, health, commands, workforce, bridge, connectors, diagnostics] = results;
-    const successfulSources = results.filter((result) => result.status === 'fulfilled').length;
+    const commandsValid = commands.status === 'fulfilled' && listValid(commands.value);
+    const validFlags = [
+      situation.status === 'fulfilled' && valid(situation.value),
+      readModel.status === 'fulfilled' && valid(readModel.value),
+      health.status === 'fulfilled' && valid(health.value),
+      commandsValid,
+      workforce.status === 'fulfilled' && valid(workforce.value),
+      bridge.status === 'fulfilled' && valid(bridge.value),
+      connectors.status === 'fulfilled' && valid(connectors.value),
+      diagnostics.status === 'fulfilled' && valid(diagnostics.value),
+    ];
+    const successfulSources = validFlags.filter(Boolean).length;
     const next: Snapshot = {
-      situation: fulfilled(situation),
-      readModel: fulfilled(readModel),
-      health: fulfilled(health),
-      commands: asArray(fulfilled(commands)),
-      workforce: fulfilled(workforce),
-      bridge: fulfilled(bridge),
-      connectors: fulfilled(connectors),
-      diagnostics: fulfilled(diagnostics),
+      ...previous,
+      situation: validFlags[0] ? situation.status === 'fulfilled' ? situation.value : previous.situation : previous.situation,
+      readModel: validFlags[1] ? readModel.status === 'fulfilled' ? readModel.value : previous.readModel : previous.readModel,
+      health: validFlags[2] ? health.status === 'fulfilled' ? health.value : previous.health : previous.health,
+      commands: commandsValid ? asArray(commands.status === 'fulfilled' ? commands.value : null) : previous.commands,
+      commandsAvailable: commandsValid || previous.commandsAvailable,
+      workforce: validFlags[4] ? workforce.status === 'fulfilled' ? workforce.value : previous.workforce : previous.workforce,
+      bridge: validFlags[5] ? bridge.status === 'fulfilled' ? bridge.value : previous.bridge : previous.bridge,
+      connectors: validFlags[6] ? connectors.status === 'fulfilled' ? connectors.value : previous.connectors : previous.connectors,
+      diagnostics: validFlags[7] ? diagnostics.status === 'fulfilled' ? diagnostics.value : previous.diagnostics : previous.diagnostics,
       sourceState: 'unknown',
       truthConflict: null,
-      refreshedAt: new Date().toISOString(),
+      refreshedAt: successfulSources === results.length ? new Date().toISOString() : previous.refreshedAt,
       provenance: [],
       scope: 'workspace',
+      workspaceId: requestedWorkspace,
     };
     next.provenance = [
-      // Situation is a Gateway aggregate; certify only the exact nested KDO payload.
       ['situation', next.situation?.canonicalEvidence ?? next.situation],
       ['readModel', next.readModel],
       ['health', next.health],
@@ -270,20 +297,25 @@ export function SystemCommandCenterPage() {
       { source: 'health', semanticKey: next.health?.truthClaim?.key, value: next.health?.truthClaim?.value, observedAt: observedAtOf(next.health), authority: next.health?.evidenceProvenance?.authority },
       { source: 'diagnostics', semanticKey: next.diagnostics?.truthClaim?.key, value: next.diagnostics?.truthClaim?.value, observedAt: observedAtOf(next.diagnostics), authority: next.diagnostics?.evidenceProvenance?.authority },
     ]);
-    next.sourceState = successfulSources < results.length || next.truthConflict?.severity !== 'NONE' ? 'degraded' : sourceState(next);
+    next.sourceState = successfulSources === 0 ? 'unknown' : successfulSources < results.length || next.truthConflict?.severity !== 'NONE' ? 'degraded' : sourceState(next);
+    snapshotRef.current = next;
     setSnapshot(next);
-
-    if (successfulSources === 0) {
-      setError('No authoritative Control Plane source was observed. KDO is not manufacturing a healthy state.');
-    } else if (successfulSources < results.length) {
-      setError(`${results.length - successfulSources} authoritative source(s) were unavailable. The situation remains partial/degraded until refreshed.`);
-    }
+    if (successfulSources === 0) setError('No authoritative Control Plane source was observed. Last-known evidence is retained when available; otherwise state remains UNKNOWN.');
+    else if (successfulSources < results.length) setError((results.length - successfulSources) + ' authoritative source(s) unavailable. Last-known evidence is retained and the snapshot remains degraded.');
+    setLastPartialRead(successfulSources < results.length ? new Date().toISOString() : null);
     setLoading(false);
-  }, [scope]);
+  }, [scope, workspaceId]);
 
   useEffect(() => {
+    requestVersion.current += 1;
+    const empty = { ...EMPTY, scope, workspaceId };
+    snapshotRef.current = empty;
+    setSnapshot(empty);
+    setError(null);
+    setLastPartialRead(null);
     void load();
-  }, [load]);
+    return () => { requestVersion.current += 1; };
+  }, [load, scope, workspaceId]);
 
   const sourceSummary = useMemo(() => {
     const summary = snapshot.situation?.summary;
@@ -309,7 +341,7 @@ export function SystemCommandCenterPage() {
     situation: snapshot.situation !== null,
     readModel: snapshot.readModel !== null,
     health: snapshot.health !== null,
-    commands: snapshot.commands.length > 0,
+    commands: snapshot.commandsAvailable,
     workforce: snapshot.workforce !== null,
     bridge: snapshot.bridge !== null,
     connectors: snapshot.connectors !== null,
@@ -323,7 +355,7 @@ export function SystemCommandCenterPage() {
     incidents: observedCount(snapshot.readModel?.critical_incidents, snapshot.readModel?.criticalIncidents),
   }), [snapshot.readModel]);
 
-  const capabilityCount = snapshot.commands.length || null;
+  const capabilityCount = snapshot.commandsAvailable ? snapshot.commands.length : null;
   const workforceRuns = observedCount(snapshot.workforce?.active_runs, snapshot.workforce?.activeRuns, snapshot.workforce?.running);
   const connectors = asArray(snapshot.connectors);
   const connectorCount = connectors.length || null;
@@ -397,7 +429,7 @@ export function SystemCommandCenterPage() {
           </div>
         </header>
 
-        {error && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>{error}</span></div>}
+        {error && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>{error}{lastPartialRead && <span className="ml-2 text-[9px] text-amber-200/70">Latest partial read {new Date(lastPartialRead).toLocaleTimeString()}</span>}</span></div>}
 
         {/* Source availability tiles */}
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
