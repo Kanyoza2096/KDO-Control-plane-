@@ -102,6 +102,7 @@ export function AIFabricPage() {
   }, [load]);
 
   const profileRows = useMemo(() => firstArray(profiles, ['ai_profiles', 'profiles', 'personas', 'items', 'data']), [profiles]);
+  const profilesObserved = Array.isArray(profiles) || ['ai_profiles', 'profiles', 'personas', 'items', 'data'].some((key) => Array.isArray(profiles?.[key]));
   const workforceData = readModel?.sections?.workforce?.data ?? readModel?.sources?.workforce ?? readModel?.workforce ?? {};
   const layers = Array.isArray(workforceData?.layers) ? workforceData.layers : [];
   const runtimeState = stateFrom(workforce?.status ?? workforce?.health ?? workforceData?.status);
@@ -145,7 +146,7 @@ export function AIFabricPage() {
       {tab === 'overview' && (
         <div className="space-y-4">
           <BentoGrid className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 md:auto-rows-[145px]" aria-label="AI Fabric evidence overview">
-            <BentoItem span="stat"><EvidenceCard title="Profiles" icon={<Bot className="h-3.5 w-3.5 text-cyan-300" />} value={profileRows.length ? String(profileRows.length) : 'UNKNOWN'} detail={profileRows.length ? 'Authoritative profile rows returned by the current backend contract.' : 'No profile roster was returned; this is not interpreted as zero profiles.'} /></BentoItem>
+            <BentoItem span="stat"><EvidenceCard title="Profiles" icon={<Bot className="h-3.5 w-3.5 text-cyan-300" />} value={profilesObserved ? String(profileRows.length) : 'UNKNOWN'} detail={profilesObserved ? 'Authoritative profile rows returned by the current backend contract.' : 'No profile roster was returned; this is not interpreted as zero profiles.'} /></BentoItem>
             <BentoItem span="stat"><EvidenceCard title="Workforce runtime" icon={<Workflow className="h-3.5 w-3.5 text-violet-300" />} value={canonical ? 'CANONICAL' : 'UNKNOWN'} detail="Execution authority remains outside the AI Fabric UI." /></BentoItem>
             <BentoItem span="stat"><EvidenceCard title="Runtime layers" icon={<Network className="h-3.5 w-3.5 text-emerald-300" />} value={layers.length ? String(layers.length) : 'UNKNOWN'} detail="Only layers returned by the workspace-scoped read model are displayed." /></BentoItem>
             <BentoItem span="stat"><EvidenceCard title="Authority" icon={<LockKeyhole className="h-3.5 w-3.5 text-amber-300" />} value="ACTION KERNEL" detail="AI proposals do not become execution authority." /></BentoItem>
