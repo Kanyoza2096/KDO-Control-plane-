@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { useStore } from '../../store/useStore';
-import { api } from '../../lib/apiClient';
+import { customerCapabilityOperation } from '../../contracts/customer-capabilities/customerCapabilityApi';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -17,10 +17,10 @@ type Capability = { key: CapabilityKey; title: string; eyebrow: string; descript
 const CAPABILITIES: Capability[] = [
   { key: 'organization', title: 'Account & Organization', eyebrow: 'IDENTITY · TENANCY', description: 'Customer identity, organization profile, workspace lifecycle, and verified membership context.', icon: Building2, contract: 'Customer organization read/write API and tenant lifecycle commands are not yet verified in this frontend.', boundary: 'Organization creation and profile changes are staged locally only. No tenant or server record is created.', next: ['Define individual and organization account model', 'Bind authorized workspace-scoped APIs', 'Verify tenant isolation and lifecycle transitions'] },
   { key: 'billing', title: 'Plans & Billing', eyebrow: 'COMMERCIAL · ENTITLEMENTS', description: 'Plans, subscriptions, usage limits, invoices, payment methods, and billing history.', icon: CreditCard, contract: 'Subscription, entitlement, invoice, and payment-provider contracts are not yet verified here.', boundary: 'No charges, subscription changes, invoices, or payment records are simulated or submitted.', next: ['Define plans and entitlement policy', 'Integrate subscription and invoice APIs', 'Verify payment reconciliation and idempotency'] },
-  { key: 'support', title: 'Support & Escalations', eyebrow: 'CUSTOMER CARE · SLA', description: 'Persistent support cases, customer replies, case status visibility, and escalation requests.', icon: LifeBuoy, contract: 'Case intake, case listing, replies, and escalation requests are bound to authenticated customer endpoints; agent-side status management and notifications remain separate.', boundary: 'Customer messages and escalation requests are persisted only when the API confirms storage. Escalation does not automatically change priority or notify an agent.', next: ['Apply the Phase 50 support lifecycle migration', 'Verify authenticated staging requests and workspace isolation', 'Connect support-agent review, SLA timers, and notifications'] },
+  { key: 'support', title: 'Support & Escalations', eyebrow: 'CUSTOMER CARE · SLA', description: 'Persistent support cases, customer replies, case status visibility, and escalation requests.', icon: LifeBuoy, contract: 'Case intake, case listing, replies, and escalation requests are not bound to a verified backend/gateway route. The form remains a local draft only.', boundary: 'Customer messages and escalation requests are persisted only when the API confirms storage. Escalation does not automatically change priority or notify an agent.', next: ['Apply the Phase 50 support lifecycle migration', 'Verify authenticated staging requests and workspace isolation', 'Connect support-agent review, SLA timers, and notifications'] },
   { key: 'team', title: 'Profile, Team & Roles', eyebrow: 'IDENTITY · ACCESS', description: 'Profile management, invitations, membership status, role assignments, and access boundaries.', icon: Users, contract: 'Profile mutation, invitations, and customer role-management APIs are not yet verified here.', boundary: 'Invitation and role changes remain draft-only. Client-side role selection is not authorization.', next: ['Define supported roles and least-privilege matrix', 'Bind invitation and membership APIs', 'Enforce role checks on the server'] },
   { key: 'privacy', title: 'Privacy & Data Requests', eyebrow: 'PRIVACY · DATA RIGHTS', description: 'Privacy request intake, export preparation, deletion review, and request status tracking.', icon: FileKey2, contract: 'Export/deletion orchestration, policy, and request-status APIs are not yet verified here.', boundary: 'No export is generated and no data is deleted by this frontend. Requests are not submitted.', next: ['Approve retention and deletion policy', 'Implement authenticated export/deletion jobs', 'Add verification, audit, and idempotent retries'] },
-  { key: 'activity', title: 'Activity History', eyebrow: 'TRANSPARENCY · AUDIT', description: 'A customer-safe, tenant-scoped timeline of events the customer is allowed to see.', icon: Activity, contract: 'The authenticated activity endpoint supports tenant-scoped category/event filters, date ranges, bounded pagination, and server-side allow-list redaction. Apply the Phase 51 migration before live use.', boundary: 'Only persisted allow-listed activity events are shown. Support message bodies, email addresses, raw audit metadata, and unverified usage events are not exposed.', next: ['Apply the reviewed Phase 51 activity-history migration', 'Verify authenticated staging requests and cross-workspace denial', 'Connect trusted usage and billing event producers when available'] },
+  { key: 'activity', title: 'Activity History', eyebrow: 'TRANSPARENCY · AUDIT', description: 'A customer-safe, tenant-scoped timeline of events the customer is allowed to see.', icon: Activity, contract: 'The customer-visible activity endpoint is not registered in the current backend/gateway route contract. No activity request is sent.', boundary: 'Only persisted allow-listed activity events are shown. Support message bodies, email addresses, raw audit metadata, and unverified usage events are not exposed.', next: ['Apply the reviewed Phase 51 activity-history migration', 'Verify authenticated staging requests and cross-workspace denial', 'Connect trusted usage and billing event producers when available'] },
   { key: 'preview', title: 'Workflow Preview Lab', eyebrow: 'SAFE TESTING · NO SIDE EFFECTS', description: 'Inspect workflow inputs and validate a preview payload without invoking production actions.', icon: FlaskConical, contract: 'This page provides a local-only payload validator; no backend preview execution API is assumed.', boundary: 'Hard-isolated local preview: it never calls workflow, connector, messaging, billing, or execution endpoints.', next: ['Define previewable workflow schema', 'Add a dedicated server-side dry-run contract', 'Prove preview cannot trigger live side effects'] },
 ];
 
@@ -53,46 +53,22 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
   const [activityFromDate, setActivityFromDate] = useState('');
   const [activityToDate, setActivityToDate] = useState('');
   const activityRequestVersion = useRef(0);
-  const loadActivity = async (requestedPage = activityPage) => {
+  const loadActivity = async (_requestedPage = activityPage) => {
     const requestVersion = ++activityRequestVersion.current;
-    if (activityFromDate && activityToDate && activityToDate < activityFromDate) {
-      setActivityEvents([]); setActivityHasMore(false); setActivityError('The end date must be on or after the start date.'); setActivityLoading(false);
-      return;
+    setActivityLoading(false);
+    const boundary = customerCapabilityOperation('list_customer_visible_events');
+    if (requestVersion === activityRequestVersion.current) {
+      setActivityEvents([]);
+      setActivityHasMore(false);
+      setActivityError(boundary.message);
     }
-    setActivityLoading(true); setActivityError('');
-    try {
-      const result: any = await api.getCustomerActivity({
-        page: requestedPage, limit: 20,
-        category: activityCategory || undefined,
-        event_type: activityEventType || undefined,
-        from_date: activityFromDate || undefined,
-        to_date: activityToDate || undefined,
-      });
-      if (requestVersion !== activityRequestVersion.current) return;
-      setActivityEvents(Array.isArray(result?.events) ? result.events : []);
-      setActivityHasMore(Boolean(result?.has_more));
-    } catch (error) {
-      if (requestVersion !== activityRequestVersion.current) return;
-      setActivityEvents([]); setActivityHasMore(false);
-      setActivityError(error instanceof Error ? error.message : 'Customer activity could not be loaded.');
-    } finally { if (requestVersion === activityRequestVersion.current) setActivityLoading(false); }
   };
   const loadSupportCases = async () => {
-    const requestVersion = ++supportRequestVersion.current;
-    setSupportLoading(true); setSupportError(''); setSupportCases([]); setSupportCollectionObserved(false);
-    try {
-      const result: any = await api.getCustomerSupportCases();
-      if (requestVersion !== supportRequestVersion.current) return;
-      if (!Array.isArray(result?.cases)) {
-        setSupportCases([]); setSupportError('Support response did not expose a recognized cases collection.');
-        return;
-      }
-      setSupportCollectionObserved(true); setSupportCases(result.cases);
-    } catch (error) {
-      if (requestVersion !== supportRequestVersion.current) return;
-      setSupportCases([]); setSupportCollectionObserved(false);
-      setSupportError(error instanceof Error ? error.message : 'Support cases could not be loaded.');
-    } finally { if (requestVersion === supportRequestVersion.current) setSupportLoading(false); }
+    supportRequestVersion.current += 1;
+    setSupportLoading(false);
+    setSupportCases([]);
+    setSupportCollectionObserved(false);
+    setSupportError(customerCapabilityOperation('list_cases').message);
   };
   useEffect(() => {
     if (capabilityKey === 'support') void loadSupportCases();
@@ -100,12 +76,7 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
   }, [capabilityKey]);
   useEffect(() => { if (capabilityKey === 'activity') void loadActivity(activityPage); }, [capabilityKey, activityPage, activityCategory, activityEventType, activityFromDate, activityToDate]);
   const submitSupportCase = async () => {
-    if (!(draft.subject || '').trim() || !(draft.details || '').trim()) { setFeedback('Enter a subject and issue details before submitting.'); return; }
-    setSupportSubmitting(true); setFeedback('');
-    const categories: Record<string, 'account' | 'billing' | 'technical' | 'security' | 'content' | 'other'> = { 'Technical issue': 'technical', 'Account access': 'account', Billing: 'billing', 'Data and privacy': 'security', 'Feature request': 'content', Other: 'other' };
-    try { const result: any = await api.createCustomerSupportCase({ subject: draft.subject.trim(), description: draft.details.trim(), category: categories[draft.category || 'Technical issue'] || 'technical', priority: ['High', 'Urgent'].includes(draft.priority || '') ? 'high' : 'normal' }); if (!result?.case?.id && !result?.case?.case_id) throw new Error('The server did not confirm a persisted support case.'); setFeedback(`Support case created and persisted: ${result.case.id || result.case.case_id}.`); setDraft({}); await loadSupportCases(); }
-    catch (error) { setFeedback(error instanceof Error ? `Support case was not confirmed: ${error.message}` : 'Support case was not confirmed.'); }
-    finally { setSupportSubmitting(false); }
+    setFeedback(customerCapabilityOperation('create_case').message);
   };
   const set = (key: string, value: string) => { setDraft(prev => ({ ...prev, [key]: value })); setFeedback(''); };
   const required = (keys: string[]) => keys.filter(key => !(draft[key] || '').trim());
@@ -143,7 +114,7 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
             <PanelTitle icon={LifeBuoy} title="Create a support case" detail="Submits to the authenticated customer API. A case appears below only after the server confirms persistence." />
             <div className="grid gap-4 sm:grid-cols-2"><TextField label="Subject *" value={draft.subject || ''} onChange={v => set('subject', v)} placeholder="Briefly describe the issue" /><SelectField label="Category" value={draft.category || 'Technical issue'} onChange={v => set('category', v)} options={['Technical issue', 'Account access', 'Billing', 'Data and privacy', 'Feature request', 'Other']} /><SelectField label="Priority" value={draft.priority || 'Normal'} onChange={v => set('priority', v)} options={['Low', 'Normal', 'High', 'Urgent']} /><TextField label="Related reference (optional)" value={draft.reference || ''} onChange={v => set('reference', v)} placeholder="Request or incident ID" /></div>
             <label className="block space-y-1.5 text-sm text-slate-300">Issue details *<textarea value={draft.details || ''} onChange={e => set('details', e.target.value)} rows={5} placeholder="Describe the expected result, what happened, and steps to reproduce…" className="w-full resize-y rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2.5 text-slate-100 outline-none focus:border-cyan-400/60" /></label>
-            <div className="flex flex-wrap gap-2"><Button disabled={supportSubmitting} onClick={() => void submitSupportCase()} leftIcon={<LifeBuoy className="h-4 w-4" />}>{supportSubmitting ? 'Submitting…' : 'Submit support case'}</Button><Button variant="outline" onClick={() => { resetDraft(); }}>Clear draft</Button><Button variant="outline" onClick={() => void loadSupportCases()} leftIcon={<RefreshCw className="h-4 w-4" />}>Refresh cases</Button></div>
+            <div className="flex flex-wrap gap-2"><Button disabled onClick={() => void submitSupportCase()} leftIcon={<LifeBuoy className="h-4 w-4" />}>Support submission unavailable</Button><Button variant="outline" onClick={() => { resetDraft(); }}>Clear draft</Button><Button variant="outline" onClick={() => void loadSupportCases()} leftIcon={<RefreshCw className="h-4 w-4" />}>Refresh cases</Button></div>
             <div className="mt-6 border-t border-white/[0.08] pt-5"><div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-slate-100">Your support cases</h3><span className="text-xs text-slate-500">{supportCollectionObserved ? `${supportCases.length} loaded` : "SOURCE UNKNOWN"}</span></div>{supportLoading && <p className="text-sm text-slate-400">Loading cases from the customer API…</p>}{supportError && <div role="alert" className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] p-3 text-sm text-amber-200">Live support data unavailable: {supportError}</div>}{!supportLoading && !supportError && supportCollectionObserved && supportCases.length === 0 && <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">The server returned an explicitly empty support-case collection. This is not replaced with sample data.</p>}<div className="space-y-2">{supportCases.map((item: any) => <div key={String(item.id)} className="rounded-xl border border-white/[0.08] bg-black/15 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium text-slate-200">{item.subject || 'Support case'}</div><span className="rounded-full border border-cyan-400/20 px-2 py-1 text-[10px] uppercase tracking-wide text-cyan-200">{String(item.status || 'unknown').replaceAll('_', ' ')}</span></div><p className="mt-1 text-xs text-slate-500">ID: {item.id} · Priority: {item.priority || 'unknown'} · Updated: {item.updated_at || item.created_at || 'unknown'}</p><p className="mt-2 whitespace-pre-wrap text-sm text-slate-400">{item.description}</p></div>)}</div></div>
           </>}
           {capabilityKey === 'team' && <>
@@ -171,12 +142,12 @@ function CustomerCapabilityPage({ capabilityKey }: { capabilityKey: CapabilityKe
                 <TextField label="From date (UTC)" type="date" value={activityFromDate} onChange={v => { setActivityFromDate(v); setActivityPage(1); }} />
                 <TextField label="To date (UTC)" type="date" value={activityToDate} onChange={v => { setActivityToDate(v); setActivityPage(1); }} />
               </div>
-              <div className="flex flex-wrap gap-2"><Button variant="outline" leftIcon={<RefreshCw className="h-4 w-4"/>} disabled={activityLoading || Boolean(activityFromDate && activityToDate && activityToDate < activityFromDate)} onClick={() => void loadActivity(activityPage)}>{activityLoading ? 'Refreshing…' : 'Refresh activity'}</Button><Button variant="outline" onClick={() => { setActivityCategory(''); setActivityEventType(''); setActivityFromDate(''); setActivityToDate(''); setActivityPage(1); }}>Clear filters</Button></div>
+              <div className="flex flex-wrap gap-2"><Button variant="outline" leftIcon={<RefreshCw className="h-4 w-4"/>} disabled>Activity API unavailable</Button><Button variant="outline" onClick={() => { setActivityCategory(''); setActivityEventType(''); setActivityFromDate(''); setActivityToDate(''); setActivityPage(1); }}>Clear filters</Button></div>
               <p className="text-xs leading-5 text-slate-500">Usage and billing event filters are reserved for trusted producers that are not yet connected. Those events are never fabricated to fill the timeline.</p>
               {activityFromDate && activityToDate && activityToDate < activityFromDate && <p role="alert" className="text-sm text-rose-300">The end date must be on or after the start date.</p>}
             </div>
             {activityError && <div role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/[0.05] p-4 text-sm text-amber-200"><CircleAlert className="mr-2 inline h-4 w-4"/>Live activity unavailable: {activityError}. Confirm the Phase 51 migration is applied and the authenticated backend is reachable.</div>}
-            {activityLoading && <p className="text-sm text-slate-400">Loading persisted activity from the customer API…</p>}
+            {activityLoading && <p className="text-sm text-slate-400">Customer activity endpoint is not registered; no request was sent.</p>}
             {!activityLoading && !activityError && activityEvents.length === 0 && <div className="rounded-2xl border border-dashed border-white/15 bg-black/15 px-5 py-10 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]"><Activity className="h-5 w-5 text-slate-400"/></div><h3 className="mt-4 font-semibold text-slate-200">No matching activity records</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">The server returned no matching persisted events. This timeline never fills gaps with sample or simulated records. Events created before Phase 51 may not be backfilled.</p></div>}
             <div className="space-y-3">{activityEvents.map((event: any, index: number) => <article key={event.id || `${event.event_type}-${event.occurred_at}-${index}`} className="relative rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-start gap-3"><div className="mt-0.5 rounded-lg border border-cyan-400/20 bg-cyan-400/[0.06] p-2 text-cyan-300"><Activity className="h-4 w-4"/></div><div><h3 className="font-semibold text-slate-100">{event.title}</h3><p className="mt-1 text-sm leading-5 text-slate-400">{event.summary}</p><p className="mt-2 text-xs text-slate-500">{event.actor_label || 'System'}{event.resource_type ? ` · ${String(event.resource_type).replaceAll('_', ' ')}` : ''}{event.resource_id ? ` · Ref ${event.resource_id}` : ''}</p></div></div><div className="text-right"><span className="rounded-full border border-cyan-400/20 bg-cyan-400/[0.05] px-2 py-1 text-[10px] uppercase tracking-wide text-cyan-200">{event.category}</span><p className="mt-2 text-xs text-slate-500">{event.occurred_at ? new Date(event.occurred_at).toLocaleString() : 'Time unavailable'}</p></div></div>{event.metadata && Object.keys(event.metadata).length > 0 && <div className="mt-3 flex flex-wrap gap-2 border-t border-white/[0.06] pt-3">{Object.entries(event.metadata).map(([key, value]) => <span key={key} className="rounded-lg border border-white/[0.07] bg-black/20 px-2 py-1 text-xs text-slate-400">{key.replaceAll('_', ' ')}: <span className="text-slate-200">{String(value)}</span></span>)}</div>}</article>)}</div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4"><span className="text-xs text-slate-500">Page {activityPage} · {activityEvents.length} event(s) on this page · newest first</span><div className="flex gap-2"><Button variant="outline" disabled={activityLoading || activityPage <= 1} leftIcon={<ChevronLeft className="h-4 w-4"/>} onClick={() => setActivityPage(p => Math.max(1, p - 1))}>Previous</Button><Button variant="outline" disabled={activityLoading || !activityHasMore} rightIcon={<ChevronRight className="h-4 w-4"/>} onClick={() => setActivityPage(p => p + 1)}>Next</Button></div></div>
