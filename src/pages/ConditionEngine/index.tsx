@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { ConditionHeader } from './ConditionHeader';
 import { BrandHealthScores } from './BrandHealthScores';
 import { EngagementBaselines } from './EngagementBaselines';
@@ -180,16 +181,12 @@ export function ConditionEnginePage() {
         {lastSuccessfulAt && <div className="mt-2 text-[10px] font-mono text-slate-500">Last successful source read: {new Date(lastSuccessfulAt).toLocaleString()}</div>}
         {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Partial condition evidence · retained values may be stale" detail={`Unavailable sources: ${loadErrors.join(', ')}. Last successful values are retained and must not be treated as freshly verified.`} /></div>}
         <BrandHealthScores brands={filteredBrands} engineStatus={engineStatus} conditions={healthConditions}/>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 space-y-5">
-            <TrendAnalysisChart />
-            <ActiveExperimentsTable experiments={filteredExperiments} />
-          </div>
-          <div className="space-y-5">
-            <EngagementBaselines baselines={filteredBaselines} />
-            <DecisionHistoryLog decisions={filteredDecisions} />
-          </div>
-        </div>
+        <BentoGrid className="mt-5">
+          <BentoItem span="hero"><TrendAnalysisChart /></BentoItem>
+          <BentoItem span="tall-3"><ActiveExperimentsTable experiments={filteredExperiments} /></BentoItem>
+          <BentoItem span="tall-3"><EngagementBaselines baselines={filteredBaselines} /></BentoItem>
+          <BentoItem span="wide"><DecisionHistoryLog decisions={filteredDecisions} /></BentoItem>
+        </BentoGrid>
       </div>
     </PageContainer>
   );
