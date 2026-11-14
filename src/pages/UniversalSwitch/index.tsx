@@ -12,7 +12,7 @@ export function UniversalSwitchPage() {
     <PageContainer>
       <UniversalSwitchHeader />
 
-      <EnterpriseFilterBar searchPlaceholder="Filter grid circuits, power buses, load distribution, or relay switches..." />
+      <EnterpriseFilterBar searchPlaceholder="Filter action events, completed jobs, failures or reflex activity..." />
 
       {/* Stats row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
