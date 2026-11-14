@@ -29,10 +29,10 @@ export function NeuralNetworkViz() {
   return <Card className="h-full space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2"><Cpu className="h-4 w-4 text-violet-300"/><h2 className="text-sm font-bold font-mono text-white uppercase">Mind Activity & Evidence</h2></div>
-      <div className="flex items-center gap-2"><Badge variant={query.isError ? 'danger' : query.isLoading ? 'warning' : total ? 'success' : 'secondary'}>{query.isError ? 'UNAVAILABLE' : query.isLoading ? 'LOADING' : total + ' EVENTS'}</Badge><span className="text-[10px] text-slate-500">Workspace-scoped</span></div>
+      <div className="flex items-center gap-2"><Badge variant={query.isError ? (total ? 'warning' : 'danger') : query.isLoading ? 'warning' : total ? 'success' : 'secondary'}>{query.isError ? (total ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : query.isLoading ? 'LOADING' : total + ' EVENTS'}</Badge><span className="text-[10px] text-slate-500">Workspace-scoped</span></div>
     </div>
     <p className="text-[11px] leading-5 text-slate-400">The backend mind endpoint reports decision, proposal and condition events. It does not expose neural topology or model-layer telemetry, so this view presents the records actually returned.</p>
-    {query.isLoading ? <AwaitingTelemetry label="Loading workspace mind activity"/> : query.isError ? <AwaitingTelemetry error={query.error?.message || 'Mind activity endpoint unavailable'}/> : total === 0 ? <AwaitingTelemetry label="No mind activity records observed" detail="The backend returned no recent decision, proposal or condition events."/> : <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+    {query.isLoading && total === 0 ? <AwaitingTelemetry label="Loading workspace mind activity"/> : query.isError && total === 0 ? <AwaitingTelemetry error={query.error?.message || 'Mind activity endpoint unavailable'}/> : total === 0 ? <AwaitingTelemetry label="No mind activity records observed" detail="The backend returned no recent decision, proposal or condition events."/> : <><div className="text-[10px] text-amber-300">{query.isError ? 'Refresh failed · displaying retained mind activity.' : ''}</div><div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
       {groups.map((group) => {
         const rows = Array.isArray(payload?.[group.key]) ? payload[group.key] : [];
         const Icon = group.icon;
@@ -45,7 +45,7 @@ export function NeuralNetworkViz() {
           </article>)}</div> : <div className="rounded-xl border border-dashed border-white/[.07] p-3 text-[11px] text-slate-500">No records in this category.</div>}
         </section>;
       })}
-    </div>}
+    </div></>}
     <div className="border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500">SOURCE: GET /organism/mind {observedAt ? '· OBSERVED AT ' + String(observedAt) : '· observation time unavailable'}</div>
   </Card>;
 }
