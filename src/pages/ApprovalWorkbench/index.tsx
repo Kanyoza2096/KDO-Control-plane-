@@ -9,6 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { api } from '../../lib/apiClient';
 
 type RecordRow = Record<string, unknown>;
@@ -376,9 +377,7 @@ export function ApprovalWorkbenchPage() {
                     <summary className="cursor-pointer text-[10px] text-slate-500">
                       Inspect source record
                     </summary>
-                    <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-black/20 p-3 text-[10px] leading-5 text-slate-400">
-                      {JSON.stringify(row, null, 2)}
-                    </pre>
+                    <StructuredRecord value={row} className="mt-2"/>
                   </details>
                 </article>
               );
