@@ -138,7 +138,7 @@ export function AIWorkforcePage() {
       <BentoGrid className="mb-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 md:auto-rows-[130px]" aria-label="AI workforce status">
         <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">RUNTIME</div><div className="mt-2 text-lg font-semibold text-white">{executionCanonical ? 'CANONICAL' : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">V71 durable execution</div></div></BentoItem>
         <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">BRIDGE</div><div className="mt-2 text-lg font-semibold text-white">{bridgeCanonical ? 'OBSERVED' : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">AutonomousLoop → workforce proposal</div></div></BentoItem>
-        <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">PARALLEL AUTHORITY</div><div className="mt-2 text-lg font-semibold text-white">{parallelPlane ? 'DETECTED' : 'NONE'}</div><div className="mt-1 text-xs text-slate-500">Must remain false</div></div></BentoItem>
+        <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">PARALLEL AUTHORITY</div><div className="mt-2 text-lg font-semibold text-white">{execution ? (parallelPlane ? 'DETECTED' : 'NONE') : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">Must remain false</div></div></BentoItem>
         <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">CERTIFICATION</div><div className="mt-2 text-lg font-semibold text-amber-300">{stateLabel(certification)}</div><div className="mt-1 text-xs text-slate-500">Runtime evidence, not provider proof</div></div></BentoItem>
       </BentoGrid>
 
@@ -167,8 +167,8 @@ export function AIWorkforcePage() {
           <div className="space-y-3 text-sm">
             <StatusPill ok={executionCanonical}>ACTION KERNEL AUTHORITY {executionCanonical ? 'BOUND' : 'UNKNOWN'}</StatusPill>
             <div className="space-y-2 text-xs font-mono text-slate-400">
-              <div className="flex justify-between"><span>bridge may execute</span><span className={bridgeCanExecute ? 'text-rose-300' : 'text-emerald-300'}>{bridgeCanExecute ? 'YES — INVESTIGATE' : 'NO'}</span></div>
-              <div className="flex justify-between"><span>parallel executor</span><span className={parallelPlane ? 'text-rose-300' : 'text-emerald-300'}>{parallelPlane ? 'DETECTED' : 'FALSE'}</span></div>
+              <div className="flex justify-between"><span>bridge may execute</span><span className={bridgeCanExecute ? 'text-rose-300' : 'text-emerald-300'}>{bridge ? (bridgeCanExecute ? 'YES — INVESTIGATE' : 'NO') : 'UNKNOWN'}</span></div>
+              <div className="flex justify-between"><span>parallel executor</span><span className={parallelPlane ? 'text-rose-300' : 'text-emerald-300'}>{execution ? (parallelPlane ? 'DETECTED' : 'FALSE') : 'UNKNOWN'}</span></div>
               <div className="flex justify-between"><span>provider calls here</span><span className="text-emerald-300">NO</span></div>
               <div className="flex justify-between"><span>durable outbox reused</span><span className="text-emerald-300">YES</span></div>
             </div>
