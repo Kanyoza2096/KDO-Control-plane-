@@ -35,6 +35,7 @@ export function SectorPlatformPage() {
   const [health, setHealth] = useState<any>(null);
   const [observedAt, setObservedAt] = useState<string>();
   const [loading, setLoading] = useState(true);
+  const [sourceAvailability, setSourceAvailability] = useState({ capabilities: false, packs: false, providers: false, health: false });
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const [lastCompleteRead, setLastCompleteRead] = useState<string>();
   const [lastPartialRead, setLastPartialRead] = useState<string>();
@@ -62,8 +63,9 @@ export function SectorPlatformPage() {
     if (capabilityResult.status === 'fulfilled' && valid(capabilityPayload)) {
       if (Array.isArray(capabilityPayload.capabilities) || Array.isArray(capabilityPayload.items) || Array.isArray(capabilityPayload.data)) {
         setCapabilities(asList(capabilityPayload, ['capabilities', 'items', 'data']));
+        setSourceAvailability((previous) => ({ ...previous, capabilities: true }));
       } else errors.push('capability registry');
-      if (Array.isArray(capabilityPayload.packs)) setPacks(capabilityPayload.packs);
+      if (Array.isArray(capabilityPayload.packs)) { setPacks(capabilityPayload.packs); setSourceAvailability((previous) => ({ ...previous, packs: true })); }
       else errors.push('sector pack catalog');
     } else {
       errors.push('capability registry');
@@ -74,10 +76,11 @@ export function SectorPlatformPage() {
     if (providerResult.status === 'fulfilled' && valid(providerPayload)
       && (Array.isArray(providerPayload) || Array.isArray(providerPayload.providers) || Array.isArray(providerPayload.items) || Array.isArray(providerPayload.data))) {
       setProviders(asList(providerPayload, ['providers', 'items', 'data']));
+      setSourceAvailability((previous) => ({ ...previous, providers: true }));
     } else errors.push('provider catalog');
 
     const healthPayload = healthResult.status === 'fulfilled' ? healthResult.value : null;
-    if (healthResult.status === 'fulfilled' && valid(healthPayload)) setHealth(healthPayload);
+    if (healthResult.status === 'fulfilled' && valid(healthPayload)) { setHealth(healthPayload); setSourceAvailability((previous) => ({ ...previous, health: true })); }
     else errors.push('deep health');
 
     const observed = [capabilityPayload, providerPayload, healthPayload]
@@ -103,6 +106,7 @@ export function SectorPlatformPage() {
     setPacks([]);
     setProviders([]);
     setHealth(null);
+    setSourceAvailability({ capabilities: false, packs: false, providers: false, health: false });
     setObservedAt(undefined);
     setLoadErrors([]);
     setLastCompleteRead(undefined);
@@ -178,11 +182,11 @@ export function SectorPlatformPage() {
         {tab === 'overview' && (
           <div className="space-y-4">
             <BentoGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 md:auto-rows-[130px]" aria-label="Sector platform overview">
-              <BentoItem span="stat"><Metric icon={<Boxes />} label="SECTOR PACKS" value={packs.length ? packs.length : 'UNKNOWN'} /></BentoItem>
-              <BentoItem span="stat"><Metric icon={<GitBranch />} label="CAPABILITIES" value={capabilities.length ? capabilities.length : 'UNKNOWN'} /></BentoItem>
-              <BentoItem span="stat"><Metric icon={<Boxes />} label="PROVIDERS" value={providers.length ? providers.length : 'UNKNOWN'} /></BentoItem>
-              <BentoItem span="stat"><Metric icon={<CheckCircle2 />} label="ACTIVE PROVIDERS" value={providers.length ? activeProviders : 'UNKNOWN'} /></BentoItem>
-              <BentoItem span="stat"><Metric icon={<ShieldCheck />} label="CERTIFIED CAPABILITIES" value={capabilities.length ? certifiedCapabilities : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<Boxes />} label="SECTOR PACKS" value={sourceAvailability.packs ? packs.length : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<GitBranch />} label="CAPABILITIES" value={sourceAvailability.capabilities ? capabilities.length : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<Boxes />} label="PROVIDERS" value={sourceAvailability.providers ? providers.length : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<CheckCircle2 />} label="ACTIVE PROVIDERS" value={sourceAvailability.providers ? activeProviders : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<ShieldCheck />} label="CERTIFIED CAPABILITIES" value={sourceAvailability.capabilities ? certifiedCapabilities : 'UNKNOWN'} /></BentoItem>
             </BentoGrid>
 
             <ResourceSection title="Sector architecture" description="A sector is a platform resource. It does not own execution authority.">
@@ -193,9 +197,9 @@ export function SectorPlatformPage() {
 
             <ResourceSection title="Truth boundary" description="The Command Center only presents sector state when authoritative sources expose it.">
               <div className="grid gap-3 sm:grid-cols-3">
-                <State label="Sector catalog" value={packs.length ? 'OBSERVED' : 'UNKNOWN'} />
-                <State label="Capability source" value={capabilities.length ? 'OBSERVED' : 'UNKNOWN'} />
-                <State label="Provider source" value={providers.length ? 'OBSERVED' : 'UNKNOWN'} />
+                <State label="Sector catalog" value={sourceAvailability.packs ? 'OBSERVED' : 'UNKNOWN'} />
+                <State label="Capability source" value={sourceAvailability.capabilities ? 'OBSERVED' : 'UNKNOWN'} />
+                <State label="Provider source" value={sourceAvailability.providers ? 'OBSERVED' : 'UNKNOWN'} />
               </div>
             </ResourceSection>
           </div>
@@ -253,7 +257,7 @@ export function SectorPlatformPage() {
           <ResourceSection title="Sector health" description="Health follows authoritative operational evidence and never defaults to healthy when evidence is missing.">
             <div className="grid gap-3 sm:grid-cols-3">
               <State label="Platform health" value={resourceHealth.toUpperCase()} />
-              <State label="Observed source" value={health ? 'BACKEND OBSERVED' : 'UNKNOWN'} />
+              <State label="Observed source" value={sourceAvailability.health ? 'BACKEND OBSERVED' : 'UNKNOWN'} />
               <State label="Last observation" value={observedAt ?? 'UNKNOWN'} />
             </div>
           </ResourceSection>
