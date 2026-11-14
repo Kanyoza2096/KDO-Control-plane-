@@ -27,7 +27,7 @@ for(const r of frontend){
  if(candidates.some(p=>backendShape.has(`${r.method} ${shape(p)}`))){warnings.push({type:'parameter-name-difference',method:r.method,path:r.path});continue;}
  failures.push({type:'frontend-route-with-no-backend',method:r.method,path:r.path});
 }
-const report={schema:'KDORouteDriftReport/v1',backendCount:backend.length,frontendCount:frontend.length,failures,warnings};
+const report={schema:'KDORouteDriftReport/v1',backendCount:backend.length,frontendCount:frontend.length,backendManifest:'contracts/kanyoza-route-manifest.v1.json',frontendManifest:'src/contracts/route-manifest.v1.json',failures,warnings};
 fs.writeFileSync(path.join(root,'PHASE67_ROUTE_DRIFT_REPORT.json'),JSON.stringify(report,null,2)+'\n');
 console.log(`backend=${backend.length} frontend=${frontend.length} failures=${failures.length} warnings=${warnings.length}`);
 if(failures.length)process.exit(2);
