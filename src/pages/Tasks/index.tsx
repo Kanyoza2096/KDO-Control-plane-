@@ -82,11 +82,11 @@ export function TasksPage() {
         </div>
       </div>
 
-      {query.isLoading ? (
+      {query.isLoading && totalTasks === 0 ? (
         <div className="mt-4">
           <AwaitingTelemetry label="Loading task queue…" />
         </div>
-      ) : query.isError ? (
+      ) : query.isError && totalTasks === 0 ? (
         <div className="mt-4">
           <AwaitingTelemetry error={query.error?.message || 'Task endpoint unreachable'} />
         </div>
@@ -99,6 +99,7 @@ export function TasksPage() {
         </div>
       ) : (
         <div className="mt-4 space-y-4">
+          {query.isError && <div role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-[10px] text-amber-200">Refresh failed · the last successful task queue is retained and may be stale.</div>}
           {/* Summary tiles */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
