@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronRight, Database, FileCode2, LoaderCircle, LockKeyhole, RefreshCw, ShieldAlert } from 'lucide-react';
 import { api } from '../../lib/apiClient';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 type Migration = { filename: string; version: number; sha256: string; line_count: number; status: 'applied'|'pending'|'unknown'; applied_at?: string|null; is_next_pending: boolean };
 type Inventory = { ok: boolean; schema: string; environment: string; tracking: string; migration_count: number; applied_count: number; pending_count: number; first_pending?: string|null; production_apply_enabled: boolean; database_error?: string; migrations: Migration[] };
@@ -31,12 +32,28 @@ export function MigrationManager() {
 
   const refresh = useCallback(async () => {
     setLoading(true); setError('');
-    try {
-      const results = await Promise.allSettled([api.getPlatformMigrations(), api.getPlatformMigrationPreflight()]);
-      if (results[0].status === 'fulfilled') setInventory(results[0].value as Inventory); else throw results[0].reason;
-      if (results[1].status === 'fulfilled') setPreflight(results[1].value as Preflight);
-    } catch (e: any) { setError(e?.message || 'Migration inventory unavailable'); }
-    finally { setLoading(false); }
+    const results = await Promise.allSettled([api.getPlatformMigrations(), api.getPlatformMigrationPreflight()]);
+    const failures: string[] = [];
+    if (results[0].status === 'fulfilled') {
+      const next = results[0].value as Inventory;
+      if (next?.ok === true && Array.isArray(next.migrations)) setInventory(next);
+      else failures.push('Migration inventory returned an unverified response. The last successful inventory is retained.');
+    } else {
+      failures.push(results[0].reason instanceof Error ? results[0].reason.message : 'Migration inventory unavailable. The last successful inventory is retained.');
+    }
+    if (results[1].status === 'fulfilled') {
+      const next = results[1].value as Preflight;
+      if (next?.ok === true && typeof next.safe_to_apply === 'boolean') setPreflight(next);
+      else {
+        setPreflight(null);
+        failures.push('Migration preflight returned an unverified response. Execution is blocked.');
+      }
+    } else {
+      setPreflight(null);
+      failures.push(results[1].reason instanceof Error ? results[1].reason.message : 'Migration preflight unavailable. Execution is blocked.');
+    }
+    if (failures.length) setError(failures.join(' '));
+    setLoading(false);
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -47,7 +64,7 @@ export function MigrationManager() {
     finally { setPreviewLoading(false); }
   };
   const apply = async () => {
-    if (!selected || !preview || confirmation !== `APPLY ${selected}`) return;
+    if (!canApply || !selected || !preview || confirmation !== `APPLY ${selected}`) return;
     setApplying(true); setMessage('Applying migration through the backend transaction…'); setError('');
     try {
       const result: any = await api.applyPlatformMigration(selected, confirmation, changeTicket);
@@ -58,7 +75,7 @@ export function MigrationManager() {
   };
   const rows = useMemo(() => (inventory?.migrations || []).filter(m => !query.trim() || m.filename.toLowerCase().includes(query.trim().toLowerCase())), [inventory, query]);
   const production = inventory?.environment === 'production';
-  const canApply = Boolean(inventory && preflight?.safe_to_apply && inventory.tracking === 'database' && inventory.environment !== 'unknown' && (!production || inventory.production_apply_enabled));
+  const canApply = Boolean(!loading && !error && inventory?.ok === true && preflight?.ok === true && preflight.safe_to_apply && preflight.database_configured && preflight.database_reachable && preflight.tracker_initialized && inventory.tracking === 'database' && inventory.environment !== 'unknown' && (!production || inventory.production_apply_enabled));
 
   return <section className="space-y-4">
     <header className="rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-cyan-400/[.10] via-transparent to-violet-400/[.07] p-5">
@@ -66,7 +83,7 @@ export function MigrationManager() {
         <div><div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.2em] text-cyan-200"><Database className="h-4 w-4"/> Phase 22 / Deployment preflight</div><h2 className="text-xl font-semibold text-white sm:text-2xl">Database & Migration Manager</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Read-only preflight checks database reachability, migration-tracker availability, repository alignment, and environment policy before guarded execution. Preview SQL and apply only the next pending migration through a platform-authorized backend transaction.</p></div>
         <button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-slate-200 disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?'animate-spin':''}`}/> Refresh live status</button>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4"><Stat label="Repository migrations" value={inventory?.migration_count ?? '—'} detail="numbered SQL files"/><Stat label="Applied in tracker" value={inventory?.applied_count ?? '—'} detail="database records only"/><Stat label="Pending" value={inventory?.pending_count ?? '—'} detail="source files not recorded as applied"/><Stat label="Environment" value={inventory?.environment ?? 'loading'} detail={`tracking: ${inventory?.tracking ?? 'loading'}`}/></div>
+      <BentoGrid className="mt-4" aria-label="Migration inventory summary"><BentoItem span="stat"><Stat label="Repository migrations" value={inventory?.migration_count ?? '—'} detail="numbered SQL files"/></BentoItem><BentoItem span="stat"><Stat label="Applied in tracker" value={inventory?.applied_count ?? '—'} detail="database records only"/></BentoItem><BentoItem span="stat"><Stat label="Pending" value={inventory?.pending_count ?? '—'} detail="source files not recorded as applied"/></BentoItem><BentoItem span="stat"><Stat label="Environment" value={inventory?.environment ?? 'loading'} detail={`tracking: ${inventory?.tracking ?? 'loading'}`}/></BentoItem></BentoGrid>
     </header>
 
     <section className="rounded-2xl border border-white/10 bg-white/[.02] p-4">
