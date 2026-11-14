@@ -7,6 +7,7 @@ import { DecisionPipeline } from './DecisionPipeline';
 import { CouncilMemberGrid } from './CouncilMemberGrid';
 import { ConsensusMeter } from './ConsensusMeter';
 import { DissentPanel } from './DissentPanel';
+import { CouncilDecisionHistory } from './CouncilDecisionHistory';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
 
@@ -117,6 +118,9 @@ export function CouncilDecisionCenterPage() {
         </BentoItem>
         <BentoItem span="wide-2">
           <DissentPanel />
+        </BentoItem>
+        <BentoItem span="wide-2">
+          <CouncilDecisionHistory />
         </BentoItem>
       </BentoGrid>
 
