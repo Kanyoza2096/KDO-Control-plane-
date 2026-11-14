@@ -26,8 +26,8 @@ export function OperationalCommandSurfacePage(){
   const r=await Promise.allSettled([api.getSystemHealth(),api.getControlCommands(),api.getWorkforceExecutionStatus(),api.getSystemConnectors(),api.getCommandCenterReadModel(),api.getGatewayObservability()]);
   if(version!==requestVersion.current||useStore.getState().workspaceId!==requestedWorkspace)return;
   const valid=(v:any)=>v!=null&&typeof v==='object'&&v.ok!==false&&typeof v.error!=='string';
-  const listValid=(v:any)=>valid(v)&&(Array.isArray(v)||Array.isArray(v.commands)||Array.isArray(v.items)||Array.isArray(v.data));
-  const flags={health:r[0].status==='fulfilled'&&valid(r[0].value),commands:r[1].status==='fulfilled'&&listValid(r[1].value),workforce:r[2].status==='fulfilled'&&valid(r[2].value),connectors:r[3].status==='fulfilled'&&valid(r[3].value),readModel:r[4].status==='fulfilled'&&valid(r[4].value),reliability:r[5].status==='fulfilled'&&valid(r[5].value)};
+  const listValid=(v:any)=>valid(v)&&(Array.isArray(v)||Array.isArray(v.commands)||Array.isArray(v.connectors)||Array.isArray(v.items)||Array.isArray(v.data));
+  const flags={health:r[0].status==='fulfilled'&&valid(r[0].value),commands:r[1].status==='fulfilled'&&listValid(r[1].value),workforce:r[2].status==='fulfilled'&&valid(r[2].value)&&(Array.isArray(r[2].value?.runs)||typeof r[2].value?.active_runs==='number'||typeof r[2].value?.activeRuns==='number'||typeof r[2].value?.active==='number'),connectors:r[3].status==='fulfilled'&&listValid(r[3].value),readModel:r[4].status==='fulfilled'&&valid(r[4].value),reliability:r[5].status==='fulfilled'&&valid(r[5].value)};
   const errors=Object.entries(flags).filter(([,ok])=>!ok).map(([name])=>name);
   setData((previous)=>({
    health:flags.health&&r[0].status==='fulfilled'?r[0].value:previous.health,
