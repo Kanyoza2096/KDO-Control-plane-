@@ -8,6 +8,7 @@ import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 type EvidenceState = 'healthy' | 'degraded' | 'unknown';
 
 function firstArray(payload: any, keys: string[]): any[] {
+  if (Array.isArray(payload)) return payload;
   for (const key of keys) {
     const value = payload?.[key];
     if (Array.isArray(value)) return value;
