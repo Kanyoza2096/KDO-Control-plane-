@@ -25,6 +25,7 @@ function asArray(value: any, key: string): any[] | null {
 export function ConditionEnginePage() {
   const workspaceId = useStore((state) => state.workspaceId);
   const requestEpoch = useRef(0);
+  const pollSequence = useRef(0);
   const [brands, setBrands] = useState<BrandHealthMetric[]>([]);
   const [engineStatus, setEngineStatus] = useState<string | null>(null);
   const [healthConditions, setHealthConditions] = useState<any[]>([]);
@@ -34,11 +35,13 @@ export function ConditionEnginePage() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const [lastSuccessfulAt, setLastSuccessfulAt] = useState<string | null>(null);
+  const [lastPartialAt, setLastPartialAt] = useState<string | null>(null);
   const [filterText, setFilterText] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
   const loadData = useCallback(async () => {
     const epoch = requestEpoch.current;
+    const sequence = ++pollSequence.current;
     const requestedWorkspace = workspaceId;
     if (!requestedWorkspace) { setLoadErrors(['workspace context']); return; }
     setRefreshing(true);
@@ -48,7 +51,7 @@ export function ConditionEnginePage() {
       api.getConditionExperiments(),
       api.getConditionDecisions(),
     ]);
-    if (epoch !== requestEpoch.current || useStore.getState().workspaceId !== requestedWorkspace) return;
+    if (epoch !== requestEpoch.current || sequence !== pollSequence.current || useStore.getState().workspaceId !== requestedWorkspace) return;
     const errors: string[] = [];
 
     const healthPayload = healthRes.status === 'fulfilled' ? healthRes.value : null;
@@ -137,16 +140,19 @@ export function ConditionEnginePage() {
       errors.push('decision history');
     }
 
-    if (epoch !== requestEpoch.current || useStore.getState().workspaceId !== requestedWorkspace) return;
+    if (epoch !== requestEpoch.current || sequence !== pollSequence.current || useStore.getState().workspaceId !== requestedWorkspace) return;
+    const observedAt = new Date().toISOString();
     setLoadErrors(errors);
-    if (errors.length < 4) setLastSuccessfulAt(new Date().toISOString());
+    if (errors.length === 0) setLastSuccessfulAt(observedAt);
+    else setLastPartialAt(observedAt);
     setRefreshing(false);
   }, [workspaceId]);
 
   useEffect(() => {
     requestEpoch.current += 1;
     setBrands([]); setEngineStatus(null); setHealthConditions([]); setBaselines([]); setExperiments([]); setDecisions([]);
-    setLoadErrors([]); setLastSuccessfulAt(null); setRefreshing(false);
+    pollSequence.current += 1;
+    setLoadErrors([]); setLastSuccessfulAt(null); setLastPartialAt(null); setRefreshing(false);
     void loadData();
     const interval = setInterval(() => void loadData(), 30_000);
     return () => clearInterval(interval);
@@ -178,7 +184,7 @@ export function ConditionEnginePage() {
           </select>
           <span>{filteredBrands.length + filteredBaselines.length + filteredExperiments.length + filteredDecisions.length} matching records</span>
         </div>
-        {lastSuccessfulAt && <div className="mt-2 text-[10px] font-mono text-slate-500">Last successful source read: {new Date(lastSuccessfulAt).toLocaleString()}</div>}
+        {(lastSuccessfulAt || lastPartialAt) && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-mono text-slate-500"><span>Last complete read: {lastSuccessfulAt ? new Date(lastSuccessfulAt).toLocaleString() : 'NOT YET CONFIRMED'}</span>{lastPartialAt && <span>Latest partial read: {new Date(lastPartialAt).toLocaleString()}</span>}</div>}
         {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Partial condition evidence · retained values may be stale" detail={`Unavailable sources: ${loadErrors.join(', ')}. Last successful values are retained and must not be treated as freshly verified.`} /></div>}
         <BrandHealthScores brands={filteredBrands} engineStatus={engineStatus} conditions={healthConditions}/>
         <BentoGrid className="mt-5">
