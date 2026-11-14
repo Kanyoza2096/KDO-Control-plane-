@@ -104,7 +104,7 @@ export function SystemSituationPage() {
     <header className="relative overflow-hidden rounded-[2rem] border border-cyan-300/15 bg-[radial-gradient(circle_at_80%_0%,rgba(34,211,238,.10),transparent_36%),linear-gradient(135deg,rgba(34,211,238,.055),transparent_55%)] p-5 sm:p-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-cyan-300"><Activity className="h-4 w-4"/> KDO / SITUATION / CANONICAL READ MODEL</div><h1 className="text-3xl font-semibold tracking-[-.03em] text-white sm:text-4xl">System Situation</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">The operator's read-only view over authoritative KDO state. Missing upstream truth stays unknown; this page does not infer health or grant command authority.</p></div><button type="button" onClick={() => void load()} disabled={loading} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-medium text-slate-200"><RefreshCw className={loading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'}/> Refresh evidence</button></div>
     </header>
-    {error && <CanonicalReadModelError error={error} onRetry={() => void load()} />}
+    {error && (model ? <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">{error}{modelStale ? ' The canonical model is a retained snapshot.' : ''}</div> : <CanonicalReadModelError error={error} onRetry={() => void load()} />)}
     <section className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4 sm:p-5">
       <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300"><Network className="h-4 w-4"/> Independent backend evidence</div>
       <p className="mt-2 text-xs leading-5 text-slate-500">A successful request means a source responded; it does not certify service health, topology completeness, or command readiness.</p>
@@ -115,7 +115,7 @@ export function SystemSituationPage() {
       </div>
       {sources.topology.state === 'RECEIVED' && !topologyNodes && <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-amber-200"><CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0"/>Topology responded, but this UI could not identify a known node collection in its payload. The page will not fabricate a topology count.</p>}
     </section>
-    <BentoGrid className="grid-cols-1 grid-cols-2 sm:grid-cols-4 md:auto-rows-[120px]" aria-label="System situation summary">
+    <BentoGrid className="grid-cols-2 sm:grid-cols-4 md:auto-rows-[120px]" aria-label="System situation summary">
       <BentoItem span="stat"><Metric label="MODEL STATE" value={value(model?.state)} /></BentoItem>
       <BentoItem span="stat"><Metric label="LIVE SECTIONS" value={value(model?.summary?.live)} /></BentoItem>
       <BentoItem span="stat"><Metric label="UNKNOWN" value={value(model?.summary?.unknown)} /></BentoItem>
