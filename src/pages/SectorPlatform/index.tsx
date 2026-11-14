@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Boxes, CheckCircle2, CircleOff, GitBranch, HeartPulse, RefreshCw, ShieldCheck } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
@@ -9,6 +9,8 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { api } from '../../lib/apiClient';
 import { asList } from '../../components/ui/AwaitingTelemetry';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
+import { useStore } from '../../store/useStore';
 
 type Tab = 'overview' | 'sectors' | 'actions' | 'providers' | 'health' | 'evidence' | 'certification';
 
@@ -22,6 +24,8 @@ function stateOf(payload: any): ResourceHealth {
 }
 
 export function SectorPlatformPage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
   const [tab, setTab] = useState<Tab>('overview');
   const [capabilities, setCapabilities] = useState<any[]>([]);
   // Packs come from the same sector-pack portfolio response as capabilities.
@@ -31,50 +35,81 @@ export function SectorPlatformPage() {
   const [health, setHealth] = useState<any>(null);
   const [observedAt, setObservedAt] = useState<string>();
   const [loading, setLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastCompleteRead, setLastCompleteRead] = useState<string>();
+  const [lastPartialRead, setLastPartialRead] = useState<string>();
 
-  const load = async () => {
+  const load = useCallback(async () => {
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    if (!requestedWorkspace) {
+      setLoading(false);
+      setLoadErrors(['workspace context']);
+      return;
+    }
+
     setLoading(true);
-    const [c, p, h] = await Promise.allSettled([
+    const [capabilityResult, providerResult, healthResult] = await Promise.allSettled([
       api.getCapabilities(),
       api.getProviderCatalog(),
       api.getDeepHealth(),
     ]);
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
 
-    // getCapabilities() returns { capabilities, packs, source }.
-    // Extract both capabilities and packs from the same response.
-    setCapabilities(
-      c.status === 'fulfilled'
-        ? asList(c.value, ['capabilities', 'items', 'data'])
-        : []
-    );
-    setPacks(
-      c.status === 'fulfilled'
-        ? asList(c.value, ['packs'])
-        : []
-    );
-    setProviders(
-      p.status === 'fulfilled'
-        ? asList(p.value, ['providers', 'items', 'data'])
-        : []
-    );
-    setHealth(h.status === 'fulfilled' ? h.value : null);
+    const errors: string[] = [];
+    const valid = (value: any) => value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const capabilityPayload = capabilityResult.status === 'fulfilled' ? capabilityResult.value : null;
+    if (capabilityResult.status === 'fulfilled' && valid(capabilityPayload)) {
+      if (Array.isArray(capabilityPayload.capabilities) || Array.isArray(capabilityPayload.items) || Array.isArray(capabilityPayload.data)) {
+        setCapabilities(asList(capabilityPayload, ['capabilities', 'items', 'data']));
+      } else errors.push('capability registry');
+      if (Array.isArray(capabilityPayload.packs)) setPacks(capabilityPayload.packs);
+      else errors.push('sector pack catalog');
+    } else {
+      errors.push('capability registry');
+      errors.push('sector pack catalog');
+    }
 
-    const hp = h.status === 'fulfilled' && h.value && typeof h.value === 'object' ? h.value as Record<string, unknown> : null;
-    const observed =
-      hp?.observedAt ?? hp?.observed_at ?? hp?.timestamp ??
-      (c.status === 'fulfilled'
-        ? (c.value as Record<string, unknown> | null)?.observedAt ?? (c.value as Record<string, unknown> | null)?.observed_at ?? (c.value as Record<string, unknown> | null)?.timestamp
-        : null) ??
-      (p.status === 'fulfilled'
-        ? (p.value as Record<string, unknown> | null)?.observedAt ?? (p.value as Record<string, unknown> | null)?.observed_at ?? (p.value as Record<string, unknown> | null)?.timestamp
-        : null);
-    setObservedAt(typeof observed === 'string' ? observed : undefined);
+    const providerPayload = providerResult.status === 'fulfilled' ? providerResult.value : null;
+    if (providerResult.status === 'fulfilled' && valid(providerPayload)
+      && (Array.isArray(providerPayload) || Array.isArray(providerPayload.providers) || Array.isArray(providerPayload.items) || Array.isArray(providerPayload.data))) {
+      setProviders(asList(providerPayload, ['providers', 'items', 'data']));
+    } else errors.push('provider catalog');
+
+    const healthPayload = healthResult.status === 'fulfilled' ? healthResult.value : null;
+    if (healthResult.status === 'fulfilled' && valid(healthPayload)) setHealth(healthPayload);
+    else errors.push('deep health');
+
+    const observed = [capabilityPayload, providerPayload, healthPayload]
+      .filter((value) => valid(value))
+      .map((value: any) => value.observedAt ?? value.observed_at ?? value.timestamp)
+      .find((value) => typeof value === 'string');
+    const readAt = new Date().toISOString();
+    setLoadErrors(errors);
+    if (errors.length === 0) {
+      setLastCompleteRead(readAt);
+      setLastPartialRead(undefined);
+      setObservedAt(typeof observed === 'string' ? observed : readAt);
+    } else {
+      setLastPartialRead(readAt);
+      if (typeof observed === 'string') setObservedAt(observed);
+    }
     setLoading(false);
-  };
+  }, [workspaceId]);
 
   useEffect(() => {
+    requestVersion.current += 1;
+    setCapabilities([]);
+    setPacks([]);
+    setProviders([]);
+    setHealth(null);
+    setObservedAt(undefined);
+    setLoadErrors([]);
+    setLastCompleteRead(undefined);
+    setLastPartialRead(undefined);
     void load();
-  }, []);
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const resourceHealth = stateOf(health);
 
@@ -139,15 +174,16 @@ export function SectorPlatformPage() {
           </Button>
         }
       >
+        {loadErrors.length > 0 && <div role="status" className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Partial refresh. Unavailable evidence: {loadErrors.join(', ')}. Previously observed workspace records are retained and may be stale.{lastCompleteRead && <span className="block mt-1 text-[10px] text-amber-200/70">Last complete read: {new Date(lastCompleteRead).toLocaleString()}</span>}</div>}
         {tab === 'overview' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-              <Metric icon={<Boxes />} label="SECTOR PACKS" value={packs.length ? packs.length : 'UNKNOWN'} />
-              <Metric icon={<GitBranch />} label="CAPABILITIES" value={capabilities.length ? capabilities.length : 'UNKNOWN'} />
-              <Metric icon={<Boxes />} label="PROVIDERS" value={providers.length ? providers.length : 'UNKNOWN'} />
-              <Metric icon={<CheckCircle2 />} label="ACTIVE PROVIDERS" value={providers.length ? activeProviders : 'UNKNOWN'} />
-              <Metric icon={<ShieldCheck />} label="CERTIFIED CAPABILITIES" value={capabilities.length ? certifiedCapabilities : 'UNKNOWN'} />
-            </div>
+            <BentoGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 md:auto-rows-[130px]" aria-label="Sector platform overview">
+              <BentoItem span="stat"><Metric icon={<Boxes />} label="SECTOR PACKS" value={packs.length ? packs.length : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<GitBranch />} label="CAPABILITIES" value={capabilities.length ? capabilities.length : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<Boxes />} label="PROVIDERS" value={providers.length ? providers.length : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<CheckCircle2 />} label="ACTIVE PROVIDERS" value={providers.length ? activeProviders : 'UNKNOWN'} /></BentoItem>
+              <BentoItem span="stat"><Metric icon={<ShieldCheck />} label="CERTIFIED CAPABILITIES" value={capabilities.length ? certifiedCapabilities : 'UNKNOWN'} /></BentoItem>
+            </BentoGrid>
 
             <ResourceSection title="Sector architecture" description="A sector is a platform resource. It does not own execution authority.">
               <Card variant="glass" className="p-4 font-mono text-xs leading-7 text-slate-300">
