@@ -212,7 +212,7 @@ export function IntegrationsPage() {
             <div className="text-xs font-semibold text-cyan-300 tracking-wider">WEBSITE CONNECTOR · NEXT.JS INTEGRATIONS</div>
             <div className="text-[11px] text-slate-500 mt-1">External websites use the existing WebsiteConnector; this surface is observability, not a second executor.</div>
           </div>
-          <Badge variant={websiteQ.isError ? 'error' : 'cyan'}>{websiteQ.isError ? 'UNAVAILABLE' : 'CANONICAL CONNECTOR'}</Badge>
+          <Badge variant={websiteQ.isError ? (websiteRows.length ? 'warning' : 'error') : 'cyan'}>{websiteQ.isError ? (websiteRows.length ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : 'CANONICAL CONNECTOR'}</Badge>
         </div>
         <div className="mb-4 rounded-lg border border-cyan-500/15 bg-cyan-500/[.04] p-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-cyan-200"><ShieldCheck className="h-4 w-4" /> REGISTER A WEBSITE CONNECTOR</div>
@@ -321,12 +321,14 @@ export function IntegrationsPage() {
             <p className="mt-2 text-[10px] text-amber-300">Closing this panel discards the only plaintext copy shown by KDO. The API Manager ledger retains metadata, never the secret.</p>
           </div>
         )}
-        {websiteQ.isLoading && <AwaitingTelemetry label="Loading website integration registry" />}
-        {!websiteQ.isLoading && !websiteQ.isError && (
-          <div className="space-y-2">
-            {asList(websiteQ.data, ['integrations', 'items', 'data']).length === 0 ? (
+        {websiteQ.isLoading && !websiteRows.length && <AwaitingTelemetry label="Loading website integration registry" />}
+        {websiteQ.isError && !websiteRows.length && <AwaitingTelemetry error={websiteQ.error?.message || 'Website integration registry unavailable'}/>}
+        {!websiteQ.isLoading && !websiteQ.isError && !websiteRows.length && <div className="text-xs text-slate-500">No Next.js website integrations registered for this workspace.</div>}
+        {websiteRows.length > 0 && (
+          <div>{websiteQ.isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · retained website connector records may be stale.</div>}<div className="space-y-2">
+            {websiteRows.map((item: any) => (
               <div className="text-xs text-slate-500">No Next.js website integrations registered for this workspace.</div>
-            ) : asList(websiteQ.data, ['integrations', 'items', 'data']).map((item: any) => (
+            )
               <div key={String(item.integration_id)} className="rounded border border-white/5 bg-slate-950/50 p-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -342,7 +344,7 @@ export function IntegrationsPage() {
                     type="button"
                     size="sm"
                     variant="secondary"
-                    disabled={issuingCredentialFor !== null || !['configured', 'connected'].includes(String(item.status))}
+                    disabled={websiteQ.isError || issuingCredentialFor !== null || !['configured', 'connected'].includes(String(item.status))}
                     loading={issuingCredentialFor === String(item.integration_id)}
                     onClick={async () => {
                       const id = String(item.integration_id);
@@ -376,7 +378,7 @@ export function IntegrationsPage() {
                 </div>
               </div>
             ))}
-          </div>
+          </div></div>
         )}
       </Card>
 
