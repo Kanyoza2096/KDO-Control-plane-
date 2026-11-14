@@ -11,6 +11,7 @@ import { ResourceShell, type ResourceTab } from '../../components/control-plane/
 import { ResourceSection } from '../../components/control-plane/ResourceSection';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { api } from '../../lib/apiClient';
@@ -356,8 +357,8 @@ export function ConnectorFabricPage() {
     return () => { requestVersion.current += 1; };
   }, [load]);
 
-  const rows = Array.isArray(connectors?.supported_connectors) ? connectors.supported_connectors : [];
-  const integrations = Array.isArray(health?.integrations) ? health.integrations : [];
+  const rows = Array.isArray(connectors) ? connectors : Array.isArray(connectors?.supported_connectors) ? connectors.supported_connectors : Array.isArray(connectors?.connectors) ? connectors.connectors : [];
+  const integrations = Array.isArray(health) ? health : Array.isArray(health?.integrations) ? health.integrations : [];
   // Inventory and health are different backend populations. Match conservatively by normalized identity;
   // never subtract global health-record counts from inventory counts.
   const healthByPlatform = useMemo(() => new Map(integrations.flatMap((r: any) => {
@@ -439,42 +440,42 @@ export function ConnectorFabricPage() {
         </header>
 
         {error && (
-          <div className="rounded-xl border border-rose-400/20 bg-rose-500/[.05] p-4 text-xs text-rose-200 flex items-center gap-2">
+          <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-4 text-xs text-amber-200 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            {error}
+            <span>{error}{lastCompleteRead && <span className="block mt-1 text-[10px] text-amber-200/70">Last complete read: {new Date(lastCompleteRead).toLocaleString()}</span>}{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</span>
           </div>
         )}
 
         {/* KPI Strip */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard
+        <BentoGrid className="grid-cols-2 sm:grid-cols-4 md:auto-rows-[130px]" aria-label="Connector inventory overview">
+          <BentoItem span="stat"><StatCard
             label="Total Connectors"
-            value={rows.length}
+            value={connectors ? rows.length : 'UNKNOWN'}
             icon={<Link2 className="h-5 w-5" />}
             glow="cyan"
             subtext="supported platforms"
-          />
-          <StatCard
+          /></BentoItem>
+          <BentoItem span="stat"><StatCard
             label="Healthy"
-            value={rows.length ? healthyCount : '—'}
+            value={connectors && health ? healthyCount : 'UNKNOWN'}
             icon={<Wifi className="h-5 w-5" />}
             glow="emerald"
             subtext={rows.length ? `${observedHealthCount} inventory items have matched health evidence` : 'inventory unavailable'}
-          />
-          <StatCard
+          /></BentoItem>
+          <BentoItem span="stat"><StatCard
             label="Unhealthy"
-            value={rows.length ? unhealthyCount : '—'}
+            value={connectors && health ? unhealthyCount : 'UNKNOWN'}
             icon={<WifiOff className="h-5 w-5" />}
             glow={unhealthyCount > 0 ? 'rose' : 'none'}
             subtext="matched unhealthy observations"
-          />
-          <StatCard
+          /></BentoItem>
+          <BentoItem span="stat"><StatCard
             label="Unknown"
-            value={rows.length ? unknownCount : '—'}
+            value={connectors && health ? unknownCount : 'UNKNOWN'}
             icon={<Unplug className="h-5 w-5" />}
             subtext="inventory items without a recognized health signal"
-          />
-        </section>
+          /></BentoItem>
+        </BentoGrid>
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <StatCard label="Degraded" value={rows.length ? degradedCount : '—'} icon={<AlertTriangle className="h-5 w-5" />} glow={degradedCount ? 'amber' : 'none'} subtext="matched degraded observations" />
