@@ -1,68 +1,20 @@
 import { StatCard } from '../../components/ui/StatCard';
-import { AlertCircle, Clock, Users, Vote } from 'lucide-react';
-import { useStore } from '../../store/useStore';
+import { Activity, Users, Layers, GitBranch } from 'lucide-react';
 import { api } from '../../lib/apiClient';
-import { useBackendQuery, metricNum } from '../../hooks/useBackendQuery';
-import { displayMetric } from '../../utils/formatters';
+import { useBackendQuery } from '../../hooks/useBackendQuery';
 
-/**
- * Pure projector — council stats from members/statistics + active proposal in store.
- */
 export function CouncilStats() {
-  const { activeProposal, councilMembers } = useStore();
-
-  const { data: stats, isLoading, isError } = useBackendQuery(['council', 'stats'], () =>
-    api.getCouncilStats()
-  );
-  const { data: membersRes } = useBackendQuery(['council', 'members'], () =>
-    api.getCouncilMembers()
-  );
-
-  const members: any[] = Array.isArray(membersRes)
-    ? membersRes
-    : membersRes?.members || membersRes?.data || councilMembers || [];
-
-  const s = stats?.data ?? stats ?? {};
-  const activeCount = metricNum(s.active_proposals, s.activeProposals);
-  const approval = activeProposal?.approvalPercentage;
-  const risk = activeProposal?.riskScore;
-
-  return (
-    <>
-      <StatCard
-        label="Active proposal risk"
-        value={activeProposal && risk != null ? `${risk} / 100` : '—'}
-        delta={activeProposal ? activeProposal.status || 'open' : 'no active proposal'}
-        deltaType="neutral"
-        icon={<AlertCircle className="w-5 h-5" />}
-        subtext={activeProposal?.title || 'council store / backend'}
-        glow={risk != null && risk < 30 ? 'emerald' : risk != null && risk >= 60 ? 'rose' : 'none'}
-      />
-
-      <StatCard
-        label="Approval"
-        value={approval != null ? `${approval}%` : '—'}
-        delta={activeProposal ? 'current vote share' : '—'}
-        deltaType={approval != null && approval >= 75 ? 'positive' : 'neutral'}
-        icon={<Vote className="w-5 h-5" />}
-        glow={approval != null && approval >= 75 ? 'purple' : 'none'}
-      />
-
-      <StatCard
-        label="Council members"
-        value={isLoading ? '—' : displayMetric(members.length)}
-        delta={isError ? 'backend unreachable' : 'GET /council/members'}
-        deltaType="neutral"
-        icon={<Users className="w-5 h-5" />}
-      />
-
-      <StatCard
-        label="Open proposals"
-        value={isLoading || activeCount == null ? '—' : displayMetric(activeCount)}
-        delta={isError ? 'stats failed' : 'GET /council/statistics'}
-        deltaType="neutral"
-        icon={<Clock className="w-5 h-5" />}
-      />
-    </>
-  );
+  const statsQuery = useBackendQuery(['council', 'stats'], () => api.getCouncilStats());
+  const membersQuery = useBackendQuery(['council', 'members'], () => api.getCouncilMembers());
+  const historyQuery = useBackendQuery(['council', 'history'], () => api.getCouncilHistory());
+  const stats: any = statsQuery.data?.data ?? statsQuery.data ?? {};
+  const members: any = membersQuery.data?.members ?? membersQuery.data?.data?.members ?? [];
+  const decisions: any = historyQuery.data?.decisions ?? historyQuery.data?.data?.decisions ?? [];
+  const cards = [
+    { label: 'Council availability', value: typeof stats.available === 'boolean' ? (stats.available ? 'AVAILABLE' : 'UNAVAILABLE') : '—', icon: <Activity className="h-4 w-4 text-cyan-400"/>, error: statsQuery.isError },
+    { label: 'Council members', value: Array.isArray(members) ? members.length.toLocaleString() : '—', icon: <Users className="h-4 w-4 text-violet-400"/>, error: membersQuery.isError },
+    { label: 'Persona seats', value: typeof stats.persona_count === 'number' ? stats.persona_count.toLocaleString() : '—', icon: <Layers className="h-4 w-4 text-amber-400"/>, error: statsQuery.isError },
+    { label: 'Decision records', value: Array.isArray(decisions) ? decisions.length.toLocaleString() : '—', icon: <GitBranch className="h-4 w-4 text-emerald-400"/>, error: historyQuery.isError },
+  ];
+  return <>{cards.map((card) => <StatCard key={card.label} label={card.label} value={card.value} delta={card.error ? 'backend unavailable' : 'backend read model'} deltaType="neutral" icon={card.icon} live={!card.error && card.value !== '—'}/>)}</>;
 }
