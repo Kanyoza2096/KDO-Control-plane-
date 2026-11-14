@@ -161,10 +161,10 @@ export function LiveResourceList({
 
   const hasExplicitColumns = resolvedColumns.some(isColumnDef);
 
-  if (isLoading) {
+  if (isLoading && !rows.length) {
     return <AwaitingTelemetry label="Loading from backend…" />;
   }
-  if (isError) {
+  if (isError && !rows.length) {
     return <AwaitingTelemetry error={error?.message || 'Request failed'} />;
   }
   if (!rows.length) {
@@ -183,12 +183,11 @@ export function LiveResourceList({
     <div className="rounded-xl border border-slate-800 overflow-hidden">
       {title && (
         <div className="px-4 py-2 border-b border-slate-800 font-mono text-xs text-slate-400 flex justify-between">
-          <span>{title}</span>
-          <span>
-            {displayMetric(filteredRows.length)} / {displayMetric(rows.length)} rows
-          </span>
+          <span className="flex items-center gap-2">{title}<span className={`rounded-full px-2 py-0.5 text-[9px] ${isError ? 'bg-amber-400/10 text-amber-300' : 'bg-emerald-400/10 text-emerald-300'}`}>{isError ? 'STALE SNAPSHOT' : 'OBSERVED'}</span></span>
+          <span>{displayMetric(filteredRows.length)} / {displayMetric(rows.length)} rows</span>
         </div>
       )}
+      {isError && <div role="status" className="border-b border-amber-400/15 bg-amber-400/[.04] px-3 py-2 text-[10px] text-amber-200">Refresh failed: {error?.message || 'request failed'}. Last successful rows are retained and may be stale.</div>}
       <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-950/30 px-3 py-2 text-slate-500">
         <Search className="h-3.5 w-3.5 shrink-0" />
         <input
