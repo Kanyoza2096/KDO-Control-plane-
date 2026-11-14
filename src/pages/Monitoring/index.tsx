@@ -111,13 +111,22 @@ export function MonitoringPage() {
         </Card>
       )}
 
-      {selectedResource && <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:items-center" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedResource(null); }}>
-        <section role="dialog" aria-modal="true" aria-labelledby="resource-detail-title" className="w-full max-w-2xl rounded-2xl border border-cyan-400/20 bg-slate-950 p-4 shadow-2xl">
-          <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3"><div><p className="font-mono text-[10px] uppercase tracking-widest text-cyan-300">Backend observation · read only</p><h2 id="resource-detail-title" className="mt-1 text-lg font-semibold text-slate-100">{String(selectedResource.name ?? selectedResource.id ?? 'Resource details')}</h2><p className="mt-1 text-xs text-slate-400">Inspect the fields reported by the monitoring endpoint. This view does not modify the resource.</p></div><Button type="button" variant="ghost" size="sm" onClick={() => setSelectedResource(null)} aria-label="Close resource details"><X className="h-4 w-4" /></Button></div>
-          <div className="mt-4 max-h-[55vh] overflow-auto"><StructuredRecord value={selectedResource}/></div>)}</div>
-          <div className="mt-4 flex justify-end"><Button type="button" variant="outline" onClick={() => setSelectedResource(null)}>Close details</Button></div>
-        </section>
-      </div>}
+      {selectedResource && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:items-center" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedResource(null); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="resource-detail-title" className="w-full max-w-2xl rounded-2xl border border-cyan-400/20 bg-slate-950 p-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-cyan-300">Backend observation · read only</p>
+                <h2 id="resource-detail-title" className="mt-1 text-lg font-semibold text-slate-100">{String(selectedResource.name ?? selectedResource.id ?? 'Resource details')}</h2>
+                <p className="mt-1 text-xs text-slate-400">Inspect the fields reported by the monitoring endpoint. This view does not modify the resource.</p>
+              </div>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedResource(null)} aria-label="Close resource details"><X className="h-4 w-4" /></Button>
+            </div>
+            <div className="mt-4 max-h-[55vh] overflow-auto"><StructuredRecord value={selectedResource}/></div>
+            <div className="mt-4 flex justify-end"><Button type="button" variant="outline" onClick={() => setSelectedResource(null)}>Close details</Button></div>
+          </section>
+        </div>
+      )}
       </div>
     </PageContainer>
   );
