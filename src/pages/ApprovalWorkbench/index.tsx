@@ -9,6 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { api } from '../../lib/apiClient';
 
@@ -62,23 +63,11 @@ export function ApprovalWorkbenchPage() {
     setNotice(null);
     try {
       const result = await api.getDirectorApprovals();
+      const recognized = Array.isArray(result) || Boolean(result && typeof result === 'object' && ['approvals', 'items', 'tasks', 'data', 'results'].some((key) => Array.isArray((result as Record<string, unknown>)[key])));
+      if (!recognized) throw new Error('The approvals endpoint returned an unrecognized payload shape. The last successful queue snapshot is retained.');
       setRaw(result);
       setRows(asRows(result));
-      if (
-        !Array.isArray(result) &&
-        (!result ||
-          typeof result !== 'object' ||
-          !['approvals', 'items', 'tasks', 'data', 'results'].some((key) =>
-            Array.isArray((result as Record<string, unknown>)[key]),
-          ))
-      ) {
-        setError(
-          'The approvals endpoint responded, but its payload shape is not recognized. No approval records are inferred.',
-        );
-      }
     } catch (cause) {
-      setRaw(null);
-      setRows([]);
       setError(
         cause instanceof Error
           ? cause.message
@@ -109,6 +98,10 @@ export function ApprovalWorkbenchPage() {
   }, [rows, search]);
 
   async function decide(row: RecordRow, decision: 'approve' | 'reject') {
+    if (error || loading) {
+      setActionError('The approval queue is not freshly verified. Refresh successfully before sending a decision.');
+      return;
+    }
     const id = field(row, 'task_id', 'id', 'approval_id');
     if (!id) {
       setActionError(
@@ -184,35 +177,36 @@ export function ApprovalWorkbenchPage() {
           </div>
         </header>
 
-        <section className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
+        <BentoGrid className="sm:grid-cols-2" aria-label="Approval queue overview">
+          <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
               Records observed
             </div>
             <div className="mt-2 text-2xl font-semibold text-white">
               {raw === null ? 'UNKNOWN' : rows.length}
             </div>
-          </div>
-          <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
+          </div></BentoItem>
+          <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
               Pending by reported status
             </div>
             <div className="mt-2 text-2xl font-semibold text-amber-100">
               {raw === null ? 'UNKNOWN' : rows.filter(isPending).length}
             </div>
-          </div>
-          <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
+          </div></BentoItem>
+          <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/[.08] bg-white/[.02] p-4">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
               Queue source
             </div>
             <div className="mt-2 text-sm font-semibold text-slate-200">
-              Director approvals
+              {error && rows.length ? 'Last successful snapshot · stale' : 'Director approvals'}
             </div>
             <div className="mt-1 text-[10px] text-slate-500">
-              Live state not verified outside this session
+              {error && rows.length ? 'Decision controls are paused until refresh succeeds' : 'Read-only projection until an explicit pending decision'}
             </div>
-          </div>
-        </section>
+          </div></BentoItem>
+          <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/[.08] bg-white/[.02] p-4"><div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Connection posture</div><div className="mt-2 text-sm font-semibold text-white">{loading ? 'REFRESHING' : error ? (rows.length ? 'STALE' : 'UNAVAILABLE') : raw === null ? 'UNKNOWN' : 'OBSERVED'}</div><div className="mt-1 text-[10px] text-slate-500">{error ? 'Backend refresh needs attention' : 'Latest approvals read completed'}</div></div></BentoItem>
+        </BentoGrid>
 
         <section className="rounded-3xl border border-white/[.08] bg-white/[.02] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -241,10 +235,10 @@ export function ApprovalWorkbenchPage() {
           {error && (
             <div
               role="alert"
-              className="mt-4 flex gap-2 rounded-xl border border-rose-300/20 bg-rose-300/[.04] p-3 text-xs leading-5 text-rose-100"
+              className={`mt-4 flex gap-2 rounded-xl border p-3 text-xs leading-5 ${rows.length ? 'border-amber-300/20 bg-amber-300/[.04] text-amber-100' : 'border-rose-300/20 bg-rose-300/[.04] text-rose-100'}`}
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              {error}
+              {rows.length ? `Refresh failed; showing ${rows.length} previously observed approval record(s). Decision actions are disabled until a successful refresh. ${error}` : error}
             </div>
           )}
           {actionError && (
@@ -350,7 +344,7 @@ export function ApprovalWorkbenchPage() {
                         <>
                           <button
                             onClick={() => void decide(row, 'approve')}
-                            disabled={!!actionBusy}
+                            disabled={!!actionBusy || loading || !!error}
                             className="rounded-xl border border-emerald-300/20 bg-emerald-300/[.06] px-3 py-2 text-xs text-emerald-100 disabled:opacity-50"
                           >
                             <CheckCircle2 className="mr-1.5 inline h-3.5 w-3.5" />
