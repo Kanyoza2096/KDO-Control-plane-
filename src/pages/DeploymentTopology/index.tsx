@@ -143,7 +143,7 @@ export function DeploymentTopologyPage() {
 
   const nodes = useMemo(() => {
     if (!topology) return [];
-    const raw = topology?.nodes ?? topology?.services ?? topology?.components ?? [];
+    const raw = Array.isArray(topology) ? topology : topology?.nodes ?? topology?.services ?? topology?.components ?? [];
     return Array.isArray(raw) ? raw.map((n: any, i: number) => {
       if (typeof n === 'string') return { id: n, name: n };
       return { id: n?.id ?? i, ...n };
