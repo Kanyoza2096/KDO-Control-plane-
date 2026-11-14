@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronRight, Database, FileCode2, LoaderCircle, LockKeyhole, RefreshCw, ShieldAlert } from 'lucide-react';
-import { api } from '../../lib/apiClient';
 import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 type Migration = { filename: string; version: number; sha256: string; line_count: number; status: 'applied'|'pending'|'unknown'; applied_at?: string|null; is_next_pending: boolean };
@@ -31,47 +30,23 @@ export function MigrationManager() {
   const [query, setQuery] = useState('');
 
   const refresh = useCallback(async () => {
-    setLoading(true); setError('');
-    const results = await Promise.allSettled([api.getPlatformMigrations(), api.getPlatformMigrationPreflight()]);
-    const failures: string[] = [];
-    if (results[0].status === 'fulfilled') {
-      const next = results[0].value as Inventory;
-      if (next?.ok === true && Array.isArray(next.migrations)) setInventory(next);
-      else failures.push('Migration inventory returned an unverified response. The last successful inventory is retained.');
-    } else {
-      failures.push(results[0].reason instanceof Error ? results[0].reason.message : 'Migration inventory unavailable. The last successful inventory is retained.');
-    }
-    if (results[1].status === 'fulfilled') {
-      const next = results[1].value as Preflight;
-      if (next?.ok === true && typeof next.safe_to_apply === 'boolean') setPreflight(next);
-      else {
-        setPreflight(null);
-        failures.push('Migration preflight returned an unverified response. Execution is blocked.');
-      }
-    } else {
-      setPreflight(null);
-      failures.push(results[1].reason instanceof Error ? results[1].reason.message : 'Migration preflight unavailable. Execution is blocked.');
-    }
-    if (failures.length) setError(failures.join(' '));
     setLoading(false);
+    setInventory(null);
+    setPreflight(null);
+    setError('Migration inventory, SQL preview and preflight endpoints are not registered in the current backend/gateway route contract. No request was sent; migration execution remains disabled.');
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
   const openPreview = async (filename: string) => {
-    setSelected(filename); setPreview(null); setConfirmation(''); setMessage(''); setPreviewLoading(true);
-    try { setPreview(await api.previewPlatformMigration(filename) as Preview); }
-    catch (e: any) { setError(e?.message || 'SQL preview unavailable'); }
-    finally { setPreviewLoading(false); }
+    setSelected(filename);
+    setPreview(null);
+    setConfirmation('');
+    setMessage('');
+    setError('SQL preview endpoint is not registered. No request was sent.');
   };
   const apply = async () => {
-    if (!canApply || !selected || !preview || confirmation !== `APPLY ${selected}`) return;
-    setApplying(true); setMessage('Applying migration through the backend transaction…'); setError('');
-    try {
-      const result: any = await api.applyPlatformMigration(selected, confirmation, changeTicket);
-      setMessage(result?.message || `Backend reported status: ${result?.status || 'unknown'}`);
-      setConfirmation(''); await refresh();
-    } catch (e: any) { setError(e?.message || 'Migration execution failed'); setMessage('No success is assumed. Check the backend response and database state before retrying.'); }
-    finally { setApplying(false); }
+    setMessage('Migration apply is unavailable because no verified backend migration contract is registered. No SQL was submitted.');
+    setError('Migration execution is disabled until a reviewed backend and gateway route contract exists.');
   };
   const rows = useMemo(() => (inventory?.migrations || []).filter(m => !query.trim() || m.filename.toLowerCase().includes(query.trim().toLowerCase())), [inventory, query]);
   const production = inventory?.environment === 'production';
@@ -80,8 +55,8 @@ export function MigrationManager() {
   return <section className="space-y-4">
     <header className="rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-cyan-400/[.10] via-transparent to-violet-400/[.07] p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div><div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.2em] text-cyan-200"><Database className="h-4 w-4"/> Phase 22 / Deployment preflight</div><h2 className="text-xl font-semibold text-white sm:text-2xl">Database & Migration Manager</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Read-only preflight checks database reachability, migration-tracker availability, repository alignment, and environment policy before guarded execution. Preview SQL and apply only the next pending migration through a platform-authorized backend transaction.</p></div>
-        <button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-slate-200 disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?'animate-spin':''}`}/> Refresh live status</button>
+        <div><div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.2em] text-cyan-200"><Database className="h-4 w-4"/> Phase 22 / Deployment preflight</div><h2 className="text-xl font-semibold text-white sm:text-2xl">Database & Migration Manager</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Migration inventory, preflight, SQL preview and apply are not connected to a verified backend/gateway route. This page reports the contract gap and sends no migration requests.</p></div>
+        <button onClick={() => void refresh()} disabled className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-slate-200 disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?'animate-spin':''}`}/> Migration API unavailable</button>
       </div>
       <BentoGrid className="mt-4" aria-label="Migration inventory summary"><BentoItem span="stat"><Stat label="Repository migrations" value={inventory?.migration_count ?? '—'} detail="numbered SQL files"/></BentoItem><BentoItem span="stat"><Stat label="Applied in tracker" value={inventory?.applied_count ?? '—'} detail="database records only"/></BentoItem><BentoItem span="stat"><Stat label="Pending" value={inventory?.pending_count ?? '—'} detail="source files not recorded as applied"/></BentoItem><BentoItem span="stat"><Stat label="Environment" value={inventory?.environment ?? 'loading'} detail={`tracking: ${inventory?.tracking ?? 'loading'}`}/></BentoItem></BentoGrid>
     </header>
