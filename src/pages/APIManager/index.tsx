@@ -11,6 +11,7 @@ import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { confirmAction } from '../../store/useConfirmStore';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { asList, AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 
 type ApiKeyRecord = {
   id: string;
@@ -208,7 +209,7 @@ export function APIManagerPage() {
           <div className="min-w-0 space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-sm text-slate-100 break-words">{key.name}</span><Badge variant={key.status.toLowerCase() === 'active' ? 'success' : key.status.toLowerCase() === 'revoked' ? 'error' : 'secondary'}>{key.status}</Badge><Badge variant={key.credentialPurpose === 'workspace_api' ? 'cyan' : 'warning'}>{key.credentialPurpose === 'website_connector' ? 'Website connector' : key.credentialPurpose === 'service_integration' ? 'Service integration' : 'Workspace API'}</Badge></div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400"><span>ID: <b className="text-slate-300 break-all">{key.id}</b></span><span>Safe identifier: <b className="text-cyan-300">{key.masked}</b></span><span>Role/scope: <b className="text-slate-300">{key.role}</b></span></div>
             <div className="flex flex-wrap gap-x-4 text-slate-500"><span>Created: {key.createdAt}</span><span>Expires: {key.expiresAt}</span><span>Last used: {key.lastUsed}</span></div>
-            {key.resourceConstraints && Object.keys(key.resourceConstraints).length > 0 && <div className="text-[10px] text-slate-500 break-all">Resource constraints: {JSON.stringify(key.resourceConstraints)}</div>}
+            {key.resourceConstraints && Object.keys(key.resourceConstraints).length > 0 && <div className="mt-2"><div className="mb-1 text-[9px] uppercase tracking-wider text-slate-500">Resource constraints</div><StructuredRecord value={key.resourceConstraints}/></div>}
           </div>
           <Button size="sm" variant="danger" disabled={busy || key.id.startsWith('record-')} onClick={() => void revokeKey(key)} icon={<Trash2 className="w-3.5 h-3.5" />}>Revoke</Button>
         </div>)}</div>}
