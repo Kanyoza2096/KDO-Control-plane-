@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowDownWideNarrow, CheckCircle2, ClipboardList, Download, Filter, Search, ShieldCheck, Save, CloudUpload, Activity, FileCheck2 } from 'lucide-react';
-import { api } from '../../lib/apiClient';
 import queue from '../../contracts/phase15-workflow-priority-queue.v1.json';
 
 type Priority = 'all' | 'P0' | 'P1' | 'P2' | 'P3';
@@ -28,7 +27,7 @@ function loadRecords(): WorkflowRecords {
   } catch { return {}; }
 }
 function downloadRecords(records: WorkflowRecords, items: QueueItem[]) {
-  const payload = { schema: 'kdo.phase20.shared-release-assurance-evidence.v1', exportedAt: new Date().toISOString(), storage: 'shared API fields are workspace-persisted; unsaved edits remain browser-local', records: items.map((item) => ({ itemId: item.id, title: item.title, priority: item.priority, kind: item.kind, ...records[item.id], evidenceTier: classifyEvidence(records[item.id]), evidenceTierLabel: evidenceTierLabel[classifyEvidence(records[item.id])], assurance: { environment: records[item.id]?.environment || 'unspecified', buildId: records[item.id]?.buildId || '', runTimestamp: records[item.id]?.runTimestamp || '', attestationRef: records[item.id]?.attestationRef || '', assuranceCompleteness: [records[item.id]?.testId, records[item.id]?.verificationOutcome, records[item.id]?.environment && records[item.id]?.environment !== 'unspecified', records[item.id]?.buildId, records[item.id]?.runTimestamp].filter(Boolean).length } })).filter((record) => record.status !== undefined) };
+  const payload = { schema: 'kdo.phase20.shared-release-assurance-evidence.v1', exportedAt: new Date().toISOString(), storage: 'all workflow evidence records are browser-local; no verified shared persistence endpoint is registered', records: items.map((item) => ({ itemId: item.id, title: item.title, priority: item.priority, kind: item.kind, ...records[item.id], evidenceTier: classifyEvidence(records[item.id]), evidenceTierLabel: evidenceTierLabel[classifyEvidence(records[item.id])], assurance: { environment: records[item.id]?.environment || 'unspecified', buildId: records[item.id]?.buildId || '', runTimestamp: records[item.id]?.runTimestamp || '', attestationRef: records[item.id]?.attestationRef || '', assuranceCompleteness: [records[item.id]?.testId, records[item.id]?.verificationOutcome, records[item.id]?.environment && records[item.id]?.environment !== 'unspecified', records[item.id]?.buildId, records[item.id]?.runTimestamp].filter(Boolean).length } })).filter((record) => record.status !== undefined) };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a'); anchor.href = url; anchor.download = `kdo-workflow-evidence-${new Date().toISOString().slice(0,10)}.json`; anchor.click(); URL.revokeObjectURL(url);
@@ -53,71 +52,27 @@ export function WorkflowPriorityQueue() {
   const [records, setRecords] = useState<WorkflowRecords>(loadRecords);
   const [statusFilter, setStatusFilter] = useState<'all' | WorkflowStatus>('all');
   const [sharedState, setSharedState] = useState<'loading' | 'connected' | 'unavailable'>('loading');
-  const [syncingId, setSyncingId] = useState<string | null>(null);
   const [syncMessage, setSyncMessage] = useState('');
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   const [history, setHistory] = useState<Record<string, any[]>>({});
-  const [historyLoading, setHistoryLoading] = useState(false);
   const items = queue.items as QueueItem[];
   useEffect(() => {
     try { window.localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch { /* local storage may be disabled; export remains available */ }
   }, [records]);
   useEffect(() => {
-    let active = true;
-    api.getOperatorEvidenceRecords().then((response: any) => {
-      if (!active) return;
-      const shared = Array.isArray(response?.records) ? response.records : [];
-      const mapped: WorkflowRecords = {};
-      for (const row of shared) {
-        if (!row?.item_id) continue;
-        mapped[String(row.item_id)] = {
-          status: row.status || 'identified', assignee: row.assignee || '', notes: row.notes || '',
-          evidenceRef: row.evidence_ref || '', testId: row.test_id || '', verificationOutcome: row.verification_outcome || '',
-          environment: row.environment || 'unspecified', buildId: row.build_id || '', runTimestamp: row.run_timestamp || '', attestationRef: row.attestation_ref || '',
-          version: Number(row.version || 1), updatedBy: row.updated_by || '', updatedAt: row.updated_at || new Date().toISOString(),
-        };
-      }
-      setRecords((current) => ({ ...current, ...mapped }));
-      setSharedState('connected');
-      setSyncMessage(`Loaded ${shared.length} shared records`);
-    }).catch(() => { if (active) { setSharedState('unavailable'); setSyncMessage('Shared store unavailable; local edits remain available'); } });
-    return () => { active = false; };
+    setSharedState('unavailable');
+    setSyncMessage('Shared evidence persistence is not registered in the current backend/gateway route contract. Records remain browser-local.');
   }, []);
   const toggleHistory = async (id: string) => {
     if (historyFor === id) { setHistoryFor(null); return; }
     setHistoryFor(id);
-    if (history[id]) return;
-    setHistoryLoading(true);
-    try {
-      const response: any = await api.getOperatorEvidenceEvents(id);
-      setHistory((current) => ({ ...current, [id]: Array.isArray(response?.events) ? response.events : [] }));
-    } catch (error: any) {
-      setHistory((current) => ({ ...current, [id]: [{ _error: error?.message || 'Audit history unavailable' }] }));
-    } finally { setHistoryLoading(false); }
+    setHistory((current) => ({ ...current, [id]: [{ _error: 'Shared audit history endpoint is not registered. No request was sent.' }] }));
+  };
+  const saveSharedRecord = async (_id: string) => {
+    setSyncMessage('Shared persistence endpoint is not registered. Your changes remain in this browser; export the records to share them.');
+    setSharedState('unavailable');
   };
 
-  const saveSharedRecord = async (id: string) => {
-    const record = { ...emptyRecord(), ...records[id] };
-    if (record.status === 'verified' && !record.evidenceRef.trim()) {
-      setSyncMessage('Add an evidence reference before saving a verified record');
-      return;
-    }
-    setSyncingId(id); setSyncMessage('Saving shared record…');
-    try {
-      const result: any = await api.saveOperatorEvidenceRecord(id, {
-        status: record.status, assignee: record.assignee, notes: record.notes,
-        evidence_ref: record.evidenceRef, test_id: record.testId || '',
-        verification_outcome: record.verificationOutcome || '', environment: record.environment || 'unspecified',
-        build_id: record.buildId || '', run_timestamp: record.runTimestamp || '', attestation_ref: record.attestationRef || '', expected_version: record.version,
-      });
-      const saved = result?.record;
-      if (saved) setRecords((current) => ({ ...current, [id]: { ...record, version: Number(saved.version || record.version || 1), updatedBy: saved.updated_by || '', updatedAt: saved.updated_at || new Date().toISOString() } }));
-      setSharedState('connected'); setSyncMessage('Shared record saved, including release-assurance fields, with backend audit history');
-    } catch (error: any) {
-      setSyncMessage(error?.message || 'Shared save failed; local record was retained');
-      setSharedState('unavailable');
-    } finally { setSyncingId(null); }
-  };
   const updateRecord = (id: string, patch: Partial<WorkflowRecord>) => setRecords((current) => ({ ...current, [id]: { ...emptyRecord(), ...current[id], ...patch, updatedAt: new Date().toISOString() } }));
   const kinds = useMemo(() => [...new Set(items.map((item) => item.kind))].sort(), [items]);
   const evidenceMetrics = useMemo(() => {
@@ -185,7 +140,7 @@ export function WorkflowPriorityQueue() {
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
         <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" /><input aria-label="Search workflow priority queue" value={query} onChange={(event) => { setQuery(event.target.value); setLimit(30); }} placeholder="Search workflow, command, route, evidence or next action…" className="w-full rounded-xl border border-white/10 bg-black/20 py-2.5 pl-9 pr-3 text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-violet-400/40" /></div>
         <label className="flex items-center gap-2 text-xs text-slate-400"><Filter className="h-4 w-4" /><span>Category</span><select aria-label="Filter queue category" value={kind} onChange={(event) => { setKind(event.target.value); setLimit(30); }} className="max-w-[220px] rounded-xl border border-white/10 bg-slate-950 px-3 py-2.5 text-xs text-slate-200"> <option value="all">All categories</option>{kinds.map((value) => <option key={value} value={value}>{value.replaceAll('-', ' ')}</option>)}</select></label>
-        <label className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400"><span>Lifecycle</span><select aria-label="Filter workflow lifecycle" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as 'all' | WorkflowStatus); setLimit(30); }} className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-200"><option value="all">All lifecycle states</option><option value="identified">Identified</option><option value="investigating">Investigating</option><option value="blocked">Blocked</option><option value="ready-for-verification">Ready for verification</option><option value="verified">Verified (operator-marked)</option></select><span className={`text-[10px] ${sharedState === 'connected' ? 'text-emerald-300' : sharedState === 'loading' ? 'text-amber-200' : 'text-slate-500'}`}>{sharedState === 'connected' ? 'Shared store connected' : sharedState === 'loading' ? 'Checking shared store…' : 'Local-only fallback'}</span><span className="text-[10px] text-slate-500">{Object.keys(records).length} tracked records · {syncMessage || 'browser-local draft'}</span></label>
+        <label className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400"><span>Lifecycle</span><select aria-label="Filter workflow lifecycle" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as 'all' | WorkflowStatus); setLimit(30); }} className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-200"><option value="all">All lifecycle states</option><option value="identified">Identified</option><option value="investigating">Investigating</option><option value="blocked">Blocked</option><option value="ready-for-verification">Ready for verification</option><option value="verified">Verified (operator-marked)</option></select><span className={`text-[10px] ${sharedState === 'connected' ? 'text-emerald-300' : sharedState === 'loading' ? 'text-amber-200' : 'text-slate-500'}`}>{sharedState === 'connected' ? 'Shared store connected' : sharedState === 'loading' ? 'Checking shared store…' : 'Browser-local only'}</span><span className="text-[10px] text-slate-500">{Object.keys(records).length} tracked records · {syncMessage || 'browser-local draft'}</span></label>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2"><span className="mr-1 text-[10px] uppercase tracking-wider text-slate-500">Priority</span>{(['all', 'P0', 'P1', 'P2', 'P3'] as Priority[]).map((value) => <button key={value} onClick={() => setPreset(value)} className={`rounded-lg border px-3 py-2 text-xs transition ${priority === value ? 'border-violet-400/30 bg-violet-400/10 text-violet-200' : 'border-white/10 bg-white/[0.02] text-slate-400 hover:bg-white/[0.05]'}`}>{value === 'all' ? 'All priorities' : value}</button>)}<span className="ml-auto text-xs text-slate-500">{filtered.length} matching items</span></div>
     </div>
@@ -206,7 +161,7 @@ export function WorkflowPriorityQueue() {
           <div><div className="mb-1 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80"><CheckCircle2 className="h-3.5 w-3.5" /> Recommended next action</div><p className="text-xs leading-5 text-slate-300">{item.nextAction}</p></div>
         </div>
         <div className="mt-3 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.025] p-3">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2 text-xs font-semibold text-cyan-100"><Save className="h-3.5 w-3.5" /> Phase 17 · Shared workflow governance</div><div className="flex flex-wrap items-center gap-2"><span className="text-[10px] text-slate-500">{records[item.id]?.version ? `Shared v${records[item.id]?.version}` : 'Not yet shared'}</span><button type="button" onClick={() => void saveSharedRecord(item.id)} disabled={syncingId === item.id || sharedState === 'loading'} className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-cyan-400/[0.07] px-2.5 py-1.5 text-[10px] font-medium text-cyan-100 disabled:cursor-not-allowed disabled:opacity-50"><CloudUpload className="h-3.5 w-3.5" />{syncingId === item.id ? 'Saving…' : 'Save shared record'}</button></div></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2 text-xs font-semibold text-cyan-100"><Save className="h-3.5 w-3.5" /> Phase 17 · Browser-local workflow evidence</div><div className="flex flex-wrap items-center gap-2"><span className="text-[10px] text-slate-500">Browser-local record</span><button type="button" onClick={() => void saveSharedRecord(item.id)} disabled className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-cyan-400/[0.07] px-2.5 py-1.5 text-[10px] font-medium text-cyan-100 disabled:cursor-not-allowed disabled:opacity-50"><CloudUpload className="h-3.5 w-3.5" />Shared sync unavailable</button></div></div>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <label className="space-y-1 text-[10px] uppercase tracking-wide text-slate-500">Lifecycle state<select aria-label={`Lifecycle for ${item.id}`} value={records[item.id]?.status ?? 'identified'} onChange={(event) => updateRecord(item.id, { status: event.target.value as WorkflowStatus })} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-2.5 py-2 text-xs normal-case text-slate-200"><option value="identified">Identified</option><option value="investigating">Investigating</option><option value="blocked">Blocked</option><option value="ready-for-verification">Ready for verification</option><option value="verified">Verified (operator-marked)</option></select></label>
             <label className="space-y-1 text-[10px] uppercase tracking-wide text-slate-500">Assignee / owner<input aria-label={`Assignee for ${item.id}`} maxLength={120} value={records[item.id]?.assignee ?? ''} onChange={(event) => updateRecord(item.id, { assignee: event.target.value })} placeholder="Owner or team" className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 text-xs normal-case text-slate-200 placeholder:text-slate-600" /></label>
@@ -220,11 +175,11 @@ export function WorkflowPriorityQueue() {
             <label className="space-y-1 text-[10px] uppercase tracking-wide text-slate-500 md:col-span-2 xl:col-span-4">Investigation / remediation notes<textarea aria-label={`Notes for ${item.id}`} maxLength={3000} rows={2} value={records[item.id]?.notes ?? ''} onChange={(event) => updateRecord(item.id, { notes: event.target.value })} placeholder="Record the finding, code path, proposed repair, test outcome, and any blocker. Do not paste secrets." className="mt-1 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 text-xs normal-case text-slate-200 placeholder:text-slate-600" /></label>
           </div>
           {records[item.id]?.status === 'verified' && !records[item.id]?.evidenceRef?.trim() && <p className="mt-2 text-[11px] text-amber-200">Add an evidence reference before treating this item as verified. This UI records an operator assertion; it does not validate the evidence automatically.</p>}
-          <p className="mt-2 text-[10px] leading-5 text-slate-500">Release assurance completeness: {[records[item.id]?.testId, records[item.id]?.verificationOutcome, records[item.id]?.environment && records[item.id]?.environment !== 'unspecified', records[item.id]?.buildId, records[item.id]?.runTimestamp].filter(Boolean).length}/5 fields recorded. This is metadata completeness, not proof of a successful run or a verified approver.</p><p className="mt-2 text-[10px] text-slate-600">Last edited: {records[item.id]?.updatedAt ? new Date(records[item.id].updatedAt).toLocaleString() : 'not edited'} · use Save shared record to persist these fields in the workspace store.</p>
-          <button type="button" onClick={() => void toggleHistory(item.id)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] text-slate-300 hover:bg-white/[0.04]"><ClipboardList className="h-3.5 w-3.5" />{historyFor === item.id ? 'Hide audit history' : 'View audit history'}</button>
-          {historyFor === item.id && <div className="mt-2 space-y-2 rounded-lg border border-white/10 bg-black/10 p-3">{historyLoading && <p className="text-xs text-slate-400">Loading shared audit history…</p>}{(history[item.id] || []).map((event: any, index: number) => <div key={String(event.id ?? index)} className="border-b border-white/[0.06] pb-2 last:border-0 last:pb-0"><div className="flex flex-wrap justify-between gap-2 text-[10px] text-slate-400"><span>{event.event_type || 'history'}</span><span>{event.occurred_at ? new Date(event.occurred_at).toLocaleString() : ''}</span></div><p className="mt-1 break-words text-[10px] text-slate-500">Actor: {event.actor_id || 'unknown'}{event._error ? ` · ${event._error}` : ''}</p></div>)}{!historyLoading && (history[item.id] || []).length === 0 && <p className="text-xs text-slate-500">No shared history yet.</p>}</div>}
+          <p className="mt-2 text-[10px] leading-5 text-slate-500">Release assurance completeness: {[records[item.id]?.testId, records[item.id]?.verificationOutcome, records[item.id]?.environment && records[item.id]?.environment !== 'unspecified', records[item.id]?.buildId, records[item.id]?.runTimestamp].filter(Boolean).length}/5 fields recorded. This is metadata completeness, not proof of a successful run or a verified approver.</p><p className="mt-2 text-[10px] text-slate-600">Last edited: {records[item.id]?.updatedAt ? new Date(records[item.id].updatedAt).toLocaleString() : 'not edited'} · These fields are saved only in this browser. Export the evidence record to share it.</p>
+          <button type="button" onClick={() => void toggleHistory(item.id)} disabled className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] text-slate-300 hover:bg-white/[0.04]"><ClipboardList className="h-3.5 w-3.5" />{historyFor === item.id ? 'Hide audit history' : 'View audit history'}</button>
+          {historyFor === item.id && <div className="mt-2 space-y-2 rounded-lg border border-white/10 bg-black/10 p-3">{(history[item.id] || []).map((event: any, index: number) => <div key={String(event.id ?? index)} className="border-b border-white/[0.06] pb-2 last:border-0 last:pb-0"><div className="flex flex-wrap justify-between gap-2 text-[10px] text-slate-400"><span>{event.event_type || 'history'}</span><span>{event.occurred_at ? new Date(event.occurred_at).toLocaleString() : ''}</span></div><p className="mt-1 break-words text-[10px] text-slate-500">Actor: {event.actor_id || 'unknown'}{event._error ? ` · ${event._error}` : ''}</p></div>)}{!historyLoading && (history[item.id] || []).length === 0 && <p className="text-xs text-slate-500">No shared history yet.</p>}</div>}
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3 text-[10px] text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-slate-500" /><span>Audit did not execute operations</span><span>·</span><span>Shared storage requires authenticated operator scope</span><span>·</span><span>Live verification required where applicable</span><span className="ml-auto font-mono">{item.id}</span></div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3 text-[10px] text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-slate-500" /><span>Audit did not execute operations</span><span>·</span><span>Shared audit history API is not registered</span><span>·</span><span>Live verification required where applicable</span><span className="ml-auto font-mono">{item.id}</span></div>
       </article>)}
       {filtered.length === 0 && <div className="rounded-2xl border border-white/10 p-10 text-center"><ClipboardList className="mx-auto h-8 w-8 text-slate-600" /><p className="mt-3 text-sm text-slate-300">No items match the current filters.</p><button onClick={() => { setQuery(''); setPriority('all'); setKind('all'); setStatusFilter('all'); setLimit(30); }} className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">Clear filters</button></div>}
       {filtered.length > limit && <button onClick={() => setLimit((current) => current + 30)} className="w-full rounded-xl border border-violet-400/20 bg-violet-400/[0.05] px-4 py-3 text-sm text-violet-200 hover:bg-violet-400/[0.09]">Load next {Math.min(30, filtered.length - limit)} items · {filtered.length - limit} remaining</button>}
