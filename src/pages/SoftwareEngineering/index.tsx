@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, Clock3, Code2, GitBranch, Loader2, Play, RefreshCw, ShieldCheck, TerminalSquare, XCircle } from 'lucide-react';
 import { api } from '../../lib/apiClient';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { useStore } from '../../store/useStore';
 
 type AnyRecord = Record<string, any>;
