@@ -47,7 +47,7 @@
     },
     {
       "method": "GET",
-      "path": "/analytics/performance{query}",
+      "path": "/analytics/performance",
       "source": "src/lib/apiClient.ts",
       "line": 635
     },
@@ -251,7 +251,7 @@
     },
     {
       "method": "GET",
-      "path": "/commands/{command_id}/transactions/{transaction_id}{query}",
+      "path": "/commands/{command_id}/transactions/{transaction_id}",
       "source": "src/lib/apiClient.ts",
       "line": 344
     },
