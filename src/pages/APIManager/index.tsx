@@ -144,7 +144,7 @@ export function APIManagerPage() {
         <h1 className="text-xl md:text-2xl font-bold text-slate-100 flex items-center gap-2 font-mono"><KeyRound className="w-5 h-5 text-cyan-400" /> API CREDENTIALS & TOKEN MANAGEMENT</h1>
         <p className="text-xs text-slate-400 font-mono mt-1">Governed credential lifecycle · backend ledger is authoritative · new secrets are shown once only</p>
       </div>
-      <Badge variant={isError ? 'error' : isLoading ? 'warning' : 'cyan'}>{isError ? 'LEDGER ERROR' : isLoading ? 'SYNCING' : `${keys.length} LEDGER RECORDS`}</Badge>
+      <Badge variant={isError ? (keys.length ? 'warning' : 'error') : isLoading ? 'warning' : 'cyan'}>{isError ? (keys.length ? 'STALE SNAPSHOT' : 'LEDGER ERROR') : isLoading ? 'SYNCING' : `${keys.length} LEDGER RECORDS`}</Badge>
     </div>
 
     <Card variant="glass" className="p-4 space-y-4 font-mono text-xs">
@@ -202,17 +202,17 @@ export function APIManagerPage() {
 
     <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">
       <div className="flex items-center justify-between"><h2 className="font-bold uppercase tracking-wider text-slate-300">Authoritative credential ledger</h2><span className="text-slate-500">No optimistic mutations</span></div>
-      {isLoading ? <AwaitingTelemetry label="Loading credentials from backend…" />
-        : isError ? <AwaitingTelemetry error={error?.message || 'Credential ledger request failed'} />
+      {isLoading && !keys.length ? <AwaitingTelemetry label="Loading credentials from backend…" />
+        : isError && !keys.length ? <AwaitingTelemetry error={error?.message || 'Credential ledger request failed'} />
         : !keys.length ? <AwaitingTelemetry label="No credential records returned" detail="The backend returned no recognized credential rows. This view does not insert simulated records." />
-        : <div className="space-y-2">{keys.map(key => <div key={`${key.id}-${key.name}`} className="rounded-xl border border-white/5 bg-white/[0.03] p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        : <div>{isError && <div role="status" className="mb-3 rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-[10px] text-amber-200">Refresh failed · the last successful credential ledger is retained. Revocation is disabled until a fresh read succeeds.</div>}<div className="space-y-2">{keys.map(key => <div key={`${key.id}-${key.name}`} className="rounded-xl border border-white/5 bg-white/[0.03] p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="min-w-0 space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-sm text-slate-100 break-words">{key.name}</span><Badge variant={key.status.toLowerCase() === 'active' ? 'success' : key.status.toLowerCase() === 'revoked' ? 'error' : 'secondary'}>{key.status}</Badge><Badge variant={key.credentialPurpose === 'workspace_api' ? 'cyan' : 'warning'}>{key.credentialPurpose === 'website_connector' ? 'Website connector' : key.credentialPurpose === 'service_integration' ? 'Service integration' : 'Workspace API'}</Badge></div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400"><span>ID: <b className="text-slate-300 break-all">{key.id}</b></span><span>Safe identifier: <b className="text-cyan-300">{key.masked}</b></span><span>Role/scope: <b className="text-slate-300">{key.role}</b></span></div>
             <div className="flex flex-wrap gap-x-4 text-slate-500"><span>Created: {key.createdAt}</span><span>Expires: {key.expiresAt}</span><span>Last used: {key.lastUsed}</span></div>
             {key.resourceConstraints && Object.keys(key.resourceConstraints).length > 0 && <div className="mt-2"><div className="mb-1 text-[9px] uppercase tracking-wider text-slate-500">Resource constraints</div><StructuredRecord value={key.resourceConstraints}/></div>}
           </div>
-          <Button size="sm" variant="danger" disabled={busy || key.id.startsWith('record-')} onClick={() => void revokeKey(key)} icon={<Trash2 className="w-3.5 h-3.5" />}>Revoke</Button>
-        </div>)}</div>}
+          <Button size="sm" variant="danger" disabled={busy || isError || key.id.startsWith('record-')} onClick={() => void revokeKey(key)} icon={<Trash2 className="w-3.5 h-3.5" />}>Revoke</Button>
+        </div>)}</div></div>}
     </Card>
   </PageContainer>;
 }
