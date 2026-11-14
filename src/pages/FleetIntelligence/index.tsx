@@ -160,7 +160,7 @@ export function FleetIntelligencePage() {
     const errors: string[] = [];
     const valid = (value: any) => value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
     const profilePayload = results[0].status === 'fulfilled' ? results[0].value : null;
-    const profileRows = Array.isArray(profilePayload) ? profilePayload : profilePayload?.profiles ?? profilePayload?.agents ?? profilePayload?.items ?? null;
+    const profileRows = Array.isArray(profilePayload) ? profilePayload : profilePayload?.profiles ?? profilePayload?.agents ?? profilePayload?.items ?? profilePayload?.data ?? null;
     if (results[0].status === 'fulfilled' && valid(profilePayload) && Array.isArray(profileRows)) {
       setProfiles(profileRows);
       setSourceAvailability((previous) => ({ ...previous, profiles: true }));
@@ -173,7 +173,7 @@ export function FleetIntelligencePage() {
     } else errors.push('AI runtime configuration');
 
     const capabilityPayload = results[2].status === 'fulfilled' ? results[2].value : null;
-    const capabilityRows = Array.isArray(capabilityPayload) ? capabilityPayload : capabilityPayload?.capabilities ?? capabilityPayload?.items ?? null;
+    const capabilityRows = Array.isArray(capabilityPayload) ? capabilityPayload : capabilityPayload?.capabilities ?? capabilityPayload?.items ?? capabilityPayload?.data ?? null;
     if (results[2].status === 'fulfilled' && valid(capabilityPayload) && Array.isArray(capabilityRows)) {
       setCapabilities(capabilityRows);
       setSourceAvailability((previous) => ({ ...previous, capabilities: true }));
