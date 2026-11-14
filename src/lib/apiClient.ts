@@ -623,29 +623,6 @@ export const api = {
     return dispatchGovernedCommand('brand.create', { workspace_id: workspaceId, ...body });
   },
   getWorkspaces: () => request('/workspaces'),
-  getCustomerAccount: () => request('/customer/account'),
-  updateCustomerAccountProfile: (body: { display_name?: string; locale?: string; timezone?: string }) =>
-    request('/customer/account/profile', { method: 'PATCH', body: JSON.stringify(body) }),
-  getCustomerOrganization: () => request('/customer/organization'),
-  updateCustomerOrganization: (body: { name: string }) =>
-    request('/customer/organization', { method: 'PATCH', body: JSON.stringify(body) }),
-  getCustomerSubscription: () => request('/customer/billing/subscription'),
-  getCustomerUsage: () => request('/customer/billing/usage'),
-  getCustomerInvoices: (limit = 50) => request(`/customer/billing/invoices?limit=${encodeURIComponent(String(limit))}`),
-  getCustomerActivity: (filters: { page?: number; limit?: number; category?: string; event_type?: string; from_date?: string; to_date?: string } = {}) => {
-    const query = new URLSearchParams();
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && String(value).length > 0) query.set(key, String(value));
-    });
-    const encoded = query.toString();
-    return request(`/customer/activity${encoded ? `?${encoded}` : ''}`);
-  },
-  getCustomerSupportCases: (limit = 50) => request(`/customer/support/cases?limit=${encodeURIComponent(String(limit))}`),
-  createCustomerSupportCase: (body: { subject: string; description: string; category?: 'account' | 'billing' | 'technical' | 'security' | 'content' | 'other'; priority?: 'normal' | 'high' }) => request('/customer/support/cases', { method: 'POST', body: JSON.stringify(body) }),
-  getCustomerSupportCaseReplies: (caseId: string) => request(`/customer/support/cases/${encodeURIComponent(caseId)}/replies`),
-  replyToCustomerSupportCase: (caseId: string, message: string) => request(`/customer/support/cases/${encodeURIComponent(caseId)}/replies`, { method: 'POST', body: JSON.stringify({ message }) }),
-  requestCustomerSupportEscalation: (caseId: string, reason: string, requested_priority: 'high' | 'urgent' = 'high') => request(`/customer/support/cases/${encodeURIComponent(caseId)}/escalations`, { method: 'POST', body: JSON.stringify({ reason, requested_priority }) }),
-  getCustomerSupportCaseEscalations: (caseId: string) => request(`/customer/support/cases/${encodeURIComponent(caseId)}/escalations`),
   switchWorkspace: async (workspaceId: string) => {
     const id = workspaceId.trim();
     if (!id) throw new Error('Workspace ID is required');
