@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { ConditionHeader } from './ConditionHeader';
 import { BrandHealthScores } from './BrandHealthScores';
 import { EngagementBaselines } from './EngagementBaselines';
@@ -9,6 +10,7 @@ import { DecisionHistoryLog } from './DecisionHistoryLog';
 import { BrandHealthMetric, EngagementBaseline, ActiveExperiment, DecisionHistoryItem } from './types';
 import { api } from '../../lib/apiClient';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { useStore } from '../../store/useStore';
 
 function responseFailed(value: any): boolean {
   return value?.ok === false || typeof value?.error === 'string';
@@ -21,16 +23,24 @@ function asArray(value: any, key: string): any[] | null {
 }
 
 export function ConditionEnginePage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestEpoch = useRef(0);
   const [brands, setBrands] = useState<BrandHealthMetric[]>([]);
+  const [engineStatus, setEngineStatus] = useState<string | null>(null);
+  const [healthConditions, setHealthConditions] = useState<any[]>([]);
   const [baselines, setBaselines] = useState<EngagementBaseline[]>([]);
   const [experiments, setExperiments] = useState<ActiveExperiment[]>([]);
   const [decisions, setDecisions] = useState<DecisionHistoryItem[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastSuccessfulAt, setLastSuccessfulAt] = useState<string | null>(null);
   const [filterText, setFilterText] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
   const loadData = useCallback(async () => {
+    const epoch = requestEpoch.current;
+    const requestedWorkspace = workspaceId;
+    if (!requestedWorkspace) { setLoadErrors(['workspace context']); return; }
     setRefreshing(true);
     const [healthRes, baselineRes, experimentRes, decisionRes] = await Promise.allSettled([
       api.getConditionHealth(),
@@ -38,10 +48,29 @@ export function ConditionEnginePage() {
       api.getConditionExperiments(),
       api.getConditionDecisions(),
     ]);
+    if (epoch !== requestEpoch.current || useStore.getState().workspaceId !== requestedWorkspace) return;
     const errors: string[] = [];
 
-    if (healthRes.status === 'fulfilled' && healthRes.value?.health && typeof healthRes.value.health === 'object' && !Array.isArray(healthRes.value.health)) {
-      const h = healthRes.value.health;
+    const healthPayload = healthRes.status === 'fulfilled' ? healthRes.value : null;
+    const health = healthPayload?.health ?? healthPayload?.data?.health;
+    if (healthRes.status === 'fulfilled' && !responseFailed(healthPayload) && typeof healthPayload?.status === 'string') {
+      setEngineStatus(healthPayload.status);
+      setHealthConditions(Array.isArray(healthPayload.conditions) ? healthPayload.conditions : []);
+      if (health && typeof health === 'object' && !Array.isArray(health)) {
+        const h = health;
+        setBrands([{
+          brandName: typeof h.brandName === 'string' && h.brandName.trim() ? h.brandName : 'Unnamed backend brand',
+          overallScore: typeof h.overallScore === 'number' ? h.overallScore : null,
+          sentimentScore: typeof h.sentimentIndex === 'number' ? h.sentimentIndex : null,
+          reachScore: typeof h.reachIndex === 'number' ? h.reachIndex : null,
+          engagementScore: typeof h.engagementIndex === 'number' ? h.engagementIndex : null,
+          trend: ['up', 'down', 'stable'].includes(String(h.trend)) ? h.trend : 'unknown',
+        }]);
+      }
+    } else if (healthRes.status === 'fulfilled' && !responseFailed(healthPayload) && health && typeof health === 'object' && !Array.isArray(health)) {
+      const h = health;
+      setEngineStatus(typeof h.status === 'string' ? h.status : 'UNKNOWN');
+      setHealthConditions(Array.isArray(h.conditions) ? h.conditions : []);
       setBrands([{
         brandName: typeof h.brandName === 'string' && h.brandName.trim() ? h.brandName : 'Unnamed backend brand',
         overallScore: typeof h.overallScore === 'number' ? h.overallScore : null,
@@ -51,14 +80,12 @@ export function ConditionEnginePage() {
         trend: ['up', 'down', 'stable'].includes(String(h.trend)) ? h.trend : 'unknown',
       }]);
     } else {
-      setBrands([]);
-      errors.push('brand health');
+      errors.push('condition health');
     }
 
     if (baselineRes.status === 'fulfilled' && !responseFailed(baselineRes.value)) {
       const records = asArray(baselineRes.value, 'baselines');
       if (records === null) {
-        setBaselines([]);
         errors.push('engagement baselines');
       } else setBaselines(records.filter((b: any) => b && typeof b.metric === 'string').map((b: any) => ({
         metric: b.metric,
@@ -72,14 +99,12 @@ export function ConditionEnginePage() {
             : 'unknown',
       })));
     } else {
-      setBaselines([]);
       errors.push('engagement baselines');
     }
 
     if (experimentRes.status === 'fulfilled' && !responseFailed(experimentRes.value)) {
       const records = asArray(experimentRes.value, 'experiments');
       if (records === null) {
-        setExperiments([]);
         errors.push('experiments');
       } else setExperiments(records.filter((e: any) => e && (e.id != null || e.experiment_id != null)).map((e: any) => ({
         id: String(e.id ?? e.experiment_id),
@@ -94,14 +119,12 @@ export function ConditionEnginePage() {
         status: ['running', 'completed', 'paused'].includes(String(e.status)) ? e.status : 'unknown',
       })));
     } else {
-      setExperiments([]);
       errors.push('experiments');
     }
 
     if (decisionRes.status === 'fulfilled' && !responseFailed(decisionRes.value)) {
       const records = asArray(decisionRes.value, 'decisions');
       if (records === null) {
-        setDecisions([]);
         errors.push('decision history');
       } else setDecisions(records.filter((d: any) => d && (d.id != null || d.decision_id != null)).map((d: any) => ({
         id: String(d.id ?? d.decision_id),
@@ -111,15 +134,19 @@ export function ConditionEnginePage() {
         impactScore: typeof d.impactScore === 'number' ? d.impactScore : null,
       })));
     } else {
-      setDecisions([]);
       errors.push('decision history');
     }
 
+    if (epoch !== requestEpoch.current || useStore.getState().workspaceId !== requestedWorkspace) return;
     setLoadErrors(errors);
+    if (errors.length < 4) setLastSuccessfulAt(new Date().toISOString());
     setRefreshing(false);
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
+    requestEpoch.current += 1;
+    setBrands([]); setEngineStatus(null); setHealthConditions([]); setBaselines([]); setExperiments([]); setDecisions([]);
+    setLoadErrors([]); setLastSuccessfulAt(null); setRefreshing(false);
     void loadData();
     const interval = setInterval(() => void loadData(), 30_000);
     return () => clearInterval(interval);
@@ -135,7 +162,7 @@ export function ConditionEnginePage() {
     <PageContainer>
       <div className="elite-condition-page">
         <ConditionHeader
-          hasData={brands.length > 0 || baselines.length > 0 || experiments.length > 0 || decisions.length > 0}
+          hasData={Boolean(engineStatus) || brands.length > 0 || baselines.length > 0 || experiments.length > 0 || decisions.length > 0}
           onRefresh={() => void loadData()}
           refreshing={refreshing}
           hasError={loadErrors.length > 0}
@@ -151,18 +178,15 @@ export function ConditionEnginePage() {
           </select>
           <span>{filteredBrands.length + filteredBaselines.length + filteredExperiments.length + filteredDecisions.length} matching records</span>
         </div>
-        {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Some condition evidence is unavailable" detail={`Failed sources: ${loadErrors.join(', ')}. Other successful sources remain visible.`} /></div>}
-        <BrandHealthScores brands={filteredBrands} />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 space-y-5">
-            <TrendAnalysisChart />
-            <ActiveExperimentsTable experiments={filteredExperiments} />
-          </div>
-          <div className="space-y-5">
-            <EngagementBaselines baselines={filteredBaselines} />
-            <DecisionHistoryLog decisions={filteredDecisions} />
-          </div>
-        </div>
+        {lastSuccessfulAt && <div className="mt-2 text-[10px] font-mono text-slate-500">Last successful source read: {new Date(lastSuccessfulAt).toLocaleString()}</div>}
+        {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Partial condition evidence · retained values may be stale" detail={`Unavailable sources: ${loadErrors.join(', ')}. Last successful values are retained and must not be treated as freshly verified.`} /></div>}
+        <BrandHealthScores brands={filteredBrands} engineStatus={engineStatus} conditions={healthConditions}/>
+        <BentoGrid className="mt-5">
+          <BentoItem span="hero"><TrendAnalysisChart /></BentoItem>
+          <BentoItem span="tall-3"><ActiveExperimentsTable experiments={filteredExperiments} /></BentoItem>
+          <BentoItem span="tall-3"><EngagementBaselines baselines={filteredBaselines} /></BentoItem>
+          <BentoItem span="wide"><DecisionHistoryLog decisions={filteredDecisions} /></BentoItem>
+        </BentoGrid>
       </div>
     </PageContainer>
   );

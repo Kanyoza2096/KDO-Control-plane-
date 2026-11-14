@@ -6,6 +6,7 @@ import {
   Facebook, Github, Instagram, Linkedin, Twitter,
 } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { ResourceShell, type ResourceTab } from '../../components/control-plane/ResourceShell';
 import { ResourceSection } from '../../components/control-plane/ResourceSection';
 import { Card } from '../../components/ui/Card';
@@ -261,10 +262,7 @@ function ConnectorDrawer({ connectorKey, health, onClose }: {
 
           {health && (
             <div className="space-y-2">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2">RAW HEALTH PAYLOAD</div>
-              <pre className="rounded-xl bg-black/30 border border-white/5 p-3 text-[10px] font-mono text-slate-400 overflow-x-auto max-h-64 overflow-y-auto">
-                {JSON.stringify(health, null, 2)}
-              </pre>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2">HEALTH EVIDENCE</div><StructuredRecord value={health}/>
             </div>
           )}
         </div>

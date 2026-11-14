@@ -4,6 +4,7 @@ import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { AwaitingTelemetry, asList } from './AwaitingTelemetry';
 import { displayMetric } from '../../utils/formatters';
 import { sanitizeBackendPayload } from '../../lib/backendPayloadRegistry';
+import { StructuredRecord } from './StructuredRecord';
 
 type Fetcher = () => Promise<any>;
 
@@ -69,7 +70,9 @@ function primaryLabel(item: any): ReactNode {
     if (typeof v === 'string' && v.trim()) return v;
     if (typeof v === 'number') return v;
   }
-  return <code className="text-[10px] text-slate-400">{JSON.stringify(sanitizeBackendPayload(item)).slice(0, 80)}</code>;
+  const safe = sanitizeBackendPayload(item);
+  const count = safe && typeof safe === 'object' ? Object.keys(safe).length : 0;
+  return <span className="text-slate-400">Backend record · {count || 'limited'} fields</span>;
 }
 
 /**
@@ -158,10 +161,10 @@ export function LiveResourceList({
 
   const hasExplicitColumns = resolvedColumns.some(isColumnDef);
 
-  if (isLoading) {
+  if (isLoading && !rows.length) {
     return <AwaitingTelemetry label="Loading from backend…" />;
   }
-  if (isError) {
+  if (isError && !rows.length) {
     return <AwaitingTelemetry error={error?.message || 'Request failed'} />;
   }
   if (!rows.length) {
@@ -180,12 +183,11 @@ export function LiveResourceList({
     <div className="rounded-xl border border-slate-800 overflow-hidden">
       {title && (
         <div className="px-4 py-2 border-b border-slate-800 font-mono text-xs text-slate-400 flex justify-between">
-          <span>{title}</span>
-          <span>
-            {displayMetric(filteredRows.length)} / {displayMetric(rows.length)} rows
-          </span>
+          <span className="flex items-center gap-2">{title}<span className={`rounded-full px-2 py-0.5 text-[9px] ${isError ? 'bg-amber-400/10 text-amber-300' : 'bg-emerald-400/10 text-emerald-300'}`}>{isError ? 'STALE SNAPSHOT' : 'OBSERVED'}</span></span>
+          <span>{displayMetric(filteredRows.length)} / {displayMetric(rows.length)} rows</span>
         </div>
       )}
+      {isError && <div role="status" className="border-b border-amber-400/15 bg-amber-400/[.04] px-3 py-2 text-[10px] text-amber-200">Refresh failed: {error?.message || 'request failed'}. Last successful rows are retained and may be stale.</div>}
       <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-950/30 px-3 py-2 text-slate-500">
         <Search className="h-3.5 w-3.5 shrink-0" />
         <input
@@ -279,9 +281,7 @@ export function LiveResourceList({
                             >
                               ⋯
                             </summary>
-                            <pre className="mt-2 max-h-72 max-w-[70vw] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-slate-800 bg-slate-950/90 p-3 text-[10px] leading-5 text-slate-400 text-left">
-                              {JSON.stringify(sanitizeBackendPayload(item), null, 2)}
-                            </pre>
+                            <StructuredRecord value={sanitizeBackendPayload(item)} className="mt-2 min-w-[280px] max-w-[70vw] text-left"/>
                           </details>
                         </td>
                       )}
@@ -304,9 +304,7 @@ export function LiveResourceList({
                           <summary className="cursor-pointer text-[10px] text-cyan-300/80 hover:text-cyan-200">
                             Inspect full sanitized record
                           </summary>
-                          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-[10px] leading-5 text-slate-400">
-                            {JSON.stringify(sanitizeBackendPayload(item), null, 2)}
-                          </pre>
+                          <StructuredRecord value={sanitizeBackendPayload(item)} className="mt-2 min-w-[280px] max-w-[70vw] text-left"/>
                         </details>
                       )}
                     </td>
@@ -337,13 +335,12 @@ function defaultCellValue(value: any): ReactNode {
   }
   if (Array.isArray(value)) {
     if (value.length === 0) return <span className="text-slate-600">—</span>;
-    const rendered = value.map((v) =>
-      typeof v === 'object' ? JSON.stringify(v) : String(v)
-    );
-    return rendered.join(', ');
+    if (value.every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v))) return value.map(String).join(', ');
+    return `${value.length} records`;
   }
   if (typeof value === 'object') {
-    return <code className="text-[10px] text-slate-400">{JSON.stringify(value)}</code>;
+    const count = Object.keys(value).length;
+    return <span className="text-slate-400">{count} fields</span>;
   }
   return String(value);
 }

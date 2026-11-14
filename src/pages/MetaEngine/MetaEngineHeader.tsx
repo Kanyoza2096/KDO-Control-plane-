@@ -3,11 +3,16 @@ import { Button } from '../../components/ui/Button';
 import { useStore } from '../../store/useStore';
 import { Terminal, Cpu, Play } from 'lucide-react';
 import { api } from '../../lib/apiClient';
+import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { confirmAction } from '../../store/useConfirmStore';
 
 export function MetaEngineHeader() {
   const { showToast, addActivity } = useStore();
+  const statusQuery = useBackendQuery(['meta', 'status'], () => api.getMetaStatus());
+  const statusPayload: any = statusQuery.data?.data ?? statusQuery.data ?? {};
+  const backendStatus = typeof statusPayload.status === 'string' ? statusPayload.status : typeof statusPayload.state === 'string' ? statusPayload.state : null;
+  const statusLabel = statusQuery.isError ? (statusQuery.data ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : statusQuery.isLoading ? 'CHECKING' : backendStatus ? backendStatus.toUpperCase() : 'UNKNOWN';
 
   const handleRebalance = async () => {
     const ok = await confirmAction({
@@ -65,8 +70,8 @@ export function MetaEngineHeader() {
             <Terminal className="w-6 h-6 text-rose-400" />
             META ENGINE
           </h1>
-          <Badge variant="error" liveDot>
-            LIVE
+          <Badge variant={statusQuery.isError ? (statusQuery.data ? "warning" : "danger") : backendStatus ? "success" : "secondary"} liveDot={!statusQuery.isError && Boolean(backendStatus)}>
+            {statusLabel}
           </Badge>
         </div>
         <p className="text-xs text-slate-400 font-mono mt-0.5">

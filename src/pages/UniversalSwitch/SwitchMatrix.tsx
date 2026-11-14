@@ -1,28 +1,30 @@
 import { useMemo } from 'react';
-import { Power, RefreshCw } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
-import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
+import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
-import { useStore } from '../../store/useStore';
 
-/** Lists actual backend records; mutations still pass through governed command dispatch. */
 export function SwitchMatrix() {
   const query = useBackendQuery(['getOrganismHands'], () => api.getOrganismHands());
-  const toggleSwitch = useStore((state) => state.toggleSwitch);
-  const payload = (query.data as any)?.data ?? query.data ?? null;
-  const rows = useMemo(() => asList(payload, ['hands', 'switches', 'actuators', 'items', 'results']), [payload]);
-
-  return <Card className="h-full justify-between">
-    <div className="flex items-center justify-between gap-3 mb-3"><div className="flex items-center gap-2"><Power className="h-4 w-4 text-cyan-300"/><h3 className="text-sm font-bold font-mono text-white uppercase">Backend Actuator Records</h3></div><Badge variant="secondary">{rows.length} RECORDS</Badge></div>
-    {query.isLoading ? <AwaitingTelemetry label="Loading backend records"/> : query.isError ? <AwaitingTelemetry error={query.error?.message || 'Actuator endpoint unavailable'}/> : rows.length === 0 ? <AwaitingTelemetry label="No controllable records reported" detail="No command buttons are generated without a backend record identifier. This avoids fake controls."/> : <div className="max-h-[360px] space-y-2 overflow-auto pr-1">{rows.map((row: any, index: number) => {
-      const id = row?.switch_id ?? row?.actuator_id ?? row?.id;
-      const label = row?.name ?? row?.label ?? id ?? `Record ${index + 1}`;
-      const state = row?.state ?? row?.status ?? 'unknown';
-      return <article key={String(id ?? index)} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex items-center justify-between gap-2"><span className="break-all text-xs font-semibold text-slate-100">{String(label)}</span><Badge variant="secondary">{String(state)}</Badge></div><pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-5 text-slate-400">{JSON.stringify(row, null, 2)}</pre>{id != null && <div className="mt-2 flex justify-end"><Button size="sm" variant="outline" onClick={() => void toggleSwitch(String(id))} leftIcon={<RefreshCw className="h-3 w-3"/>}>Request governed toggle</Button></div>}</article>;
-    })}</div>}
-    <div className="mt-3 border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500">All changes are routed through the governed command boundary.</div>
+  const payload: any = query.data ?? {};
+  const rows = useMemo(() => Array.isArray(payload?.recent_events) ? payload.recent_events : [], [payload]);
+  return <Card className="h-full space-y-3">
+    <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><Activity className="h-4 w-4 text-cyan-300"/><h3 className="text-sm font-bold font-mono text-white uppercase">Recent Action Events</h3></div><Badge variant={query.isError ? (rows.length ? 'warning' : 'danger') : 'secondary'}>{query.isError ? (rows.length ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : rows.length + ' EVENTS'}</Badge></div>
+    <p className="text-[11px] leading-5 text-slate-400">Workspace-scoped activity emitted by the backend. Physical actuator controls are not exposed by this read model and are intentionally not simulated here.</p>
+    {query.isLoading && !rows.length ? <AwaitingTelemetry label="Loading recent action events"/> : query.isError && !rows.length ? <AwaitingTelemetry error={query.error?.message || 'Action event inventory unavailable'}/> : !rows.length ? <AwaitingTelemetry label="No recent action events observed" detail="The backend returned an empty recent_events collection."/> : <>{query.isError && <div className="text-[10px] text-amber-300">Refresh failed · retained event rows may be stale.</div>}<div className="max-h-[380px] space-y-2 overflow-auto pr-1">{rows.slice(0, 30).map((row: any, index: number) => {
+      const name = row?.event_name ?? row?.event_type ?? row?.type ?? 'Backend event';
+      const id = row?.id ?? row?.event_id ?? index;
+      const state = row?.status ?? row?.state ?? 'UNKNOWN';
+      const message = row?.summary ?? row?.message ?? row?.description ?? row?.action ?? 'No event detail supplied';
+      const failed = /fail|error/i.test(String(name) + ' ' + String(state));
+      return <article key={String(id)} className="rounded-xl border border-white/[.07] bg-black/15 p-3">
+        <div className="flex items-center justify-between gap-2"><span className="break-words text-xs font-semibold text-slate-200">{String(name)}</span><Badge variant={failed ? 'danger' : 'secondary'}>{String(state)}</Badge></div>
+        <p className="mt-1 break-words text-[11px] leading-5 text-slate-400">{String(message)}</p>
+        <div className="mt-2 text-[9px] font-mono text-slate-600">{String(row?.created_at ?? row?.timestamp ?? row?.occurred_at ?? 'Time not supplied')}</div>
+      </article>;
+    })}</div></>}
+    <div className="border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500">READ MODEL: GET /organism/hands · no mutation authority</div>
   </Card>;
 }

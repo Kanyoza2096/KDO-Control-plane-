@@ -8,12 +8,12 @@ export function AIBrainHeader() {
         <div className="flex items-center gap-2.5">
           <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white font-mono flex items-center gap-2">
             <Sparkles className="w-6 h-6 text-violet-400" />
-            AI BRAIN NEURAL FABRIC
+            AI BRAIN / WORKSPACE INTELLIGENCE
           </h1>
           <Badge variant="purple">BACKEND-REPORTED</Badge>
         </div>
         <p className="text-xs text-slate-400 font-mono mt-0.5">
-          Model topology, performance and training signals are shown only when supplied by the connected backend.
+          Workspace mind events and configured AI profiles are projected from their actual backend contracts. Model topology, training and performance metrics remain unavailable until exposed.
         </p>
       </div>
       <div className="flex items-center gap-2.5">

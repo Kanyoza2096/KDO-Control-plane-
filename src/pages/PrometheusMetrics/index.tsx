@@ -7,23 +7,30 @@ import { Input } from '../../components/ui/Input';
 import { useStore } from '../../store/useStore';
 import { Flame, Play, Terminal, Database, Server, RefreshCw, BarChart } from 'lucide-react';
 import { LiveResourceList } from '../../components/ui/LiveResourceList';
+import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { api } from '../../lib/apiClient';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 /* __LIVE_RESOURCE_INJECTED__ */
 
 export function PrometheusMetricsPage() {
   const { showToast } = useStore();
   const [promql, setPromql] = useState('rate(node_cpu_seconds_total{mode="system"}[5m]) * 100');
-  const [queryOutput, setQueryOutput] = useState('');
+  const [queryOutput, setQueryOutput] = useState<unknown>('');
+  const [queryBusy, setQueryBusy] = useState(false);
+  const [queryError, setQueryError] = useState<string | null>(null);
 
   const runQuery = async () => {
+    if (!promql.trim()) { setQueryError('Enter a PromQL expression before executing.'); return; }
+    setQueryBusy(true); setQueryError(null); setQueryOutput('');
     try {
-      const result = await api.queryMetrics(promql);
-      setQueryOutput(JSON.stringify(result, null, 2));
+      const result = await api.queryMetrics(promql.trim());
+      if (result?.ok === false || result?.status === 'error') throw new Error(result?.message || result?.error || 'Metrics backend rejected the query.');
+      setQueryOutput(result);
       showToast('PromQL result received from backend.');
     } catch (error: any) {
-      setQueryOutput('QUERY FAILED: ' + String(error?.message || error));
+      setQueryError(String(error?.message || error));
       showToast('PromQL query failed.');
-    }
+    } finally { setQueryBusy(false); }
   };
 
   const TARGETS: Array<{target:string;job:string;state:string;scrapeInterval:string;lastScrape:string}> = [];
@@ -51,9 +58,7 @@ export function PrometheusMetricsPage() {
           </p>
         </div>
 
-        <Badge variant="amber" size="md">
-          v2.52.0 Prometheus LTS
-        </Badge>
+        <Badge variant="secondary" size="md">TARGET INVENTORY UNKNOWN</Badge>
       </div>
 
       <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">
@@ -62,8 +67,8 @@ export function PrometheusMetricsPage() {
             <Terminal className="w-4 h-4 text-cyan-400" />
             PromQL Query Console
           </span>
-          <Button size="sm" variant="primary" onClick={runQuery} icon={<Play className="w-3.5 h-3.5" />}>
-            Execute Query
+          <Button size="sm" variant="primary" onClick={runQuery} disabled={queryBusy || !promql.trim()} icon={<Play className="w-3.5 h-3.5" />}>
+            {queryBusy ? 'Querying…' : 'Execute Query'}
           </Button>
         </div>
 
@@ -75,8 +80,9 @@ export function PrometheusMetricsPage() {
           />
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-950/90 border border-white/5 whitespace-pre-wrap text-emerald-300 font-mono text-xs">
-          {queryOutput || 'No query has been executed against the authoritative metrics backend.'}
+        {queryError && <div role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[.04] p-3 text-xs text-rose-200">{queryError}</div>}
+        <div className="p-3.5 rounded-xl bg-slate-950/90 border border-white/5 text-xs">
+          {queryBusy ? <AwaitingTelemetry label="Executing query against metrics backend…" className="border-0"/> : queryOutput === '' ? <div className="text-slate-500">No query has been executed against the authoritative metrics backend.</div> : typeof queryOutput === 'string' ? <pre className="whitespace-pre-wrap break-words text-emerald-300 font-mono">{queryOutput}</pre> : <StructuredRecord value={queryOutput}/>}
         </div>
       </Card>
 

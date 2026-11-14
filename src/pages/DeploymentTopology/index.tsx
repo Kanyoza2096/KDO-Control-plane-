@@ -5,6 +5,7 @@ import {
   Shield, Signal, Target, Unplug, XCircle, Zap,
 } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
 import { Button } from '../../components/ui/Button';
@@ -249,9 +250,7 @@ export function DeploymentTopologyPage() {
               <Activity className="h-5 w-5 text-emerald-300" />
               <span className="text-[10px] font-mono uppercase tracking-[.18em] text-emerald-300">DEEP HEALTH</span>
             </div>
-            <pre className="rounded-xl bg-black/30 border border-white/5 p-3 text-[10px] font-mono text-slate-400 overflow-x-auto max-h-48 overflow-y-auto">
-              {JSON.stringify(deepHealth, null, 2)}
-            </pre>
+            <StructuredRecord value={deepHealth}/>
           </Card>
         )}
 

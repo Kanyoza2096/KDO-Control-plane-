@@ -17,7 +17,7 @@ export function LiveLogStreaming() {
   const lines = asList(q.data, ['logs', 'items', 'data', 'entries']).map((row: any, i: number) => {
     const ts = row.timestamp ?? row.ts ?? row.time ?? '';
     const level = row.level ?? '';
-    const msg = row.message ?? row.msg ?? row.line ?? JSON.stringify(row).slice(0, 160);
+    const msg = row.message ?? row.msg ?? row.line ?? row.event_name ?? row.action ?? 'Structured log record · ' + Object.keys(row ?? {}).length + ' fields';
     return {
       id: String(row.id ?? i),
       text: `${ts ? new Date(ts).toLocaleTimeString() + ' ' : ''}${level ? `[${level}] ` : ''}${msg}`,

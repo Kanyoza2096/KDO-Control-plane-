@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { CouncilHeader } from './CouncilHeader';
@@ -7,6 +7,7 @@ import { DecisionPipeline } from './DecisionPipeline';
 import { CouncilMemberGrid } from './CouncilMemberGrid';
 import { ConsensusMeter } from './ConsensusMeter';
 import { DissentPanel } from './DissentPanel';
+import { CouncilDecisionHistory } from './CouncilDecisionHistory';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
 
@@ -14,6 +15,9 @@ import { useStore } from '../../store/useStore';
  * Council — auto-loads members + open proposal on mount.
  */
 export function CouncilDecisionCenterPage() {
+  const workspaceId = useStore((s) => s.workspaceId);
+  const previousWorkspace = useRef(workspaceId);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const setCouncilMembers = useStore((s) => s.setCouncilMembers);
   const setActiveProposal = useStore((s) => s.setActiveProposal);
   const councilMembers = useStore((s) => s.councilMembers);
@@ -21,14 +25,28 @@ export function CouncilDecisionCenterPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const requestedWorkspace = workspaceId;
+    if (previousWorkspace.current !== requestedWorkspace) {
+      setCouncilMembers([]);
+      setActiveProposal(null);
+      previousWorkspace.current = requestedWorkspace;
+    }
+    if (!requestedWorkspace) {
+      setCouncilMembers([]);
+      setActiveProposal(null);
+      setLoadErrors(['workspace context']);
+      return () => { cancelled = true; };
+    }
+    setLoadErrors([]);
 
     const load = async () => {
+      const errors: string[] = [];
       try {
         const membersRes = await api.getCouncilMembers();
-        if (cancelled) return;
+        if (cancelled || useStore.getState().workspaceId !== requestedWorkspace) return;
         const list = Array.isArray(membersRes)
           ? membersRes
-          : (membersRes as any)?.members || (membersRes as any)?.data || [];
+          : (membersRes as any)?.members || (membersRes as any)?.data?.members || (membersRes as any)?.data || [];
         const validMembers = Array.isArray(list) ? list.filter((m: any) => m && (m.id != null || m.member_id != null || (typeof m.name === 'string' && m.name.trim()))) : [];
         setCouncilMembers(validMembers.map((m: any) => ({
           id: String(m.id ?? m.member_id ?? m.name),
@@ -36,31 +54,28 @@ export function CouncilDecisionCenterPage() {
           role: String(m.role ?? m.seat ?? '—'),
           avatar: m.avatar ?? '',
           status: ['voted_approve','voted_reject','deliberating','abstained','idle','active','inactive'].includes(String(m.status)) ? m.status : 'unknown',
-          reputationScore: typeof (m.reputationScore ?? m.reputation) === 'number' ? (m.reputationScore ?? m.reputation) : null,
+          reputationScore: typeof (m.reputationScore ?? m.reputation ?? m.reliability) === 'number' ? (m.reputationScore ?? m.reputation ?? m.reliability) : null,
           confidence: typeof m.confidence === 'number' ? m.confidence : null,
           latency: String(m.latency ?? m.latency_ms ?? '—'),
           comment: m.comment,
         })));
       } catch {
-        // Do not present a previous snapshot as current after a failed refresh.
-        setCouncilMembers([]);
+        if (cancelled || useStore.getState().workspaceId !== requestedWorkspace) return;
+        errors.push('council members');
       }
 
       try {
         const history = await api.getCouncilHistory();
-        if (cancelled) return;
+        if (cancelled || useStore.getState().workspaceId !== requestedWorkspace) return;
         const histList = Array.isArray(history)
           ? history
-          : (history as any)?.items ||
-            (history as any)?.proposals ||
-            (history as any)?.data ||
+          : (history as any)?.proposals ||
+            (history as any)?.items ||
+            (history as any)?.data?.proposals ||
             [];
-        const open =
-          histList.find((p: any) =>
-            ['deliberating', 'open', 'active', 'pending'].includes(
-              String(p.status || '').toLowerCase()
-            )
-          ) || histList[0];
+        const open = Array.isArray(histList) ? histList.find((p: any) =>
+          ['deliberating', 'open', 'active', 'pending'].includes(String(p.status || '').toLowerCase())
+        ) : null;
         if (open && (open.id != null || open.proposal_id != null)) {
           setActiveProposal({
             id: String(open.id ?? open.proposal_id),
@@ -70,36 +85,30 @@ export function CouncilDecisionCenterPage() {
             costImpact: String(open.costImpact ?? open.cost ?? '—'),
             latencyDelta: String(open.latencyDelta ?? open.latency_delta ?? '—'),
             status: (['open', 'active'].includes(String(open.status).toLowerCase()) ? 'deliberating' : ['deliberating','approved','rejected','quarantined','pending','executed'].includes(String(open.status).toLowerCase()) ? String(open.status).toLowerCase() : 'unknown') as 'deliberating' | 'approved' | 'rejected' | 'quarantined' | 'pending' | 'executed' | 'unknown',
-            proposedBy: String(
-              open.proposedBy ?? open.proposed_by ?? open.author ?? '—'
-            ),
+            proposedBy: String(open.proposedBy ?? open.proposed_by ?? open.author ?? '—'),
             timeRemainingSec: typeof (open.timeRemainingSec ?? open.time_remaining_sec) === 'number' ? (open.timeRemainingSec ?? open.time_remaining_sec) : null,
             totalVotes: typeof (open.totalVotes ?? open.total_votes) === 'number' ? (open.totalVotes ?? open.total_votes) : null,
             approvalPercentage: typeof (open.approvalPercentage ?? open.approval_percentage) === 'number' ? (open.approvalPercentage ?? open.approval_percentage) : null,
-            dissentPoints: Array.isArray(open.dissentPoints)
-              ? open.dissentPoints
-              : Array.isArray(open.dissent_points)
-                ? open.dissent_points
-                : [],
+            dissentPoints: Array.isArray(open.dissentPoints) ? open.dissentPoints : Array.isArray(open.dissent_points) ? open.dissent_points : [],
           });
         } else {
           setActiveProposal(null);
         }
       } catch {
-        setActiveProposal(null);
+        if (cancelled || useStore.getState().workspaceId !== requestedWorkspace) return;
+        errors.push('proposal history');
       }
+      if (!cancelled && useStore.getState().workspaceId === requestedWorkspace) setLoadErrors(errors);
     };
 
-    // Always refresh on mount so owner sees current organism state
     void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [setCouncilMembers, setActiveProposal]);
+    return () => { cancelled = true; };
+  }, [workspaceId, setCouncilMembers, setActiveProposal]);
 
   return (
     <PageContainer className="elite-council-page">
       <CouncilHeader />
+      {loadErrors.length > 0 && <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Some Council sources could not be refreshed ({loadErrors.join(', ')}). The last successful workspace snapshot is retained where available.</div>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <CouncilStats />
@@ -117,6 +126,9 @@ export function CouncilDecisionCenterPage() {
         </BentoItem>
         <BentoItem span="wide-2">
           <DissentPanel />
+        </BentoItem>
+        <BentoItem span="wide-2">
+          <CouncilDecisionHistory />
         </BentoItem>
       </BentoGrid>
 

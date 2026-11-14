@@ -12,7 +12,7 @@ export function AIBrainPage() {
     <PageContainer className="elite-ai-brain-page">
       <AIBrainHeader />
 
-      <EnterpriseFilterBar searchPlaceholder="Filter neural weights, Gemini models, token counts, or attention layers..." />
+      <EnterpriseFilterBar searchPlaceholder="Filter decisions, proposals, condition events or workspace AI profiles..." />
 
       {/* Stats row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -26,12 +26,12 @@ export function AIBrainPage() {
           <NeuralNetworkViz />
         </BentoItem>
 
-        {/* Model performance cards */}
+        {/* Workspace AI profile inventory */}
         <BentoItem span="tall-3">
           <ModelPerformance />
         </BentoItem>
 
-        {/* Training loss chart */}
+        {/* Training telemetry · unavailable until backend exposure */}
         <BentoItem span="tall-3">
           <TrainingProgress />
         </BentoItem>
