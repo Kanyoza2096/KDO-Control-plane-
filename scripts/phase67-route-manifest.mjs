@@ -70,6 +70,7 @@ while ((match = callStart.exec(source))) {
   const method = methodMatch ? methodMatch[1].toUpperCase() : 'GET';
   let endpoint = rawArgument.slice(1, -1);
   endpoint = endpoint.replace(/\$\{([^}]+)\}/g, (_whole, expression) => {
+    if (/\bquery\b/.test(expression)) return '';
     const identifiers = expression.match(/[A-Za-z_$][\w$]*/g) || [];
     return '{' + toSnakeCase(identifiers.at(-1) || 'param') + '}';
   });
