@@ -706,7 +706,7 @@ export const api = {
   createBusinessAutomationRule: (rule: Record<string, unknown>) => request('/business-automation/rules', { method: 'POST', body: JSON.stringify(rule) }),
   updateBusinessAutomationRule: (ruleId: string, patch: Record<string, unknown>) => request(`/business-automation/rules/${encodeURIComponent(ruleId)}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   getIntegrations: () => request('/integrations'),
-  getWebsiteIntegrations: () => request('/website-integrations/'),
+  getWebsiteIntegrations: () => request('/website-integrations'),
   registerWebsiteIntegration: (payload: {
     integration_id: string;
     app_name: string;
@@ -740,10 +740,8 @@ export const api = {
   getGitHubCI: () => request('/github/ci'),
   getGitHubRepoPullRequests: (owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open') =>
     request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls?state=${state}`),
-  getRepoDetail: (owner: string, repo: string) =>
-    request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`),
-  getRepoContents: (owner: string, repo: string, path: string = '') =>
-    request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents${path ? `?path=${encodeURIComponent(path)}` : ''}`),
+  getGitHubRepoIssues: (owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open') =>
+    request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=${state}`),
   getApplications: () => request('/applications'),
   getKnowledge: () => request('/knowledge'),
   getMetabolismStatus: () => request('/metabolism/status'),
