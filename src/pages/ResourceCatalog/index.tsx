@@ -24,6 +24,7 @@ export function ResourceCatalogPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [loading, setLoading] = useState(false);
   const [runtimeObserved, setRuntimeObserved] = useState(false);
+  const [sourceAvailability, setSourceAvailability] = useState<Record<ControlPlaneResourceKind, boolean>>({ provider: false, connector: false, capability: false, workspace: false });
   const [lastObserved, setLastObserved] = useState<string>();
   const [lastPartialRead, setLastPartialRead] = useState<string>();
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
@@ -69,7 +70,14 @@ export function ResourceCatalogPage() {
       for (const [kind, replacement] of updates) next = [...next.filter((record) => record.kind !== kind), ...replacement];
       return next;
     });
-    if (updates.size > 0) setRuntimeObserved(true);
+    if (updates.size > 0) {
+      setRuntimeObserved(true);
+      setSourceAvailability((previous) => {
+        const next = { ...previous };
+        for (const kind of updates.keys()) next[kind] = true;
+        return next;
+      });
+    }
     setLoadErrors(errors);
     const observed = sources
       .filter((source) => updates.has(source.kind))
@@ -89,6 +97,7 @@ export function ResourceCatalogPage() {
     requestVersion.current += 1;
     setRecords([]);
     setRuntimeObserved(false);
+    setSourceAvailability({ provider: false, connector: false, capability: false, workspace: false });
     setLastObserved(undefined);
     setLastPartialRead(undefined);
     setLoadErrors([]);
@@ -101,12 +110,12 @@ export function ResourceCatalogPage() {
     return records.filter((record) => (filter === 'all' || record.kind === filter)
       && (!q || `${record.kind} ${record.id} ${record.name} ${record.description ?? ''}`.toLowerCase().includes(q)));
   }, [records, query, filter]);
-  const observedKinds = new Set(records.map((record) => record.kind));
+  const observedKinds = Object.values(sourceAvailability).filter(Boolean).length;
 
   return <PageContainer><section className="w-full min-w-0 kdo-phase7-resource-catalog">
     <header className="border-b border-white/8 bg-slate-950/35 px-3 py-4 sm:px-4 md:px-6 md:py-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div className="min-w-0"><div className="mb-2 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[.14em] text-cyan-400/70"><Boxes className="h-3.5 w-3.5" /> Platform inventory</div><h1 className="text-xl font-semibold tracking-tight text-slate-100 sm:text-2xl">Resource Catalog</h1><p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">A unified operator index of KDO resources. Definitions come from the Command Center contract; runtime records appear only when an authoritative backend source exposes them.</p></div><button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.03] px-4 text-xs font-semibold text-slate-200"><RefreshCw className={loading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />{loading ? 'Refreshing…' : 'Refresh inventory'}</button></div>
-      <div className="mt-4 flex flex-wrap gap-2"><span className="kdo-vx-status text-cyan-300"><ShieldCheck className="h-3.5 w-3.5" />{runtimeObserved ? (loadErrors.length ? 'Runtime partially observed' : 'Runtime observed') : 'Runtime unknown'}</span><span className="kdo-vx-status text-slate-400">{records.length} observed records</span><span className="kdo-vx-status text-slate-500">{observedKinds.size}/{CONTROL_PLANE_RESOURCES.length} kinds observed</span><span className="kdo-vx-meta">Workspace {workspaceId || 'UNBOUND'}</span>{lastObserved && <span className="kdo-vx-meta">Last complete read {new Date(lastObserved).toLocaleString()}</span>}</div>
+      <div className="mt-4 flex flex-wrap gap-2"><span className="kdo-vx-status text-cyan-300"><ShieldCheck className="h-3.5 w-3.5" />{runtimeObserved ? (loadErrors.length ? 'Runtime partially observed' : 'Runtime observed') : 'Runtime unknown'}</span><span className="kdo-vx-status text-slate-400">{records.length} observed records</span><span className="kdo-vx-status text-slate-500">{observedKinds}/{CONTROL_PLANE_RESOURCES.length} kinds observed</span><span className="kdo-vx-meta">Workspace {workspaceId || 'UNBOUND'}</span>{lastObserved && <span className="kdo-vx-meta">Last complete read {new Date(lastObserved).toLocaleString()}</span>}</div>
     </header>
     <div className="space-y-5 px-3 py-4 sm:px-4 md:px-6">
       {loadErrors.length > 0 && <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Partial inventory refresh. Unavailable sources: {loadErrors.join(', ')}. Last-known records for those sources are retained and may be stale.{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read {new Date(lastPartialRead).toLocaleString()}</span>}</div>}
@@ -115,7 +124,7 @@ export function ResourceCatalogPage() {
           {CONTROL_PLANE_RESOURCES.map((resource) => {
             const count = records.filter((record) => record.kind === resource.kind).length;
             const selected = filter === resource.kind;
-            return <BentoItem key={resource.kind} span="stat"><button type="button" onClick={() => setFilter(selected ? 'all' : resource.kind)} className={`h-full w-full rounded-xl border p-3 text-left transition ${selected ? 'border-cyan-400/30 bg-cyan-400/[.05]' : 'border-white/[.08] bg-white/[.02] hover:bg-white/[.035]'}`}><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-200">{resource.label}</span><span className="font-mono text-[10px] text-slate-500">{count || '—'}</span></div><p className="mt-2 text-[11px] leading-5 text-slate-500">{resource.description}</p></button></BentoItem>;
+            return <BentoItem key={resource.kind} span="stat"><button type="button" onClick={() => setFilter(selected ? 'all' : resource.kind)} className={`h-full w-full rounded-xl border p-3 text-left transition ${selected ? 'border-cyan-400/30 bg-cyan-400/[.05]' : 'border-white/[.08] bg-white/[.02] hover:bg-white/[.035]'}`}><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-200">{resource.label}</span><span className="font-mono text-[10px] text-slate-500">{sourceAvailability[resource.kind] ? count : '—'}</span></div><p className="mt-2 text-[11px] leading-5 text-slate-500">{resource.description}</p></button></BentoItem>;
           })}
         </BentoGrid>
       </ResourceSection>
