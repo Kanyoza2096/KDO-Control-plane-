@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Activity, AlertTriangle, ArrowUpRight, Bot, Cable, CheckCircle2, ClipboardCheck, LockKeyhole, RefreshCw, ShieldAlert, Terminal } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
 import { CONTROL_COMMANDS, type ControlCommandDefinition } from '../../lib/controlPlaneCommands';
 import { useOperatorWorkspaceStore } from '../../store/useOperatorWorkspaceStore';
+import { useStore } from '../../store/useStore';
 
 type Snapshot={health:any;commands:any[];workforce:any;connectors:any;readModel:any;reliability:any};
 const EMPTY:Snapshot={health:null,commands:[],workforce:null,connectors:null,readModel:null,reliability:null};
@@ -12,16 +13,48 @@ function val(v:any){return v===null||v===undefined||v===''?'UNKNOWN':String(v)}
 function commandId(v:any){const id=v?.id??v?.commandId??v?.command_id??v?.name;return typeof id==='string'?id.trim():''}
 function riskTone(risk:ControlCommandDefinition['risk']){return risk==='dangerous'?'border-rose-400/20 bg-rose-400/[.05] text-rose-200':risk==='caution'?'border-amber-400/20 bg-amber-400/[.05] text-amber-200':'border-emerald-400/20 bg-emerald-400/[.05] text-emerald-200'}
 export function OperationalCommandSurfacePage(){
+ const workspaceId=useStore(s=>s.workspaceId); const requestVersion=useRef(0);
+ const [sourceAvailability,setSourceAvailability]=useState({health:false,commands:false,workforce:false,connectors:false,readModel:false,reliability:false});
+ const [lastCompleteRead,setLastCompleteRead]=useState<string>(); const [lastPartialRead,setLastPartialRead]=useState<string>();
  const [data,setData]=useState(EMPTY); const [loading,setLoading]=useState(false); const [error,setError]=useState<string|null>(null); const [commandSearch,setCommandSearch]=useState('');
  const openCommandConsole=useOperatorWorkspaceStore(s=>s.openCommandConsole);
- const load=useCallback(async()=>{setLoading(true);setError(null);const r=await Promise.allSettled([api.getSystemHealth(),api.getControlCommands(),api.getWorkforceExecutionStatus(),api.getSystemConnectors(),api.getCommandCenterReadModel(),api.getGatewayObservability()]);const good=r.filter(x=>x.status==='fulfilled').length;setData({health:r[0].status==='fulfilled'?r[0].value:null,commands:r[1].status==='fulfilled'?arr(r[1].value):[],workforce:r[2].status==='fulfilled'?r[2].value:null,connectors:r[3].status==='fulfilled'?r[3].value:null,readModel:r[4].status==='fulfilled'?r[4].value:null,reliability:r[5].status==='fulfilled'?r[5].value:null});if(!good)setError('No authoritative operational sources were observed. Values remain UNKNOWN.');else if(good<r.length)setError(`${r.length-good} operational source(s) unavailable; the surface is partial.`);setLoading(false)},[]);
- useEffect(()=>{void load()},[load]);
- const activeRuns=Array.isArray(data.workforce?.runs)?data.workforce.runs.length:Number(data.workforce?.active_runs??data.workforce?.activeRuns??0)||0;
- const connectorCount=arr(data.connectors).length;
+ const load=useCallback(async()=>{
+  const requestedWorkspace=workspaceId; const version=++requestVersion.current;
+  if(!requestedWorkspace){setLoading(false);setError('Select a workspace before loading operational commands.');return;}
+  setLoading(true);setError(null);
+  const r=await Promise.allSettled([api.getSystemHealth(),api.getControlCommands(),api.getWorkforceExecutionStatus(),api.getSystemConnectors(),api.getCommandCenterReadModel(),api.getGatewayObservability()]);
+  if(version!==requestVersion.current||useStore.getState().workspaceId!==requestedWorkspace)return;
+  const valid=(v:any)=>v!=null&&typeof v==='object'&&v.ok!==false&&typeof v.error!=='string';
+  const listValid=(v:any)=>valid(v)&&(Array.isArray(v)||Array.isArray(v.commands)||Array.isArray(v.items)||Array.isArray(v.data));
+  const flags={health:r[0].status==='fulfilled'&&valid(r[0].value),commands:r[1].status==='fulfilled'&&listValid(r[1].value),workforce:r[2].status==='fulfilled'&&valid(r[2].value),connectors:r[3].status==='fulfilled'&&valid(r[3].value),readModel:r[4].status==='fulfilled'&&valid(r[4].value),reliability:r[5].status==='fulfilled'&&valid(r[5].value)};
+  const errors=Object.entries(flags).filter(([,ok])=>!ok).map(([name])=>name);
+  setData((previous)=>({
+   health:flags.health&&r[0].status==='fulfilled'?r[0].value:previous.health,
+   commands:flags.commands&&r[1].status==='fulfilled'?arr(r[1].value):previous.commands,
+   workforce:flags.workforce&&r[2].status==='fulfilled'?r[2].value:previous.workforce,
+   connectors:flags.connectors&&r[3].status==='fulfilled'?r[3].value:previous.connectors,
+   readModel:flags.readModel&&r[4].status==='fulfilled'?r[4].value:previous.readModel,
+   reliability:flags.reliability&&r[5].status==='fulfilled'?r[5].value:previous.reliability,
+  }));
+  setSourceAvailability((previous)=>({health:previous.health||flags.health,commands:previous.commands||flags.commands,workforce:previous.workforce||flags.workforce,connectors:previous.connectors||flags.connectors,readModel:previous.readModel||flags.readModel,reliability:previous.reliability||flags.reliability}));
+  const readAt=new Date().toISOString();
+  if(errors.length===0){setLastCompleteRead(readAt);setLastPartialRead(undefined);setError(null);}
+  else{setLastPartialRead(readAt);setError('Partial operational refresh. Unavailable sources: '+errors.join(', ')+'. Last-known workspace evidence is retained when available; unavailable truth remains UNKNOWN.');}
+  setLoading(false);
+ },[workspaceId]);
+ useEffect(()=>{
+  requestVersion.current+=1;
+  setData(EMPTY);setSourceAvailability({health:false,commands:false,workforce:false,connectors:false,readModel:false,reliability:false});
+  setError(null);setLastCompleteRead(undefined);setLastPartialRead(undefined);
+  void load();
+  return()=>{requestVersion.current+=1;};
+ },[load]);
+ const activeRuns=sourceAvailability.workforce?(Array.isArray(data.workforce?.runs)?data.workforce.runs.length:Number(data.workforce?.active_runs??data.workforce?.activeRuns??0)||0):null;
+ const connectorCount=sourceAvailability.connectors?arr(data.connectors).length:null;
  const advertisedIds=new Set(data.commands.map(commandId).filter(Boolean));
  const registeredCommands=CONTROL_COMMANDS.filter(command=>advertisedIds.has(command.id));
  const filteredCommands=registeredCommands.filter(command=>`${command.label} ${command.id} ${command.description} ${command.scopes.join(' ')}`.toLowerCase().includes(commandSearch.trim().toLowerCase()));
- const commandCatalogReady=data.commands.length>0;
+ const commandCatalogReady=sourceAvailability.commands;
  return <PageContainer><div className="space-y-5">
   <header className="rounded-[2rem] border border-emerald-300/15 bg-emerald-300/[.02] p-5 sm:p-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.2em] text-emerald-300"><Activity className="h-4 w-4"/> P74 / OPERATIONAL COMMAND SURFACE</div><h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Operational command surface</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">A unified operator cockpit for posture, active runs, connectors and governed controls. Launches open the reviewed command console; KCPG remains authoritative for registration, authorization and execution.</p></div><button type="button" onClick={()=>void load()} disabled={loading} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs text-slate-200"><RefreshCw className={loading?'h-3.5 w-3.5 animate-spin':'h-3.5 w-3.5'}/> Refresh</button></div></header>
   {error&&<div className="rounded-2xl border border-amber-300/20 bg-amber-300/[.04] p-4 text-xs text-amber-200"><AlertTriangle className="mr-2 inline h-4 w-4"/>{error}</div>}
