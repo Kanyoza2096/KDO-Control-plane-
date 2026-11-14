@@ -113,7 +113,7 @@ export function WorkspacesPage() {
         </p>
       </Card>
 
-      {isError && <Card variant="glass" className="border-rose-400/20 bg-rose-400/[.03] p-3 text-xs text-rose-200">Workspace inventory unavailable: {error instanceof Error ? error.message : 'backend request failed'}. No empty inventory is inferred.</Card>}
+      {isError && <Card variant="glass" className="border-rose-400/20 bg-rose-400/[.03] p-3 text-xs text-rose-200">{rows.length ? 'Workspace inventory refresh failed; the last successful list is retained and workspace switching is disabled until a fresh read succeeds.' : `Workspace inventory unavailable: ${error instanceof Error ? error.message : 'backend request failed'}. No empty inventory is inferred.`}</Card>}
       {!isError && !isLoading && !workspaceListObserved && <Card variant="glass" className="border-amber-400/20 bg-amber-400/[.03] p-3 text-xs text-amber-200">Workspace inventory source not exposed in the returned payload. The list remains UNKNOWN.</Card>}
       <LiveResourceList
         queryKey={['workspaces', 'live']}
@@ -144,7 +144,7 @@ export function WorkspacesPage() {
                   size="sm"
                   variant={active ? 'primary' : 'secondary'}
                   onClick={() => activate(id)}
-                  disabled={!id || active}
+                  disabled={!id || active || isError}
                   icon={active ? <Check className="w-3 h-3" /> : undefined}
                 >
                   {active ? 'Active' : 'Use'}
