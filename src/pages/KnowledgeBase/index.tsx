@@ -15,6 +15,10 @@ import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { KNOWLEDGE_CONTRACT, KnowledgeRecord, knowledgeCanBeTreatedAsProven, normalizeKnowledgeRecord } from '../../contracts/knowledge';
 
+function knowledgeSearchText(record: KnowledgeRecord): string {
+  return [record.id, record.title, record.summary, record.contentType, record.dataClass, record.truth, record.workspaceId, record.version, record.supersedesId, record.staleAt, record.updatedAt, record.provenance.sourceId, record.provenance.sourceKind, record.provenance.authority, record.provenance.observedAt, record.provenance.evidenceFingerprint, ...record.provenance.evidenceRefs, ...record.provenance.provenanceRefs, ...record.conflictRefs].filter((value) => value != null).join(' ').toLowerCase();
+}
+
 function truthVariant(truth: KnowledgeRecord['truth']) {
   if (truth === 'OBSERVED') return 'success' as const;
   if (truth === 'DEGRADED' || truth === 'STALE' || truth === 'UNPROVEN') return 'warning' as const;
@@ -56,7 +60,7 @@ export function KnowledgeBasePage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
-      const matchesSearch = !q || JSON.stringify(r).toLowerCase().includes(q);
+      const matchesSearch = !q || knowledgeSearchText(r).includes(q);
       const matchesTruth = truthFilter === 'all' || r.truth === truthFilter;
       const matchesEvidence = !evidenceOnly || Boolean(r.provenance.evidenceRefs.length || r.provenance.evidenceFingerprint);
       return matchesSearch && matchesTruth && matchesEvidence;
