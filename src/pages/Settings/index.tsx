@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import '../../styles/elite-operations-workspaces.css';
 import { motion, AnimatePresence } from 'motion/react';
-import { useStore, apiClient } from '../../store/useStore';
+import { useStore } from '../../store/useStore';
 import { api } from '../../lib/apiClient';
 import { requestAuthoritativeSessionRefresh } from '../../lib/sessionAuthoritySync';
 import {
@@ -95,11 +95,15 @@ export function SettingsPage() {
     try {
       console.log('[Settings] Testing connection...');
       
-      const data = await apiClient.get('/status') as Record<string, unknown>;
+      const data = await api.getSystemHealth() as Record<string, any>;
+      if (data?.ok === false) throw new Error(String(data?.message || data?.error || 'Backend health check was rejected.'));
+      const health = data?.data && typeof data.data === 'object' ? data.data : data;
+      const services = health?.services && typeof health.services === 'object' ? Object.values(health.services) as Array<Record<string, unknown>> : null;
+      const healthyServices = services ? services.filter((service) => service?.ok === true || service?.healthy === true || String(service?.status || '').toLowerCase() === 'healthy').length : null;
       console.log('[Settings] Test response:', data);
       
       setTestResult('success');
-      setTestMessage(`Connected — v${data?.version || 'unknown'} — ${data.services && typeof data.services === 'object' ? Object.keys(data.services).length : 0} services verified`);
+      setTestMessage(`Gateway health responded — ${health?.status || 'status not supplied'} — ${services ? `${healthyServices}/${services.length} services healthy` : 'service inventory not supplied'}`);
       showToast('Connection test passed successfully.');
     } catch (err: any) {
       console.error('[Settings] Test failed:', err);
