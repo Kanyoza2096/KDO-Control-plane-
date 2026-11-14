@@ -143,12 +143,12 @@ export function AIFabricPage() {
       {loadErrors.length > 0 && <div role="status" className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Partial AI Fabric refresh. Unavailable sources: {loadErrors.join(', ')}. Last-known workspace evidence is retained and may be stale.{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</div>}
       {tab === 'overview' && (
         <div className="space-y-4">
-          <BentoGrid className="grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 md:auto-rows-[145px]" aria-label="AI Fabric evidence overview">
-            <BentoItem span="stat"><EvidenceCard title="Profiles" icon={<Bot className="h-3.5 w-3.5 text-cyan-300" /></BentoItem>} value={profileRows.length ? String(profileRows.length) : 'UNKNOWN'} detail={profileRows.length ? 'Authoritative profile rows returned by the current backend contract.' : 'No profile roster was returned; this is not interpreted as zero profiles.'} />
-            <BentoItem span="stat"><EvidenceCard title="Workforce runtime" icon={<Workflow className="h-3.5 w-3.5 text-violet-300" /></BentoItem>} value={canonical ? 'CANONICAL' : 'UNKNOWN'} detail="Execution authority remains outside the AI Fabric UI." />
-            <BentoItem span="stat"><EvidenceCard title="Runtime layers" icon={<Network className="h-3.5 w-3.5 text-emerald-300" /></BentoItem>} value={layers.length ? String(layers.length) : 'UNKNOWN'} detail="Only layers returned by the workspace-scoped read model are displayed." />
-            <BentoItem span="stat"><EvidenceCard title="Authority" icon={<LockKeyhole className="h-3.5 w-3.5 text-amber-300" /></BentoItem>} value="ACTION KERNEL" detail="AI proposals do not become execution authority." />
-          </div>
+          <BentoGrid className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 md:auto-rows-[145px]" aria-label="AI Fabric evidence overview">
+            <BentoItem span="stat"><EvidenceCard title="Profiles" icon={<Bot className="h-3.5 w-3.5 text-cyan-300" />} value={profileRows.length ? String(profileRows.length) : 'UNKNOWN'} detail={profileRows.length ? 'Authoritative profile rows returned by the current backend contract.' : 'No profile roster was returned; this is not interpreted as zero profiles.'} /></BentoItem>
+            <BentoItem span="stat"><EvidenceCard title="Workforce runtime" icon={<Workflow className="h-3.5 w-3.5 text-violet-300" />} value={canonical ? 'CANONICAL' : 'UNKNOWN'} detail="Execution authority remains outside the AI Fabric UI." /></BentoItem>
+            <BentoItem span="stat"><EvidenceCard title="Runtime layers" icon={<Network className="h-3.5 w-3.5 text-emerald-300" />} value={layers.length ? String(layers.length) : 'UNKNOWN'} detail="Only layers returned by the workspace-scoped read model are displayed." /></BentoItem>
+            <BentoItem span="stat"><EvidenceCard title="Authority" icon={<LockKeyhole className="h-3.5 w-3.5 text-amber-300" />} value="ACTION KERNEL" detail="AI proposals do not become execution authority." /></BentoItem>
+          </BentoGrid>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
