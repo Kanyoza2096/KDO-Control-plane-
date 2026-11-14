@@ -8,9 +8,11 @@ import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { AlertTriangle, Crosshair, Wrench } from 'lucide-react';
+import { useStore } from '../../store/useStore';
 
 export function MetaIncidentDesk() {
   const qc = useQueryClient();
+  const showToast = useStore((state) => state.showToast);
   const [busy, setBusy] = useState('');
   const { data, isLoading, isError } = useBackendQuery(['meta', 'incidents'], () => api.getMetaIncidents());
   const rows = asList(data, ['incidents', 'items', 'data']);
@@ -22,9 +24,10 @@ export function MetaIncidentDesk() {
       if (!result.ok) throw new Error(result.message);
       await qc.invalidateQueries({ queryKey: ['meta', 'incidents'] });
       await qc.invalidateQueries({ queryKey: ['meta', 'status'] });
+      showToast(result.message || 'Meta command accepted by the backend.');
     } catch (e: any) {
       // Keep failure visible in the governed command result surface elsewhere; this panel stays data-only.
-      console.warn(`Meta command failed: ${command}`, e?.message || e);
+      showToast(`Meta command failed: ${e?.message || 'backend error'}`);
     } finally { setBusy(''); }
   };
 
