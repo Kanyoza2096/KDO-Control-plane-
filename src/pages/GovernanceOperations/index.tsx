@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileCheck2, Gavel, LockKeyhole, RefreshCw, Scale, ShieldCheck, UserCheck, ChevronRight } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { api } from '../../lib/apiClient';
 import { buildGovernanceOperationsSnapshot, GOVERNANCE_OPERATIONS_CONTRACT, type GovernanceOperationsSnapshot } from '../../contracts/governanceOperations';
 
@@ -19,7 +20,7 @@ export function GovernanceOperationsPage() {
   const [snapshot, setSnapshot] = useState<GovernanceOperationsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const load = useCallback(async () => { setLoading(true); setError(null); try { const raw = await api.getGovernanceOperationsSources(); const next = buildGovernanceOperationsSnapshot(raw); if (!raw.readModel && !raw.council && !raw.authority) throw new Error('No authoritative governance source is available.'); setSnapshot(next); } catch (e) { setSnapshot(null); setError(e instanceof Error ? e.message : 'Governance operations are unavailable.'); } finally { setLoading(false); } }, []);
+  const load = useCallback(async () => { setLoading(true); setError(null); try { const raw = await api.getGovernanceOperationsSources(); const next = buildGovernanceOperationsSnapshot(raw); if (!raw.readModel && !raw.council && !raw.authority) throw new Error('No authoritative governance source is available.'); setSnapshot(next); } catch (e) { setError(e instanceof Error ? e.message : 'Governance operations are unavailable.'); } finally { setLoading(false); } }, []);
   useEffect(() => { void load(); const id = window.setInterval(() => void load(), 20000); return () => window.clearInterval(id); }, [load]);
   const metrics = useMemo(() => [
     ['POSTURE', snapshot?.state ?? (loading?'LOADING':'UNKNOWN'), 'cyan'],
@@ -33,8 +34,8 @@ export function GovernanceOperationsPage() {
       <div className="absolute right-6 top-5 font-mono text-[8px] tracking-[.28em] text-white/20">GOV / 01</div>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div className="max-w-4xl"><div className="mb-2 flex items-center gap-2 text-[9px] font-mono uppercase tracking-[.24em] text-amber-300"><Gavel className="h-3.5 w-3.5" /> KDO / GOVERNANCE PLANE</div><div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold tracking-[-.03em] text-white sm:text-3xl">Governance Operations</h1><span className="rounded-full border border-amber-300/15 bg-amber-300/[.05] px-2.5 py-1 text-[9px] font-mono tracking-[.16em] text-amber-200">AUTHORITY BOUNDARY</span></div><p className="mt-2 max-w-3xl text-xs leading-6 text-slate-400 sm:text-sm">Observe the chain that turns evidence into governed intent. Recommendations, Council decisions and approvals never become execution authority inside the Command Center.</p></div><button onClick={() => void load()} disabled={loading} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/[.09] bg-white/[.04] px-4 text-xs font-medium text-slate-200 transition hover:bg-white/[.08] disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${loading?'animate-spin':''}`} /> Refresh evidence</button></div>
     </header>
-    <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{metrics.map(([label,val,tone]) => <Metric key={label} label={label} value={val} tone={tone} />)}</section>
-    {error && <div className="flex items-start gap-3 rounded-2xl border border-rose-400/15 bg-rose-400/[.035] p-4 text-xs text-rose-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
+    <BentoGrid aria-label="Governance operations metrics">{metrics.map(([label,val,tone]) => <BentoItem key={label} span="stat"><Metric label={label} value={val} tone={tone} /></BentoItem>)}</BentoGrid>
+    {error && <div role="status" className={`flex items-start gap-3 rounded-2xl border p-4 text-xs ${snapshot ? 'border-amber-300/20 bg-amber-300/[.035] text-amber-100' : 'border-rose-400/15 bg-rose-400/[.035] text-rose-200'}`}><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{snapshot ? `Refresh failed; retained governance evidence may be stale. ${error}` : error}</div>}
 
     <Panel title="The governed decision chain" eyebrow="AUTHORITY PIPELINE" icon={<Scale className="h-3.5 w-3.5 text-amber-300" />}>
       <div className="grid gap-1.5 sm:grid-cols-4 lg:grid-cols-8">{['DECISION','RISK','EVIDENCE','POLICY','COUNCIL','HUMAN','AUTHORITY','AUDIT'].map((step,i)=><div key={step} className="group relative rounded-xl border border-white/[.07] bg-black/20 p-3"><div className="text-[8px] font-mono text-slate-700">0{i+1}</div><div className="mt-1 text-[9px] font-semibold tracking-wide text-slate-300">{step}</div>{i<7&&<ChevronRight className="absolute -right-2 top-1/2 hidden h-3 w-3 -translate-y-1/2 text-slate-700 lg:block" />}</div>)}</div>
