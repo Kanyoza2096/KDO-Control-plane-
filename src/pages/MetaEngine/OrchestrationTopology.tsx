@@ -21,13 +21,13 @@ export function OrchestrationTopology() {
             <p className="text-[11px] text-slate-500 font-mono">GET /meta/dependency-graph · backend truth only</p>
           </div>
         </div>
-        <Badge variant={nodes.length ? 'cyan' : 'secondary'} size="sm">{isLoading ? '…' : `${nodes.length} nodes · ${edges.length} links`}</Badge>
+        <Badge variant={isError ? (nodes.length ? 'warning' : 'danger') : nodes.length ? 'cyan' : 'secondary'} size="sm">{isLoading && !nodes.length ? '…' : isError ? (nodes.length ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : `${nodes.length} nodes · ${edges.length} links`}</Badge>
       </div>
 
-      {isError ? <AwaitingTelemetry error="Meta dependency graph is unreachable" /> : isLoading ? <AwaitingTelemetry label="Loading dependency graph" /> : !nodes.length ? (
+      {isError && !nodes.length ? <AwaitingTelemetry error="Meta dependency graph is unreachable" /> : isLoading && !nodes.length ? <AwaitingTelemetry label="Loading dependency graph" /> : !nodes.length ? (
         <AwaitingTelemetry label="No dependency topology reported" detail="The backend did not expose graph rows; no decorative topology is generated." />
       ) : (
-        <div className="space-y-2 max-h-[330px] overflow-y-auto pr-1">
+        <div>{isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · showing the last successful dependency snapshot.</div>}<div className="space-y-2 max-h-[330px] overflow-y-auto pr-1">
           {nodes.map((node: any) => {
             const id = String(node.id ?? node.node_id ?? node.name ?? node.engine);
             const name = String(node.name ?? node.engine ?? node.id ?? node.node_id);
@@ -47,7 +47,7 @@ export function OrchestrationTopology() {
               </div>
             );
           })}
-        </div>
+        </div></div>
       )}
     </Card>
   );

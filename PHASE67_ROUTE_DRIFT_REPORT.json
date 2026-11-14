@@ -1,7 +1,9 @@
 {
   "schema": "KDORouteDriftReport/v1",
-  "backendCount": 159,
-  "frontendCount": 159,
+  "backendCount": 386,
+  "frontendCount": 157,
+  "backendManifest": "KCPG contracts/kanyoza-route-manifest.v1.json",
+  "frontendManifest": "KDO src/contracts/route-manifest.v1.json",
   "failures": [],
   "warnings": []
 }

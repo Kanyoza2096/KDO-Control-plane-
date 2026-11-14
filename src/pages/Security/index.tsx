@@ -183,8 +183,8 @@ export function SecurityPage() {
         />
         <StatCard
           label="API keys"
-          value={keysQ.isError ? 'UNKNOWN' : keysQ.isLoading ? '—' : String(keys.length)}
-          delta={keysQ.isError ? 'keys endpoint error' : 'from GET /keys'}
+          value={keysQ.isError && !keys.length ? 'UNKNOWN' : keysQ.isLoading && !keys.length ? '—' : String(keys.length)}
+          delta={keysQ.isError ? (keys.length ? 'stale snapshot · refresh failed' : 'keys endpoint error') : 'from GET /keys'}
           deltaType="neutral"
           icon={<Key className="w-5 h-5" />}
           live={link === 'live' && !keysQ.isError}
@@ -224,12 +224,13 @@ export function SecurityPage() {
 
         <Card variant="glass" className="p-4">
           <div className="text-[10px] font-mono uppercase text-slate-500 mb-2">
-            Alerts ({alertsQ.isError ? 'UNAVAILABLE' : alertsQ.isLoading ? 'LOADING' : alerts.length})
+            Alerts ({alertsQ.isError ? (alerts.length ? 'STALE' : 'UNAVAILABLE') : alertsQ.isLoading ? 'LOADING' : alerts.length})
           </div>
-          {alertsQ.isLoading && <AwaitingTelemetry label="Loading alerts" className="border-0 py-8" />}
-          {alertsQ.isError && (
+          {alertsQ.isLoading && !alerts.length && <AwaitingTelemetry label="Loading alerts" className="border-0 py-8" />}
+          {alertsQ.isError && !alerts.length && (
             <AwaitingTelemetry error={alertsQ.error?.message || 'Alerts unreachable'} className="border-0 py-8" />
           )}
+          {alertsQ.isError && alerts.length > 0 && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · retained alert records may be stale.</div>}
           {!alertsQ.isLoading && !alertsQ.isError && alerts.length === 0 && (
             <AwaitingTelemetry
               label="No alerts from backend"
@@ -259,14 +260,14 @@ export function SecurityPage() {
 
       <Card variant="glass" className="p-4 mt-4">
         <div className="text-[10px] font-mono uppercase text-slate-500 mb-2">Rate limits</div>
-        {rateQ.isError ? (
+        {rateQ.isError && !rateRows.length ? (
           <AwaitingTelemetry error={rateQ.error?.message || 'Rate-limit endpoint unreachable'} className="border-0 py-6" />
-        ) : rateQ.isLoading ? (
+        ) : rateQ.isLoading && !rateRows.length ? (
           <AwaitingTelemetry label="Loading rate-limit telemetry" className="border-0 py-6" />
         ) : rateRows.length === 0 ? (
           <AwaitingTelemetry label="No rate-limit records reported" detail="An empty response is not interpreted as an unlimited policy." className="border-0 py-6" />
         ) : (
-          <div className="overflow-x-auto">
+          <div>{rateQ.isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · rate-limit evidence is retained and may be stale.</div>}<div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-[11px]">
               <thead>
                 <tr className="text-slate-500 border-b border-slate-800">
@@ -285,7 +286,7 @@ export function SecurityPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div></div>
         )}
       </Card>
       </div>

@@ -174,21 +174,21 @@ export function BrandsPage() {
           <div className="elite-page-filter-row">
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Filter by brand, domain or metadata…" aria-label="Filter brand records" />
             <span>{filtered.length} OF {rows.length} RECORDS</span>
-            <Badge variant={isError ? 'error' : isLoading ? 'warning' : 'cyan'}>
-              {isError ? 'BACKEND ERROR' : isLoading ? 'LOADING' : 'READ MODEL'}
+            <Badge variant={isError ? (rows.length ? 'warning' : 'error') : isLoading ? 'warning' : 'cyan'}>
+              {isError ? (rows.length ? 'STALE SNAPSHOT' : 'BACKEND ERROR') : isLoading ? 'LOADING' : 'READ MODEL'}
             </Badge>
           </div>
 
           {!workspaceId ? (
             <AwaitingTelemetry label="Workspace required" detail="Select a workspace to query its brand registry." />
-          ) : isError ? (
+          ) : isError && !rows.length ? (
             <AwaitingTelemetry error="Brand endpoint is unreachable" />
-          ) : isLoading ? (
+          ) : isLoading && !rows.length ? (
             <AwaitingTelemetry label="Loading brand registry" />
           ) : !filtered.length ? (
             <AwaitingTelemetry label="No brands reported" detail="No synthetic identities are created when the backend returns no rows." />
           ) : (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div>{isError && <div role="status" className="mb-3 rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-[10px] text-amber-200">Refresh failed · last successful brand records are retained and may be stale.</div>}<div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               {filtered.map((row: any) => {
                 const id = String(row.id ?? row.brand_id ?? row.name);
                 const active = /^(active|enabled)$/i.test(String(row.status ?? row.state ?? ''));
@@ -217,7 +217,7 @@ export function BrandsPage() {
                   </article>
                 );
               })}
-            </div>
+            </div></div>
           )}
         </Card>
       </div>

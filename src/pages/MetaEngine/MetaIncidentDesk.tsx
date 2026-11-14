@@ -34,9 +34,9 @@ export function MetaIncidentDesk() {
   return <Card className="lg:col-span-2">
     <div className="flex items-center justify-between gap-2 mb-3">
       <div className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-amber-400" /><span className="font-mono text-sm font-bold text-white uppercase">Incident & recovery desk</span></div>
-      <Badge variant={rows.length ? 'warning' : 'success'} size="sm">{isLoading ? '…' : `${rows.length} observed`}</Badge>
+      <Badge variant={isError ? (rows.length ? 'warning' : 'danger') : rows.length ? 'warning' : 'success'} size="sm">{isLoading && !rows.length ? '…' : isError ? (rows.length ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : `${rows.length} observed`}</Badge>
     </div>
-    {isError ? <AwaitingTelemetry error="Meta incident endpoint is unreachable" /> : isLoading ? <AwaitingTelemetry label="Loading incident telemetry" /> : !rows.length ? <AwaitingTelemetry label="No meta incidents reported" detail="The backend returned no incident rows." /> : <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+    {isError && !rows.length ? <AwaitingTelemetry error="Meta incident endpoint is unreachable" /> : isLoading && !rows.length ? <AwaitingTelemetry label="Loading incident telemetry" /> : !rows.length ? <AwaitingTelemetry label="No meta incidents reported" detail="The backend returned no incident rows." /> : <>{isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · incident rows are retained as stale evidence; mutations are disabled until refreshed.</div>}<div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
       {rows.map((row: any, i: number) => {
         const id = String(row.id ?? row.incident_id ?? i);
         const status = String(row.status ?? row.state ?? 'unknown');
@@ -47,12 +47,12 @@ export function MetaIncidentDesk() {
             <Badge variant={resolved ? 'success' : 'warning'} size="sm">{status}</Badge>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {!resolved && <Button size="sm" variant="outline" disabled={busy !== ''} onClick={() => void dispatch(id, 'meta.incident.resolve')} leftIcon={<Crosshair className="w-3 h-3" />}>{busy === `meta.incident.resolve:${id}` ? 'Resolving…' : 'Resolve'}</Button>}
-            <Button size="sm" variant="secondary" disabled={busy !== ''} onClick={() => void dispatch(id, 'meta.diagnose')} leftIcon={<Crosshair className="w-3 h-3" />}>{busy === `meta.diagnose:${id}` ? 'Diagnosing…' : 'Diagnose'}</Button>
-            {!resolved && <Button size="sm" variant="cyber" disabled={busy !== ''} onClick={() => void dispatch(id, 'meta.heal')} leftIcon={<Wrench className="w-3 h-3" />}>{busy === `meta.heal:${id}` ? 'Healing…' : 'Heal'}</Button>}
+            {!resolved && <Button size="sm" variant="outline" disabled={busy !== '' || isError} onClick={() => void dispatch(id, 'meta.incident.resolve')} leftIcon={<Crosshair className="w-3 h-3" />}>{busy === `meta.incident.resolve:${id}` ? 'Resolving…' : 'Resolve'}</Button>}
+            <Button size="sm" variant="secondary" disabled={busy !== '' || isError} onClick={() => void dispatch(id, 'meta.diagnose')} leftIcon={<Crosshair className="w-3 h-3" />}>{busy === `meta.diagnose:${id}` ? 'Diagnosing…' : 'Diagnose'}</Button>
+            {!resolved && <Button size="sm" variant="cyber" disabled={busy !== '' || isError} onClick={() => void dispatch(id, 'meta.heal')} leftIcon={<Wrench className="w-3 h-3" />}>{busy === `meta.heal:${id}` ? 'Healing…' : 'Heal'}</Button>}
           </div>
         </div>;
       })}
-    </div>}
+    </div></>}
   </Card>;
 }

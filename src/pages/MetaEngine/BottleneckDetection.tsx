@@ -13,12 +13,12 @@ export function BottleneckDetection() {
     <Card className="min-h-[280px]" glow={rows.length ? 'amber' : 'none'}>
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2"><Gauge className="w-4 h-4 text-amber-400" /><span className="font-mono text-sm font-bold text-white uppercase">Bottleneck & diagnosis feed</span></div>
-        <Badge variant={rows.length ? 'warning' : 'secondary'} size="sm">{isLoading ? '…' : `${rows.length} findings`}</Badge>
+        <Badge variant={isError ? (rows.length ? 'warning' : 'danger') : rows.length ? 'warning' : 'secondary'} size="sm">{isLoading && !rows.length ? '…' : isError ? (rows.length ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : `${rows.length} findings`}</Badge>
       </div>
-      {isError ? <AwaitingTelemetry error="Meta diagnosis feed is unreachable" /> : isLoading ? <AwaitingTelemetry label="Loading diagnosis telemetry" /> : !rows.length ? (
+      {isError && !rows.length ? <AwaitingTelemetry error="Meta diagnosis feed is unreachable" /> : isLoading && !rows.length ? <AwaitingTelemetry label="Loading diagnosis telemetry" /> : !rows.length ? (
         <AwaitingTelemetry label="No diagnosis findings reported" detail="No backend diagnosis rows are currently exposed." />
       ) : (
-        <div className="space-y-2 max-h-[330px] overflow-y-auto pr-1">
+        <div>{isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · retained diagnosis records may be stale.</div>}<div className="space-y-2 max-h-[330px] overflow-y-auto pr-1">
           {rows.map((row: any) => {
             const title = String(row.title ?? row.name ?? row.engine ?? row.reason ?? row.id ?? row.diagnosis_id);
             const severity = String(row.severity ?? row.status ?? row.level ?? 'unknown');
@@ -28,7 +28,7 @@ export function BottleneckDetection() {
               <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-500"><span>metric <b className="text-slate-300">{metric != null ? String(metric) : '—'}</b></span><span>cause <b className="text-slate-300">{String(row.cause ?? row.diagnosis ?? row.detail ?? '—')}</b></span></div>
             </div>;
           })}
-        </div>
+        </div></div>
       )}
     </Card>
   );
