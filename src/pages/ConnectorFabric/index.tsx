@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, AlertTriangle, ArrowUpRight, Bot, CheckCircle2, Cloud,
   GitBranch, Globe, Layers, Link2, MessageSquare, Monitor, RefreshCw,
@@ -11,10 +11,12 @@ import { ResourceShell, type ResourceTab } from '../../components/control-plane/
 import { ResourceSection } from '../../components/control-plane/ResourceSection';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { api } from '../../lib/apiClient';
 import { cn } from '../../lib/utils';
+import { useStore } from '../../store/useStore';
 
 /* ─── Helpers ─── */
 function val(v: unknown) { return v === null || v === undefined || v === '' ? 'UNKNOWN' : String(v); }
@@ -273,6 +275,8 @@ function ConnectorDrawer({ connectorKey, health, onClose }: {
 
 /* ─── Main Page ─── */
 export function ConnectorFabricPage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
   const resourceTabs: ResourceTab[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'providers', label: 'Providers' },
@@ -291,29 +295,70 @@ export function ConnectorFabricPage() {
   const [error, setError] = useState<string | null>(null);
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastCompleteRead, setLastCompleteRead] = useState<string>();
+  const [lastPartialRead, setLastPartialRead] = useState<string>();
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    const r = await Promise.allSettled([
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    setLoading(true);
+    const results = await Promise.allSettled([
       api.getSystemConnectors(),
       api.getIntegrationsStatus(),
       api.getAIConfig(),
       api.getConnectorFabricReadModel(),
       api.getConnectorFabricEvidenceCoverage(),
     ]);
-    setConnectors(r[0].status === 'fulfilled' ? r[0].value : null);
-    setHealth(r[1].status === 'fulfilled' ? r[1].value : null);
-    setAi(r[2].status === 'fulfilled' ? r[2].value : null);
-    setFabricModel(r[3].status === 'fulfilled' ? r[3].value : null);
-    setEvidenceCoverage(r[4].status === 'fulfilled' ? r[4].value : null);
-    if (r.every(x => x.status === 'rejected')) setError('No connector evidence is exposed by the current backend contract.');
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
+
+    const errors: string[] = [];
+    const valid = (value: any) => value != null && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const [connectorsResult, healthResult, aiResult, modelResult, coverageResult] = results;
+    const connectorsValid = connectorsResult.status === 'fulfilled' && valid(connectorsResult.value)
+      && (Array.isArray(connectorsResult.value) || Array.isArray(connectorsResult.value?.supported_connectors) || Array.isArray(connectorsResult.value?.connectors));
+    const healthValid = healthResult.status === 'fulfilled' && valid(healthResult.value)
+      && (Array.isArray(healthResult.value?.integrations) || Array.isArray(healthResult.value));
+    const aiValid = aiResult.status === 'fulfilled' && valid(aiResult.value);
+    const modelValid = modelResult.status === 'fulfilled' && valid(modelResult.value);
+    const coverageValid = coverageResult.status === 'fulfilled' && valid(coverageResult.value);
+
+    if (connectorsValid) setConnectors(connectorsResult.status === 'fulfilled' ? connectorsResult.value : null); else errors.push('connector inventory');
+    if (healthValid) setHealth(healthResult.status === 'fulfilled' ? healthResult.value : null); else errors.push('integration health');
+    if (aiValid) setAi(aiResult.status === 'fulfilled' ? aiResult.value : null); else errors.push('AI configuration');
+    if (modelValid) setFabricModel(modelResult.status === 'fulfilled' ? modelResult.value : null); else errors.push('connector fabric read model');
+    if (coverageValid) setEvidenceCoverage(coverageResult.status === 'fulfilled' ? coverageResult.value : null); else errors.push('evidence coverage');
+
+    const readAt = new Date().toISOString();
+    setLoadErrors(errors);
+    if (errors.length === 0) {
+      setLastCompleteRead(readAt);
+      setLastPartialRead(undefined);
+      setError(null);
+    } else {
+      setLastPartialRead(readAt);
+      setError('Partial connector refresh. Unavailable sources: ' + errors.join(', ') + '. Previously observed evidence is retained for this workspace and may be stale.');
+    }
     setLoading(false);
-  }, []);
+  }, [workspaceId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    requestVersion.current += 1;
+    setConnectors(null);
+    setHealth(null);
+    setAi(null);
+    setFabricModel(null);
+    setEvidenceCoverage(null);
+    setLoadErrors([]);
+    setLastCompleteRead(undefined);
+    setLastPartialRead(undefined);
+    setError(null);
+    void load();
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
-  const rows = Array.isArray(connectors?.supported_connectors) ? connectors.supported_connectors : [];
-  const integrations = Array.isArray(health?.integrations) ? health.integrations : [];
+  const rows = Array.isArray(connectors) ? connectors : Array.isArray(connectors?.supported_connectors) ? connectors.supported_connectors : Array.isArray(connectors?.connectors) ? connectors.connectors : [];
+  const integrations = Array.isArray(health) ? health : Array.isArray(health?.integrations) ? health.integrations : [];
   // Inventory and health are different backend populations. Match conservatively by normalized identity;
   // never subtract global health-record counts from inventory counts.
   const healthByPlatform = useMemo(() => new Map(integrations.flatMap((r: any) => {
@@ -395,47 +440,47 @@ export function ConnectorFabricPage() {
         </header>
 
         {error && (
-          <div className="rounded-xl border border-rose-400/20 bg-rose-500/[.05] p-4 text-xs text-rose-200 flex items-center gap-2">
+          <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-4 text-xs text-amber-200 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            {error}
+            <span>{error}{lastCompleteRead && <span className="block mt-1 text-[10px] text-amber-200/70">Last complete read: {new Date(lastCompleteRead).toLocaleString()}</span>}{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</span>
           </div>
         )}
 
         {/* KPI Strip */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard
+        <BentoGrid className="grid-cols-2 sm:grid-cols-4 md:auto-rows-[130px]" aria-label="Connector inventory overview">
+          <BentoItem span="stat"><StatCard
             label="Total Connectors"
-            value={rows.length}
+            value={connectors ? rows.length : 'UNKNOWN'}
             icon={<Link2 className="h-5 w-5" />}
             glow="cyan"
             subtext="supported platforms"
-          />
-          <StatCard
+          /></BentoItem>
+          <BentoItem span="stat"><StatCard
             label="Healthy"
-            value={rows.length ? healthyCount : '—'}
+            value={connectors && health ? healthyCount : 'UNKNOWN'}
             icon={<Wifi className="h-5 w-5" />}
             glow="emerald"
             subtext={rows.length ? `${observedHealthCount} inventory items have matched health evidence` : 'inventory unavailable'}
-          />
-          <StatCard
+          /></BentoItem>
+          <BentoItem span="stat"><StatCard
             label="Unhealthy"
-            value={rows.length ? unhealthyCount : '—'}
+            value={connectors && health ? unhealthyCount : 'UNKNOWN'}
             icon={<WifiOff className="h-5 w-5" />}
             glow={unhealthyCount > 0 ? 'rose' : 'none'}
             subtext="matched unhealthy observations"
-          />
-          <StatCard
+          /></BentoItem>
+          <BentoItem span="stat"><StatCard
             label="Unknown"
-            value={rows.length ? unknownCount : '—'}
+            value={connectors && health ? unknownCount : 'UNKNOWN'}
             icon={<Unplug className="h-5 w-5" />}
             subtext="inventory items without a recognized health signal"
-          />
-        </section>
+          /></BentoItem>
+        </BentoGrid>
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatCard label="Degraded" value={rows.length ? degradedCount : '—'} icon={<AlertTriangle className="h-5 w-5" />} glow={degradedCount ? 'amber' : 'none'} subtext="matched degraded observations" />
-          <StatCard label="Health records" value={integrations.length} icon={<Activity className="h-5 w-5" />} subtext="records returned by integrations status" />
-          <StatCard label="Unmatched records" value={integrations.filter((r: any) => { const key = String(r?.platform ?? r?.name ?? r?.connector_id ?? r?.id ?? '').trim().toLowerCase(); return key && !rows.some((row: any) => String(row?.platform ?? row?.name ?? row?.id ?? row).trim().toLowerCase() === key); }).length} icon={<GitBranch className="h-5 w-5" />} subtext="health records not mapped to inventory" />
+          <StatCard label="Degraded" value={connectors && health ? degradedCount : 'UNKNOWN'} icon={<AlertTriangle className="h-5 w-5" />} glow={degradedCount ? 'amber' : 'none'} subtext="matched degraded observations" />
+          <StatCard label="Health records" value={health ? integrations.length : 'UNKNOWN'} icon={<Activity className="h-5 w-5" />} subtext="records returned by integrations status" />
+          <StatCard label="Unmatched records" value={connectors && health ? integrations.filter((r: any) => { const key = String(r?.platform ?? r?.name ?? r?.connector_id ?? r?.id ?? '').trim().toLowerCase(); return key && !rows.some((row: any) => String(row?.platform ?? row?.name ?? row?.id ?? row).trim().toLowerCase() === key); }).length : 'UNKNOWN'} icon={<GitBranch className="h-5 w-5" />} subtext="health records not mapped to inventory" />
         </section>
 
         {/* Search */}
