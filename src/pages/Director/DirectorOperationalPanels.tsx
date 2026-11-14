@@ -41,7 +41,7 @@ export function DirectorOperationalPanels() {
 
   // Fix: summary is a STRING (markdown), not an object of fields.
   const summaryData = summary.data?.data ?? summary.data ?? {};
-  const summaryText = typeof summaryData?.summary === 'string' ? summaryData.summary : '';
+  const summaryText = typeof summaryData === 'string' ? summaryData : typeof summaryData?.summary === 'string' ? summaryData.summary : '';
 
   // Fix: diagnostics doesn't return status/health/etc. directly; derive from its shape.
   const diagData = diagnostics.data?.data ?? diagnostics.data ?? {};
@@ -61,19 +61,20 @@ export function DirectorOperationalPanels() {
           <Brain className="w-4 h-4 text-violet-400"/>
           <span className="font-mono text-sm font-bold text-white uppercase">Executive summary</span>
         </div>
-        <Badge variant={summary.isError?'danger':'cyan'} size="sm">
-          {summary.isLoading?'…':summary.isError?'ERROR':'LIVE QUERY'}
+        <Badge variant={summary.isError ? (summaryText ? 'warning' : 'danger') : 'cyan'} size="sm">
+          {summary.isLoading && !summaryText ? '…' : summary.isError ? (summaryText ? 'STALE SNAPSHOT' : 'ERROR') : 'LIVE QUERY'}
         </Badge>
       </div>
-      {summary.isError ? (
+      {summary.isError && !summaryText ? (
         <AwaitingTelemetry error="Director summary endpoint is unreachable" />
-      ) : summary.isLoading ? (
+      ) : summary.isLoading && !summaryText ? (
         <AwaitingTelemetry label="Loading executive summary" />
       ) : !summaryText ? (
         <AwaitingTelemetry label="Executive summary unavailable" detail="The Director has not produced a summary yet." />
       ) : (
         <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto font-mono">
           {summaryText}
+          {summary.isError && <div className="mt-2 text-[10px] text-amber-300">Refresh failed · displaying the last successful summary snapshot.</div>}
         </div>
       )}
     </Card>
@@ -85,18 +86,19 @@ export function DirectorOperationalPanels() {
           <Bell className="w-4 h-4 text-amber-400"/>
           <span className="font-mono text-sm font-bold text-white uppercase">Alerts</span>
         </div>
-        <Badge variant={alerts.isLoading || alerts.isError ? 'secondary' : alertRows.length ? 'warning' : 'success'} size="sm">
-          {alerts.isLoading ? '…' : alerts.isError ? 'UNKNOWN' : `${alertRows.length} observed`}
+        <Badge variant={alerts.isError ? (alertRows.length ? 'warning' : 'secondary') : alerts.isLoading ? 'secondary' : alertRows.length ? 'warning' : 'success'} size="sm">
+          {alerts.isLoading && !alertRows.length ? '…' : alerts.isError ? (alertRows.length ? 'STALE SNAPSHOT' : 'UNKNOWN') : `${alertRows.length} observed`}
         </Badge>
       </div>
-      {alerts.isError ? (
+      {alerts.isError && !alertRows.length ? (
         <AwaitingTelemetry error="Director alerts endpoint is unreachable" />
-      ) : alerts.isLoading ? (
+      ) : alerts.isLoading && !alertRows.length ? (
         <AwaitingTelemetry label="Loading alerts" />
       ) : !alertRows.length ? (
         <AwaitingTelemetry label="No alerts reported" detail="Director has not generated any alerts." />
       ) : (
         <div className="space-y-2 max-h-44 overflow-y-auto">
+          {alerts.isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · showing the last successful alert snapshot.</div>}
           {alertRows.map((a: any, i: number) => (
             <div key={String(a.id ?? i)} className="rounded-lg bg-slate-950/50 border border-white/5 p-2.5">
               <div className="flex gap-2 items-center">
@@ -120,16 +122,17 @@ export function DirectorOperationalPanels() {
           <Activity className="w-4 h-4 text-cyan-400"/>
           <span className="font-mono text-sm font-bold text-white uppercase">Diagnostics</span>
         </div>
-        <Badge variant={diagnostics.isError?'danger':'cyan'} size="sm">
-          {diagnostics.isLoading?'…':diagnostics.isError?'ERROR':'CONNECTED'}
+        <Badge variant={diagnostics.isError ? (diagnostics.data ? 'warning' : 'danger') : 'cyan'} size="sm">
+          {diagnostics.isLoading && !diagnostics.data ? '…' : diagnostics.isError ? (diagnostics.data ? 'STALE SNAPSHOT' : 'ERROR') : 'CONNECTED'}
         </Badge>
       </div>
-      {diagnostics.isError ? (
+      {diagnostics.isError && !diagnostics.data ? (
         <AwaitingTelemetry error="Director diagnostics endpoint is unreachable" />
-      ) : diagnostics.isLoading ? (
+      ) : diagnostics.isLoading && !diagnostics.data ? (
         <AwaitingTelemetry label="Loading diagnostics" />
       ) : (
         <div className="space-y-2 text-xs font-mono">
+          {diagnostics.isError && <div className="text-[10px] text-amber-300">Refresh failed · displaying retained diagnostic evidence.</div>}
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg bg-slate-950/50 border border-white/5 p-2">
               <span className="text-slate-500">status</span>
@@ -162,18 +165,19 @@ export function DirectorOperationalPanels() {
           <ListChecks className="w-4 h-4 text-emerald-400"/>
           <span className="font-mono text-sm font-bold text-white uppercase">Capability registry</span>
         </div>
-        <Badge variant={capabilityRows.length?'success':'secondary'} size="sm">
-          {capabilities.isLoading?'…':`${capabilityRows.length} exposed`}
+        <Badge variant={capabilities.isError ? (capabilityRows.length ? 'warning' : 'secondary') : capabilityRows.length ? 'success' : 'secondary'} size="sm">
+          {capabilities.isLoading && !capabilityRows.length ? '…' : capabilities.isError ? (capabilityRows.length ? 'STALE SNAPSHOT' : 'UNKNOWN') : `${capabilityRows.length} exposed`}
         </Badge>
       </div>
-      {capabilities.isError ? (
+      {capabilities.isError && !capabilityRows.length ? (
         <AwaitingTelemetry error="Director capabilities endpoint is unreachable" />
-      ) : capabilities.isLoading ? (
+      ) : capabilities.isLoading && !capabilityRows.length ? (
         <AwaitingTelemetry label="Loading capabilities" />
       ) : !capabilityRows.length ? (
         <AwaitingTelemetry label="No capabilities reported" />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto">
+          {capabilities.isError && <div className="col-span-full text-[10px] text-amber-300">Refresh failed · displaying the last successful capability snapshot.</div>}
           {capabilityRows.map((c: any, i: number) => {
             const name = String(c.name ?? c.id ?? `capability-${i}`);
             const enabled = c.enabled === true;
