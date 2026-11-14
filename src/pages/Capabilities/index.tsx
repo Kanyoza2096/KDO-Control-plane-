@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../../styles/elite-operations-workspaces.css';
 import { Activity, CheckCircle2, CircleAlert, Command, RefreshCw, ShieldCheck, Workflow } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
@@ -6,6 +6,8 @@ import { api } from '../../lib/apiClient';
 import { CANONICAL_CONTROL_COMMANDS } from '../../lib/generatedControlCommands';
 import type { ControlCommandDefinition } from '../../lib/controlPlaneCommands';
 import { projectCapabilityLifecycle, type CapabilityLifecycleProjection } from '../../contracts/capabilityLifecycle';
+import { useStore } from '../../store/useStore';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 type LoadState = 'idle' | 'loading' | 'loaded' | 'error';
 
@@ -71,6 +73,10 @@ function SourceBadge({ live }: { live: boolean }) {
 }
 
 export function CapabilitiesPage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [lastPartialRead, setLastPartialRead] = useState<string | null>(null);
   const [backendCommands, setBackendCommands] = useState<BackendCommand[]>([]);
   const [backendRegistryObserved, setBackendRegistryObserved] = useState(false);
   const [readModel, setReadModel] = useState<any>(null);
@@ -79,29 +85,62 @@ export function CapabilitiesPage() {
   const [domain, setDomain] = useState('all');
   const [lastSync, setLastSync] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
     setState('loading');
     const [commands, model] = await Promise.allSettled([
       api.getControlCommands(),
       api.getCommandCenterReadModel(),
     ]);
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
 
+    const errors: string[] = [];
     const commandPayload = commands.status === 'fulfilled' ? commands.value : null;
-    const registryObserved = commands.status === 'fulfilled' && commandCollectionObserved(commandPayload);
-    setBackendRegistryObserved(registryObserved);
-    const normalized = registryObserved ? normalizeCommands(commandPayload) : [];
-    setBackendCommands(normalized);
+    const registryObserved = commands.status === 'fulfilled'
+      && commandCollectionObserved(commandPayload)
+      && commandPayload?.ok !== false
+      && typeof commandPayload?.error !== 'string';
+    if (registryObserved) {
+      setBackendRegistryObserved(true);
+      setBackendCommands(normalizeCommands(commandPayload));
+    } else {
+      errors.push('runtime command registry');
+    }
+
     const readModelPayload = model.status === 'fulfilled' ? model.value : null;
-    setReadModel(readModelPayload);
-    const observed = readModelPayload?.observedAt ?? readModelPayload?.observed_at ?? readModelPayload?.timestamp ??
-      (commandPayload?.observedAt ?? commandPayload?.observed_at ?? commandPayload?.timestamp);
-    setLastSync(typeof observed === 'string' ? observed : null);
+    const readModelObserved = readModelPayload && typeof readModelPayload === 'object'
+      && !Array.isArray(readModelPayload) && readModelPayload.ok !== false
+      && typeof readModelPayload.error !== 'string';
+    if (readModelObserved) setReadModel(readModelPayload);
+    else errors.push('command center read model');
+
+    const observed = readModelObserved
+      ? readModelPayload.observedAt ?? readModelPayload.observed_at ?? readModelPayload.timestamp
+      : registryObserved ? commandPayload?.observedAt ?? commandPayload?.observed_at ?? commandPayload?.timestamp : null;
+    const readAt = new Date().toISOString();
+    if (errors.length === 0) {
+      setLastSync(typeof observed === 'string' ? observed : readAt);
+      setLastPartialRead(null);
+    } else {
+      setLastPartialRead(readAt);
+    }
+    setLoadError(errors.length ? 'Partial refresh. Unavailable sources: ' + errors.join(', ') + '. Previously observed runtime evidence is retained; unavailable truth remains UNKNOWN.' : null);
     setState(registryObserved ? 'loaded' : 'error');
-  };
+  }, [workspaceId]);
 
   useEffect(() => {
+    requestVersion.current += 1;
+    setBackendCommands([]);
+    setBackendRegistryObserved(false);
+    setReadModel(null);
+    setLastSync(null);
+    setLastPartialRead(null);
+    setLoadError(null);
+    setState('loading');
     void load();
-  }, []);
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const commands = useMemo(() => {
     // The generated registry is the compile-time contract. The backend registry
@@ -161,13 +200,14 @@ export function CapabilitiesPage() {
           </div>
         </header>
 
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric label="COMMAND CAPABILITIES" value={commandCount} detail={backendRegistryObserved ? 'runtime registry observed' : 'compile-time contract only'} icon={<Command className="h-4 w-4" />} />
-          <Metric label="DANGEROUS" value={dangerous} detail="requires elevated governance" icon={<ShieldCheck className="h-4 w-4" />} />
-          <Metric label="WORKSPACE SCOPED" value={workspaceScoped} detail="requires workspace context" icon={<Workflow className="h-4 w-4" />} />
+        <BentoGrid className="grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 md:auto-rows-[135px]" aria-label="Capability registry overview">
+          <BentoItem span="stat"><Metric label="COMMAND CAPABILITIES" value={commandCount} detail={backendRegistryObserved ? 'runtime registry observed' : 'compile-time contract only'} icon={<Command className="h-4 w-4" />} /></BentoItem>
+          <BentoItem span="stat"><Metric label="DANGEROUS" value={dangerous} detail="requires elevated governance" icon={<ShieldCheck className="h-4 w-4" />} /></BentoItem>
+          <BentoItem span="stat"><Metric label="WORKSPACE SCOPED" value={workspaceScoped} detail="requires workspace context" icon={<Workflow className="h-4 w-4" />} /></BentoItem>
           <Metric label="READ MODEL" value={readModelState} detail={lastSync ? `synced ${new Date(lastSync).toLocaleTimeString()}` : 'not synchronized'} icon={<Activity className="h-4 w-4" />} />
           <Metric label="INTERNAL" value={lifecycleCounts.internal} detail="runtime-visible, not certified" icon={<ShieldCheck className="h-4 w-4" />} />
-        </section>
+        </BentoGrid>
+        {loadError && <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">{loadError}{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</div>}
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
           <div className="flex flex-col gap-3 md:flex-row">
