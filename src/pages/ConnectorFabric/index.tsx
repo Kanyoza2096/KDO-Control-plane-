@@ -478,9 +478,9 @@ export function ConnectorFabricPage() {
         </BentoGrid>
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatCard label="Degraded" value={rows.length ? degradedCount : '—'} icon={<AlertTriangle className="h-5 w-5" />} glow={degradedCount ? 'amber' : 'none'} subtext="matched degraded observations" />
-          <StatCard label="Health records" value={integrations.length} icon={<Activity className="h-5 w-5" />} subtext="records returned by integrations status" />
-          <StatCard label="Unmatched records" value={integrations.filter((r: any) => { const key = String(r?.platform ?? r?.name ?? r?.connector_id ?? r?.id ?? '').trim().toLowerCase(); return key && !rows.some((row: any) => String(row?.platform ?? row?.name ?? row?.id ?? row).trim().toLowerCase() === key); }).length} icon={<GitBranch className="h-5 w-5" />} subtext="health records not mapped to inventory" />
+          <StatCard label="Degraded" value={connectors && health ? degradedCount : 'UNKNOWN'} icon={<AlertTriangle className="h-5 w-5" />} glow={degradedCount ? 'amber' : 'none'} subtext="matched degraded observations" />
+          <StatCard label="Health records" value={health ? integrations.length : 'UNKNOWN'} icon={<Activity className="h-5 w-5" />} subtext="records returned by integrations status" />
+          <StatCard label="Unmatched records" value={connectors && health ? integrations.filter((r: any) => { const key = String(r?.platform ?? r?.name ?? r?.connector_id ?? r?.id ?? '').trim().toLowerCase(); return key && !rows.some((row: any) => String(row?.platform ?? row?.name ?? row?.id ?? row).trim().toLowerCase() === key); }).length : 'UNKNOWN'} icon={<GitBranch className="h-5 w-5" />} subtext="health records not mapped to inventory" />
         </section>
 
         {/* Search */}
