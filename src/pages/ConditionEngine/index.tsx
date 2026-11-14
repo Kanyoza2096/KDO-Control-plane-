@@ -32,6 +32,7 @@ export function ConditionEnginePage() {
   const [decisions, setDecisions] = useState<DecisionHistoryItem[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastSuccessfulAt, setLastSuccessfulAt] = useState<string | null>(null);
   const [filterText, setFilterText] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -137,13 +138,14 @@ export function ConditionEnginePage() {
 
     if (epoch !== requestEpoch.current || useStore.getState().workspaceId !== requestedWorkspace) return;
     setLoadErrors(errors);
+    if (errors.length < 4) setLastSuccessfulAt(new Date().toISOString());
     setRefreshing(false);
   }, [workspaceId]);
 
   useEffect(() => {
     requestEpoch.current += 1;
     setBrands([]); setEngineStatus(null); setHealthConditions([]); setBaselines([]); setExperiments([]); setDecisions([]);
-    setLoadErrors([]);
+    setLoadErrors([]); setLastSuccessfulAt(null); setRefreshing(false);
     void loadData();
     const interval = setInterval(() => void loadData(), 30_000);
     return () => clearInterval(interval);
@@ -175,7 +177,8 @@ export function ConditionEnginePage() {
           </select>
           <span>{filteredBrands.length + filteredBaselines.length + filteredExperiments.length + filteredDecisions.length} matching records</span>
         </div>
-        {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Some condition evidence is unavailable" detail={`Failed sources: ${loadErrors.join(', ')}. Other successful sources remain visible.`} /></div>}
+        {lastSuccessfulAt && <div className="mt-2 text-[10px] font-mono text-slate-500">Last successful source read: {new Date(lastSuccessfulAt).toLocaleString()}</div>}
+        {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Partial condition evidence · retained values may be stale" detail={`Unavailable sources: ${loadErrors.join(', ')}. Last successful values are retained and must not be treated as freshly verified.`} /></div>}
         <BrandHealthScores brands={filteredBrands} engineStatus={engineStatus} conditions={healthConditions}/>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-2 space-y-5">
