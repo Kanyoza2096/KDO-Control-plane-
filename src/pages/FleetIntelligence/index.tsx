@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, AlertTriangle, Bot, Brain, CheckCircle2, Cpu, Eye,
   Layers, Network, RefreshCw, Shield, Sparkles, Target, Unplug,
@@ -11,6 +11,8 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { api } from '../../lib/apiClient';
 import { cn } from '../../lib/utils';
+import { useStore } from '../../store/useStore';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 /* ─── Helpers ─── */
 function val(v: unknown) { return v === null || v === undefined || v === '' ? '—' : String(v); }
@@ -128,6 +130,12 @@ function CapabilityMatrix({ capabilities }: { capabilities: any[] }) {
 
 /* ─── Main Page ─── */
 export function FleetIntelligencePage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
+  const [sourceAvailability, setSourceAvailability] = useState({ profiles: false, aiConfig: false, capabilities: false });
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastCompleteRead, setLastCompleteRead] = useState<string>();
+  const [lastPartialRead, setLastPartialRead] = useState<string>();
   const [profiles, setProfiles] = useState<any[]>([]);
   const [aiConfig, setAiConfig] = useState<any>(null);
   const [capabilities, setCapabilities] = useState<any[]>([]);
@@ -136,20 +144,66 @@ export function FleetIntelligencePage() {
   const [filter, setFilter] = useState('');
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    const r = await Promise.allSettled([
-      api.getAIProfiles(),
-      api.getAIConfig(),
-      api.getCapabilities(),
-    ]);
-    setProfiles(r[0].status === 'fulfilled' ? (Array.isArray(r[0].value) ? r[0].value : r[0].value?.profiles ?? r[0].value?.agents ?? []) : []);
-    setAiConfig(r[1].status === 'fulfilled' ? r[1].value : null);
-    setCapabilities(r[2].status === 'fulfilled' ? (Array.isArray(r[2].value) ? r[2].value : r[2].value?.capabilities ?? []) : []);
-    if (r.every(x => x.status === 'rejected')) setError('No AI fleet evidence is exposed by the current backend contract.');
-    setLoading(false);
-  }, []);
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    if (!requestedWorkspace) {
+      setLoading(false);
+      setError('Select a workspace before loading AI fleet evidence.');
+      setLoadErrors(['workspace context']);
+      return;
+    }
 
-  useEffect(() => { void load(); }, [load]);
+    setLoading(true);
+    const results = await Promise.allSettled([api.getAIProfiles(), api.getAIConfig(), api.getCapabilities()]);
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
+
+    const errors: string[] = [];
+    const valid = (value: any) => value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const profilePayload = results[0].status === 'fulfilled' ? results[0].value : null;
+    const profileRows = Array.isArray(profilePayload) ? profilePayload : profilePayload?.profiles ?? profilePayload?.agents ?? profilePayload?.items ?? profilePayload?.data ?? null;
+    if (results[0].status === 'fulfilled' && valid(profilePayload) && Array.isArray(profileRows)) {
+      setProfiles(profileRows);
+      setSourceAvailability((previous) => ({ ...previous, profiles: true }));
+    } else errors.push('AI profile roster');
+
+    const configPayload = results[1].status === 'fulfilled' ? results[1].value : null;
+    if (results[1].status === 'fulfilled' && valid(configPayload)) {
+      setAiConfig(configPayload);
+      setSourceAvailability((previous) => ({ ...previous, aiConfig: true }));
+    } else errors.push('AI runtime configuration');
+
+    const capabilityPayload = results[2].status === 'fulfilled' ? results[2].value : null;
+    const capabilityRows = Array.isArray(capabilityPayload) ? capabilityPayload : capabilityPayload?.capabilities ?? capabilityPayload?.items ?? capabilityPayload?.data ?? null;
+    if (results[2].status === 'fulfilled' && valid(capabilityPayload) && Array.isArray(capabilityRows)) {
+      setCapabilities(capabilityRows);
+      setSourceAvailability((previous) => ({ ...previous, capabilities: true }));
+    } else errors.push('capability registry');
+
+    const readAt = new Date().toISOString();
+    setLoadErrors(errors);
+    setError(errors.length === results.length ? 'No AI fleet evidence is currently available. The page retains the last successful workspace snapshot.' : null);
+    if (errors.length === 0) {
+      setLastCompleteRead(readAt);
+      setLastPartialRead(undefined);
+    } else {
+      setLastPartialRead(readAt);
+    }
+    setLoading(false);
+  }, [workspaceId]);
+
+  useEffect(() => {
+    requestVersion.current += 1;
+    setProfiles([]);
+    setAiConfig(null);
+    setCapabilities([]);
+    setSourceAvailability({ profiles: false, aiConfig: false, capabilities: false });
+    setLoadErrors([]);
+    setLastCompleteRead(undefined);
+    setLastPartialRead(undefined);
+    setError(null);
+    void load();
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const activeCount = profiles.filter(a => deriveAgentState(a) === 'ACTIVE').length;
   const idleCount = profiles.filter(a => deriveAgentState(a) === 'IDLE').length;
@@ -204,12 +258,14 @@ export function FleetIntelligencePage() {
         )}
 
         {/* KPI Strip */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard label="Fleet Size" value={profiles.length || '—'} icon={<Bot className="h-5 w-5" />} glow="purple" subtext="deployed agents" />
-          <StatCard label="Active" value={activeCount || '—'} icon={<Sparkles className="h-5 w-5" />} glow="emerald" subtext="operational" live={activeCount > 0} />
-          <StatCard label="Idle" value={idleCount || '—'} icon={<Eye className="h-5 w-5" />} subtext="standby" />
-          <StatCard label="Offline" value={offlineCount || '—'} icon={<Unplug className="h-5 w-5" />} glow={offlineCount > 0 ? 'rose' : 'none'} subtext="unavailable" />
-        </section>
+        <BentoGrid className="grid-cols-1 grid-cols-2 sm:grid-cols-4 md:auto-rows-[130px]" aria-label="AI fleet overview">
+          <BentoItem span="stat"><StatCard label="Fleet Size" value={sourceAvailability.profiles ? profiles.length : 'UNKNOWN'} icon={<Bot className="h-5 w-5" />} glow="purple" subtext="deployed agents" /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Active" value={sourceAvailability.profiles ? activeCount : 'UNKNOWN'} icon={<Sparkles className="h-5 w-5" />} glow="emerald" subtext="operational" live={activeCount > 0} /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Idle" value={sourceAvailability.profiles ? idleCount : 'UNKNOWN'} icon={<Eye className="h-5 w-5" />} subtext="standby" /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Offline" value={sourceAvailability.profiles ? offlineCount : 'UNKNOWN'} icon={<Unplug className="h-5 w-5" />} glow={offlineCount > 0 ? 'rose' : 'none'} subtext="unavailable" /></BentoItem>
+        </BentoGrid>
+
+        {loadErrors.length > 0 && <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Partial fleet refresh. Unavailable sources: {loadErrors.join(', ')}. Last-known workspace data is retained and may be stale.{lastCompleteRead && <span className="block mt-1 text-[10px] text-amber-200/70">Last complete read: {new Date(lastCompleteRead).toLocaleString()}</span>}{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</div>}
 
         {/* Search */}
         <div className="relative">

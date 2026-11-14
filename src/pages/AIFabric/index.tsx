@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, BrainCircuit, CircleHelp, Gauge, LockKeyhole, Network, RefreshCw, ShieldCheck, Sparkles, Workflow } from 'lucide-react';
 import { ResourceShell, type ResourceTab } from '../../components/control-plane/ResourceShell';
 import { api } from '../../lib/apiClient';
+import { useStore } from '../../store/useStore';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 type EvidenceState = 'healthy' | 'degraded' | 'unknown';
 
 function firstArray(payload: any, keys: string[]): any[] {
+  if (Array.isArray(payload)) return payload;
   for (const key of keys) {
     const value = payload?.[key];
     if (Array.isArray(value)) return value;
@@ -31,6 +34,10 @@ function EvidenceCard({ title, icon, value, detail }: { title: string; icon: Rea
 }
 
 export function AIFabricPage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastPartialRead, setLastPartialRead] = useState<string>();
   const [profiles, setProfiles] = useState<any>(null);
   const [workforce, setWorkforce] = useState<any>(null);
   const [readModel, setReadModel] = useState<any>(null);
@@ -38,27 +45,64 @@ export function AIFabricPage() {
   const [observedAt, setObservedAt] = useState<string>();
   const [tab, setTab] = useState('overview');
 
-  const load = async () => {
+  const load = useCallback(async () => {
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    if (!requestedWorkspace) {
+      setStatus('error');
+      setLoadErrors(['workspace context']);
+      return;
+    }
+
     setStatus('loading');
     const results = await Promise.allSettled([
       api.getAIProfiles(),
       api.getWorkforceExecutionStatus(),
       api.getCommandCenterReadModel(),
     ]);
-    setProfiles(results[0].status === 'fulfilled' ? results[0].value : null);
-    setWorkforce(results[1].status === 'fulfilled' ? results[1].value : null);
-    const readModelPayload = results[2].status === 'fulfilled' ? results[2].value : null;
-    setReadModel(readModelPayload);
-    const observed = readModelPayload?.observedAt ?? readModelPayload?.observed_at ?? readModelPayload?.timestamp ??
-      (results[1].status === 'fulfilled' ? (results[1].value?.observedAt ?? results[1].value?.observed_at ?? results[1].value?.timestamp) : null) ??
-      (results[0].status === 'fulfilled' ? (results[0].value?.observedAt ?? results[0].value?.observed_at ?? results[0].value?.timestamp) : null);
-    setObservedAt(typeof observed === 'string' ? observed : undefined);
-    setStatus(results.some((r) => r.status === 'fulfilled') ? 'ready' : 'error');
-  };
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
 
-  useEffect(() => { void load(); }, []);
+    const valid = (value: any) => value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const errors: string[] = [];
+    if (results[0].status === 'fulfilled' && valid(results[0].value)) setProfiles(results[0].value);
+    else errors.push('AI profiles');
+    if (results[1].status === 'fulfilled' && valid(results[1].value)) setWorkforce(results[1].value);
+    else errors.push('workforce execution');
+    if (results[2].status === 'fulfilled' && valid(results[2].value)) setReadModel(results[2].value);
+    else errors.push('command center read model');
+
+    const observed = [
+      results[2].status === 'fulfilled' && valid(results[2].value) ? results[2].value : null,
+      results[1].status === 'fulfilled' && valid(results[1].value) ? results[1].value : null,
+      results[0].status === 'fulfilled' && valid(results[0].value) ? results[0].value : null,
+    ].filter(Boolean).map((value: any) => value.observedAt ?? value.observed_at ?? value.timestamp).find((value) => typeof value === 'string');
+    const readAt = new Date().toISOString();
+    setLoadErrors(errors);
+    if (errors.length === 0) {
+      setObservedAt(typeof observed === 'string' ? observed : readAt);
+      setLastPartialRead(undefined);
+    } else {
+      setLastPartialRead(readAt);
+      if (typeof observed === 'string') setObservedAt(observed);
+    }
+    setStatus(errors.length === results.length ? 'error' : 'ready');
+  }, [workspaceId]);
+
+  useEffect(() => {
+    requestVersion.current += 1;
+    setProfiles(null);
+    setWorkforce(null);
+    setReadModel(null);
+    setStatus('loading');
+    setObservedAt(undefined);
+    setLastPartialRead(undefined);
+    setLoadErrors([]);
+    void load();
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const profileRows = useMemo(() => firstArray(profiles, ['ai_profiles', 'profiles', 'personas', 'items', 'data']), [profiles]);
+  const profilesObserved = Array.isArray(profiles) || ['ai_profiles', 'profiles', 'personas', 'items', 'data'].some((key) => Array.isArray(profiles?.[key]));
   const workforceData = readModel?.sections?.workforce?.data ?? readModel?.sources?.workforce ?? readModel?.workforce ?? {};
   const layers = Array.isArray(workforceData?.layers) ? workforceData.layers : [];
   const runtimeState = stateFrom(workforce?.status ?? workforce?.health ?? workforceData?.status);
@@ -98,14 +142,15 @@ export function AIFabricPage() {
       onTabChange={setTab}
       actions={<button type="button" onClick={() => void load()} disabled={status === 'loading'} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[.06] px-3 text-xs font-semibold text-cyan-100"><RefreshCw className={`h-3.5 w-3.5 ${status === 'loading' ? 'animate-spin' : ''}`} />Sync evidence</button>}
     >
+      {loadErrors.length > 0 && <div role="status" className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Partial AI Fabric refresh. Unavailable sources: {loadErrors.join(', ')}. Last-known workspace evidence is retained and may be stale.{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</div>}
       {tab === 'overview' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <EvidenceCard title="Profiles" icon={<Bot className="h-3.5 w-3.5 text-cyan-300" />} value={profileRows.length ? String(profileRows.length) : 'UNKNOWN'} detail={profileRows.length ? 'Authoritative profile rows returned by the current backend contract.' : 'No profile roster was returned; this is not interpreted as zero profiles.'} />
-            <EvidenceCard title="Workforce runtime" icon={<Workflow className="h-3.5 w-3.5 text-violet-300" />} value={canonical ? 'CANONICAL' : 'UNKNOWN'} detail="Execution authority remains outside the AI Fabric UI." />
-            <EvidenceCard title="Runtime layers" icon={<Network className="h-3.5 w-3.5 text-emerald-300" />} value={layers.length ? String(layers.length) : 'UNKNOWN'} detail="Only layers returned by the workspace-scoped read model are displayed." />
-            <EvidenceCard title="Authority" icon={<LockKeyhole className="h-3.5 w-3.5 text-amber-300" />} value="ACTION KERNEL" detail="AI proposals do not become execution authority." />
-          </div>
+          <BentoGrid className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 md:auto-rows-[145px]" aria-label="AI Fabric evidence overview">
+            <BentoItem span="stat"><EvidenceCard title="Profiles" icon={<Bot className="h-3.5 w-3.5 text-cyan-300" />} value={profilesObserved ? String(profileRows.length) : 'UNKNOWN'} detail={profilesObserved ? 'Authoritative profile rows returned by the current backend contract.' : 'No profile roster was returned; this is not interpreted as zero profiles.'} /></BentoItem>
+            <BentoItem span="stat"><EvidenceCard title="Workforce runtime" icon={<Workflow className="h-3.5 w-3.5 text-violet-300" />} value={canonical ? 'CANONICAL' : 'UNKNOWN'} detail="Execution authority remains outside the AI Fabric UI." /></BentoItem>
+            <BentoItem span="stat"><EvidenceCard title="Runtime layers" icon={<Network className="h-3.5 w-3.5 text-emerald-300" />} value={layers.length ? String(layers.length) : 'UNKNOWN'} detail="Only layers returned by the workspace-scoped read model are displayed." /></BentoItem>
+            <BentoItem span="stat"><EvidenceCard title="Authority" icon={<LockKeyhole className="h-3.5 w-3.5 text-amber-300" />} value="ACTION KERNEL" detail="AI proposals do not become execution authority." /></BentoItem>
+          </BentoGrid>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">

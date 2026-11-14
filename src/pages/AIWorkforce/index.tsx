@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, BrainCircuit, CheckCircle2, CircleAlert, Gauge, GitBranch, LockKeyhole, RefreshCw, ShieldCheck, Users, Workflow } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
+import { useStore } from '../../store/useStore';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 function stateLabel(value: unknown): string {
   const s = String(value ?? 'UNKNOWN').replace(/_/g, ' ').toUpperCase();
@@ -30,42 +32,87 @@ function Card({ title, icon, children }: { title: string; icon: React.ReactNode;
 }
 
 export function AIWorkforcePage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastPartialSync, setLastPartialSync] = useState<string | null>(null);
   const [execution, setExecution] = useState<any>(null);
   const [bridge, setBridge] = useState<any>(null);
   const [readModel, setReadModel] = useState<any>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const [lastSync, setLastSync] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    if (!requestedWorkspace) {
+      setState('error');
+      setLoadErrors(['workspace context']);
+      return;
+    }
+
     setState('loading');
     const results = await Promise.allSettled([
       api.getWorkforceExecutionStatus(),
       api.getAutonomousWorkforceBridgeStatus(),
       api.getCommandCenterReadModel(),
     ]);
-    const [e, b, r] = results;
-    setExecution(e.status === 'fulfilled' ? e.value : null);
-    setBridge(b.status === 'fulfilled' ? b.value : null);
-    const readModelPayload = r.status === 'fulfilled' ? r.value : null;
-    setReadModel(readModelPayload);
-    const observed = readModelPayload?.observedAt ?? readModelPayload?.observed_at ?? readModelPayload?.timestamp ??
-      (e.status === 'fulfilled' ? (e.value?.observedAt ?? e.value?.observed_at ?? e.value?.timestamp) : null) ??
-      (b.status === 'fulfilled' ? (b.value?.observedAt ?? b.value?.observed_at ?? b.value?.timestamp) : null);
-    setLastSync(typeof observed === 'string' ? observed : null);
-    setState(results.some((x) => x.status === 'fulfilled') ? 'loaded' : 'error');
-  };
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
+
+    const [executionResult, bridgeResult, readModelResult] = results;
+    const valid = (value: any) => value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const errors: string[] = [];
+    if (executionResult.status === 'fulfilled' && valid(executionResult.value)) setExecution(executionResult.value);
+    else errors.push('workforce execution');
+    if (bridgeResult.status === 'fulfilled' && valid(bridgeResult.value)) setBridge(bridgeResult.value);
+    else errors.push('autonomous workforce bridge');
+    if (readModelResult.status === 'fulfilled' && valid(readModelResult.value)) setReadModel(readModelResult.value);
+    else errors.push('command center read model');
+
+    const observed = [
+      readModelResult.status === 'fulfilled' && valid(readModelResult.value) ? readModelResult.value : null,
+      executionResult.status === 'fulfilled' && valid(executionResult.value) ? executionResult.value : null,
+      bridgeResult.status === 'fulfilled' && valid(bridgeResult.value) ? bridgeResult.value : null,
+    ].filter(Boolean).map((value: any) => value.observedAt ?? value.observed_at ?? value.timestamp).find((value) => typeof value === 'string');
+    const readAt = new Date().toISOString();
+    setLoadErrors(errors);
+    if (errors.length === 0) {
+      setLastSync(typeof observed === 'string' ? observed : readAt);
+      setLastPartialSync(null);
+    } else {
+      setLastPartialSync(readAt);
+    }
+    setState(errors.length === results.length ? 'error' : 'loaded');
+  }, [workspaceId]);
 
   useEffect(() => {
+    requestVersion.current += 1;
+    setExecution(null);
+    setBridge(null);
+    setReadModel(null);
+    setState('loading');
+    setLastSync(null);
+    setLastPartialSync(null);
+    setLoadErrors([]);
     void load();
     const id = window.setInterval(() => void load(), 20_000);
-    return () => window.clearInterval(id);
-  }, []);
+    return () => {
+      window.clearInterval(id);
+      requestVersion.current += 1;
+    };
+  }, [load]);
 
   const workforce = readModel?.sections?.workforce?.data ?? readModel?.sources?.workforce ?? readModel?.workforce ?? null;
   const layers = workforce?.layers ?? workforce?.runtime?.layers ?? [];
   const bootVerified = workforce?.boot_verified ?? workforce?.bootVerified;
   const bridgeCanonical = bridge?.canonical === true;
-  const bridgeCanExecute = bridge?.authority_granted_by_bridge === true || bridge?.execution_requested_by_bridge === true;
+  const bridgeExecutionSignal = bridge?.authority_granted_by_bridge === true || bridge?.execution_requested_by_bridge === true
+    ? true
+    : bridge?.authority_granted_by_bridge === false && bridge?.execution_requested_by_bridge === false ? false : undefined;
+  const bridgeCanExecute = bridgeExecutionSignal === true;
+  const parallelSignal = execution?.parallel_execution_plane === true || execution?.parallel_executor === true
+    ? true
+    : execution?.parallel_execution_plane === false && execution?.parallel_executor === false ? false : undefined;
   const executionCanonical = execution?.canonical === true;
   const parallelPlane = execution?.parallel_execution_plane === true || execution?.parallel_executor === true;
   const certification = execution?.certification ?? workforce?.certification ?? 'NOT_PROVEN';
@@ -93,12 +140,13 @@ export function AIWorkforcePage() {
         </div>
       </div>
 
-      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">RUNTIME</div><div className="mt-2 text-lg font-semibold text-white">{executionCanonical ? 'CANONICAL' : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">V71 durable execution</div></div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">BRIDGE</div><div className="mt-2 text-lg font-semibold text-white">{bridgeCanonical ? 'OBSERVED' : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">AutonomousLoop → workforce proposal</div></div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">PARALLEL AUTHORITY</div><div className="mt-2 text-lg font-semibold text-white">{parallelPlane ? 'DETECTED' : 'NONE'}</div><div className="mt-1 text-xs text-slate-500">Must remain false</div></div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">CERTIFICATION</div><div className="mt-2 text-lg font-semibold text-amber-300">{stateLabel(certification)}</div><div className="mt-1 text-xs text-slate-500">Runtime evidence, not provider proof</div></div>
-      </div>
+      {loadErrors.length > 0 && <div role="status" className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Partial workforce refresh. Unavailable sources: {loadErrors.join(', ')}. Previously observed workspace evidence is retained and may be stale.{lastSync && <span className="block mt-1 text-[10px] text-amber-200/70">Last complete read: {new Date(lastSync).toLocaleString()}</span>}{lastPartialSync && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialSync).toLocaleString()}</span>}</div>}
+      <BentoGrid className="mb-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 md:auto-rows-[130px]" aria-label="AI workforce status">
+        <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">RUNTIME</div><div className="mt-2 text-lg font-semibold text-white">{executionCanonical ? 'CANONICAL' : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">V71 durable execution</div></div></BentoItem>
+        <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">BRIDGE</div><div className="mt-2 text-lg font-semibold text-white">{bridgeCanonical ? 'OBSERVED' : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">AutonomousLoop → workforce proposal</div></div></BentoItem>
+        <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">PARALLEL AUTHORITY</div><div className="mt-2 text-lg font-semibold text-white">{parallelSignal === true ? 'DETECTED' : parallelSignal === false ? 'NONE' : 'UNKNOWN'}</div><div className="mt-1 text-xs text-slate-500">Must remain false</div></div></BentoItem>
+        <BentoItem span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="text-[10px] font-mono text-slate-500">CERTIFICATION</div><div className="mt-2 text-lg font-semibold text-amber-300">{stateLabel(certification)}</div><div className="mt-1 text-xs text-slate-500">Runtime evidence, not provider proof</div></div></BentoItem>
+      </BentoGrid>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Agents" icon={<Bot className="h-4 w-4 text-cyan-300" />}>
@@ -125,8 +173,8 @@ export function AIWorkforcePage() {
           <div className="space-y-3 text-sm">
             <StatusPill ok={executionCanonical}>ACTION KERNEL AUTHORITY {executionCanonical ? 'BOUND' : 'UNKNOWN'}</StatusPill>
             <div className="space-y-2 text-xs font-mono text-slate-400">
-              <div className="flex justify-between"><span>bridge may execute</span><span className={bridgeCanExecute ? 'text-rose-300' : 'text-emerald-300'}>{bridgeCanExecute ? 'YES — INVESTIGATE' : 'NO'}</span></div>
-              <div className="flex justify-between"><span>parallel executor</span><span className={parallelPlane ? 'text-rose-300' : 'text-emerald-300'}>{parallelPlane ? 'DETECTED' : 'FALSE'}</span></div>
+              <div className="flex justify-between"><span>bridge may execute</span><span className={bridgeCanExecute ? 'text-rose-300' : 'text-emerald-300'}>{bridgeExecutionSignal === true ? 'YES — INVESTIGATE' : bridgeExecutionSignal === false ? 'NO' : 'UNKNOWN'}</span></div>
+              <div className="flex justify-between"><span>parallel executor</span><span className={parallelPlane ? 'text-rose-300' : 'text-emerald-300'}>{parallelSignal === true ? 'DETECTED' : parallelSignal === false ? 'FALSE' : 'UNKNOWN'}</span></div>
               <div className="flex justify-between"><span>provider calls here</span><span className="text-emerald-300">NO</span></div>
               <div className="flex justify-between"><span>durable outbox reused</span><span className="text-emerald-300">YES</span></div>
             </div>
