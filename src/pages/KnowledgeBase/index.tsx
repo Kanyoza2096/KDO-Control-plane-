@@ -92,7 +92,7 @@ export function KnowledgeBasePage() {
       <div className="flex flex-wrap items-center gap-2"><Badge variant="cyan">PROJECTION ONLY</Badge><Badge variant="outline">DOCUMENT ≠ TRUTH</Badge><Badge variant="outline">EVIDENCE ≠ FINAL STATE</Badge><span className="text-[11px] text-slate-500 font-mono">Authority remains backend read model / Action Kernel.</span></div>
     </Card>
 
-    <BentoGrid className="mt-4" aria-label="Knowledge inventory overview">
+    <BentoGrid className="mt-4 md:grid-cols-5 md:auto-rows-[115px]" aria-label="Knowledge inventory overview">
       {[['Records', knowledgeAvailable ? rows.length : '—'], ['Observed', knowledgeAvailable ? observed : '—'], ['Evidence-linked', knowledgeAvailable ? withEvidence : '—'], ['Conflicted', knowledgeAvailable ? conflicts : '—'], ['Workspace', workspaceId ? 'bound' : 'unknown']].map(([label,value]) => <BentoItem key={String(label)} span="stat"><Card className="h-full justify-center p-4"><span className="text-[11px] uppercase tracking-wider text-slate-500 font-mono">{label}</span><div className="mt-1 text-2xl font-bold text-slate-100 font-mono tabular-nums">{String(value)}</div></Card></BentoItem>)}
     </BentoGrid>
 
