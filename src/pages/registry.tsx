@@ -79,7 +79,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'surface-authority', label: 'Surface Authority', tier: 'critical', level: 'governance', component: L(() => import('./SurfaceAuthority'), 'SurfaceAuthorityPage'), contractStatus: 'authoritative' },
   { id: 'ai-control-plane', label: 'AI Control Plane', tier: 'critical', level: 'intelligence', component: L(() => import('./AIControlPlane'), 'AIControlPlanePage'), contractStatus: 'backend-bound' },
   { id: 'tool-governance', label: 'Tool Governance', tier: 'critical', level: 'intelligence', component: L(() => import('./ToolGovernance'), 'ToolGovernancePage'), contractStatus: 'backend-bound' },
-  { id: 'brain', legacy: true, label: 'Brain Center', tier: 'critical', level: 'intelligence', component: L(() => import('./AIBrain'), 'AIBrainPage') , contractStatus: getPageContractAlignment('brain').status },
+  { id: 'brain', label: 'AI Brain', tier: 'critical', level: 'intelligence', component: L(() => import('./AIBrain'), 'AIBrainPage') , contractStatus: getPageContractAlignment('brain').status },
   { id: 'council', label: 'Council', tier: 'critical', level: 'intelligence', component: L(() => import('./Council'), 'CouncilDecisionCenterPage') , contractStatus: getPageContractAlignment('council').status },
   { id: 'director', label: 'Director', tier: 'critical', level: 'intelligence', component: L(() => import('./Director'), 'DirectorPage') , contractStatus: getPageContractAlignment('director').status },
   { id: 'workforce', legacy: true, label: 'AI Workforce', tier: 'critical', level: 'intelligence', component: L(() => import('./AIWorkforce'), 'AIWorkforcePage') , contractStatus: getPageContractAlignment('workforce').status },
@@ -114,7 +114,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'workflows', label: 'Workflows', tier: 'critical', level: 'organism', component: L(() => import('./Workflows'), 'WorkflowsPage') , contractStatus: getPageContractAlignment('workflows').status },
   { id: 'workflowruns', label: 'Workflow Runs', tier: 'critical', level: 'operations', component: L(() => import('./WorkflowRuns'), 'WorkflowRunsPage') , contractStatus: getPageContractAlignment('workflowruns').status },
   { id: 'posts', label: 'Posts', tier: 'critical', level: 'organism', component: L(() => import('./Posts'), 'PostsPage') , contractStatus: getPageContractAlignment('posts').status },
-  { id: 'dataflow', label: 'Data Flow', tier: 'experimental', level: 'organism', component: L(() => import('./DataFlowVisualizer'), 'DataFlowVisualizerPage') , contractStatus: getPageContractAlignment('dataflow').status },
+  { id: 'dataflow', label: 'System Data Flow', tier: 'critical', level: 'organism', component: L(() => import('./DataFlowVisualizer'), 'DataFlowVisualizerPage') , contractStatus: getPageContractAlignment('dataflow').status },
   { id: 'reflexes', label: 'Reflexes', tier: 'secondary', level: 'organism', component: L(() => import('./Reflexes'), 'ReflexesPage') , contractStatus: getPageContractAlignment('reflexes').status },
   { id: 'dreams', label: 'Dreams', tier: 'experimental', level: 'organism', component: L(() => import('./Dreams'), 'DreamsPage') , contractStatus: getPageContractAlignment('dreams').status },
 
@@ -164,7 +164,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'rules', label: 'Rules and Automation', tier: 'secondary', level: 'intelligence', component: L(() => import('./RuleBuilder'), 'RuleBuilderPage') , contractStatus: getPageContractAlignment('rules').status },
 
   // ─── Experimental shells ───
-  { id: 'switch', label: 'Universal Switch', tier: 'experimental', level: 'governance', component: L(() => import('./UniversalSwitch'), 'UniversalSwitchPage') , contractStatus: getPageContractAlignment('switch').status },
+  { id: 'switch', label: 'Universal Switch', tier: 'critical', level: 'governance', component: L(() => import('./UniversalSwitch'), 'UniversalSwitchPage') , contractStatus: getPageContractAlignment('switch').status },
   { id: 'email', label: 'Email Service', tier: 'secondary', level: 'organism', component: L(() => import('./EmailService'), 'EmailServicePage') , contractStatus: getPageContractAlignment('email').status },
   { id: 'pdf', label: 'PDF Tools', tier: 'secondary', level: 'organism', component: L(() => import('./PDFMerger'), 'PDFMergerPage') , contractStatus: getPageContractAlignment('pdf').status },
   { id: 'payload', label: 'Payload Inspector', tier: 'experimental', level: 'operations', component: L(() => import('./PayloadInspector'), 'PayloadInspectorPage') , contractStatus: 'local-tool' },
@@ -204,8 +204,8 @@ export const PAGE_ALIASES: Record<string, string> = {
   commandcenter: 'system-command-center',
   systemcommandcenter: 'system-command-center',
   mission: 'dashboard',
-  braincenter: 'ai-fabric',
-  brain: 'ai-fabric',
+  braincenter: 'brain',
+  brain: 'brain',
   workforce: 'ai-fabric',
   aiworkforce: 'ai-fabric',
   aicenter: 'ai-fabric',
