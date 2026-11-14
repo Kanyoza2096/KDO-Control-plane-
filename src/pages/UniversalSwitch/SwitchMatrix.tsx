@@ -13,7 +13,7 @@ export function SwitchMatrix() {
   return <Card className="h-full space-y-3">
     <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><Activity className="h-4 w-4 text-cyan-300"/><h3 className="text-sm font-bold font-mono text-white uppercase">Recent Action Events</h3></div><Badge variant={query.isError ? 'danger' : 'secondary'}>{query.isError ? 'UNAVAILABLE' : rows.length + ' EVENTS'}</Badge></div>
     <p className="text-[11px] leading-5 text-slate-400">Workspace-scoped activity emitted by the backend. Physical actuator controls are not exposed by this read model and are intentionally not simulated here.</p>
-    {query.isLoading ? <AwaitingTelemetry label="Loading recent action events"/> : query.isError ? <AwaitingTelemetry error={query.error?.message || 'Action event inventory unavailable'}/> : !rows.length ? <AwaitingTelemetry label="No recent action events observed" detail="The backend returned an empty recent_events collection."/> : <div className="max-h-[380px] space-y-2 overflow-auto pr-1">{rows.slice(0, 30).map((row: any, index: number) => {
+    {query.isLoading && !rows.length ? <AwaitingTelemetry label="Loading recent action events"/> : query.isError && !rows.length ? <AwaitingTelemetry error={query.error?.message || 'Action event inventory unavailable'}/> : !rows.length ? <AwaitingTelemetry label="No recent action events observed" detail="The backend returned an empty recent_events collection."/> : <>{query.isError && <div className="text-[10px] text-amber-300">Refresh failed · retained event rows may be stale.</div>}<div className="max-h-[380px] space-y-2 overflow-auto pr-1">{rows.slice(0, 30).map((row: any, index: number) => {
       const name = row?.event_name ?? row?.event_type ?? row?.type ?? 'Backend event';
       const id = row?.id ?? row?.event_id ?? index;
       const state = row?.status ?? row?.state ?? 'UNKNOWN';
@@ -24,7 +24,7 @@ export function SwitchMatrix() {
         <p className="mt-1 break-words text-[11px] leading-5 text-slate-400">{String(message)}</p>
         <div className="mt-2 text-[9px] font-mono text-slate-600">{String(row?.created_at ?? row?.timestamp ?? row?.occurred_at ?? 'Time not supplied')}</div>
       </article>;
-    })}</div>}
+    })}</div></>}
     <div className="border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500">READ MODEL: GET /organism/hands · no mutation authority</div>
   </Card>;
 }
