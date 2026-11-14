@@ -9,7 +9,7 @@ import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 type Snapshot={health:any;commands:any[];workforce:any;connectors:any;readModel:any;reliability:any};
 const EMPTY:Snapshot={health:null,commands:[],workforce:null,connectors:null,readModel:null,reliability:null};
-function arr(v:any){return Array.isArray(v)?v:Array.isArray(v?.items)?v.items:Array.isArray(v?.commands)?v.commands:Array.isArray(v?.connectors)?v.connectors:Array.isArray(v?.data)?v.data:Array.isArray(v?.data?.commands)?v.data.commands:[]}
+function arr(v:any){return Array.isArray(v)?v:Array.isArray(v?.items)?v.items:Array.isArray(v?.commands)?v.commands:Array.isArray(v?.supported_connectors)?v.supported_connectors:Array.isArray(v?.connectors)?v.connectors:Array.isArray(v?.data)?v.data:Array.isArray(v?.data?.commands)?v.data.commands:[]}
 function val(v:any){return v===null||v===undefined||v===''?'UNKNOWN':String(v)}
 function commandId(v:any){const id=v?.id??v?.commandId??v?.command_id??v?.name;return typeof id==='string'?id.trim():''}
 function riskTone(risk:ControlCommandDefinition['risk']){return risk==='dangerous'?'border-rose-400/20 bg-rose-400/[.05] text-rose-200':risk==='caution'?'border-amber-400/20 bg-amber-400/[.05] text-amber-200':'border-emerald-400/20 bg-emerald-400/[.05] text-emerald-200'}
@@ -26,7 +26,7 @@ export function OperationalCommandSurfacePage(){
   const r=await Promise.allSettled([api.getSystemHealth(),api.getControlCommands(),api.getWorkforceExecutionStatus(),api.getSystemConnectors(),api.getCommandCenterReadModel(),api.getGatewayObservability()]);
   if(version!==requestVersion.current||useStore.getState().workspaceId!==requestedWorkspace)return;
   const valid=(v:any)=>v!=null&&typeof v==='object'&&v.ok!==false&&typeof v.error!=='string';
-  const listValid=(v:any)=>valid(v)&&(Array.isArray(v)||Array.isArray(v.commands)||Array.isArray(v.connectors)||Array.isArray(v.items)||Array.isArray(v.data));
+  const listValid=(v:any)=>valid(v)&&(Array.isArray(v)||Array.isArray(v.commands)||Array.isArray(v.supported_connectors)||Array.isArray(v.connectors)||Array.isArray(v.items)||Array.isArray(v.data));
   const flags={health:r[0].status==='fulfilled'&&valid(r[0].value),commands:r[1].status==='fulfilled'&&listValid(r[1].value),workforce:r[2].status==='fulfilled'&&valid(r[2].value)&&(Array.isArray(r[2].value?.runs)||typeof r[2].value?.active_runs==='number'||typeof r[2].value?.activeRuns==='number'||typeof r[2].value?.active==='number'),connectors:r[3].status==='fulfilled'&&listValid(r[3].value),readModel:r[4].status==='fulfilled'&&valid(r[4].value),reliability:r[5].status==='fulfilled'&&valid(r[5].value)};
   const errors=Object.entries(flags).filter(([,ok])=>!ok).map(([name])=>name);
   setData((previous)=>({
@@ -50,7 +50,7 @@ export function OperationalCommandSurfacePage(){
   void load();
   return()=>{requestVersion.current+=1;};
  },[load]);
- const activeRuns=sourceAvailability.workforce?(Array.isArray(data.workforce?.runs)?data.workforce.runs.length:Number(data.workforce?.active_runs??data.workforce?.activeRuns??0)||0):null;
+ const activeRuns=sourceAvailability.workforce?(Array.isArray(data.workforce?.runs)?data.workforce.runs.length:Number(data.workforce?.active_runs??data.workforce?.activeRuns??data.workforce?.data?.active_runs??0)||0):null;
  const connectorCount=sourceAvailability.connectors?arr(data.connectors).length:null;
  const advertisedIds=new Set(data.commands.map(commandId).filter(Boolean));
  const registeredCommands=CONTROL_COMMANDS.filter(command=>advertisedIds.has(command.id));
