@@ -1023,7 +1023,9 @@
     "/commands",
     "/control-plane",
     "/command-center",
-    "/director",
+    "/director"
+  ],
+  "dedicatedGatewayPrefixes": [
     "/engineering/console"
   ]
 }
