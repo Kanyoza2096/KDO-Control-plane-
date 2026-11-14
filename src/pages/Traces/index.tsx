@@ -132,17 +132,17 @@ export function TracesPage() {
         </div>
       </div>
 
-      {query.isLoading && (
+      {query.isLoading && spans.length === 0 && (
         <div className="mt-4">
           <AwaitingTelemetry label="Loading traces" detail="GET /traces/recent" />
         </div>
       )}
-      {query.isError && (
+      {query.isError && spans.length === 0 && (
         <div className="mt-4">
           <AwaitingTelemetry error={query.error?.message || 'Traces endpoint unreachable'} />
         </div>
       )}
-      {!query.isLoading && !query.isError && spans.length === 0 && (
+      {!query.isLoading && !spans.length && !query.isError && (
         <div className="mt-4">
           <AwaitingTelemetry
             label="No traces"
@@ -152,6 +152,8 @@ export function TracesPage() {
       )}
 
       {spans.length > 0 && (
+        <>
+        {query.isError && <div role="status" className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/5 p-2 text-[10px] text-amber-200">Refresh failed · displaying the last successful trace snapshot.</div>}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
           <Card variant="glass" className="p-3 max-h-[560px] overflow-y-auto">
             <div className="text-[10px] font-mono text-slate-500 uppercase mb-2">Trace IDs</div>
@@ -216,6 +218,7 @@ export function TracesPage() {
             </div>
           </Card>
         </div>
+        </>
       )}
     </PageContainer>
   );
