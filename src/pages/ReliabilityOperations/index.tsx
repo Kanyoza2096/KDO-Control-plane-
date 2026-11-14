@@ -95,7 +95,7 @@ export function ReliabilityOperationsPage() {
     }));
 
     const readAt = new Date().toISOString();
-    setError(errors.length ? errors.length + ' source(s) unavailable. Last-known evidence is retained for this workspace and may be stale.' : null);
+    setError(errors.length ? errors.length + ' source(s) unavailable. Unavailable truth remains UNKNOWN; prior snapshots, when available, are retained for this workspace.' : null);
     if (errors.length === 0) {
       setLastCompleteRead(readAt);
       setLastPartialRead(undefined);
