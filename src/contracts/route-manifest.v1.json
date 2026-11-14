@@ -408,11 +408,6 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/keys",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
       "method": "DELETE",
       "path": "/keys/{key_id}",
       "source": "src/lib/apiClient.ts"
@@ -600,11 +595,6 @@
     {
       "method": "GET",
       "path": "/predictions/optimal-times",
-      "source": "src/lib/apiClient.ts"
-    },
-    {
-      "method": "GET",
-      "path": "/proxy/api/web/providers",
       "source": "src/lib/apiClient.ts"
     },
     {
