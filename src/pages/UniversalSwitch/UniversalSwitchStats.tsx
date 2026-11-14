@@ -1,54 +1,17 @@
 import { StatCard } from '../../components/ui/StatCard';
-import { Activity } from 'lucide-react';
+import { Activity, CheckCircle2, AlertTriangle, Radio } from 'lucide-react';
 import { api } from '../../lib/apiClient';
-import { useBackendQuery, metricNum } from '../../hooks/useBackendQuery';
-import { displayMetric } from '../../utils/formatters';
-import { asList } from '../../components/ui/AwaitingTelemetry';
+import { useBackendQuery } from '../../hooks/useBackendQuery';
 
-/** Pure projector — values only from backend `getOrganismHands`. */
 export function UniversalSwitchStats() {
-  const { data, isLoading, isError, error } = useBackendQuery(['getOrganismHands'], () => api.getOrganismHands());
-  const payload: any = (data as any)?.data ?? data ?? {};
-  const list = asList(data, ['items', 'data', 'results', 'issues', 'events', 'messages', 'repos', 'rules', 'logs', 'runs', 'workflows']);
-
-  const pick = (...keys: string[]) => {
-    for (const k of keys) {
-      if (k === '_list_len') return list.length;
-      if (payload[k] !== undefined && payload[k] !== null) return payload[k];
-    }
-    return null;
-  };
-
+  const query = useBackendQuery(['getOrganismHands'], () => api.getOrganismHands());
+  const payload: any = query.data ?? {};
+  const counts = payload?.counts ?? {};
   const cards = [
-    { label: 'Hands status', value: pick('status', 'state'), delta: 'from backend' },
-    { label: 'Active actuators', value: pick('active', 'active_count'), delta: 'from backend' },
-    { label: 'Last action', value: pick('last_action_at', 'updated_at'), delta: 'from backend' },
-    { label: 'Healthy', value: pick('healthy', 'ok'), delta: 'from backend' },
+    { label: 'Recent action events', value: Array.isArray(payload?.recent_events) ? payload.recent_events.length : null, icon: <Activity className="h-4 w-4 text-cyan-400"/> },
+    { label: 'Completed actions', value: typeof counts.publishes === 'number' ? counts.publishes : null, icon: <CheckCircle2 className="h-4 w-4 text-emerald-400"/> },
+    { label: 'Failed actions', value: typeof counts.failures === 'number' ? counts.failures : null, icon: <AlertTriangle className="h-4 w-4 text-rose-400"/> },
+    { label: 'Reflex events', value: typeof counts.reflexes === 'number' ? counts.reflexes : null, icon: <Radio className="h-4 w-4 text-violet-400"/> },
   ];
-
-  return (
-    <>
-      {cards.map((c) => (
-        <StatCard
-          key={c.label}
-          label={c.label}
-          value={
-            isLoading
-              ? '—'
-              : c.value === null || c.value === undefined
-                ? '—'
-                : typeof c.value === 'boolean'
-                  ? c.value
-                    ? 'yes'
-                    : 'no'
-                  : displayMetric(c.value as any)
-          }
-          delta={isError ? 'backend unreachable' : isLoading ? 'loading' : c.delta}
-          deltaType="neutral"
-          icon={<Activity className="w-4 h-4 text-cyan-400" />}
-          live={!isError && !isLoading && c.value != null}
-        />
-      ))}
-    </>
-  );
+  return <>{cards.map((card) => <StatCard key={card.label} label={card.label} value={query.isLoading || card.value == null ? '—' : card.value.toLocaleString()} delta={query.isError ? 'backend unavailable' : query.isLoading ? 'loading' : 'GET /organism/hands'} deltaType="neutral" icon={card.icon} live={!query.isError && !query.isLoading && card.value != null}/>)}</>;
 }
