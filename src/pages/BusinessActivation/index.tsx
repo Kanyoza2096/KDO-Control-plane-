@@ -26,6 +26,7 @@ import { LiveStatusDot } from '../../components/ui/LiveStatusDot';
 import { CanonicalReadModelError } from '../../components/diagnostics/CanonicalReadModelError';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { useStore } from '../../store/useStore';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 
 const stages = ['understanding', 'planning', 'provisioning', 'readiness', 'activation'] as const;
 type Stage = typeof stages[number];
@@ -406,7 +407,7 @@ export function BusinessActivationPage() {
               const edit = reviewEdits[fact.fact_type] || '';
               return <div key={fact.fact_id} className="mt-3 rounded-xl border border-white/[.06] bg-black/15 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[10px] font-mono uppercase tracking-[.12em] text-emerald-200">{fact.fact_type}</div><span className="text-[9px] text-slate-600">confidence {fact.confidence}</span></div>
-                <div className="mt-2 text-xs text-slate-200">{fact.predicate}: {JSON.stringify(fact.value)}</div>
+                <div className="mt-2 text-xs text-slate-200">{fact.predicate}: {fact.value !== null && typeof fact.value === 'object' ? <StructuredRecord value={fact.value}/> : String(fact.value ?? 'Not supplied')}</div>
                 <div className="mt-2 text-[10px] leading-5 text-slate-500">You said: “{fact.source_span?.text}”</div>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row"><input value={edit} onChange={(e) => setReviewEdits((current) => ({ ...current, [fact.fact_type]: e.target.value }))} placeholder="Correction, e.g. Actually we close at 18:00 EAT" className="min-w-0 flex-1 rounded-lg border border-white/[.08] bg-black/20 px-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-300/30" /><button type="button" onClick={() => void reextractFact(fact.fact_type, edit)} disabled={reviewing !== null || edit.trim().length < 2} className="cc-command-button secondary">{reviewing === fact.fact_type ? 'Re-extracting…' : 'Re-extract this fact'}</button></div>
               </div>;
