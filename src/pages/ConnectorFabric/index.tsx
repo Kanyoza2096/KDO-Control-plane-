@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, AlertTriangle, ArrowUpRight, Bot, CheckCircle2, Cloud,
   GitBranch, Globe, Layers, Link2, MessageSquare, Monitor, RefreshCw,
@@ -15,6 +15,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { api } from '../../lib/apiClient';
 import { cn } from '../../lib/utils';
+import { useStore } from '../../store/useStore';
 
 /* ─── Helpers ─── */
 function val(v: unknown) { return v === null || v === undefined || v === '' ? 'UNKNOWN' : String(v); }
@@ -273,6 +274,8 @@ function ConnectorDrawer({ connectorKey, health, onClose }: {
 
 /* ─── Main Page ─── */
 export function ConnectorFabricPage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
   const resourceTabs: ResourceTab[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'providers', label: 'Providers' },
@@ -291,26 +294,67 @@ export function ConnectorFabricPage() {
   const [error, setError] = useState<string | null>(null);
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [lastCompleteRead, setLastCompleteRead] = useState<string>();
+  const [lastPartialRead, setLastPartialRead] = useState<string>();
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    const r = await Promise.allSettled([
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    setLoading(true);
+    const results = await Promise.allSettled([
       api.getSystemConnectors(),
       api.getIntegrationsStatus(),
       api.getAIConfig(),
       api.getConnectorFabricReadModel(),
       api.getConnectorFabricEvidenceCoverage(),
     ]);
-    setConnectors(r[0].status === 'fulfilled' ? r[0].value : null);
-    setHealth(r[1].status === 'fulfilled' ? r[1].value : null);
-    setAi(r[2].status === 'fulfilled' ? r[2].value : null);
-    setFabricModel(r[3].status === 'fulfilled' ? r[3].value : null);
-    setEvidenceCoverage(r[4].status === 'fulfilled' ? r[4].value : null);
-    if (r.every(x => x.status === 'rejected')) setError('No connector evidence is exposed by the current backend contract.');
-    setLoading(false);
-  }, []);
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
 
-  useEffect(() => { void load(); }, [load]);
+    const errors: string[] = [];
+    const valid = (value: any) => value != null && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const [connectorsResult, healthResult, aiResult, modelResult, coverageResult] = results;
+    const connectorsValid = connectorsResult.status === 'fulfilled' && valid(connectorsResult.value)
+      && (Array.isArray(connectorsResult.value) || Array.isArray(connectorsResult.value?.supported_connectors) || Array.isArray(connectorsResult.value?.connectors));
+    const healthValid = healthResult.status === 'fulfilled' && valid(healthResult.value)
+      && (Array.isArray(healthResult.value?.integrations) || Array.isArray(healthResult.value));
+    const aiValid = aiResult.status === 'fulfilled' && valid(aiResult.value);
+    const modelValid = modelResult.status === 'fulfilled' && valid(modelResult.value);
+    const coverageValid = coverageResult.status === 'fulfilled' && valid(coverageResult.value);
+
+    if (connectorsValid) setConnectors(connectorsResult.status === 'fulfilled' ? connectorsResult.value : null); else errors.push('connector inventory');
+    if (healthValid) setHealth(healthResult.status === 'fulfilled' ? healthResult.value : null); else errors.push('integration health');
+    if (aiValid) setAi(aiResult.status === 'fulfilled' ? aiResult.value : null); else errors.push('AI configuration');
+    if (modelValid) setFabricModel(modelResult.status === 'fulfilled' ? modelResult.value : null); else errors.push('connector fabric read model');
+    if (coverageValid) setEvidenceCoverage(coverageResult.status === 'fulfilled' ? coverageResult.value : null); else errors.push('evidence coverage');
+
+    const readAt = new Date().toISOString();
+    setLoadErrors(errors);
+    if (errors.length === 0) {
+      setLastCompleteRead(readAt);
+      setLastPartialRead(undefined);
+      setError(null);
+    } else {
+      setLastPartialRead(readAt);
+      setError('Partial connector refresh. Unavailable sources: ' + errors.join(', ') + '. Previously observed evidence is retained for this workspace and may be stale.');
+    }
+    setLoading(false);
+  }, [workspaceId]);
+
+  useEffect(() => {
+    requestVersion.current += 1;
+    setConnectors(null);
+    setHealth(null);
+    setAi(null);
+    setFabricModel(null);
+    setEvidenceCoverage(null);
+    setLoadErrors([]);
+    setLastCompleteRead(undefined);
+    setLastPartialRead(undefined);
+    setError(null);
+    void load();
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const rows = Array.isArray(connectors?.supported_connectors) ? connectors.supported_connectors : [];
   const integrations = Array.isArray(health?.integrations) ? health.integrations : [];
