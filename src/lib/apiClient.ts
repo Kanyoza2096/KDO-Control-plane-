@@ -227,13 +227,6 @@ export const api = {
   submitEngineeringPlan: (taskId: string, steps: string[]) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/plan`, { method: 'POST', body: JSON.stringify({ steps }) }),
   generateEngineeringPlan: (taskId: string) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/plan/generate`, { method: 'POST' }),
 
-  getOperatorEvidenceRecords: (limit = 500) => request(`/operator-evidence/work-items?limit=${Math.min(Math.max(limit, 1), 1000)}`),
-  getOperatorEvidenceEvents: (itemId: string, limit = 50) => request(`/operator-evidence/work-items/${encodeURIComponent(itemId)}/events?limit=${Math.min(Math.max(limit, 1), 200)}`),
-  saveOperatorEvidenceRecord: (itemId: string, record: { status: string; assignee: string; notes: string; evidence_ref: string; test_id?: string; verification_outcome?: string; environment?: string; build_id?: string; run_timestamp?: string; attestation_ref?: string; expected_version?: number }) => request(`/operator-evidence/work-items/${encodeURIComponent(itemId)}`, { method: 'PUT', body: JSON.stringify(record) }),
-  getPlatformMigrations: () => request('/platform-migrations'),
-  getPlatformMigrationPreflight: () => request('/platform-migrations/preflight'),
-  previewPlatformMigration: (filename: string) => request(`/platform-migrations/${encodeURIComponent(filename)}/preview`),
-  applyPlatformMigration: (filename: string, confirmation: string, change_ticket = '') => request(`/platform-migrations/${encodeURIComponent(filename)}/apply`, { method: 'POST', body: JSON.stringify({ confirmation, change_ticket }) }),
   getControlCommands: () => request('/commands'),
   getJob: (jobId: string) => request(`/jobs/${encodeURIComponent(jobId)}`),
   getJobs: async () => {
