@@ -1,40 +1,72 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, CircleAlert, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
 import { buildPromotionSnapshot, PROMOTION_CONTRACT, type PromotionSnapshot } from '../../contracts/promotionOperations';
+import { useStore } from '../../store/useStore';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 
 const value = (x: unknown) => x == null || x === '' ? 'UNKNOWN' : String(x);
 
 export function PromotionOperationsPage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestVersion = useRef(0);
+  const rawSnapshot = useRef<{ readModel: any; commands: any; connectors: any }>({ readModel: null, commands: null, connectors: null });
   const [snapshot, setSnapshot] = useState<PromotionSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastCompleteRead, setLastCompleteRead] = useState<string>();
+  const [lastPartialRead, setLastPartialRead] = useState<string>();
 
   const load = useCallback(async () => {
+    const requestedWorkspace = workspaceId;
+    const version = ++requestVersion.current;
+    if (!requestedWorkspace) {
+      setLoading(false);
+      setError('Select a workspace before loading promotion evidence.');
+      return;
+    }
+
     setLoading(true);
-    setError(null);
     const [read, commands, connectors] = await Promise.allSettled([
       api.getCommandCenterReadModel(),
       api.getControlCommands(),
       api.getSystemConnectors(),
     ]);
-    const raw = {
-      readModel: read.status === 'fulfilled' ? read.value : null,
-      commands: commands.status === 'fulfilled' ? commands.value : null,
-      connectors: connectors.status === 'fulfilled' ? connectors.value : null,
-    };
-    if (read.status === 'rejected' && commands.status === 'rejected') {
-      setError('Authoritative promotion evidence is unavailable.');
+    if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
+
+    const valid = (value: any) => value != null && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const listValid = (value: any) => valid(value) && (Array.isArray(value) || Array.isArray(value.commands) || Array.isArray(value.items) || Array.isArray(value.data) || Array.isArray(value.connectors));
+    const readValid = read.status === 'fulfilled' && valid(read.value);
+    const commandsValid = commands.status === 'fulfilled' && listValid(commands.value);
+    const connectorsValid = connectors.status === 'fulfilled' && listValid(connectors.value);
+    const errors: string[] = [];
+    if (readValid) rawSnapshot.current.readModel = read.value; else errors.push('command center read model');
+    if (commandsValid) rawSnapshot.current.commands = commands.value; else errors.push('command registry');
+    if (connectorsValid) rawSnapshot.current.connectors = connectors.value; else errors.push('connector registry');
+
+    if (readValid || commandsValid || connectorsValid) setSnapshot(buildPromotionSnapshot(rawSnapshot.current));
+    const readAt = new Date().toISOString();
+    if (errors.length === 0) {
+      setLastCompleteRead(readAt);
+      setLastPartialRead(undefined);
+      setError(null);
+    } else {
+      setLastPartialRead(readAt);
+      setError('Partial promotion evidence refresh. Unavailable sources: ' + errors.join(', ') + '. Unavailable truth remains UNKNOWN; prior snapshots are retained when available.');
     }
-    setSnapshot(buildPromotionSnapshot(raw));
     setLoading(false);
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
+    requestVersion.current += 1;
+    rawSnapshot.current = { readModel: null, commands: null, connectors: null };
+    setSnapshot(null);
+    setError(null);
+    setLastCompleteRead(undefined);
+    setLastPartialRead(undefined);
     void load();
-    const id = window.setInterval(() => void load(), 30000);
-    return () => window.clearInterval(id);
+    return () => { requestVersion.current += 1; };
   }, [load]);
 
   const visible = useMemo(() => snapshot?.capabilities.slice(0, 50) ?? [], [snapshot]);
@@ -53,15 +85,15 @@ export function PromotionOperationsPage() {
                 The release boundary between a proven internal capability and customer exposure. Promotion is never inferred from implementation, certification UI, command presence, or a healthy dashboard.
               </p>
             </div>
-            <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-slate-200">
+            <button onClick={() => void load()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-slate-200 disabled:opacity-50">
               <RefreshCw className="h-3.5 w-3.5" /> Refresh evidence
             </button>
           </div>
         </header>
 
-        {error && <div className="rounded-2xl border border-rose-400/20 bg-rose-400/[.04] p-4 text-xs text-rose-200">{error}</div>}
+        {error && <div role="status" className="rounded-2xl border border-amber-400/20 bg-amber-400/[.04] p-4 text-xs text-amber-200">{error}{lastCompleteRead && <span className="block mt-1 text-[10px] text-amber-200/70">Last complete read: {new Date(lastCompleteRead).toLocaleString()}</span>}{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</div>}
 
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <BentoGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 md:auto-rows-[125px]" aria-label="Promotion evidence overview">
           {[
             ['PROMOTION STATE', snapshot?.status ?? (loading ? 'LOADING' : 'UNKNOWN')],
             ['CERTIFIED', snapshot?.certifiedCount ?? 'UNKNOWN'],
@@ -69,12 +101,12 @@ export function PromotionOperationsPage() {
             ['CUSTOMER ENABLED', snapshot?.customerEnabledCount ?? 'UNKNOWN'],
             ['MUTATION', 'NOT ADMITTED'],
           ].map(([label, data]) => (
-            <div key={label} className="rounded-2xl border border-white/10 bg-white/[.025] p-4">
+            <BentoItem key={label} span="stat"><div className="h-full rounded-2xl border border-white/10 bg-white/[.025] p-4">
               <div className="text-[9px] font-mono tracking-[.18em] text-slate-600">{label}</div>
               <div className="mt-2 text-sm font-semibold text-white">{value(data)}</div>
-            </div>
+            </div></BentoItem>
           ))}
-        </section>
+        </BentoGrid>
 
         <section className="rounded-2xl border border-amber-400/20 bg-amber-400/[.035] p-4">
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[.18em] text-amber-300">
