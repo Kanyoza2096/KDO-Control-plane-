@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, CheckCircle2, Clock3, Loader2, Search, ShieldCheck, XCircle } from 'lucide-react';
 import { ResourceSection } from '../../components/control-plane/ResourceSection';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { ResourceShell, type ResourceTab } from '../../components/control-plane/ResourceShell';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
