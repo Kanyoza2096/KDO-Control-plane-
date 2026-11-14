@@ -7,6 +7,7 @@ import { useStore } from '../../store/useStore';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { cn } from '../../lib/utils';
+import { StructuredRecord } from '../ui/StructuredRecord';
 
 function tone(phase: string): 'success' | 'warning' | 'error' | 'cyan' | 'default' {
   if (['completed', 'succeeded'].includes(phase)) return 'success';
@@ -119,7 +120,7 @@ function EvidenceView({ evidence }: { evidence: Record<string, unknown> }) {
     ['ATTEMPTS', String(execution?.attempt ?? intent?.attempts ?? '—')],
     ['ERROR', String(execution?.error || intent?.error || '—')],
   ];
-  return <div className="mt-4 grid gap-2 sm:grid-cols-2">{rows.map(([key, value]) => <div key={key} className="rounded-lg border border-white/5 bg-black/20 px-3 py-2"><div className="font-mono text-[8px] tracking-[.12em] text-slate-600">{key}</div><div className="mt-1 break-all font-mono text-[10px] text-slate-300">{value}</div></div>)}{output && <div className="sm:col-span-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2"><div className="font-mono text-[8px] tracking-[.12em] text-slate-600">OUTPUT</div><pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-[9px] text-slate-400">{JSON.stringify(output, null, 2)}</pre></div>}</div>;
+  return <div className="mt-4 grid gap-2 sm:grid-cols-2">{rows.map(([key, value]) => <div key={key} className="rounded-lg border border-white/5 bg-black/20 px-3 py-2"><div className="font-mono text-[8px] tracking-[.12em] text-slate-600">{key}</div><div className="mt-1 break-all font-mono text-[10px] text-slate-300">{value}</div></div>)}{output && <div className="sm:col-span-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2"><div className="font-mono text-[8px] tracking-[.12em] text-slate-600">OUTPUT</div><StructuredRecord value={output} className="mt-2"/></div>}</div>;
 }
 
 function Signal({ icon: Icon, label, value }: { icon: typeof Activity; label: string; value: string }) {
