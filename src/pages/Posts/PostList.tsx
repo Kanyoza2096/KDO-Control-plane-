@@ -108,7 +108,11 @@ export function PostList({ posts, loading = false, error = null, onRefresh, onDe
               </div>
               <div className="flex flex-wrap gap-2">
                 {isFailed(post.status) && <Button size="sm" variant="secondary" onClick={() => void handleRetry(post)} icon={<RotateCcw className="w-3 h-3" />}>Retry as draft</Button>}
-                <Button size="sm" variant="secondary" onClick={() => void handleDelete(post.id)} icon={<Trash2 className="w-3 h-3" />}>Delete</Button>
+                {String(post.status).toLowerCase() === 'draft' ? (
+                  <Button size="sm" variant="secondary" onClick={() => void handleDelete(post.id)} icon={<Trash2 className="w-3 h-3" />}>Delete draft</Button>
+                ) : (
+                  <span className="self-center text-[10px] text-slate-500">Published / queued records are retained</span>
+                )}
               </div>
             </div>
           ))}

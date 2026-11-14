@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Search, Plus, X, Database, RefreshCw, ShieldCheck, GitBranch, AlertTriangle } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -91,9 +92,9 @@ export function KnowledgeBasePage() {
       <div className="flex flex-wrap items-center gap-2"><Badge variant="cyan">PROJECTION ONLY</Badge><Badge variant="outline">DOCUMENT ≠ TRUTH</Badge><Badge variant="outline">EVIDENCE ≠ FINAL STATE</Badge><span className="text-[11px] text-slate-500 font-mono">Authority remains backend read model / Action Kernel.</span></div>
     </Card>
 
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-      {[['Records', knowledgeAvailable ? rows.length : '—'], ['Observed', knowledgeAvailable ? observed : '—'], ['Evidence-linked', knowledgeAvailable ? withEvidence : '—'], ['Conflicted', knowledgeAvailable ? conflicts : '—'], ['Workspace', workspaceId ? 'bound' : 'unknown']].map(([label,value]) => <Card key={String(label)} className="p-4"><span className="text-[11px] uppercase tracking-wider text-slate-500 font-mono">{label}</span><div className="mt-1 text-xl font-bold text-slate-100 font-mono">{String(value)}</div></Card>)}
-    </div>
+    <BentoGrid className="mt-4" aria-label="Knowledge inventory overview">
+      {[['Records', knowledgeAvailable ? rows.length : '—'], ['Observed', knowledgeAvailable ? observed : '—'], ['Evidence-linked', knowledgeAvailable ? withEvidence : '—'], ['Conflicted', knowledgeAvailable ? conflicts : '—'], ['Workspace', workspaceId ? 'bound' : 'unknown']].map(([label,value]) => <BentoItem key={String(label)} span="stat"><Card className="h-full justify-center p-4"><span className="text-[11px] uppercase tracking-wider text-slate-500 font-mono">{label}</span><div className="mt-1 text-2xl font-bold text-slate-100 font-mono tabular-nums">{String(value)}</div></Card></BentoItem>)}
+    </BentoGrid>
 
     {open && <Card variant="glass" className="p-4 space-y-3 font-mono text-xs"><div className="flex items-center justify-between border-b border-white/5 pb-2"><span className="text-slate-200 font-bold">Submit document through governed control plane</span><button type="button" onClick={() => setOpen(false)} aria-label="Close"><X className="w-4 h-4 text-slate-500" /></button></div><p className="text-slate-500">Submission is not proof of knowledge. The resulting record remains UNKNOWN/UNPROVEN until authoritative provenance and evidence are exposed.</p><label className="block text-slate-400">Title<input value={title} onChange={e=>setTitle(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-200" placeholder="Product FAQ" aria-label="Knowledge document title" /></label><label className="block text-slate-400">Doc type<input value={docType} onChange={e=>setDocType(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-200" placeholder="document" aria-label="Knowledge document type" /></label><label className="block text-slate-400">Content *<textarea value={content} onChange={e=>setContent(e.target.value)} className="mt-1 h-32 w-full resize-none rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-slate-200" placeholder="Paste knowledge content to index…" required aria-label="Knowledge document content" /></label><Button onClick={() => void handleIndex()} variant="primary" disabled={busy} className="w-full">{busy ? 'Submitting…' : 'Submit on backend'}</Button></Card>}
 
