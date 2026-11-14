@@ -1,21 +1,26 @@
-import { Database } from 'lucide-react';
+import { Database, Activity, CheckCircle2, AlertTriangle, Radio } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
-import { StructuredRecord } from '../../components/ui/StructuredRecord';
+import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 
-/** Backend payload view. No fabricated power grid, voltage, frequency or circuit state. */
 export function PowerGridCanvas() {
   const query = useBackendQuery(['getOrganismHands'], () => api.getOrganismHands());
-  const payload = (query.data as any)?.data ?? query.data ?? null;
-  const records = useMemo(() => asList(payload, ['hands', 'switches', 'actuators', 'items', 'results']), [payload]);
-
-  return <Card className="h-full justify-between">
-    <div className="flex items-center justify-between gap-3 mb-3"><div className="flex items-center gap-2"><Database className="h-4 w-4 text-cyan-300"/><h2 className="text-sm font-bold font-mono text-white uppercase">Actuator / Switch Backend State</h2></div><Badge variant={query.isError ? 'danger' : query.isLoading ? 'warning' : records.length ? 'success' : 'secondary'}>{query.isError ? 'UNAVAILABLE' : query.isLoading ? 'LOADING' : records.length ? `${records.length} OBSERVED` : 'NO RECORDS'}</Badge></div>
-    {query.isLoading ? <AwaitingTelemetry label="Loading actuator inventory" detail="GET /organism/hands"/> : query.isError ? <AwaitingTelemetry error={query.error?.message || 'Actuator inventory unavailable'}/> : records.length ? <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{records.map((record: any, index: number) => <article key={String(record?.id ?? record?.switch_id ?? record?.actuator_id ?? index)} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex items-start justify-between gap-2"><span className="break-all text-xs font-semibold text-slate-100">{String(record?.name ?? record?.label ?? record?.id ?? record?.switch_id ?? record?.actuator_id ?? `Record ${index + 1}`)}</span><Badge variant="secondary">{String(record?.status ?? record?.state ?? 'UNKNOWN')}</Badge></div><StructuredRecord value={record}/></article>)}</div> : <AwaitingTelemetry label="No actuator or switch records emitted" detail="The backend did not return a recognized collection. No fictional voltage, load, frequency, or circuit state is displayed."/>}
-    
-    <div className="mt-3 border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500">READ MODEL: GET /organism/hands · values are backend-reported only</div>
+  const payload: any = query.data ?? {};
+  const counts = payload?.counts ?? {};
+  const groups = [
+    { label: 'Completed actions', value: counts.publishes, icon: CheckCircle2, tone: 'text-emerald-300' },
+    { label: 'Failed actions', value: counts.failures, icon: AlertTriangle, tone: 'text-rose-300' },
+    { label: 'Reflex events', value: counts.reflexes, icon: Radio, tone: 'text-violet-300' },
+  ];
+  const observedAt = payload?.at;
+  return <Card className="h-full space-y-3">
+    <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><Database className="h-4 w-4 text-cyan-300"/><h2 className="text-sm font-bold font-mono text-white uppercase">Action Activity Overview</h2></div><Badge variant={query.isError ? 'danger' : query.isLoading ? 'warning' : 'secondary'}>{query.isError ? 'UNAVAILABLE' : query.isLoading ? 'LOADING' : 'WORKSPACE READ MODEL'}</Badge></div>
+    <p className="text-[11px] leading-5 text-slate-400">The current Organism Hands contract reports completed jobs, failures and reflex events. It does not expose physical switch, voltage, load or power-grid telemetry.</p>
+    {query.isLoading ? <AwaitingTelemetry label="Loading workspace action activity"/> : query.isError ? <AwaitingTelemetry error={query.error?.message || 'Action activity endpoint unavailable'}/> : <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      {groups.map((group) => { const Icon = group.icon; return <div key={group.label} className="rounded-xl border border-white/[.07] bg-black/15 p-3"><div className={'flex items-center gap-2 text-[10px] ' + group.tone}><Icon className="h-4 w-4"/>{group.label}</div><div className="mt-2 text-2xl font-semibold tabular-nums text-white">{typeof group.value === 'number' ? group.value.toLocaleString() : '—'}</div></div>; })}
+    </div>}
+    <div className="flex items-center justify-between border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500"><span>GET /organism/hands</span><span>{observedAt ? 'Observed ' + String(observedAt) : 'Observation time unavailable'}</span></div>
   </Card>;
 }
