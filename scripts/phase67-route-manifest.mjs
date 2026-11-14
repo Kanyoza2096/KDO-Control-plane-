@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const root = process.cwd();
-const src = fs.readFileSync(path.join(root, 'src/lib/apiClient.ts'), 'utf8');
+const rawSrc = fs.readFileSync(path.join(root, 'src/lib/apiClient.ts'), 'utf8');
+// Remove source comments before extracting transport calls. Otherwise retired
+// endpoint examples in documentation can be mistaken for live API requests.
+const src = rawSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const out = path.join(root, 'src/contracts/route-manifest.v1.json');
 const routes = new Map();
 const re = /request\(\s*(`[^`]+`|'[^']+'|"[^"]+")([\s\S]{0,260}?)(?:\)|\n\s*\}),/g;
