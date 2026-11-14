@@ -34,7 +34,7 @@ export function WorkforceOperationsPage() {
       const next = buildWorkforceOperationsSnapshot(raw.execution, raw.bridge, raw.readModel);
       if (!raw.execution && !raw.bridge && !raw.readModel) throw new Error('No authoritative workforce operation source is available.');
       setSnapshot(next);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Workforce operations are unavailable.'); setSnapshot(null); }
+    } catch (e) { setError(e instanceof Error ? e.message : 'Workforce operations are unavailable.'); }
     finally { setLoading(false); }
   }, []);
 
@@ -50,7 +50,7 @@ export function WorkforceOperationsPage() {
   const bridge = snapshot?.bridge ?? {};
 
   const metrics = useMemo(() => [
-    ['STATE', snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')],
+    ['STATE', error ? (snapshot ? 'STALE' : 'UNKNOWN') : snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')],
     ['ACTIVE RUNS', snapshot?.activeRuns ?? 'UNKNOWN'],
     ['WORKERS', workers.length || 'NOT EXPOSED'],
     ['DELEGATIONS', delegations.length || 'NOT EXPOSED'],
@@ -63,7 +63,7 @@ export function WorkforceOperationsPage() {
         <div className="kdo-ops-hero-glow" aria-hidden="true" />
         <div className="kdo-ops-hero-copy">
           <div className="kdo-op-eyebrow kdo-op-eyebrow-bright"><Bot className="h-3.5 w-3.5" /> KDO / COMMAND CENTER / WORKFORCE</div>
-          <div className="kdo-ops-title-row"><h1>Workforce Operations</h1><span className={`kdo-op-state ${snapshot?.state === 'HEALTHY' ? 'live' : snapshot?.state === 'DEGRADED' ? 'warn' : 'unknown'}`}><span />{snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')}</span></div>
+          <div className="kdo-ops-title-row"><h1>Workforce Operations</h1><span className={`kdo-op-state ${error ? 'warn' : snapshot?.state === 'HEALTHY' ? 'live' : snapshot?.state === 'DEGRADED' ? 'warn' : 'unknown'}`}><span />{error ? (snapshot ? 'STALE' : 'UNKNOWN') : snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')}</span></div>
           <p>Observe the AI workforce as a governed runtime—workers, runs, coordination, authority, evidence and autonomy—without creating a second execution plane.</p>
         </div>
         <button onClick={() => void load()} disabled={loading} className="kdo-op-command"><RefreshCw className={loading ? 'animate-spin' : ''} size={14} /> Refresh runtime</button>
@@ -73,7 +73,7 @@ export function WorkforceOperationsPage() {
         {metrics.map(([label, val], i) => <div key={label} className={`kdo-op-metric ${i === 0 ? 'primary' : ''}`}><span>{label}</span><strong>{value(val)}</strong><small>{i === 0 ? 'authoritative runtime posture' : i === 1 ? 'currently observed' : i === 4 ? 'promotion gate' : 'backend-exposed records'}</small></div>)}
       </section>
 
-      {error && <div className="kdo-op-alert"><CircleAlert size={16} /><div><strong>WORKFORCE TELEMETRY DEGRADED</strong><span>{error}</span></div></div>}
+      {error && <div role="status" className="kdo-op-alert"><CircleAlert size={16} /><div><strong>{snapshot ? 'WORKFORCE SNAPSHOT STALE' : 'WORKFORCE TELEMETRY UNAVAILABLE'}</strong><span>{snapshot ? `Last successful workforce snapshot retained. ${error}` : error}</span></div></div>}
 
       <section className="kdo-op-chain">
         <div className="kdo-op-chain-head"><div><div className="kdo-op-eyebrow">GOVERNED RUNTIME</div><h2>Operational lineage</h2></div><Workflow size={17} /></div>

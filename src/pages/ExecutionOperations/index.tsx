@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, AlertTriangle, ArrowRight, CheckCircle2, Clock3, GitMerge, PackageCheck, RefreshCw, Server, ShieldAlert, Sparkles } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { api } from '../../lib/apiClient';
 import { buildExecutionOperationsSnapshot, EXECUTION_OPERATIONS_CONTRACT, type ExecutionOperationsSnapshot } from '../../contracts/executionOperations';
 
@@ -27,7 +28,7 @@ export function ExecutionOperationsPage() {
   const [snapshot, setSnapshot] = useState<ExecutionOperationsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const load = useCallback(async () => { setLoading(true); setError(null); try { const raw = await api.getExecutionOperationsSources(); const next = buildExecutionOperationsSnapshot(raw); if (!raw.readModel && !raw.execution && !raw.connectors) throw new Error('No authoritative execution source is available.'); setSnapshot(next); } catch (e) { setSnapshot(null); setError(e instanceof Error ? e.message : 'Execution operations are unavailable.'); } finally { setLoading(false); } }, []);
+  const load = useCallback(async () => { setLoading(true); setError(null); try { const raw = await api.getExecutionOperationsSources(); const next = buildExecutionOperationsSnapshot(raw); if (!raw.readModel && !raw.execution && !raw.connectors) throw new Error('No authoritative execution source is available.'); setSnapshot(next); } catch (e) { setError(e instanceof Error ? e.message : 'Execution operations are unavailable.'); } finally { setLoading(false); } }, []);
   useEffect(() => { void load(); const id = window.setInterval(() => void load(), 15000); return () => window.clearInterval(id); }, [load]);
   const metrics = useMemo<Array<[string, string | number, string]>>(() => [
     ['POSTURE', snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN'), 'authoritative snapshot'],
@@ -40,11 +41,11 @@ export function ExecutionOperationsPage() {
   return <PageContainer><div className="kdo-execution-operations space-y-5">
     <header className="relative overflow-hidden rounded-[2rem] border border-cyan-300/15 bg-[radial-gradient(circle_at_80%_0%,rgba(34,211,238,.10),transparent_36%),linear-gradient(135deg,rgba(34,211,238,.055),transparent_55%)] p-5 sm:p-6">
       <div className="absolute right-5 top-5 hidden text-[9px] font-mono tracking-[.2em] text-cyan-300/40 sm:block">EXECUTION PLANE / OBSERVATORY</div>
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div className="max-w-4xl"><div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-cyan-300"><Activity className="h-4 w-4" /> KDO / COMMAND CENTER / EXECUTION</div><h1 className="text-3xl font-semibold tracking-[-.03em] text-white sm:text-4xl">Execution Operations</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">The durable execution plane, viewed from above. Follow intent into the outbox, worker, connector, receipt, verification and reconciliation without creating a second executor.</p></div><button onClick={() => void load()} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-medium text-slate-200 transition hover:border-cyan-300/25 hover:bg-cyan-300/[.06]"><RefreshCw className="h-3.5 w-3.5" /> Refresh evidence</button></div>
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div className="max-w-4xl"><div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-cyan-300"><Activity className="h-4 w-4" /> KDO / COMMAND CENTER / EXECUTION</div><h1 className="text-3xl font-semibold tracking-[-.03em] text-white sm:text-4xl">Execution Operations</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">The durable execution plane, viewed from above. Follow intent into the outbox, worker, connector, receipt, verification and reconciliation without creating a second executor.</p></div><button onClick={() => void load()} disabled={loading} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-medium text-slate-200 transition hover:border-cyan-300/25 hover:bg-cyan-300/[.06]"><RefreshCw className="h-3.5 w-3.5" /> Refresh evidence</button></div>
     </header>
 
-    <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{metrics.map(([l,v,d]) => <Metric key={l} label={l} value={v} detail={d} />)}</section>
-    {error && <div className="rounded-2xl border border-rose-400/20 bg-rose-400/[.04] p-4 text-xs text-rose-200"><span className="font-mono">EVIDENCE GAP:</span> {error}</div>}
+    <BentoGrid aria-label="Execution operations metrics">{metrics.map(([l,v,d]) => <BentoItem key={l} span="stat"><Metric label={l} value={v} detail={d} /></BentoItem>)}</BentoGrid>
+    {error && <div role="status" className={`rounded-2xl border p-4 text-xs ${snapshot ? 'border-amber-300/20 bg-amber-300/[.04] text-amber-100' : 'border-rose-400/20 bg-rose-400/[.04] text-rose-200'}`}><span className="font-mono">{snapshot ? 'STALE SNAPSHOT:' : 'EVIDENCE GAP:'}</span> {error}{snapshot ? ' Previously observed execution records remain visible; refresh before relying on current posture.' : ''}</div>}
 
     <section className="rounded-[2rem] border border-white/[.08] bg-white/[.02] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-4"><div><div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300"><GitMerge className="h-4 w-4" /> Canonical action path</div><p className="mt-1 text-xs text-slate-600">The command center observes each stage; authority remains downstream.</p></div><span className="rounded-full border border-white/[.07] px-2.5 py-1 text-[9px] font-mono text-slate-600">BACKEND AUTHORITY</span></div>
