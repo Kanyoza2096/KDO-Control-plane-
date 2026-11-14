@@ -107,7 +107,7 @@ export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogV
             const id = String(log.id ?? idx);
             const ts = log.timestamp || log.time || '';
             const level = String(log.level || 'INFO').toUpperCase();
-            const msg = log.message || log.msg || log.line || JSON.stringify(log);
+            const msg = log.message || log.msg || log.line || log.event_name || log.action || ('Structured log record · ' + Object.keys(log ?? {}).length + ' fields');
             const line = `${ts} [${level}] ${msg}`;
             return (
               <div
