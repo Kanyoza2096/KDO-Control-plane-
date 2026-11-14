@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { ConditionHeader } from './ConditionHeader';
 import { BrandHealthScores } from './BrandHealthScores';
@@ -9,6 +9,7 @@ import { DecisionHistoryLog } from './DecisionHistoryLog';
 import { BrandHealthMetric, EngagementBaseline, ActiveExperiment, DecisionHistoryItem } from './types';
 import { api } from '../../lib/apiClient';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { useStore } from '../../store/useStore';
 
 function responseFailed(value: any): boolean {
   return value?.ok === false || typeof value?.error === 'string';
@@ -21,6 +22,8 @@ function asArray(value: any, key: string): any[] | null {
 }
 
 export function ConditionEnginePage() {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const requestEpoch = useRef(0);
   const [brands, setBrands] = useState<BrandHealthMetric[]>([]);
   const [baselines, setBaselines] = useState<EngagementBaseline[]>([]);
   const [experiments, setExperiments] = useState<ActiveExperiment[]>([]);
@@ -31,6 +34,9 @@ export function ConditionEnginePage() {
   const [statusFilter, setStatusFilter] = useState('all');
 
   const loadData = useCallback(async () => {
+    const epoch = requestEpoch.current;
+    const requestedWorkspace = workspaceId;
+    if (!requestedWorkspace) { setLoadErrors(['workspace context']); return; }
     setRefreshing(true);
     const [healthRes, baselineRes, experimentRes, decisionRes] = await Promise.allSettled([
       api.getConditionHealth(),
@@ -38,10 +44,13 @@ export function ConditionEnginePage() {
       api.getConditionExperiments(),
       api.getConditionDecisions(),
     ]);
+    if (epoch !== requestEpoch.current || useStore.getState().workspaceId !== requestedWorkspace) return;
     const errors: string[] = [];
 
-    if (healthRes.status === 'fulfilled' && healthRes.value?.health && typeof healthRes.value.health === 'object' && !Array.isArray(healthRes.value.health)) {
-      const h = healthRes.value.health;
+    const healthPayload = healthRes.status === 'fulfilled' ? healthRes.value : null;
+    const health = healthPayload?.health ?? healthPayload?.data?.health;
+    if (healthRes.status === 'fulfilled' && !responseFailed(healthPayload) && health && typeof health === 'object' && !Array.isArray(health)) {
+      const h = health;
       setBrands([{
         brandName: typeof h.brandName === 'string' && h.brandName.trim() ? h.brandName : 'Unnamed backend brand',
         overallScore: typeof h.overallScore === 'number' ? h.overallScore : null,
@@ -51,14 +60,12 @@ export function ConditionEnginePage() {
         trend: ['up', 'down', 'stable'].includes(String(h.trend)) ? h.trend : 'unknown',
       }]);
     } else {
-      setBrands([]);
       errors.push('brand health');
     }
 
     if (baselineRes.status === 'fulfilled' && !responseFailed(baselineRes.value)) {
       const records = asArray(baselineRes.value, 'baselines');
       if (records === null) {
-        setBaselines([]);
         errors.push('engagement baselines');
       } else setBaselines(records.filter((b: any) => b && typeof b.metric === 'string').map((b: any) => ({
         metric: b.metric,
@@ -72,14 +79,12 @@ export function ConditionEnginePage() {
             : 'unknown',
       })));
     } else {
-      setBaselines([]);
       errors.push('engagement baselines');
     }
 
     if (experimentRes.status === 'fulfilled' && !responseFailed(experimentRes.value)) {
       const records = asArray(experimentRes.value, 'experiments');
       if (records === null) {
-        setExperiments([]);
         errors.push('experiments');
       } else setExperiments(records.filter((e: any) => e && (e.id != null || e.experiment_id != null)).map((e: any) => ({
         id: String(e.id ?? e.experiment_id),
@@ -94,14 +99,12 @@ export function ConditionEnginePage() {
         status: ['running', 'completed', 'paused'].includes(String(e.status)) ? e.status : 'unknown',
       })));
     } else {
-      setExperiments([]);
       errors.push('experiments');
     }
 
     if (decisionRes.status === 'fulfilled' && !responseFailed(decisionRes.value)) {
       const records = asArray(decisionRes.value, 'decisions');
       if (records === null) {
-        setDecisions([]);
         errors.push('decision history');
       } else setDecisions(records.filter((d: any) => d && (d.id != null || d.decision_id != null)).map((d: any) => ({
         id: String(d.id ?? d.decision_id),
@@ -111,15 +114,18 @@ export function ConditionEnginePage() {
         impactScore: typeof d.impactScore === 'number' ? d.impactScore : null,
       })));
     } else {
-      setDecisions([]);
       errors.push('decision history');
     }
 
+    if (epoch !== requestEpoch.current || useStore.getState().workspaceId !== requestedWorkspace) return;
     setLoadErrors(errors);
     setRefreshing(false);
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
+    requestEpoch.current += 1;
+    setBrands([]); setBaselines([]); setExperiments([]); setDecisions([]);
+    setLoadErrors([]);
     void loadData();
     const interval = setInterval(() => void loadData(), 30_000);
     return () => clearInterval(interval);
