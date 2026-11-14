@@ -1,9 +1,8 @@
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
-import { useStore } from '../../store/useStore';
-import { Power, AlertOctagon } from 'lucide-react';
+import { Activity } from 'lucide-react';
 
 export function UniversalSwitchHeader() {
-  const emergencyGridScram = useStore((state) => state.emergencyGridScram);
-  return <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80"><div><div className="flex items-center gap-2.5"><h1 className="text-xl md:text-2xl font-bold tracking-tight text-white font-mono flex items-center gap-2"><Power className="w-6 h-6 text-cyan-300"/>ACTUATOR &amp; SWITCH CONTROL</h1><Badge variant="secondary">BACKEND-BOUND</Badge></div><p className="text-xs text-slate-400 font-mono mt-1">Backend-reported actuator state and governed operations. No electrical-grid simulation or invented measurements.</p></div><Button variant="danger" size="sm" onClick={() => void emergencyGridScram()} leftIcon={<AlertOctagon className="w-3.5 h-3.5"/>} className="text-xs font-mono">Request emergency stop</Button></div>;
+  return <div className="flex flex-col gap-3 border-b border-slate-800/80 pb-3 sm:flex-row sm:items-center sm:justify-between">
+    <div><div className="flex items-center gap-2.5"><h1 className="flex items-center gap-2 font-mono text-xl font-bold tracking-tight text-white md:text-2xl"><Activity className="h-6 w-6 text-cyan-300"/>WORKSPACE ACTION ACTIVITY</h1><Badge variant="secondary">READ ONLY</Badge></div><p className="mt-1 text-xs text-slate-400 font-mono">Backend-reported completed jobs, failures and reflex events. Physical actuator controls and electrical telemetry are not exposed by this endpoint.</p></div>
+  </div>;
 }
