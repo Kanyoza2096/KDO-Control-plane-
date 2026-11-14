@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { useStore, apiClient } from '../../store/useStore';
+import { useStore } from '../../store/useStore';
 import { api } from '../../lib/apiClient';
 import { requestAuthoritativeSessionRefresh } from '../../lib/sessionAuthoritySync';
 import {
@@ -85,13 +85,17 @@ export function SecurityConnectionPanel() {
     try {
       console.log('[SecurityPanel] Testing connection...');
       
-      const data = await apiClient.get('/status') as Record<string, unknown>;
+      const data = await api.getSystemHealth() as Record<string, any>;
+      if (data?.ok === false) throw new Error(String(data?.message || data?.error || 'Backend health check was rejected.'));
+      const health = data?.data && typeof data.data === 'object' ? data.data : data;
+      const services = health?.services && typeof health.services === 'object' ? Object.values(health.services) as Array<Record<string, unknown>> : null;
+      const healthyServices = services ? services.filter((service) => service?.ok === true || service?.healthy === true || String(service?.status || '').toLowerCase() === 'healthy').length : null;
       console.log('[SecurityPanel] Test response:', data);
       
       setTestResult('success');
       setTestMessage(
-        `Connected — ${data?.version || data?.status || 'ok'}${
-          data.services && typeof data.services === 'object' ? ` · ${Object.keys(data.services).length} services` : ''
+        `Gateway health responded — ${health?.status || 'status not supplied'}${
+          services ? ` · ${healthyServices}/${services.length} services healthy` : ' · service inventory not supplied'
         }`
       );
       showToast('Connection test passed');
