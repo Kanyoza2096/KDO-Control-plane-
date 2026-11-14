@@ -53,7 +53,7 @@ export function PromotionOperationsPage() {
       setError(null);
     } else {
       setLastPartialRead(readAt);
-      setError('Partial promotion evidence refresh. Unavailable sources: ' + errors.join(', ') + '. Last-known evidence is retained for this workspace.');
+      setError('Partial promotion evidence refresh. Unavailable sources: ' + errors.join(', ') + '. Unavailable truth remains UNKNOWN; prior snapshots are retained when available.');
     }
     setLoading(false);
   }, [workspaceId]);
