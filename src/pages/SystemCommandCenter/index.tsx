@@ -36,6 +36,7 @@ type Snapshot = {
   readModel: any | null;
   health: any | null;
   commands: any[];
+  commandsAvailable: boolean;
   workforce: any | null;
   bridge: any | null;
   connectors: any | null;
@@ -53,6 +54,7 @@ const EMPTY: Snapshot = {
   readModel: null,
   health: null,
   commands: [],
+  commandsAvailable: false,
   workforce: null,
   bridge: null,
   connectors: null,
@@ -73,10 +75,6 @@ function asArray(value: any): any[] {
   if (Array.isArray(value?.connectors)) return value.connectors;
   if (Array.isArray(value?.workspaces)) return value.workspaces;
   return [];
-}
-
-function fulfilled(result: PromiseSettledResult<any>): any | null {
-  return result.status === 'fulfilled' ? result.value : null;
 }
 
 function text(value: unknown, fallback = 'UNKNOWN'): string {
@@ -213,6 +211,7 @@ export function SystemCommandCenterPage() {
         readModel: null,
         health: healthValid ? health.value : previous.health,
         commands: [],
+        commandsAvailable: false,
         workforce: null,
         bridge: null,
         connectors: null,
@@ -274,6 +273,7 @@ export function SystemCommandCenterPage() {
       readModel: validFlags[1] ? readModel.status === 'fulfilled' ? readModel.value : previous.readModel : previous.readModel,
       health: validFlags[2] ? health.status === 'fulfilled' ? health.value : previous.health : previous.health,
       commands: commandsValid ? asArray(commands.status === 'fulfilled' ? commands.value : null) : previous.commands,
+      commandsAvailable: commandsValid || previous.commandsAvailable,
       workforce: validFlags[4] ? workforce.status === 'fulfilled' ? workforce.value : previous.workforce : previous.workforce,
       bridge: validFlags[5] ? bridge.status === 'fulfilled' ? bridge.value : previous.bridge : previous.bridge,
       connectors: validFlags[6] ? connectors.status === 'fulfilled' ? connectors.value : previous.connectors : previous.connectors,
@@ -341,7 +341,7 @@ export function SystemCommandCenterPage() {
     situation: snapshot.situation !== null,
     readModel: snapshot.readModel !== null,
     health: snapshot.health !== null,
-    commands: snapshot.commands.length > 0,
+    commands: snapshot.commandsAvailable,
     workforce: snapshot.workforce !== null,
     bridge: snapshot.bridge !== null,
     connectors: snapshot.connectors !== null,
@@ -355,7 +355,7 @@ export function SystemCommandCenterPage() {
     incidents: observedCount(snapshot.readModel?.critical_incidents, snapshot.readModel?.criticalIncidents),
   }), [snapshot.readModel]);
 
-  const capabilityCount = snapshot.commands.length || null;
+  const capabilityCount = snapshot.commandsAvailable ? snapshot.commands.length : null;
   const workforceRuns = observedCount(snapshot.workforce?.active_runs, snapshot.workforce?.activeRuns, snapshot.workforce?.running);
   const connectors = asArray(snapshot.connectors);
   const connectorCount = connectors.length || null;
@@ -429,7 +429,7 @@ export function SystemCommandCenterPage() {
           </div>
         </header>
 
-        {error && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>{error}</span></div>}
+        {error && <div className="kdo-evidence-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><span>{error}{lastPartialRead && <span className="ml-2 text-[9px] text-amber-200/70">Latest partial read {new Date(lastPartialRead).toLocaleTimeString()}</span>}</span></div>}
 
         {/* Source availability tiles */}
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
