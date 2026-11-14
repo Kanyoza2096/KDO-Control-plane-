@@ -1,32 +1,27 @@
 import { useMemo } from 'react';
-import { Cpu, RefreshCw } from 'lucide-react';
+import { Users, UserRound } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
 import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
-import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
-import { useStore } from '../../store/useStore';
+import { StructuredRecord } from '../../components/ui/StructuredRecord';
 
-/** Projects only model records actually present in the authoritative mind payload. */
+/** The former component read the mind event stream as if it were a model registry. */
 export function ModelPerformance() {
-  const query = useBackendQuery(['getOrganismMind'], () => api.getOrganismMind());
-  const triggerModelOptimization = useStore((state) => state.triggerModelOptimization);
-  const payload = (query.data as any)?.data ?? query.data ?? null;
-  const models = useMemo(() => asList(payload, ['models', 'model_registry', 'personas', 'items', 'results']), [payload]);
-
-  return <Card className="h-full justify-between">
-    <div className="flex items-center justify-between gap-3 mb-3"><div className="flex items-center gap-2"><Cpu className="h-4 w-4 text-violet-300"/><h3 className="text-sm font-bold font-mono text-white uppercase">Backend-Reported Models</h3></div><Badge variant="secondary">{models.length} RECORDS</Badge></div>
-    {query.isLoading ? <AwaitingTelemetry label="Loading model registry"/> : query.isError ? <AwaitingTelemetry error={query.error?.message || 'Model registry unavailable'}/> : models.length === 0 ? <AwaitingTelemetry label="No model records returned" detail="GET /organism/mind did not emit a recognized model collection. Runtime, speed, VRAM and loss are not invented."/> : <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{models.map((model: any, index: number) => {
-      const id = model?.id ?? model?.model_id ?? model?.name;
-      const label = model?.name ?? model?.label ?? model?.model_name ?? id ?? `Backend record ${index + 1}`;
-      return <article key={String(id ?? index)} className="rounded-xl border border-white/10 bg-black/20 p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><span className="break-all text-xs font-semibold text-slate-100">{String(label)}</span><Badge variant="secondary">{String(model?.status ?? model?.state ?? 'STATUS UNKNOWN')}</Badge></div>
-        <StructuredRecord value={model}/>
-        {id != null && <div className="mt-2 flex justify-end"><Button size="sm" variant="ghost" onClick={() => void triggerModelOptimization(String(id))} leftIcon={<RefreshCw className="h-3 w-3"/>}>Request governed optimization</Button></div>}
+  const query = useBackendQuery(['ai-profiles', 'live'], () => api.getAIProfiles());
+  const profiles = useMemo(() => asList(query.data, ['ai_profiles', 'profiles', 'personas', 'items', 'data']), [query.data]);
+  return <Card className="h-full space-y-3">
+    <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><Users className="h-4 w-4 text-violet-300"/><h3 className="text-sm font-bold font-mono text-white uppercase">Configured AI Profiles</h3></div><Badge variant={query.isError ? 'danger' : 'secondary'}>{query.isError ? 'UNAVAILABLE' : profiles.length + ' PROFILES'}</Badge></div>
+    <p className="text-[11px] leading-5 text-slate-400">Workspace-scoped agent profiles from the AI Profiles endpoint. Model latency, throughput, VRAM and training performance are not supplied by this contract.</p>
+    {query.isLoading ? <AwaitingTelemetry label="Loading workspace AI profiles"/> : query.isError ? <AwaitingTelemetry error={query.error?.message || 'AI profile inventory unavailable'}/> : !profiles.length ? <AwaitingTelemetry label="No AI profiles reported" detail="Create or connect a workspace profile to populate this inventory."/> : <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{profiles.map((profile: any, index: number) => {
+      const id = profile?.id ?? profile?.profile_id ?? profile?.name ?? index;
+      const name = profile?.name ?? profile?.display_name ?? profile?.id ?? ('Profile ' + (index + 1));
+      return <article key={String(id)} className="min-w-0 rounded-xl border border-white/10 bg-black/20 p-3">
+        <div className="flex items-center gap-2"><UserRound className="h-4 w-4 shrink-0 text-cyan-300"/><span className="break-words text-xs font-semibold text-slate-100">{String(name)}</span></div>
+        <div className="mt-2 flex flex-wrap gap-2"><Badge variant="secondary">{String(profile?.role ?? profile?.type ?? 'ROLE UNKNOWN')}</Badge><Badge variant="secondary">{String(profile?.status ?? profile?.state ?? 'STATUS UNKNOWN')}</Badge></div>
+        <div className="mt-3"><StructuredRecord value={profile}/></div>
       </article>;
     })}</div>}
-    <div className="mt-3 border-t border-slate-800 pt-2 text-[10px] font-mono text-slate-500">Performance metrics appear only when the backend emits them.</div>
   </Card>;
 }
