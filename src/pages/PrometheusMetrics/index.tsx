@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/Input';
 import { useStore } from '../../store/useStore';
 import { Flame, Play, Terminal, Database, Server, RefreshCw, BarChart } from 'lucide-react';
 import { LiveResourceList } from '../../components/ui/LiveResourceList';
+import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { api } from '../../lib/apiClient';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 /* __LIVE_RESOURCE_INJECTED__ */
