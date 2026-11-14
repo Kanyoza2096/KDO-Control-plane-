@@ -53,6 +53,7 @@ export function normalizeGitHubRepoResponse(input: unknown) {
     ? root.data as Record<string, any>
     : root;
 
+  const mock = payload.mock === true;
   const collection = Array.isArray(input) ? input
     : Array.isArray(payload.repositories) ? payload.repositories
       : Array.isArray(payload.repos) ? payload.repos
@@ -61,7 +62,7 @@ export function normalizeGitHubRepoResponse(input: unknown) {
             : Array.isArray(payload.data) ? payload.data
               : null;
 
-  const recordsAvailable = Array.isArray(collection) && collection.every((repo) =>
+  const recordsAvailable = !mock && Array.isArray(collection) && collection.every((repo) =>
     repo && typeof repo === 'object' && !Array.isArray(repo)
       && typeof repo.id === 'number'
       && typeof repo.name === 'string'
@@ -71,7 +72,6 @@ export function normalizeGitHubRepoResponse(input: unknown) {
       && isGitHubRepositoryUrl(repo.html_url)
   );
   const repositories: GitHubRepository[] = recordsAvailable && Array.isArray(collection) ? collection as GitHubRepository[] : [];
-  const mock = payload.mock === true;
   const error = typeof payload.error === 'string' ? payload.error : undefined;
   const tokenConfigured = typeof payload.token_configured === 'boolean'
     ? payload.token_configured
@@ -92,12 +92,12 @@ export function normalizeGitHubRepoResponse(input: unknown) {
     source: typeof payload.source === 'string'
       ? payload.source
       : mock
-        ? 'mock preview'
+        ? 'synthetic response rejected'
         : payload.mock === false
           ? 'GitHub API'
           : 'unknown',
     tokenConfigured,
-    message: typeof payload.message === 'string' ? payload.message : undefined,
+    message: typeof payload.message === 'string' ? payload.message : mock ? 'Synthetic repository data is blocked. Configure a GitHub token to load live repository inventory.' : undefined,
     error,
   };
 }

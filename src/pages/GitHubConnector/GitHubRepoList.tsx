@@ -80,7 +80,7 @@ export function GitHubRepoList() {
         <div>
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300">
             <GitBranch className="h-4 w-4" />
-            {normalized.mock ? 'SAMPLE REPOSITORY PREVIEW' : hasAuthoritativeCollection ? 'LIVE REPOSITORY INVENTORY' : 'GITHUB REPOSITORY INVENTORY'}
+            {normalized.mock ? 'SYNTHETIC DATA BLOCKED' : hasAuthoritativeCollection ? 'LIVE REPOSITORY INVENTORY' : 'GITHUB REPOSITORY INVENTORY'}
           </div>
           <h2 className="mt-1 text-lg font-semibold text-white">
             {repos.length} {repos.length === 1 ? 'repository' : 'repositories'}
