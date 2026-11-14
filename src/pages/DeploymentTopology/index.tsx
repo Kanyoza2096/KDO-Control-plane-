@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, AlertTriangle, CheckCircle2, Circle, Cpu, Database,
   GitBranch, Globe, HardDrive, Layers, Network, RefreshCw, Server,
@@ -8,6 +8,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
+import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { api } from '../../lib/apiClient';
@@ -98,29 +99,51 @@ function DependencyEdge({ edge }: { edge: any }) {
 
 /* ─── Main Page ─── */
 export function DeploymentTopologyPage() {
+  const requestVersion = useRef(0);
   const [topology, setTopology] = useState<any>(null);
+  const [topologyObserved, setTopologyObserved] = useState(false);
   const [deepHealth, setDeepHealth] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [lastCompleteRead, setLastCompleteRead] = useState<string>();
+  const [lastPartialRead, setLastPartialRead] = useState<string>();
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    const r = await Promise.allSettled([
-      api.getSystemTopology(),
-      api.getDeepHealth(),
-    ]);
-    setTopology(r[0].status === 'fulfilled' ? r[0].value : null);
-    setDeepHealth(r[1].status === 'fulfilled' ? r[1].value : null);
-    if (r.every(x => x.status === 'rejected')) setError('No topology evidence is exposed by the current backend contract.');
+    const version = ++requestVersion.current;
+    setLoading(true);
+    const results = await Promise.allSettled([api.getSystemTopology(), api.getDeepHealth()]);
+    if (version !== requestVersion.current) return;
+
+    const valid = (value: any) => value != null && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const errors: string[] = [];
+    if (results[0].status === 'fulfilled' && valid(results[0].value)) {
+      setTopology(results[0].value);
+      setTopologyObserved(true);
+    } else errors.push('system topology');
+    if (results[1].status === 'fulfilled' && valid(results[1].value)) setDeepHealth(results[1].value);
+    else errors.push('deep health');
+
+    const readAt = new Date().toISOString();
+    if (errors.length === 0) {
+      setLastCompleteRead(readAt);
+      setLastPartialRead(undefined);
+      setError(null);
+    } else {
+      setLastPartialRead(readAt);
+      setError('Partial topology refresh. Unavailable sources: ' + errors.join(', ') + '. Previously observed evidence is retained and may be stale.');
+    }
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const nodes = useMemo(() => {
     if (!topology) return [];
-    const raw = topology?.nodes ?? topology?.services ?? topology?.components ?? [];
+    const raw = Array.isArray(topology) ? topology : topology?.nodes ?? topology?.services ?? topology?.components ?? [];
     return Array.isArray(raw) ? raw.map((n: any, i: number) => {
       if (typeof n === 'string') return { id: n, name: n };
       return { id: n?.id ?? i, ...n };
@@ -184,18 +207,19 @@ export function DeploymentTopologyPage() {
         </header>
 
         {error && (
-          <div className="rounded-xl border border-rose-400/20 bg-rose-500/[.05] p-4 text-xs text-rose-200 flex items-center gap-2">
+          <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-4 text-xs text-amber-200 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />{error}
           </div>
         )}
 
         {/* KPI Strip */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard label="Total Nodes" value={nodes.length || '—'} icon={<Network className="h-5 w-5" />} glow="cyan" subtext="observed services" />
-          <StatCard label="Healthy" value={healthyNodes || '—'} icon={<CheckCircle2 className="h-5 w-5" />} glow="emerald" subtext="operational" live={healthyNodes > 0} />
-          <StatCard label="Degraded" value={degradedNodes || '—'} icon={<Signal className="h-5 w-5" />} glow={degradedNodes > 0 ? 'amber' : 'none'} subtext="warning state" />
-          <StatCard label="Dependencies" value={edges.length || '—'} icon={<GitBranch className="h-5 w-5" />} subtext="observed links" />
-        </section>
+        <BentoGrid className="grid-cols-2 sm:grid-cols-4 md:auto-rows-[130px]" aria-label="Deployment topology overview">
+          <BentoItem span="stat"><StatCard label="Total Nodes" value={topologyObserved ? nodes.length : 'UNKNOWN'} icon={<Network className="h-5 w-5" />} glow="cyan" subtext="observed services" /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Healthy" value={topologyObserved ? healthyNodes : 'UNKNOWN'} icon={<CheckCircle2 className="h-5 w-5" />} glow="emerald" subtext="operational" live={healthyNodes > 0} /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Degraded" value={topologyObserved ? degradedNodes : 'UNKNOWN'} icon={<Signal className="h-5 w-5" />} glow={degradedNodes > 0 ? 'amber' : 'none'} subtext="warning state" /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Dependencies" value={topologyObserved ? edges.length : 'UNKNOWN'} icon={<GitBranch className="h-5 w-5" />} subtext="observed links" /></BentoItem>
+        </BentoGrid>
+        {(lastCompleteRead || lastPartialRead) && <div className="text-[10px] font-mono text-slate-500">Last complete read: {lastCompleteRead ? new Date(lastCompleteRead).toLocaleString() : "NOT CONFIRMED"}{lastPartialRead ? " · Latest partial read: " + new Date(lastPartialRead).toLocaleString() : ""}</div>}
 
         {/* Node Grid / List */}
         {layerGroups.length > 0 ? layerGroups.map(([layer, layerNodes]) => (
