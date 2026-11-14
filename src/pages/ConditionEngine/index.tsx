@@ -25,6 +25,8 @@ export function ConditionEnginePage() {
   const workspaceId = useStore((state) => state.workspaceId);
   const requestEpoch = useRef(0);
   const [brands, setBrands] = useState<BrandHealthMetric[]>([]);
+  const [engineStatus, setEngineStatus] = useState<string | null>(null);
+  const [healthConditions, setHealthConditions] = useState<any[]>([]);
   const [baselines, setBaselines] = useState<EngagementBaseline[]>([]);
   const [experiments, setExperiments] = useState<ActiveExperiment[]>([]);
   const [decisions, setDecisions] = useState<DecisionHistoryItem[]>([]);
@@ -49,8 +51,24 @@ export function ConditionEnginePage() {
 
     const healthPayload = healthRes.status === 'fulfilled' ? healthRes.value : null;
     const health = healthPayload?.health ?? healthPayload?.data?.health;
-    if (healthRes.status === 'fulfilled' && !responseFailed(healthPayload) && health && typeof health === 'object' && !Array.isArray(health)) {
+    if (healthRes.status === 'fulfilled' && !responseFailed(healthPayload) && typeof healthPayload?.status === 'string') {
+      setEngineStatus(healthPayload.status);
+      setHealthConditions(Array.isArray(healthPayload.conditions) ? healthPayload.conditions : []);
+      if (health && typeof health === 'object' && !Array.isArray(health)) {
+        const h = health;
+        setBrands([{
+          brandName: typeof h.brandName === 'string' && h.brandName.trim() ? h.brandName : 'Unnamed backend brand',
+          overallScore: typeof h.overallScore === 'number' ? h.overallScore : null,
+          sentimentScore: typeof h.sentimentIndex === 'number' ? h.sentimentIndex : null,
+          reachScore: typeof h.reachIndex === 'number' ? h.reachIndex : null,
+          engagementScore: typeof h.engagementIndex === 'number' ? h.engagementIndex : null,
+          trend: ['up', 'down', 'stable'].includes(String(h.trend)) ? h.trend : 'unknown',
+        }]);
+      }
+    } else if (healthRes.status === 'fulfilled' && !responseFailed(healthPayload) && health && typeof health === 'object' && !Array.isArray(health)) {
       const h = health;
+      setEngineStatus(typeof h.status === 'string' ? h.status : 'UNKNOWN');
+      setHealthConditions(Array.isArray(h.conditions) ? h.conditions : []);
       setBrands([{
         brandName: typeof h.brandName === 'string' && h.brandName.trim() ? h.brandName : 'Unnamed backend brand',
         overallScore: typeof h.overallScore === 'number' ? h.overallScore : null,
@@ -60,7 +78,7 @@ export function ConditionEnginePage() {
         trend: ['up', 'down', 'stable'].includes(String(h.trend)) ? h.trend : 'unknown',
       }]);
     } else {
-      errors.push('brand health');
+      errors.push('condition health');
     }
 
     if (baselineRes.status === 'fulfilled' && !responseFailed(baselineRes.value)) {
@@ -124,7 +142,7 @@ export function ConditionEnginePage() {
 
   useEffect(() => {
     requestEpoch.current += 1;
-    setBrands([]); setBaselines([]); setExperiments([]); setDecisions([]);
+    setBrands([]); setEngineStatus(null); setHealthConditions([]); setBaselines([]); setExperiments([]); setDecisions([]);
     setLoadErrors([]);
     void loadData();
     const interval = setInterval(() => void loadData(), 30_000);
@@ -141,7 +159,7 @@ export function ConditionEnginePage() {
     <PageContainer>
       <div className="elite-condition-page">
         <ConditionHeader
-          hasData={brands.length > 0 || baselines.length > 0 || experiments.length > 0 || decisions.length > 0}
+          hasData={Boolean(engineStatus) || brands.length > 0 || baselines.length > 0 || experiments.length > 0 || decisions.length > 0}
           onRefresh={() => void loadData()}
           refreshing={refreshing}
           hasError={loadErrors.length > 0}
@@ -158,7 +176,7 @@ export function ConditionEnginePage() {
           <span>{filteredBrands.length + filteredBaselines.length + filteredExperiments.length + filteredDecisions.length} matching records</span>
         </div>
         {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Some condition evidence is unavailable" detail={`Failed sources: ${loadErrors.join(', ')}. Other successful sources remain visible.`} /></div>}
-        <BrandHealthScores brands={filteredBrands} />
+        <BrandHealthScores brands={filteredBrands} engineStatus={engineStatus} conditions={healthConditions}/>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-2 space-y-5">
             <TrendAnalysisChart />
