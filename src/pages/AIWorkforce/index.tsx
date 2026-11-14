@@ -106,9 +106,13 @@ export function AIWorkforcePage() {
   const layers = workforce?.layers ?? workforce?.runtime?.layers ?? [];
   const bootVerified = workforce?.boot_verified ?? workforce?.bootVerified;
   const bridgeCanonical = bridge?.canonical === true;
-  const bridgeExecutionSignal = bridge?.authority_granted_by_bridge ?? bridge?.execution_requested_by_bridge;
+  const bridgeExecutionSignal = bridge?.authority_granted_by_bridge === true || bridge?.execution_requested_by_bridge === true
+    ? true
+    : bridge?.authority_granted_by_bridge === false && bridge?.execution_requested_by_bridge === false ? false : undefined;
   const bridgeCanExecute = bridgeExecutionSignal === true;
-  const parallelSignal = execution?.parallel_execution_plane ?? execution?.parallel_executor;
+  const parallelSignal = execution?.parallel_execution_plane === true || execution?.parallel_executor === true
+    ? true
+    : execution?.parallel_execution_plane === false && execution?.parallel_executor === false ? false : undefined;
   const executionCanonical = execution?.canonical === true;
   const parallelPlane = execution?.parallel_execution_plane === true || execution?.parallel_executor === true;
   const certification = execution?.certification ?? workforce?.certification ?? 'NOT_PROVEN';
