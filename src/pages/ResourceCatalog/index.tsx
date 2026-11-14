@@ -24,7 +24,7 @@ export function ResourceCatalogPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [loading, setLoading] = useState(false);
   const [runtimeObserved, setRuntimeObserved] = useState(false);
-  const [sourceAvailability, setSourceAvailability] = useState<Record<ControlPlaneResourceKind, boolean>>({ provider: false, connector: false, capability: false, workspace: false });
+  const [sourceAvailability, setSourceAvailability] = useState<Partial<Record<ControlPlaneResourceKind, boolean>>>({ provider: false, connector: false, capability: false, workspace: false });
   const [lastObserved, setLastObserved] = useState<string>();
   const [lastPartialRead, setLastPartialRead] = useState<string>();
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
