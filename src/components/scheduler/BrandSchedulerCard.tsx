@@ -79,6 +79,23 @@ export function BrandSchedulerCard({ sched, currentHourUtc, firedHoursToday, onT
 
       <SchedulerTimeline contentHours={sched.content_hours ?? []} newsHours={sched.news_hours ?? []} currentHourUtc={scheduleHour ?? -1} timezone={sched.timezone || 'Timezone unknown'} firedHours={firedHoursToday} />
 
+      {(sched.publish_busy === true || (typeof sched.progress === 'number' && Number.isFinite(sched.progress)) || Boolean(sched.current_step) || Boolean(sched.status)) && (
+        <div className="mt-3 rounded-xl border border-cyan-500/15 bg-cyan-500/[0.035] p-3" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[10px] font-semibold uppercase tracking-[.14em] text-cyan-200/80">Live workflow activity</div>
+            <Badge variant={sched.publish_busy === true ? 'default' : 'secondary'}>{sched.status || (sched.publish_busy === true ? 'IN PROGRESS' : 'LATEST REPORTED STATE')}</Badge>
+          </div>
+          {sched.current_step && <div className="mt-1 text-xs text-slate-300">{sched.current_step}</div>}
+          {typeof sched.progress === 'number' && Number.isFinite(sched.progress) && (
+            <div className="mt-2">
+              <div className="mb-1 flex justify-between text-[10px] text-slate-500"><span>Backend-reported progress</span><span className="font-mono tabular-nums">{Math.round(Math.min(100, Math.max(0, sched.progress <= 1 ? sched.progress * 100 : sched.progress)))}%</span></div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-cyan-400 transition-[width]" style={{ width: `${Math.min(100, Math.max(0, sched.progress <= 1 ? sched.progress * 100 : sched.progress))}%` }} /></div>
+            </div>
+          )}
+          {sched.topic && <div className="mt-2 truncate text-[10px] text-slate-500">Topic: {sched.topic}</div>}
+        </div>
+      )}
+
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/60 pt-3">
         <div className="min-w-0 text-[10px] text-slate-500">{triggerDisabledReason || 'Starts an immediate, brand-specific publishing workflow.'}</div>
         <Button size="sm" variant="outline" disabled={triggering || Boolean(triggerDisabledReason)} onClick={onTriggerPost} icon={triggering ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}>

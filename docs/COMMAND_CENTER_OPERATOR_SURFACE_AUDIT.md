@@ -1,0 +1,42 @@
+# Command Center Operator Surface Audit
+
+## Operating standard
+
+Command Center pages should be useful operator surfaces, not passive dashboards. Each important page should expose the meaningful actions supported by an authoritative backend/KCPG contract, with workspace binding, role/scope checks, confirmation for consequential work, duplicate-dispatch protection, and a visible result/evidence state.
+
+This does **not** mean adding mutation buttons to every page. A page must remain fail-closed where the backend only exposes projections or where its action executor is intentionally unavailable.
+
+## Existing governed operator capabilities
+
+| Surface | Existing operator capability | Current boundary / next improvement |
+|---|---|---|
+| Scheduler | Per-brand immediate post trigger; backend workspace ownership check | Schedule create/edit and pause/resume need complete workspace-scoped KCPG contracts and verified postconditions. Show live backend-reported job progress and outcome evidence. |
+| Posts | Create draft, retry failed post as draft, delete draft, publish dry-run | Keep live publishing on the governed publish command and show reconciliation/provider receipt evidence. |
+| Business Activation | Understand business, generate plan, provision workspace, extract/re-extract/confirm facts, read confirmed knowledge | Runtime activation remains blocked until readiness and activation command/postcondition are authoritative. |
+| Director | Observe, plan, start/stop runtime, toggle capability, reset learning | Keep owner-only operations behind live session/role/scope checks and confirmation. |
+| Autonomy / Reflexes | Circuit-breaker reset and governance mode change | Add a consolidated operator control surface with clear current mode, owner-only mode transitions, and verified results. |
+| Knowledge Base | Submit knowledge through `knowledge.create` | Add record-level lifecycle actions only when corresponding backend commands exist; distinguish submitted from indexed/usable. |
+| Circulation | Run health check and heal a selected blockage | Display before/after evidence and reconciliation outcome. |
+| AI Engine | Governed AI chat | Keep chat scoped to the active workspace and make command outcomes visible. |
+
+## Pages that must not receive invented write controls
+
+- **Condition Engine:** the current backend route surface exposes health, baselines, experiments, and decisions as GET projections. The backend audit also records that the default action executor is fail-closed and unsupported actions return unavailable. Do not add experiment deployment or decision-apply buttons until a workspace-scoped, Council/policy-governed mutation contract and verified outcome are exposed.
+- **Universal Switch / Workspace Action Activity:** the current page is an activity projection. Its backend contract does not expose physical actuator controls or electrical telemetry. Do not represent activity rows as switches or add pretend toggles. Rename the surface or its status treatment so “activity feed” is not confused with a live actuator panel.
+- **GitHub Connector:** repository inventory and CI status are useful projections. Add repository mutations only through explicit connector actions with verified permissions and outcomes; do not infer write authority from a connected token or repository visibility.
+- **Scheduler configuration:** the backend currently exposes a per-brand manual trigger and a global pause endpoint, but not a complete per-brand schedule create/update/resume contract. The manual trigger is enabled; configuration remains explicitly unavailable.
+
+## Current implementation slice
+
+- Scheduler now distinguishes the enabled per-brand trigger from unavailable schedule configuration.
+- Each brand card renders progress, current step, status, and topic only when supplied by the backend. Progress is labelled as backend-reported and is clamped for display; no local progress is fabricated.
+- Existing authorization and confirmation behavior for manual post triggering is preserved.
+
+## Delivery discipline
+
+1. Discover the backend route and KCPG command descriptor before adding a control.
+2. Verify workspace ownership, minimum role, required scopes, idempotency, and expected result.
+3. Use the shared governed command runner for registered commands.
+4. Confirm consequential actions and display accepted/queued/completed/failed/uncertain states truthfully.
+5. If no supported contract exists, expose the missing contract clearly and keep the page useful with diagnostics, evidence, and refresh—not a fake button.
+6. CI is not run while the repository CI quota is exhausted. Source-level review and post-merge file verification are still required.
