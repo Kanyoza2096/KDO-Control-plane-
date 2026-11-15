@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -8,9 +9,13 @@ import { CalendarClock, Plus, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { BrandSchedulerCard, type BrandSchedulerStatus } from '../../components/scheduler/BrandSchedulerCard';
 import { api } from '../../lib/apiClient';
+import { confirmAction } from '../../store/useConfirmStore';
+import { useStore } from '../../store/useStore';
 
 export function SchedulerPage() {
   const query = useBackendQuery(['schedule', 'live'], () => api.getSchedule());
+  const [triggeringBrandId, setTriggeringBrandId] = useState<string | null>(null);
+  const { showToast, workspaceId } = useStore();
   const data = query.data as any;
   // Accept only collection envelopes the scheduler explicitly understands.
   // A successful HTTP response with an unknown shape is unavailable evidence,
@@ -40,6 +45,40 @@ export function SchedulerPage() {
   const runningCount = brands.filter((b) => b.running === true).length;
   const unknownRunning = brands.filter((b) => typeof b.running !== 'boolean').length;
 
+  const handleTriggerPost = async (brand: BrandSchedulerStatus) => {
+    if (!workspaceId) {
+      showToast('Select a workspace before triggering a brand post.');
+      return;
+    }
+    const approved = await confirmAction({
+      title: `Trigger a post for ${brand.brand_name || brand.brand_id}`,
+      body: 'This starts an immediate brand-specific publishing workflow. It may publish content to the brand’s connected social platforms after the backend pipeline and its safety checks complete. This is not a draft-only action.',
+      confirmLabel: 'TRIGGER POST',
+      danger: false,
+      minRole: 'operator',
+    });
+    if (!approved) return;
+
+    setTriggeringBrandId(brand.brand_id);
+    try {
+      const response: any = await api.triggerBrandPost(brand.brand_id);
+      const result = response?.data ?? response;
+      if (!result || result.ok !== true) {
+        throw new Error(String(result?.error || result?.message || 'Backend did not acknowledge the post trigger'));
+      }
+      const jobId = result.job_id ? ` · Job ${result.job_id}` : '';
+      showToast(result.queued === true
+        ? `Post workflow queued for ${brand.brand_name || brand.brand_id}${jobId}`
+        : `Post trigger accepted for ${brand.brand_name || brand.brand_id}${jobId}`);
+      await query.refetch();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown trigger error';
+      showToast(`Post trigger failed for ${brand.brand_name || brand.brand_id}: ${message}`);
+    } finally {
+      setTriggeringBrandId((current) => current === brand.brand_id ? null : current);
+    }
+  };
+
   return (
     <PageContainer>
       <div className="elite-scheduler-page">
@@ -49,7 +88,7 @@ export function SchedulerPage() {
             <p className="mt-1 text-xs text-slate-400">Schedules, execution windows and worker state as reported by the backend.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="warning">MUTATION CONTRACT UNAVAILABLE</Badge>
+            <Badge variant="warning">SCHEDULE EDITING UNAVAILABLE</Badge>
             <Button disabled variant="secondary" icon={<Plus className="h-4 w-4" />}>Create schedule</Button>
             <Button onClick={() => void query.refetch()} disabled={query.isFetching} variant="outline" size="sm" icon={<RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />}>Refresh</Button>
           </div>
@@ -72,7 +111,7 @@ export function SchedulerPage() {
               <SummaryTile label="Current hour (UTC)" value={`${String(currentHourUtc).padStart(2, '0')}:00`} accent="violet" />
             </div>
             <div className="mt-4 space-y-4">
-              {brands.map((b) => <BrandSchedulerCard key={b.brand_id} sched={b} currentHourUtc={currentHourUtc} firedHoursToday={firedHoursToday} />)}
+              {brands.map((b) => <BrandSchedulerCard key={b.brand_id} sched={b} currentHourUtc={currentHourUtc} firedHoursToday={firedHoursToday} onTriggerPost={() => void handleTriggerPost(b)} triggering={triggeringBrandId === b.brand_id} />)}
             </div>
             <div className="mt-3 flex items-center justify-between text-[10px] text-slate-600">
               <span>{brands.length} brand{brands.length === 1 ? '' : 's'} · backend read-only projection</span>
