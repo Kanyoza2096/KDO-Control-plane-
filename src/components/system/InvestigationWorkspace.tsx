@@ -8,6 +8,7 @@ import {
 import { useStore } from '../../store/useStore';
 import { useInvestigationWorkspaceStore, type InvestigationTab, type InvestigationTarget } from '../../store/useInvestigationWorkspaceStore';
 import { Badge } from '../ui/Badge';
+import { StructuredRecord } from '../ui/StructuredRecord';
 import { EvidenceChainGraph } from './EvidenceChainGraph';
 import { cn } from '../../lib/utils';
 import api from '../../lib/apiClient';
@@ -428,7 +429,7 @@ function VerificationPanel({ target, transaction, transactionState }: { target: 
   const verification = transaction?.verification;
   const outcome = String(verification?.outcome ?? 'not_available');
   const evidenceCount = Array.isArray(verification?.evidence) ? verification.evidence.length : 0;
-  if (transaction) return <section className="mx-auto max-w-4xl rounded-2xl border border-white/10 bg-white/[0.025] p-5"><div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-cyan-300" /><h3 className="text-sm font-semibold text-white">Authoritative reconciliation</h3><Badge className="ml-auto" variant={outcome === 'succeeded' || outcome === 'verified' ? 'emerald' : 'amber'}>{outcome.toUpperCase()}</Badge></div><div className="mt-4 grid gap-3 sm:grid-cols-3"><Fact label="Transaction phase" value={String(transaction.phase ?? 'UNKNOWN').toUpperCase()} /><Fact label="Verification outcome" value={outcome.toUpperCase()} /><Fact label="Evidence records" value={String(evidenceCount)} /></div>{evidenceCount > 0 && <div className="mt-4 space-y-2">{verification.evidence.slice(0, 12).map((item: unknown, i: number) => <div key={i} className="rounded-lg border border-white/5 bg-black/20 p-3 font-mono text-[10px] text-slate-400">{typeof item === 'string' ? item : JSON.stringify(item)}</div>)}</div>}</section>;
+  if (transaction) return <section className="mx-auto max-w-4xl rounded-2xl border border-white/10 bg-white/[0.025] p-5"><div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-cyan-300" /><h3 className="text-sm font-semibold text-white">Authoritative reconciliation</h3><Badge className="ml-auto" variant={outcome === 'succeeded' || outcome === 'verified' ? 'emerald' : 'amber'}>{outcome.toUpperCase()}</Badge></div><div className="mt-4 grid gap-3 sm:grid-cols-3"><Fact label="Transaction phase" value={String(transaction.phase ?? 'UNKNOWN').toUpperCase()} /><Fact label="Verification outcome" value={outcome.toUpperCase()} /><Fact label="Evidence records" value={String(evidenceCount)} /></div>{evidenceCount > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">{verification.evidence.slice(0, 12).map((item: unknown, i: number) => <article key={i} className="min-w-0 rounded-xl border border-white/5 bg-black/20 p-3">{typeof item === 'object' && item !== null ? <StructuredRecord value={item} /> : <p className="break-words text-xs leading-5 text-slate-300">{String(item ?? 'Not supplied')}</p>}</article>)}</div>}</section>;
   const evidence = target.evidence;
   return <section className="mx-auto max-w-4xl rounded-2xl border border-dashed border-white/10 bg-white/[0.015] p-8 text-center">
     <CheckCircle2 className="mx-auto h-8 w-8 text-slate-600" aria-hidden="true" />
