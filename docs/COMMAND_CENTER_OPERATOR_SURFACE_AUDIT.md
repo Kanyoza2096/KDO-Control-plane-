@@ -12,6 +12,7 @@ This does **not** mean adding mutation buttons to every page. A page must remain
 |---|---|---|
 | Scheduler | Per-brand immediate post trigger; backend workspace ownership check | Schedule create/edit and pause/resume need complete workspace-scoped KCPG contracts and verified postconditions. Show live backend-reported job progress and outcome evidence. |
 | Posts | Create draft, retry failed post as draft, delete draft, publish dry-run | Keep live publishing on the governed publish command and show reconciliation/provider receipt evidence. |
+| Content Engine | Generate/stage topic candidates; create a workspace-scoped draft from a selected candidate | Candidate-to-draft action now uses `posts.create_draft`; it never publishes. Queue dispatch remains separate and requires a verified publishing contract. |
 | Business Activation | Understand business, generate plan, provision workspace, extract/re-extract/confirm facts, read confirmed knowledge | Runtime activation remains blocked until readiness and activation command/postcondition are authoritative. |
 | Director | Observe, plan, start/stop runtime, toggle capability, reset learning | Keep owner-only operations behind live session/role/scope checks and confirmation. |
 | Autonomy / Reflexes | Circuit-breaker reset and governance mode change | Add a consolidated operator control surface with clear current mode, owner-only mode transitions, and verified results. |
@@ -25,6 +26,9 @@ This does **not** mean adding mutation buttons to every page. A page must remain
 - **Universal Switch / Workspace Action Activity:** the current page is an activity projection. Its backend contract does not expose physical actuator controls or electrical telemetry. Do not represent activity rows as switches or add pretend toggles. Rename the surface or its status treatment so “activity feed” is not confused with a live actuator panel.
 - **GitHub Connector:** repository inventory and CI status are useful projections. Add repository mutations only through explicit connector actions with verified permissions and outcomes; do not infer write authority from a connected token or repository visibility.
 - **Scheduler configuration:** the backend currently exposes a per-brand manual trigger and a global pause endpoint, but not a complete per-brand schedule create/update/resume contract. The manual trigger is enabled; configuration remains explicitly unavailable.
+- **Task Queue:** no task enqueue command is present in the canonical KCPG registry. Keep enqueue disabled until the backend defines task payload, ownership, idempotency and outcome contracts.
+- **AI Workforce:** its current backend contracts are workforce/read-model projections. Do not add pause, takeover, delegation, budget or worker mutation controls without explicit Action Kernel commands.
+- **GitHub Connector:** the current KCPG command registry has no repository sync, webhook, branch, PR or workflow mutation commands. Keep it observational while making refresh and evidence navigation useful.
 
 ## Current implementation slice
 
