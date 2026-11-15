@@ -670,6 +670,12 @@ export const api = {
 
   // Schedule / messages / notifications
   getSchedule: () => request('/schedule'),
+  triggerBrandPost: (brandId: string) => {
+    const id = String(brandId || '').trim();
+    if (!id) return Promise.reject(new Error('Brand ID is required to trigger a post'));
+    if (!useStore.getState().workspaceId) return Promise.reject(new Error('Workspace context required to trigger a post'));
+    return request('/bot/post', { method: 'POST', body: JSON.stringify({ brand_id: id }) });
+  },
   getMessages: () => request('/messages'),
   getNotifications: () => request('/notifications'),
 
