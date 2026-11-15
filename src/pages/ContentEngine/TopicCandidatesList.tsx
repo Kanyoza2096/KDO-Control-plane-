@@ -14,7 +14,7 @@ interface TopicCandidatesListProps {
 
 export function TopicCandidatesList({ candidates, onCreateDraft, busyCandidateId }: TopicCandidatesListProps) {
   const [outcomes, setOutcomes] = useState<Record<string, CommandRunResult>>({});
-  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const handleCreateDraft = async (candidate: TopicCandidate) => {
     setErrors((current) => ({ ...current, [candidate.id]: '' }));
     try {
