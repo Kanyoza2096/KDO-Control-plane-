@@ -11,6 +11,7 @@ import { BrandHealthMetric, EngagementBaseline, ActiveExperiment, DecisionHistor
 import { api } from '../../lib/apiClient';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { useStore } from '../../store/useStore';
+import { ConditionEvaluatorPanel } from './ConditionEvaluatorPanel';
 
 function responseFailed(value: any): boolean {
   return value?.ok === false || typeof value?.error === 'string';
@@ -188,6 +189,7 @@ export function ConditionEnginePage() {
         {loadErrors.length > 0 && <div className="mt-3"><AwaitingTelemetry label="Partial condition evidence · retained values may be stale" detail={`Unavailable sources: ${loadErrors.join(', ')}. Last successful values are retained and must not be treated as freshly verified.`} /></div>}
         <BrandHealthScores brands={filteredBrands} engineStatus={engineStatus} conditions={healthConditions}/>
         <BentoGrid className="mt-5">
+          <BentoItem span="wide"><ConditionEvaluatorPanel /></BentoItem>
           <BentoItem span="hero"><TrendAnalysisChart /></BentoItem>
           <BentoItem span="tall-3"><ActiveExperimentsTable experiments={filteredExperiments} /></BentoItem>
           <BentoItem span="tall-3"><EngagementBaselines baselines={filteredBaselines} /></BentoItem>

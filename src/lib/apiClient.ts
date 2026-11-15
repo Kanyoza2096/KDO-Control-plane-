@@ -460,6 +460,7 @@ export const api = {
 
   // Condition
   getConditionHealth: () => request('/condition/health'),
+  evaluateConditionProbe: (payload: { condition: Record<string, unknown>; event: Record<string, unknown> }) => request('/condition/evaluate', { method: 'POST', body: JSON.stringify(payload) }),
   getConditionBaselines: () => request('/condition/baselines'),
   getConditionExperiments: () => request('/condition/experiments'),
   getConditionDecisions: () => request('/condition/decisions'),
