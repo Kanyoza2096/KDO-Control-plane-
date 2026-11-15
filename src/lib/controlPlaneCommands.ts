@@ -41,7 +41,11 @@ const LEGACY_TRANSPORT_COMMANDS: ControlCommandDefinition[] = [
   { id: 'ai.chat', label: 'AI Chat', description: 'Request an AI response through the governed AI command path', risk: 'safe', requiredRole: 'viewer', scopes: ['control.read'], workspaceRequired: true, expectedEvent: 'command.result' },
 ];
 
-const ALL_CONTROL_COMMANDS = [...CONTROL_COMMANDS, ...RESILIENCE_CONTROL_COMMANDS, ...LEGACY_TRANSPORT_COMMANDS];
+const WORKFLOW_CONTROL_COMMANDS: ControlCommandDefinition[] = [
+  { id: 'workflow.job.cancel', label: 'Cancel Pending Workflow Job', description: 'Cancel a pending durable workflow job owned by the active workspace. Jobs already claimed by a worker cannot be cancelled.', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'posts.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+];
+
+const ALL_CONTROL_COMMANDS = [...CONTROL_COMMANDS, ...RESILIENCE_CONTROL_COMMANDS, ...LEGACY_TRANSPORT_COMMANDS, ...WORKFLOW_CONTROL_COMMANDS];
 
 export interface CommandRunResult {
   ok: boolean;
