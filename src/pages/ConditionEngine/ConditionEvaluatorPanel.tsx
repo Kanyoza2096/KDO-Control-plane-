@@ -6,6 +6,7 @@ import { useStore } from '../../store/useStore';
 type ProbeResult = { ok?: boolean; matched?: boolean; workspace_id?: string; source?: string; side_effects?: boolean };
 
 export function ConditionEvaluatorPanel() {
+  const workspaceId = useStore((state) => state.workspaceId);
   const [field, setField] = useState('event_type');
   const [operator, setOperator] = useState('eq');
   const [expected, setExpected] = useState('lead.created');
@@ -49,7 +50,7 @@ export function ConditionEvaluatorPanel() {
       }
       setResult(response);
     } catch (cause) {
-      if (useStore.getState().workspaceId !== workspaceId) return;
+      if (useStore.getState().workspaceId !== requestedWorkspace) return;
       setError(cause instanceof Error ? cause.message : 'Condition evaluation could not be completed.');
     } finally {
       setRunning(false);
