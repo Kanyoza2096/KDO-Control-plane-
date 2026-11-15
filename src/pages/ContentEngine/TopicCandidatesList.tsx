@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { TopicCandidate } from './types';
@@ -13,7 +13,7 @@ interface TopicCandidatesListProps {
 }
 
 export function TopicCandidatesList({ candidates, onCreateDraft, busyCandidateId }: TopicCandidatesListProps) {
-  const [outcomes, setOutcomes] = React.useState<Record<string, CommandRunResult>>({});
+  const [outcomes, setOutcomes] = useState<Record<string, CommandRunResult>>({});
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const handleCreateDraft = async (candidate: TopicCandidate) => {
     setErrors((current) => ({ ...current, [candidate.id]: '' }));
