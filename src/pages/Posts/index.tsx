@@ -16,15 +16,15 @@ import { Button } from '../../components/ui/Button';
 import { Shield } from 'lucide-react';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 
-function asList(data: any, keys: string[]): any[] {
-  if (!data) return [];
+function asList(data: any, keys: string[]): any[] | null {
+  if (!data) return null;
   if (Array.isArray(data)) return data;
   for (const k of keys) {
     if (Array.isArray(data[k])) return data[k];
     if (data.data && Array.isArray(data.data[k])) return data.data[k];
   }
   if (Array.isArray(data.data)) return data.data;
-  return [];
+  return null;
 }
 
 export function PostsPage() {
@@ -47,6 +47,10 @@ export function PostsPage() {
     const requestId = ++postsRequestId.current;
     const requestedWorkspace = workspaceId;
     const isCurrent = () => epoch === workspaceEpoch.current && requestId === postsRequestId.current && requestedWorkspace === useStore.getState().workspaceId;
+    if (!requestedWorkspace) {
+      setPosts([]); setPostsError(null); setPostsLive(false); setPostsObservedAt(null); setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setPostsError(null);
@@ -92,6 +96,7 @@ export function PostsPage() {
       const res = await api.getBrands();
       if (!isCurrent()) return;
       const list = asList(res, ['brands', 'items', 'data']);
+      if (list === null) throw new Error('Brands endpoint returned an unrecognized collection shape');
       setBrands(list);
       setBrandsError(null);
       setBrandId((current) => current && list.some((b) => String(b.id || b.brand_id || '') === current)
