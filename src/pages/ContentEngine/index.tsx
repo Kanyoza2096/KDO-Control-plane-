@@ -9,7 +9,7 @@ import { AITopicGeneratorCard } from './AITopicGeneratorCard';
 import { PublishingQueueTable } from './PublishingQueueTable';
 import { TopicCandidate, PublishingQueueItem } from './types';
 import { api } from '../../lib/apiClient';
-import { runGovernedCommand } from '../../lib/controlPlaneCommands';
+import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { EnterpriseFilterBar } from '../../components/ui/EnterpriseFilterBar';
 import { LiveResourceList } from '../../components/ui/LiveResourceList';
 import { RefreshCw, AlertTriangle, Database } from 'lucide-react';
@@ -30,6 +30,7 @@ function textOrEmpty(value: unknown): string {
 export function ContentEnginePage() {
   const { showToast, workspaceId } = useStore();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [draftingCandidateId, setDraftingCandidateId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lastLoadedAt, setLastLoadedAt] = useState<string | null>(null);
@@ -101,6 +102,32 @@ export function ContentEnginePage() {
     }
   };
 
+  const handleCreateDraft = async (candidate: TopicCandidate): Promise<CommandRunResult> => {
+    if (!workspaceId) throw new Error('Select a workspace before creating a draft');
+    if (draftingCandidateId) throw new Error('Another draft request is already in progress');
+    setDraftingCandidateId(candidate.id);
+    try {
+      const result = await runGovernedCommand('posts.create_draft', {
+        title: candidate.topic,
+        topic: candidate.topic,
+        caption: candidate.topic,
+        content: candidate.topic,
+        category: candidate.category || undefined,
+        state: 'draft',
+        status: 'draft',
+        workspace_id: workspaceId,
+      });
+      if (!result.ok) throw new Error(result.message);
+      await loadData();
+      showToast(result.lifecycle === 'completed' && result.verification === 'verified'
+        ? 'Draft creation verified by the backend'
+        : 'Draft request acknowledged; authoritative verification is pending');
+      return result;
+    } finally {
+      setDraftingCandidateId(null);
+    }
+  };
+
   return (
     <PageContainer>
       <LiveResourceList queryKey={['content', 'live']} fetcher={() => api.getBotStatus()} listKeys={['items', 'data']} title="Backend content service status" columns={['Name / id', 'Status']} emptyHint="The endpoint returned no rows." />
@@ -113,7 +140,7 @@ export function ContentEnginePage() {
       <EnterpriseFilterBar searchPlaceholder="Filter content topics, backend-provided scores, publishing queues or channels…" />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
-          <TopicCandidatesList candidates={candidates} />
+          <TopicCandidatesList candidates={candidates} onCreateDraft={handleCreateDraft} busyCandidateId={draftingCandidateId} />
           <PublishingQueueTable queue={queue} />
         </div>
         <div><AITopicGeneratorCard onGenerate={handleGenerateTopic} isGenerating={isGenerating} /></div>
