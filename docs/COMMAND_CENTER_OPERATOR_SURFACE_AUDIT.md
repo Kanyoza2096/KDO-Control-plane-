@@ -13,6 +13,8 @@ This does **not** mean adding mutation buttons to every page. A page must remain
 | Scheduler | Per-brand immediate post trigger; backend workspace ownership check | Schedule create/edit and pause/resume need complete workspace-scoped KCPG contracts and verified postconditions. Show live backend-reported job progress and outcome evidence. |
 | Posts | Create draft, retry failed post as draft, delete draft, publish dry-run | Keep live publishing on the governed publish command and show reconciliation/provider receipt evidence. |
 | Content Engine | Generate/stage topic candidates; create a workspace-scoped draft from a selected candidate | Candidate-to-draft action now uses `posts.create_draft`; it never publishes. Queue dispatch remains separate and requires a verified publishing contract. |
+| AI Fabric | Create a workspace AI profile | Uses `ai_profile.create`; profile creation does not imply agent execution or model certification. |
+| GitHub Connector | Launch a governed Guardian repository scan | Repository inventory stays observational; scan runs through `guardian.scan` and does not mutate repository contents. |
 | Business Activation | Understand business, generate plan, provision workspace, extract/re-extract/confirm facts, read confirmed knowledge | Runtime activation remains blocked until readiness and activation command/postcondition are authoritative. |
 | Director | Observe, plan, start/stop runtime, toggle capability, reset learning | Keep owner-only operations behind live session/role/scope checks and confirmation. |
 | Autonomy / Reflexes | Circuit-breaker reset and governance mode change | Add a consolidated operator control surface with clear current mode, owner-only mode transitions, and verified results. |
@@ -27,11 +29,13 @@ This does **not** mean adding mutation buttons to every page. A page must remain
 - **Scheduler configuration:** the backend currently exposes a per-brand manual trigger and a global pause endpoint, but not a complete per-brand schedule create/update/resume contract. The manual trigger is enabled; configuration remains explicitly unavailable.
 - **Task Queue:** no task enqueue command is present in the canonical KCPG registry. Keep enqueue disabled until the backend defines task payload, ownership, idempotency and outcome contracts.
 - **AI Workforce:** its current backend contracts are workforce/read-model projections. Do not add pause, takeover, delegation, budget or worker mutation controls without explicit Action Kernel commands.
-- **GitHub Connector:** the current KCPG command registry has no repository sync, webhook, branch, PR or workflow mutation commands. Keep it observational while making refresh and evidence navigation useful.
+- **GitHub Connector:** the current KCPG command registry has no repository sync, webhook, branch, PR or workflow mutation commands. The page now offers a governed Guardian scan of connected repositories; connector configuration and repository mutations remain unavailable.
 
 ## Current implementation slice
 
 - Content Engine exposes a governed per-candidate `Create draft` action; draft creation is workspace-bound and does not publish.
+- AI Fabric exposes workspace-scoped AI profile creation through `ai_profile.create`.
+- GitHub Connector exposes a governed Guardian scan against connected repositories; it does not claim repository write access.
 - Universal Switch exposes governed circulation, Director observation and Guardian scan actions while retaining its truthful activity-feed boundary.
 - Scheduler now distinguishes the enabled per-brand trigger from unavailable schedule configuration.
 - Each brand card renders progress, current step, status, and topic only when supplied by the backend. Progress is labelled as backend-reported and is clamped for display; no local progress is fabricated.
