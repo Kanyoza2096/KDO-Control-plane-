@@ -221,6 +221,7 @@ export function PostsPage() {
                 return <option key={id} value={id}>{b.name || id}</option>;
               })}
             </select>
+            {brandsError && <span role="status" className="mt-1 block max-w-xs text-[10px] leading-4 text-amber-300">Brand inventory unavailable: {brandsError}. Draft creation remains available without a brand.</span>}
           </label>
           <div className="text-[10px] text-slate-600">
             Workspace: <span className="text-cyan-300">{workspaceId || '—'}</span>
