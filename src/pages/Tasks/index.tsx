@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { OperationalCard, MetricTile, LivePulseDot } from '../../components/ui/OperationalCard';
-import { CheckSquare, Plus, ShieldAlert, Activity, User, Clock, AlertTriangle, Search, X } from 'lucide-react';
+import { CheckSquare, Plus, ShieldAlert, Activity, User, Clock, AlertTriangle, Search, X, RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 
@@ -44,6 +44,9 @@ const MAX_VISIBLE_TASKS = 50;
 export function TasksPage() {
   const query = useBackendQuery(['tasks', 'live'], () => api.getDirectorTasks());
   const [search, setSearch] = useState('');
+  const [actionBusy, setActionBusy] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
+  const [actionNotice, setActionNotice] = useState('');
   
   const tasks = extractTaskArray(query.data);
 
@@ -54,6 +57,41 @@ export function TasksPage() {
       JSON.stringify(t).toLowerCase().includes(needle)
     );
   }, [tasks, search]);
+
+  const decideTask = async (task: DirectorTask, decision: 'approve' | 'reject') => {
+    const id = String(task.task_id || task.id || '').trim();
+    const status = String(task.status || task.state || '').toLowerCase();
+    if (!id) { setActionError('This task has no authoritative identifier. No decision was sent.'); return; }
+    if (!/pending|awaiting_approval|needs_review|requires_approval/.test(status)) {
+      setActionError('Only explicitly pending Director tasks can receive a decision.');
+      return;
+    }
+    if (query.isFetching || query.isError) {
+      setActionError('Refresh the task queue successfully before sending a decision.');
+      return;
+    }
+    const label = String(task.title || task.name || id);
+    if (!window.confirm(`${decision === 'approve' ? 'Approve' : 'Reject'} pending Director task “${label}” (${id})? This submits a governed KCPG command.`)) return;
+    setActionBusy(id);
+    setActionError('');
+    setActionNotice('');
+    try {
+      const response = decision === 'approve'
+        ? await api.approveDirectorTask(id)
+        : await api.rejectDirectorTask(id);
+      if (response?.ok === false) throw new Error(response?.message || `Director task ${decision} was rejected by KCPG.`);
+      const refreshed = await query.refetch();
+      if (refreshed.isError) {
+        setActionNotice(`The governed ${decision} command returned a response, but the queue refresh failed. The task's current state remains unverified.`);
+      } else {
+        setActionNotice(`The governed ${decision} command returned a response and the task queue was refreshed. Downstream execution is not inferred.`);
+      }
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : `Director task ${decision} failed.`);
+    } finally {
+      setActionBusy(null);
+    }
+  };
 
   const visibleTasks = filteredTasks.slice(0, MAX_VISIBLE_TASKS);
   const totalTasks = tasks.length;
@@ -74,11 +112,12 @@ export function TasksPage() {
             Backend-reported tasks, execution states, worker assignments and available queue operations.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="warning">ENQUEUE CONTRACT UNAVAILABLE</Badge>
-          <Button disabled variant="secondary" icon={<Plus className="h-4 w-4" />}>
-            Enqueue task
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="warning">GENERIC ENQUEUE UNAVAILABLE</Badge>
+          <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200 hover:bg-white/5 disabled:opacity-50">
+            <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />
+            {query.isFetching ? 'Refreshing…' : 'Refresh queue'}
+          </button>
         </div>
       </div>
 
@@ -139,10 +178,11 @@ export function TasksPage() {
             {visibleTasks.map((task, idx) => {
               const taskId = task.task_id || task.id || `task-${idx}`;
               const title = task.title || task.name || 'Untitled task';
-              const status = (task.status || task.state || 'pending').toLowerCase();
+              const status = (task.status || task.state || 'unknown').toLowerCase();
               const assignee = task.assigned_to || task.worker_id || 'Unassigned';
               
               const isRunning = status === 'running' || status === 'in_progress';
+              const isPending = /pending|awaiting_approval|needs_review|requires_approval/.test(status);
               const isFailed = status === 'failed' || status === 'error';
               const isHealthy = !isFailed;
               
@@ -161,8 +201,8 @@ export function TasksPage() {
               );
 
               return (
+                <div key={taskId} className="space-y-2">
                 <OperationalCard
-                  key={taskId}
                   title={title}
                   subtitle={taskId}
                   isHealthy={isHealthy}
@@ -181,6 +221,18 @@ export function TasksPage() {
                     </>
                   }
                 />
+                {isPending && (
+                  <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-amber-400/15 bg-amber-400/[.025] px-3 py-2">
+                    <span className="mr-auto text-[10px] text-amber-100/70">Pending Director decision</span>
+                    <button type="button" onClick={() => void decideTask(task, 'approve')} disabled={!task.task_id && !task.id || !!actionBusy || query.isFetching || query.isError} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-[11px] text-emerald-200 disabled:opacity-40">
+                      <CheckCircle2 className="h-3.5 w-3.5" />{actionBusy === String(task.task_id || task.id || '') ? 'Submitting…' : 'Approve'}
+                    </button>
+                    <button type="button" onClick={() => void decideTask(task, 'reject')} disabled={!task.task_id && !task.id || !!actionBusy || query.isFetching || query.isError} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-[11px] text-rose-200 disabled:opacity-40">
+                      <XCircle className="h-3.5 w-3.5" />Reject
+                    </button>
+                  </div>
+                )}
+                </div>
               );
             })}
           </div>
