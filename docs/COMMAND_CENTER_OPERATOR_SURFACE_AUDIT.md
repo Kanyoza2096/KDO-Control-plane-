@@ -24,7 +24,6 @@ This does **not** mean adding mutation buttons to every page. A page must remain
 
 - **Condition Engine:** the current backend route surface exposes health, baselines, experiments, and decisions as GET projections. The backend audit also records that the default action executor is fail-closed and unsupported actions return unavailable. Do not add experiment deployment or decision-apply buttons until a workspace-scoped, Council/policy-governed mutation contract and verified outcome are exposed.
 - **Universal Switch / Workspace Action Activity:** the current page is an activity projection. Its backend contract does not expose physical actuator controls or electrical telemetry. Do not represent activity rows as switches or add pretend toggles. Rename the surface or its status treatment so “activity feed” is not confused with a live actuator panel.
-- **GitHub Connector:** repository inventory and CI status are useful projections. Add repository mutations only through explicit connector actions with verified permissions and outcomes; do not infer write authority from a connected token or repository visibility.
 - **Scheduler configuration:** the backend currently exposes a per-brand manual trigger and a global pause endpoint, but not a complete per-brand schedule create/update/resume contract. The manual trigger is enabled; configuration remains explicitly unavailable.
 - **Task Queue:** no task enqueue command is present in the canonical KCPG registry. Keep enqueue disabled until the backend defines task payload, ownership, idempotency and outcome contracts.
 - **AI Workforce:** its current backend contracts are workforce/read-model projections. Do not add pause, takeover, delegation, budget or worker mutation controls without explicit Action Kernel commands.
@@ -32,6 +31,8 @@ This does **not** mean adding mutation buttons to every page. A page must remain
 
 ## Current implementation slice
 
+- Content Engine exposes a governed per-candidate `Create draft` action; draft creation is workspace-bound and does not publish.
+- Universal Switch exposes governed circulation, Director observation and Guardian scan actions while retaining its truthful activity-feed boundary.
 - Scheduler now distinguishes the enabled per-brand trigger from unavailable schedule configuration.
 - Each brand card renders progress, current step, status, and topic only when supplied by the backend. Progress is labelled as backend-reported and is clamped for display; no local progress is fabricated.
 - Existing authorization and confirmation behavior for manual post triggering is preserved.
