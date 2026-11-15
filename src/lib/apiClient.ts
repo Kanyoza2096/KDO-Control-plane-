@@ -595,8 +595,6 @@ export const api = {
   // Workflows
   getWorkflows: () => request('/workflow/status'),
   getWorkflowHistory: () => request('/workflow/history'),
-  triggerWorkflow: (name?: string) => dispatchGovernedCommand('workflow.trigger', name ? { workflow: name } : {}),
-  pauseWorkflow: () => dispatchGovernedCommand('autonomy.pause'),
 
   // Posts / chat / image
   getPosts: () => request('/posts'),
