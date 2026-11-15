@@ -33,6 +33,8 @@ This does **not** mean adding mutation buttons to every page. A page must remain
 
 ## Current implementation slice
 
+- Rule Builder creates and enables/disables workspace automation rules through `business_automation.rule.create` and `business_automation.rule.update`. Admin authority, explicit confirmation, idempotency and KCPG transaction verification are required before the UI reports a completed change.
+
 - Task Queue exposes approve/reject only for records explicitly reported as pending and carrying a stable task ID. Both decisions require operator confirmation, use the existing governed KCPG commands, and refresh the queue; the UI does not infer downstream execution. Generic enqueue remains disabled.
 
 - Condition Engine includes a backend-backed sample-event evaluation lab with bounded condition/event payloads, authenticated workspace ownership checks, and an explicit no-side-effects result. Experiment deployment and decision mutation remain unavailable.
