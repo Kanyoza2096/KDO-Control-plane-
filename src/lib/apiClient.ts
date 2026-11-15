@@ -22,6 +22,10 @@ export interface ApiResponse<T = any> {
 
 const KCPG_BASE = getKCPGRestBase();
 
+// Keep the same key after a transport timeout so a retry resolves the original
+// durable manual-post job instead of creating a second publishing workflow.
+const pendingManualPostKeys = new Map<string, string>();
+
 function correlationId(): string {
   const webCrypto = typeof globalThis.crypto !== 'undefined' ? globalThis.crypto : undefined;
   if (webCrypto?.randomUUID) return webCrypto.randomUUID();
@@ -672,8 +676,22 @@ export const api = {
   triggerBrandPost: (brandId: string) => {
     const id = String(brandId || '').trim();
     if (!id) return Promise.reject(new Error('Brand ID is required to trigger a post'));
-    if (!useStore.getState().workspaceId) return Promise.reject(new Error('Workspace context required to trigger a post'));
-    return request('/bot/post', { method: 'POST', body: JSON.stringify({ brand_id: id }) });
+    const workspaceId = useStore.getState().workspaceId;
+    if (!workspaceId) return Promise.reject(new Error('Workspace context required to trigger a post'));
+
+    const keyScope = `${workspaceId}:${id}`;
+    const idempotencyKey = pendingManualPostKeys.get(keyScope) || correlationId();
+    pendingManualPostKeys.set(keyScope, idempotencyKey);
+
+    return request('/bot/post', {
+      method: 'POST',
+      body: JSON.stringify({ brand_id: id, idempotency_key: idempotencyKey }),
+    }).then((response) => {
+      if (pendingManualPostKeys.get(keyScope) === idempotencyKey) {
+        pendingManualPostKeys.delete(keyScope);
+      }
+      return response;
+    });
   },
   getMessages: () => request('/messages'),
   getNotifications: () => request('/notifications'),
