@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { OperationalCard, MetricTile, LivePulseDot } from '../../components/ui/OperationalCard';
-import { CheckSquare, Plus, ShieldAlert, Activity, User, Clock, AlertTriangle, Search, X, RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
+import { CheckSquare, ShieldAlert, Activity, User, Clock, AlertTriangle, Search, X, RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 
@@ -62,7 +61,7 @@ export function TasksPage() {
     const id = String(task.task_id || task.id || '').trim();
     const status = String(task.status || task.state || '').toLowerCase();
     if (!id) { setActionError('This task has no authoritative identifier. No decision was sent.'); return; }
-    if (!/pending|awaiting_approval|needs_review|requires_approval/.test(status)) {
+    if (!['pending', 'pending_approval', 'awaiting_approval', 'needs_review', 'requires_approval'].includes(status)) {
       setActionError('Only explicitly pending Director tasks can receive a decision.');
       return;
     }
@@ -120,6 +119,12 @@ export function TasksPage() {
           </button>
         </div>
       </div>
+
+      {(actionError || actionNotice) && (
+        <div role={actionError ? 'alert' : 'status'} className={`mt-4 rounded-xl border p-3 text-xs leading-5 ${actionError ? 'border-rose-400/20 bg-rose-400/5 text-rose-200' : 'border-cyan-400/20 bg-cyan-400/5 text-cyan-100'}`}>
+          {actionError || actionNotice}
+        </div>
+      )}
 
       {query.isLoading && totalTasks === 0 ? (
         <div className="mt-4">
@@ -182,7 +187,7 @@ export function TasksPage() {
               const assignee = task.assigned_to || task.worker_id || 'Unassigned';
               
               const isRunning = status === 'running' || status === 'in_progress';
-              const isPending = /pending|awaiting_approval|needs_review|requires_approval/.test(status);
+              const isPending = ['pending', 'pending_approval', 'awaiting_approval', 'needs_review', 'requires_approval'].includes(status);
               const isFailed = status === 'failed' || status === 'error';
               const isHealthy = !isFailed;
               
