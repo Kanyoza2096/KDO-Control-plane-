@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Activity, CheckCircle2, CircleAlert, LoaderCircle, Play } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
@@ -14,9 +14,11 @@ export function ConditionEvaluatorPanel() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<ProbeResult | null>(null);
 
+  useEffect(() => { setError(''); setResult(null); }, [workspaceId]);
+
   const evaluate = async () => {
-    const workspaceId = useStore.getState().workspaceId;
-    if (!workspaceId) { setError('Select an active workspace before testing a condition.'); return; }
+    const requestedWorkspace = useStore.getState().workspaceId;
+    if (!requestedWorkspace) { setError('Select an active workspace before testing a condition.'); return; }
     let event: Record<string, unknown>;
     let value: unknown = expected;
     try {
@@ -41,8 +43,8 @@ export function ConditionEvaluatorPanel() {
         condition: { field: field.trim(), op: operator, value },
         event,
       }) as ProbeResult;
-      if (useStore.getState().workspaceId !== workspaceId) return;
-      if (response?.ok !== true || response.workspace_id !== workspaceId) {
+      if (useStore.getState().workspaceId !== requestedWorkspace) return;
+      if (response?.ok !== true || response.workspace_id !== requestedWorkspace) {
         throw new Error('Backend did not confirm an evaluation for the active workspace.');
       }
       setResult(response);
@@ -50,7 +52,7 @@ export function ConditionEvaluatorPanel() {
       if (useStore.getState().workspaceId !== workspaceId) return;
       setError(cause instanceof Error ? cause.message : 'Condition evaluation could not be completed.');
     } finally {
-      if (useStore.getState().workspaceId === workspaceId) setRunning(false);
+      setRunning(false);
     }
   };
 
@@ -95,7 +97,7 @@ export function ConditionEvaluatorPanel() {
           <CheckCircle2 className={`h-4 w-4 ${result.matched ? 'text-emerald-400' : 'text-amber-300'}`} />
           <span className="text-sm font-semibold text-slate-100">{result.matched ? 'Condition matched' : 'Condition did not match'}</span>
         </div>
-        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Backend verified · read-only</span>
+        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Backend result · read-only</span>
       </div>}
     </section>
   );
