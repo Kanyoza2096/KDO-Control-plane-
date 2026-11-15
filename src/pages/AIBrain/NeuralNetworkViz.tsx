@@ -18,14 +18,14 @@ function eventTime(event: any) {
 
 export function NeuralNetworkViz() {
   const query = useBackendQuery(['getOrganismMind'], () => api.getOrganismMind());
-  const payload: any = query.data ?? {};
+  const payload: any = query.data?.data ?? query.data ?? {};
   const groups = [
     { key: 'recent_decisions', label: 'Recent decisions', icon: GitBranch, tone: 'text-violet-300' },
     { key: 'recent_proposals', label: 'Director proposals', icon: Lightbulb, tone: 'text-amber-300' },
     { key: 'recent_conditions', label: 'Condition changes', icon: HeartPulse, tone: 'text-emerald-300' },
   ];
   const total = groups.reduce((sum, group) => sum + (Array.isArray(payload?.[group.key]) ? payload[group.key].length : 0), 0);
-  const observedAt = payload?.at ?? null;
+  const observedAt = payload?.at ?? payload?.observed_at ?? payload?.observedAt ?? null;
   return <Card className="h-full space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2"><Cpu className="h-4 w-4 text-violet-300"/><h2 className="text-sm font-bold font-mono text-white uppercase">Mind Activity & Evidence</h2></div>
