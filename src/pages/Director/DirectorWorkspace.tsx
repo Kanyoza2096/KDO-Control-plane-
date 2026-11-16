@@ -186,7 +186,9 @@ export function DirectorWorkspace() {
       const result = await runGovernedCommand('director.collaboration.read');
       const failure = responseError(result);
       if (failure) throw new Error(failure);
-      setCollaborationRuns(rows(result, ['collaboration_runs']) ?? []);
+      const nextRuns = rows(result, ['collaboration_runs']) ?? [];
+      setCollaborationRuns(nextRuns);
+      setSelectedCollaborationRun((current: any) => current ? (nextRuns.find((item: any) => String(item.id) === String(current.id)) ?? current) : current);
     } catch (error) {
       setCollaborationRunsError(error instanceof Error ? error.message : 'Collaboration history unavailable');
     } finally {
@@ -215,6 +217,12 @@ export function DirectorWorkspace() {
   useEffect(() => {
     if (tab === 'collaboration') void refreshCollaborationRuns();
   }, [tab, refreshCollaborationRuns]);
+
+  useEffect(() => {
+    if (tab !== 'collaboration' || !(collaborationRuns ?? []).some((run: any) => run.status === 'running')) return;
+    const timer = window.setInterval(() => { void refreshCollaborationRuns(); }, 2500);
+    return () => window.clearInterval(timer);
+  }, [tab, collaborationRuns, refreshCollaborationRuns]);
 
 
   useEffect(() => {
@@ -666,8 +674,22 @@ export function DirectorWorkspace() {
         </Panel>
         {selectedCollaborationLoading && <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Loading selected collaboration evidence…</div>}
         {selectedCollaborationRun && <div className="space-y-4">
-          <Panel title="Collaboration run detail" eyebrow="Stored Director synthesis">
-            <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Provider unknown'} · {selectedCollaborationRun.synthesis_model ?? 'Model unknown'}</span></div>
+          <Panel title="Collaboration run detail" eyebrow="Live execution timeline · workspace audit">
+            <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : String(selectedCollaborationRun.status).toUpperCase() === 'RUNNING' ? 'UNKNOWN' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Synthesis pending'} · {selectedCollaborationRun.synthesis_model ?? 'Model pending'}</span></div>
+            <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-3">
+              <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/75">Execution sequence</span><span className="text-[9px] text-slate-500">Auto-refresh while running</span></div>
+              <ol className="relative ml-2 space-y-3 border-l border-cyan-500/20 pl-4">
+                <li className="relative"><span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-cyan-300"/><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-100">Director coordinator started</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.started_at ? new Date(selectedCollaborationRun.started_at).toLocaleTimeString() : 'Timestamp unavailable'}</span></div></li>
+                {(Array.isArray(selectedCollaborationRun.requested_engines) ? selectedCollaborationRun.requested_engines : []).map((engine: string) => {
+                  const item = (Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations : []).find((entry: any) => entry.engine === engine);
+                  const status = String(item?.status ?? 'queued').toLowerCase();
+                  const complete = status === 'completed';
+                  const failed = status === 'unavailable';
+                  return <li key={engine} className="relative"><span className={`absolute -left-[21px] top-1.5 h-2 w-2 rounded-full ${complete ? 'bg-emerald-400' : failed ? 'bg-amber-400' : status === 'running' ? 'animate-pulse bg-cyan-300' : 'bg-slate-600'}`}/><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-medium capitalize text-slate-200">{engine.replace('_', ' ')} consultation</span><span className={`text-[9px] ${complete ? 'text-emerald-300' : failed ? 'text-amber-300' : 'text-cyan-200'}`}>{status.toUpperCase()}</span></div><div className="mt-1 text-[9px] text-slate-500">{item?.started_at ? `Started ${new Date(item.started_at).toLocaleTimeString()}` : 'Awaiting consultation'}{item?.completed_at ? ` · Finished ${new Date(item.completed_at).toLocaleTimeString()}` : ''}{item?.phase ? ` · ${String(item.phase).replace('_', ' ')}` : ''}</div></li>;
+                })}
+                <li className="relative"><span className={`absolute -left-[21px] top-1.5 h-2 w-2 rounded-full ${selectedCollaborationRun.synthesis ? 'bg-emerald-400' : selectedCollaborationRun.status === 'running' ? 'animate-pulse bg-cyan-300' : 'bg-slate-600'}`}/><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-100">Director synthesis</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis ? 'COMPLETED' : selectedCollaborationRun.status === 'running' ? 'PENDING' : 'NOT AVAILABLE'}</span></div></li>
+              </ol>
+            </div>
             <div className="mt-3 rounded-xl border border-white/5 bg-black/15 p-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Operator objective</div><div className="mt-2 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-200">{selectedCollaborationRun.objective}</div></div>
             <div className="mt-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Director synthesis</div><div className="mt-2 whitespace-pre-wrap break-words rounded-xl border border-cyan-500/10 bg-cyan-500/[.035] p-3 text-xs leading-relaxed text-slate-200">{selectedCollaborationRun.synthesis ?? 'No synthesis was stored.'}</div></div>
             <div className="mt-3 text-[9px] text-slate-500">Started {selectedCollaborationRun.started_at ? new Date(selectedCollaborationRun.started_at).toLocaleString() : 'UNKNOWN'} · Completed {selectedCollaborationRun.completed_at ? new Date(selectedCollaborationRun.completed_at).toLocaleString() : 'UNKNOWN'} · Execution authority: NONE</div>
