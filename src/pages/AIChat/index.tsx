@@ -214,7 +214,7 @@ export function AIChatPage() {
   };
 
   const sendMessage = async () => {
-    if (!input.trim() || thinking) return;
+    if (!input.trim() || thinking || (engine === 'director' && collaborationEnabled && collaborationEngines.length === 0)) return;
     const userMsgText = input.trim();
     const userMsg: ChatMsg = { id: `u-${Date.now()}`, sender: 'user', text: userMsgText, timestamp: 'Just now' };
     setMessages((prev) => [...prev, userMsg]);
