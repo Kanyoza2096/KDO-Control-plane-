@@ -270,13 +270,21 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
     const immediateVerified = dispatch?.verification?.status === 'verified' || raw.verification === 'verified' || raw.verified === true;
 
     if (!backendOk) {
-      const errorPayload = raw.error && typeof raw.error === 'object'
-        ? raw.error as Record<string, unknown>
+      // KCPG normally returns the reconciled result at the top level. Some
+      // transport adapters wrap the response body in `data`; inspect both
+      // shapes without discarding the durable transaction envelope.
+      const nested = raw.data && typeof raw.data === 'object'
+        ? raw.data as Record<string, unknown>
+        : {};
+      const outcome = { ...nested, ...raw };
+      const errorPayload = outcome.error && typeof outcome.error === 'object'
+        ? outcome.error as Record<string, unknown>
         : {};
       const errorMessage = typeof errorPayload.message === 'string'
         ? errorPayload.message
-        : typeof raw.message === 'string' ? raw.message : 'backend rejected the command';
-      const retrySafe = raw.retryable === true && raw.sideEffects === false;
+        : typeof outcome.message === 'string' ? outcome.message : 'backend rejected the command';
+      const retrySafe = outcome.retryable === true && outcome.sideEffects === false;
+      const outcomeTransaction = transaction || normalizeCommandTransaction(outcome.transaction);
       return {
         ok: false,
         message: retrySafe
@@ -284,10 +292,10 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
           : def.id + ': ' + errorMessage,
         lifecycle: 'failed',
         commandId: def.id,
-        correlationId,
-        transactionId,
+        correlationId: outcomeTransaction?.correlationId || correlationId,
+        transactionId: outcomeTransaction?.transactionId || transactionId,
         verification: 'not_supported',
-        data: raw,
+        data: outcome,
       };
     }
 
