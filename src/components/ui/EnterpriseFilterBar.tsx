@@ -1,14 +1,9 @@
 import React, { useState } from 'react';
-import { 
-  Globe, 
-  Clock, 
-  Filter, 
-  RefreshCw, 
-  CheckCircle2, 
-  SlidersHorizontal,
-  Server,
+import {
+  Globe,
+  Filter,
+  RefreshCw,
   Activity,
-  Zap
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useStore } from '../../store/useStore';
@@ -17,15 +12,17 @@ import { OrbitalRadarRing } from './LiveSystemIndicators';
 interface EnterpriseFilterBarProps {
   onFilterChange?: (filters: { region: string; timeframe: string; status: string; query: string }) => void;
   showSearch?: boolean;
+  showRegion?: boolean;
   searchPlaceholder?: string;
   className?: string;
 }
 
-export function EnterpriseFilterBar({ 
-  onFilterChange, 
-  showSearch = true, 
+export function EnterpriseFilterBar({
+  onFilterChange,
+  showSearch = true,
+  showRegion = true,
   searchPlaceholder = "Filter metrics, telemetry, or trace IDs...",
-  className 
+  className
 }: EnterpriseFilterBarProps) {
   const { showToast } = useStore();
   const [region, setRegion] = useState('All Regions');
@@ -59,61 +56,56 @@ export function EnterpriseFilterBar({
     setIsRefreshing(true);
     setTimeout(() => {
       setIsRefreshing(false);
-      showToast('Telemetry stream refreshed across all edge clusters.');
+      showToast('Filter view refreshed.');
     }, 600);
   };
 
   return (
     <div className={cn(
-      "flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-950/80 border border-white/10 backdrop-blur-md font-mono text-xs shadow-lg",
+      "flex w-full min-w-0 flex-col items-stretch gap-3 rounded-2xl border border-white/10 bg-slate-950/80 p-2.5 font-mono text-xs shadow-lg backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center sm:justify-between",
       className
     )}>
-      {/* Search & Text Filter */}
       {showSearch && (
-        <div className="flex-1 min-w-[220px] relative flex items-center gap-2">
-          <div className="relative flex-1">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-cyan-400" />
+        <div className="relative flex w-full min-w-0 flex-1 items-center gap-2 sm:min-w-[min(220px,100%)]">
+          <div className="relative min-w-0 flex-1">
+            <Filter className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cyan-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full bg-slate-900/90 border border-white/10 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-all"
+              className="w-full min-w-0 rounded-xl border border-white/10 bg-slate-900/90 py-2 pl-9 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
             />
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden shrink-0 sm:block">
             <OrbitalRadarRing size={28} />
           </div>
         </div>
       )}
 
-      {/* Selectors Group */}
-      <div className="flex flex-wrap items-center gap-2">
-        {/* Region selector */}
-        <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-900 border border-white/10 text-slate-300">
-          <Globe className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
-          <select 
-            value={region} 
-            onChange={(e) => handleRegionChange(e.target.value)}
-            className="bg-transparent text-slate-200 text-xs focus:outline-none cursor-pointer pr-1"
-          >
-            <option value="Global Edge (32 Zones)" className="bg-slate-950 text-slate-200">Global Edge (32 Zones)</option>
-            <option value="us-east-1 (N. Virginia)" className="bg-slate-950 text-slate-200">us-east-1 (N. Virginia)</option>
-            <option value="eu-central-1 (Frankfurt)" className="bg-slate-950 text-slate-200">eu-central-1 (Frankfurt)</option>
-            <option value="ap-northeast-1 (Tokyo)" className="bg-slate-950 text-slate-200">ap-northeast-1 (Tokyo)</option>
-          </select>
-        </div>
+      <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:max-w-full sm:justify-end">
+        {showRegion && (
+          <div className="flex min-w-0 max-w-full items-center gap-1 rounded-xl border border-white/10 bg-slate-900 px-2.5 py-2 text-slate-300">
+            <Globe className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+            <select
+              value={region}
+              onChange={(e) => handleRegionChange(e.target.value)}
+              className="w-full min-w-0 max-w-full cursor-pointer bg-transparent pr-1 text-xs text-slate-200 focus:outline-none"
+            >
+              <option value="All Regions" className="bg-slate-950 text-slate-200">All Regions</option>
+            </select>
+          </div>
+        )}
 
-        {/* Timeframe Pill Buttons */}
-        <div className="flex items-center p-0.5 rounded-xl bg-slate-900 border border-white/10">
+        <div className="flex min-w-0 max-w-full items-center rounded-xl border border-white/10 bg-slate-900 p-0.5">
           {['1m', '5m', '15m', '1h', '24h'].map((tf) => (
             <button
               key={tf}
               onClick={() => handleTimeframeChange(tf)}
               className={cn(
-                "px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer",
-                timeframe === tf 
-                  ? "bg-cyan-500 text-slate-950 font-extrabold shadow" 
+                "rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all",
+                timeframe === tf
+                  ? "bg-cyan-500 text-slate-950 font-extrabold shadow"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >
@@ -122,13 +114,12 @@ export function EnterpriseFilterBar({
           ))}
         </div>
 
-        {/* Status Dropdown */}
-        <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-900 border border-white/10 text-slate-300">
-          <Activity className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+        <div className="flex min-w-0 max-w-full items-center gap-1 rounded-xl border border-white/10 bg-slate-900 px-2.5 py-2 text-slate-300">
+          <Activity className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
           <select
             value={status}
             onChange={(e) => handleStatusChange(e.target.value)}
-            className="bg-transparent text-slate-200 text-xs focus:outline-none cursor-pointer pr-1"
+            className="min-w-0 max-w-full cursor-pointer bg-transparent pr-1 text-xs text-slate-200 focus:outline-none"
           >
             <option value="all" className="bg-slate-950 text-slate-200">All Statuses</option>
             <option value="nominal" className="bg-slate-950 text-emerald-400">Nominal / Healthy</option>
@@ -137,13 +128,13 @@ export function EnterpriseFilterBar({
           </select>
         </div>
 
-        {/* Manual Refresh Button */}
         <button
           onClick={handleRefresh}
-          className="p-1.5 rounded-xl bg-slate-900 border border-white/10 hover:border-cyan-500/40 text-slate-400 hover:text-cyan-300 transition-all cursor-pointer"
-          title="Refresh live telemetry stream"
+          className="shrink-0 rounded-xl border border-white/10 bg-slate-900 p-2 text-slate-400 transition-all hover:border-cyan-500/40 hover:text-cyan-300"
+          title="Refresh filter view"
+          aria-label="Refresh filter view"
         >
-          <RefreshCw className={cn("w-3.5 h-3.5", isRefreshing && "animate-spin text-cyan-400")} />
+          <RefreshCw className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin text-cyan-400")} />
         </button>
       </div>
     </div>
