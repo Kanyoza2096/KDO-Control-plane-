@@ -11,10 +11,10 @@ import { OperationalActivityIndicator } from '../../components/ui/OperationalAct
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
-type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState };
+type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
 type Tab = 'overview' | 'tasks' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
-const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED };
+const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Overview', icon: Activity },
   { id: 'tasks', label: 'Tasks & missions', icon: ListChecks },
@@ -122,6 +122,7 @@ export function DirectorWorkspace() {
       ['tasks', api.getDirectorTasks],
       ['capabilities', api.getDirectorCapabilities],
       ['initiatives', api.getDirectorInitiatives],
+      ['strategicPlans', api.getDirectorStrategicPlans],
       ['recovery', api.getDirectorRecoveryPlans],
       ['learningFailures', () => api.getDirectorLearningFailures(50)],
       ['learningContexts', api.getDirectorLearningContexts],
@@ -187,6 +188,7 @@ export function DirectorWorkspace() {
   const reviewTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['flagged', 'failed', 'ineffective', 'blocked'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const closedTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['completed', 'verified', 'cancelled', 'skipped'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const initiativeRows = useMemo(() => rows(feeds.initiatives.value, ['initiatives', 'plans', 'items']), [feeds.initiatives.value]);
+  const strategicPlanRows = useMemo(() => rows(feeds.strategicPlans.value, ['plans', 'items']), [feeds.strategicPlans.value]);
   const recoveryRows = useMemo(() => rows(feeds.recovery.value, ['recovery_plans', 'recoveryPlans', 'plans', 'items']), [feeds.recovery.value]);
   const learningRows = useMemo(() => rows(feeds.learningFailures.value, ['failures', 'items', 'events']), [feeds.learningFailures.value]);
   const learningContextRows = useMemo(() => rows(feeds.learningContexts.value, ['contexts', 'items']), [feeds.learningContexts.value]);
@@ -393,6 +395,28 @@ export function DirectorWorkspace() {
           {feeds.recovery.error ? <FeedError name="Recovery plans" error={feeds.recovery.error}/> : <RecordList items={recoveryRows} empty="No recovery plans were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, `Recovery plan ${index + 1}`)}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.reason ?? item?.description ?? 'Plan rationale not supplied'}</div>{dependencies(item).length > 0 && <div className="mt-2 flex flex-wrap gap-1">{dependencies(item).map((dependency) => <span key={dependency} className="rounded-md border border-violet-500/20 bg-violet-500/5 px-2 py-1 text-[9px] text-violet-200">Depends on · {dependency}</span>)}</div>}</summary><div className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>}/>}
         </Panel>
       </div>}
+
+      {tab === 'plans' && <Panel title="Strategic mission proposals" eyebrow="Persisted advisory plans · no execution authority">
+        {feeds.strategicPlans.error ? <FeedError name="Strategic plans" error={feeds.strategicPlans.error}/> : <RecordList items={strategicPlanRows} empty="No persisted strategic plans were returned. Use the governed Build plan command to request an advisory proposal." render={(plan, index) => {
+          const objective = plan?.objective ?? {};
+          const steps = Array.isArray(plan?.steps) ? plan.steps : [];
+          const criteria = Array.isArray(objective?.success_criteria) ? objective.success_criteria : [];
+          const planStatus = String(plan?.status ?? 'unknown').toUpperCase();
+          return <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
+            <summary className="cursor-pointer list-none">
+              <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-100">{label(objective?.title ?? plan?.summary ?? plan?.plan_id, 'Strategic plan ' + (index + 1))}</span><span className={'rounded-full border px-2 py-1 text-[9px] ' + tone(planStatus)}>{planStatus}</span></div>
+              <div className="mt-1 text-[10px] text-slate-400">{label(plan?.summary, 'Plan summary not supplied')}</div>
+              <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>{steps.length} planned steps</span><span>{Number(plan?.dependency_edge_count ?? 0)} dependencies</span><span>{criteria.length} objective criteria</span><span>{plan?.plan_id ?? 'Plan ID unavailable'}</span></div>
+            </summary>
+            <div className="mt-3 space-y-3 border-t border-white/5 pt-3">
+              <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Objective</div><div className="mt-1 text-[11px] text-slate-300">{objective?.description ?? 'Objective description not supplied'}</div></div>
+              <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Success criteria</div>{criteria.length ? <ul className="mt-1 list-disc space-y-1 pl-4 text-[10px] text-slate-400">{criteria.map((criterion: any, i: number) => <li key={i}>{String(criterion)}</li>)}</ul> : <div className="mt-1 text-[10px] text-slate-500">No objective criteria supplied</div>}</div>
+              <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Mission sequence</div>{steps.length ? <div className="mt-2 space-y-2">{steps.map((step: any, i: number) => <div key={String(step?.step_id ?? i)} className="rounded-lg border border-white/5 bg-black/15 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] font-medium text-slate-200">{step?.objective ?? step?.step_id ?? 'Mission step ' + (i + 1)}</span><span className="text-[9px] text-slate-500">{step?.sector ?? 'Sector unknown'} · {step?.capability ?? 'Capability unknown'}</span></div><div className="mt-1 text-[10px] text-slate-400">{step?.rationale ?? 'Rationale not supplied'}</div><div className="mt-2 text-[9px] text-slate-500">Depends on: {Array.isArray(step?.depends_on) && step.depends_on.length ? step.depends_on.join(', ') : 'None reported'} · Capability disposition: {step?.capability_readiness?.disposition ?? 'UNKNOWN'}</div><div className="mt-1 text-[9px] text-slate-500">Verification: {step?.verification_method ?? 'Not supplied'} · Acceptance: {Array.isArray(step?.acceptance_criteria) ? step.acceptance_criteria.join('; ') : 'Not supplied'}</div></div>)}</div> : <Empty title="No steps supplied" detail="The stored plan contains no recognised mission steps."/>}</div>
+              <div className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3 text-[10px] leading-relaxed text-amber-100/75">Advisory only · authority: {plan?.authority ?? 'UNKNOWN'} · execution started: {String(plan?.execution_started ?? 'UNKNOWN')} · tasks created: {String(plan?.tasks_created ?? 'UNKNOWN')}. This proposal does not approve, create, or execute tasks. Consequential work still requires the existing KCPG and Action Kernel governance path.</div>
+            </div>
+          </details>;
+        }}/>}
+      </Panel>}
 
       {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
