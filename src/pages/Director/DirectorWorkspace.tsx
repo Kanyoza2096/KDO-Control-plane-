@@ -111,6 +111,8 @@ export function DirectorWorkspace() {
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
   const operatorRole = useStore((state) => state.operatorRole);
+  const directorPlanHandoff = useStore((state) => state.directorPlanHandoff);
+  const setDirectorPlanHandoff = useStore((state) => state.setDirectorPlanHandoff);
   const [guardianConfirm, setGuardianConfirm] = useState<'lock' | 'unlock' | null>(null);
   const [guardianReason, setGuardianReason] = useState('');
   const [guardianBusy, setGuardianBusy] = useState(false);
@@ -170,6 +172,16 @@ export function DirectorWorkspace() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    if (!directorPlanHandoff?.instruction) return;
+    setPlanPrompt(directorPlanHandoff.instruction);
+    setPlanSubmitError(null);
+    setPlanBuilderOpen(true);
+    setTab('overview');
+    setDirectorPlanHandoff(null);
+  }, [directorPlanHandoff, setDirectorPlanHandoff]);
+
 
   useEffect(() => {
     let cancelled = false;
