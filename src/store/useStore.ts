@@ -513,6 +513,10 @@ interface ControlCenterState {
   setGuardianConversationHandoff: (handoff: ControlCenterState['guardianConversationHandoff']) => void;
   contentConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
   setContentConversationHandoff: (handoff: ControlCenterState['contentConversationHandoff']) => void;
+  councilConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setCouncilConversationHandoff: (handoff: ControlCenterState['councilConversationHandoff']) => void;
+  aiBrainConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setAIBrainConversationHandoff: (handoff: ControlCenterState['aiBrainConversationHandoff']) => void;
   // Frontend HTTP diagnostics (metadata only; never store response bodies or credentials)
   httpLogs: HttpLog[];
   addHttpLog: (log: HttpLog) => void;
@@ -679,6 +683,10 @@ export const useStore = create<ControlCenterState>()(
       setGuardianConversationHandoff: (handoff) => set({ guardianConversationHandoff: handoff }),
       contentConversationHandoff: null,
       setContentConversationHandoff: (handoff) => set({ contentConversationHandoff: handoff }),
+      councilConversationHandoff: null,
+      setCouncilConversationHandoff: (handoff) => set({ councilConversationHandoff: handoff }),
+      aiBrainConversationHandoff: null,
+      setAIBrainConversationHandoff: (handoff) => set({ aiBrainConversationHandoff: handoff }),
       httpLogs: [],
       addHttpLog: (log) => set((state) => ({ httpLogs: [log, ...state.httpLogs].slice(0, 500) })),
       updateHttpLog: (id, patch) => set((state) => ({
