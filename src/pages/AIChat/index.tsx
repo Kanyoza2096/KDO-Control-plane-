@@ -41,7 +41,10 @@ function formatEvidenceLabel(responseData: Record<string, any>): string {
     ? new Date(responseData.engine_context_observed_at).toLocaleTimeString()
     : 'time unavailable';
   const coverage = sources.partial ? 'PARTIAL EVIDENCE' : 'Evidence sources queried';
-  return `Workspace evidence · ${coverage} · ${statuses.join(' · ') || tables.join(', ')} · observed ${freshness}`;
+  const collaboration = responseData.collaboration?.enabled
+    ? ` · Director collaboration · ${(responseData.collaboration.consultations || []).map((item: any) => `${item.engine}: ${item.status}`).join(' · ')}`
+    : '';
+  return `Workspace evidence · ${coverage} · ${statuses.join(' · ') || tables.join(', ')} · observed ${freshness}${collaboration}`;
 }
 
 export function AIChatPage() {
@@ -53,6 +56,8 @@ export function AIChatPage() {
   const [engine, setEngine] = useState<Engine>('general');
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [collaborationEnabled, setCollaborationEnabled] = useState(false);
+  const [collaborationEngines, setCollaborationEngines] = useState<string[]>(['guardian', 'ai_brain']);
 
   const refreshConversations = async () => {
     const response = await runGovernedCommand('ai.chat', {
@@ -219,7 +224,13 @@ export function AIChatPage() {
     try {
       const response = await runGovernedCommand('ai.chat', {
         message: userMsgText,
-        context: { engine, conversation_id: conversationId },
+        context: {
+          engine,
+          conversation_id: conversationId,
+          ...(engine === 'director' && collaborationEnabled
+            ? { collaboration: true, collaboration_engines: collaborationEngines }
+            : {}),
+        },
       });
       if (!response.ok) throw new Error(response.message);
       const responseData = responsePayload(response);
@@ -323,6 +334,57 @@ export function AIChatPage() {
           <span className="text-[10px] text-slate-500">Persistent engine memory · recent 12 messages · evidence refreshed each turn · governed actions separate</span>
         </div>
 
+        {engine === 'director' && (
+          <div className="mb-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-cyan-300">Engine collaboration</div>
+                <p className="mt-1 text-[10px] text-slate-400">Ask Director to consult selected engines using fresh, workspace-scoped read-only evidence, then synthesize their findings.</p>
+              </div>
+              <label className="flex items-center gap-2 text-[10px] text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={collaborationEnabled}
+                  onChange={(event) => setCollaborationEnabled(event.target.checked)}
+                  disabled={thinking || Boolean(conversationId)}
+                  className="accent-cyan-400"
+                />
+                Enable collaboration
+              </label>
+            </div>
+            {collaborationEnabled && (
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                {([
+                  ['guardian', 'Guardian · security'],
+                  ['ai_brain', 'AI Brain · system evidence'],
+                  ['council', 'Council · recorded decisions'],
+                  ['content', 'Content · brand context'],
+                ] as const).map(([value, label]) => (
+                  <label key={value} className="flex items-center gap-2 text-[10px] text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={collaborationEngines.includes(value)}
+                      onChange={() => setCollaborationEngines((current) =>
+                        current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
+                      )}
+                      disabled={thinking || Boolean(conversationId)}
+                      className="accent-cyan-400"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            )}
+            {collaborationEnabled && (
+              <p className="mt-2 text-[9px] text-amber-300/80">
+                {collaborationEngines.length
+                  ? `${collaborationEngines.length} engine(s) selected · consultations are advisory only · no actions, votes, approvals or state changes`
+                  : 'Select at least one consulting engine before sending.'}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
           {messages.length === 0 && !loadingHistory && (
             <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2">
@@ -355,7 +417,7 @@ export function AIChatPage() {
           {thinking && (
             <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono p-2">
               <Sparkles className="w-4 h-4 animate-spin" />
-              <span>Thinking with the selected conversation persona…</span>
+              <span>{collaborationEnabled && engine === 'director' ? 'Director is consulting selected engines and synthesizing their evidence…' : 'Thinking with the selected conversation persona…'}</span>
             </div>
           )}
         </div>
@@ -368,7 +430,7 @@ export function AIChatPage() {
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
             className="flex-1 font-mono"
           />
-          <Button onClick={sendMessage} variant="primary" icon={<Send className="w-4 h-4" />} disabled={!input.trim() || thinking}>
+          <Button onClick={sendMessage} variant="primary" icon={<Send className="w-4 h-4" />} disabled={!input.trim() || thinking || (engine === 'director' && collaborationEnabled && collaborationEngines.length === 0)}>
             Send
           </Button>
         </div>
