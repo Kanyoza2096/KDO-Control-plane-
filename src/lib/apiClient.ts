@@ -569,6 +569,8 @@ export const api = {
   getDirectorAllocation: () => request(directorUrl('/allocation')),
   getDirectorSummary: () => request(directorUrl('/summary')),
   getDirectorInitiatives: () => request(directorUrl('/initiatives')),
+  getDirectorStrategicPlans: (limit = 50) => request(directorUrl(`/strategic-plans?limit=${limit}`)),
+  getDirectorStrategicPlanVerification: (planId: string, maxAgeSeconds = 300) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/verification?max_age_seconds=${maxAgeSeconds}`)),
   getDirectorCorrelations: () => request(directorUrl('/correlations')),
   getDirectorDailyBriefing: () => request(directorUrl('/daily-briefing')),
   getDirectorLearningReport: () => request(directorUrl('/learning/report')),
