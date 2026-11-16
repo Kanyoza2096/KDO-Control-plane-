@@ -12,7 +12,7 @@ import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListCheck
 
 type FeedState = { value: any; error: string | null; observed: boolean };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'tasks' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'diagnostics';
+type Tab = 'overview' | 'tasks' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
@@ -22,6 +22,7 @@ const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'plans', label: 'Strategic plans', icon: Workflow },
   { id: 'capabilities', label: 'Capabilities', icon: ListChecks },
   { id: 'learning', label: 'Learning', icon: BrainCircuit },
+  { id: 'collaboration', label: 'Collaboration runs', icon: Workflow },
   { id: 'diagnostics', label: 'Diagnostics', icon: ShieldAlert },
 ];
 
@@ -121,6 +122,11 @@ export function DirectorWorkspace() {
   const [planVerification, setPlanVerification] = useState<{ planId: string | null; value: any; error: string | null; loading: boolean }>({ planId: null, value: null, error: null, loading: false });
   const [missionBrandIds, setMissionBrandIds] = useState<Record<string, Record<string, string>>>({});
   const [missionStageStates, setMissionStageStates] = useState<Record<string, { busy: boolean; message: string | null; error: string | null }>>({});
+  const [collaborationRuns, setCollaborationRuns] = useState<any[] | null>(null);
+  const [collaborationRunsLoading, setCollaborationRunsLoading] = useState(false);
+  const [collaborationRunsError, setCollaborationRunsError] = useState<string | null>(null);
+  const [selectedCollaborationRun, setSelectedCollaborationRun] = useState<any | null>(null);
+  const [selectedCollaborationLoading, setSelectedCollaborationLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -172,6 +178,50 @@ export function DirectorWorkspace() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  const refreshCollaborationRuns = useCallback(async () => {
+    setCollaborationRunsLoading(true);
+    setCollaborationRunsError(null);
+    try {
+      const result = await runGovernedCommand('ai.chat', {
+        message: 'List Director collaboration runs',
+        context: { operation: 'collaboration_list', engine: 'director' },
+      });
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      setCollaborationRuns(rows(result, ['collaboration_runs']) ?? []);
+    } catch (error) {
+      setCollaborationRunsError(error instanceof Error ? error.message : 'Collaboration history unavailable');
+    } finally {
+      setCollaborationRunsLoading(false);
+    }
+  }, []);
+
+  const openCollaborationRun = async (runId: string) => {
+    if (!runId) return;
+    setSelectedCollaborationLoading(true);
+    try {
+      const result = await runGovernedCommand('ai.chat', {
+        message: 'Load Director collaboration run',
+        context: { operation: 'collaboration_load', engine: 'director', collaboration_id: runId },
+      });
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      const payload = unwrap(result);
+      const run = payload?.collaboration_run ?? payload?.data?.collaboration_run;
+      if (!run) throw new Error('The backend returned no collaboration record.');
+      setSelectedCollaborationRun(run);
+    } catch (error) {
+      setCollaborationRunsError(error instanceof Error ? error.message : 'Unable to load collaboration run');
+    } finally {
+      setSelectedCollaborationLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === 'collaboration') void refreshCollaborationRuns();
+  }, [tab, refreshCollaborationRuns]);
+
 
   useEffect(() => {
     if (!directorPlanHandoff?.instruction) return;
@@ -602,6 +652,40 @@ export function DirectorWorkspace() {
           <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(feed.error ? 'DEGRADED' : feed.observed ? 'HEALTHY' : 'UNKNOWN')}`}>{feed.error ? 'UNAVAILABLE' : feed.observed ? 'OBSERVED' : 'UNKNOWN'}</span></div>)}</div>
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
+      </div>}
+      {tab === 'collaboration' && <div className="space-y-4">
+        <Panel title="Director engine collaboration" eyebrow="Persistent workspace audit trail" action={<button onClick={() => void refreshCollaborationRuns()} disabled={collaborationRunsLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${collaborationRunsLoading ? 'animate-spin' : ''}`}/>Refresh runs</button>}>
+          <div className="mb-3 text-[10px] leading-relaxed text-slate-500">Each record captures the operator objective, selected consulting engines, evidence-source availability, consultation outcomes and Director synthesis. Records are read-only here; this workspace cannot approve or execute actions.</div>
+          {collaborationRunsError && <FeedError name="Collaboration history" error={collaborationRunsError}/>}
+          {collaborationRunsLoading && <div className="flex items-center gap-2 py-3 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Loading workspace collaboration records…</div>}
+          {!collaborationRunsLoading && collaborationRuns !== null && collaborationRuns.length === 0 && <Empty title="No collaboration runs yet" detail="Start a Director conversation in AI Chat, enable engine collaboration, and submit an objective to create the first auditable run."/>}
+          {collaborationRuns && collaborationRuns.length > 0 && <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{collaborationRuns.map((run: any) => {
+            const status = String(run?.status ?? 'unknown').toUpperCase();
+            const statusTone = status === 'COMPLETED' ? 'HEALTHY' : status === 'PARTIAL' ? 'DEGRADED' : status === 'FAILED' ? 'CRITICAL' : 'UNKNOWN';
+            return <button key={String(run.id)} onClick={() => void openCollaborationRun(String(run.id))} className={`rounded-xl border p-3 text-left transition ${selectedCollaborationRun?.id === run.id ? 'border-cyan-400/35 bg-cyan-500/[.07]' : 'border-white/10 bg-slate-900/55 hover:border-white/20'}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-[9px] text-slate-500">{run.id}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(statusTone)}`}>{status}</span></div>
+              <div className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-100">{label(run.objective, 'Objective not supplied')}</div>
+              <div className="mt-2 flex flex-wrap gap-1">{(Array.isArray(run.requested_engines) ? run.requested_engines : []).map((engine: string) => <span key={engine} className="rounded-md border border-cyan-500/15 bg-cyan-500/[.05] px-2 py-1 text-[9px] text-cyan-100/75">{engine.replace('_', ' ')}</span>)}</div>
+              <div className="mt-2 text-[9px] text-slate-500">{run.created_at ? new Date(run.created_at).toLocaleString() : 'Timestamp not supplied'} · {Array.isArray(run.consultations) ? run.consultations.filter((item: any) => item.status === 'completed').length : 0}/{Array.isArray(run.consultations) ? run.consultations.length : 0} consultations completed</div>
+            </button>;
+          })}</div>}
+        </Panel>
+        {selectedCollaborationLoading && <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Loading selected collaboration evidence…</div>}
+        {selectedCollaborationRun && <div className="space-y-4">
+          <Panel title="Collaboration run detail" eyebrow="Stored Director synthesis">
+            <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Provider unknown'} · {selectedCollaborationRun.synthesis_model ?? 'Model unknown'}</span></div>
+            <div className="mt-3 rounded-xl border border-white/5 bg-black/15 p-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Operator objective</div><div className="mt-2 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-200">{selectedCollaborationRun.objective}</div></div>
+            <div className="mt-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Director synthesis</div><div className="mt-2 whitespace-pre-wrap break-words rounded-xl border border-cyan-500/10 bg-cyan-500/[.035] p-3 text-xs leading-relaxed text-slate-200">{selectedCollaborationRun.synthesis ?? 'No synthesis was stored.'}</div></div>
+            <div className="mt-3 text-[9px] text-slate-500">Started {selectedCollaborationRun.started_at ? new Date(selectedCollaborationRun.started_at).toLocaleString() : 'UNKNOWN'} · Completed {selectedCollaborationRun.completed_at ? new Date(selectedCollaborationRun.completed_at).toLocaleString() : 'UNKNOWN'} · Execution authority: NONE</div>
+          </Panel>
+          <Panel title="Engine consultations" eyebrow="Individual outputs and evidence provenance">
+            {Array.isArray(selectedCollaborationRun.consultations) && selectedCollaborationRun.consultations.length ? <div className="space-y-3">{selectedCollaborationRun.consultations.map((item: any) => <details key={String(item.engine)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3" open><summary className="cursor-pointer list-none"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold capitalize text-slate-100">{String(item.engine ?? 'Engine').replace('_', ' ')}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(item.status === 'completed' ? 'HEALTHY' : 'DEGRADED')}`}>{String(item.status ?? 'UNKNOWN').toUpperCase()}</span></div><div className="mt-1 text-[9px] text-slate-500">Observed {item.observed_at ? new Date(item.observed_at).toLocaleString() : 'UNKNOWN'} · {item.provider ?? 'Provider unknown'} · {item.model ?? 'Model unknown'}</div></summary>
+              {item.consultation && <div className="mt-3 whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-xs leading-relaxed text-slate-300">{item.consultation}</div>}
+              {item.reason && <div className="mt-3 text-xs text-amber-200">{item.reason}</div>}
+              <div className="mt-3 rounded-lg bg-black/20 p-2"><div className="mb-1 text-[9px] uppercase tracking-wider text-slate-500">Evidence provenance and availability</div><DirectorStructuredData value={item.sources}/></div>
+            </details>)}</div> : <Empty title="No consultation details stored" detail="This run did not return consultation records."/>}
+          </Panel>
+        </div>}
       </div>}
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-[10px] text-slate-600"><span>Director workspace · KCPG-governed command boundary</span><span>Last source observation: {sourceObservedAt ? new Date(sourceObservedAt).toLocaleString() : 'UNKNOWN'} · Last query: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'not observed'}</span></footer>
     </div>
