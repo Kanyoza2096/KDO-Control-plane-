@@ -38,7 +38,7 @@ const LEGACY_TRANSPORT_COMMANDS: ControlCommandDefinition[] = [
   { id: 'onboarding.plan', label: 'Business Plan', description: 'Create a governed operating plan from the business understanding', risk: 'caution', requiredRole: 'operator', scopes: ['control.write'], workspaceRequired: true, expectedEvent: 'command.result' },
   { id: 'onboarding.provision', label: 'Business Provision', description: 'Provision the approved operating plan into the workspace', risk: 'dangerous', requiredRole: 'admin', scopes: ['control.write'], workspaceRequired: true, expectedEvent: 'command.result' },
   { id: 'outbox.item.reconcile', label: 'Outbox Reconcile', description: 'Reconcile an uncertain external execution through the canonical reconciliation boundary', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'diagnostics.execute'], workspaceRequired: true, expectedEvent: 'command.result' },
-  { id: 'ai.chat', label: 'AI Chat', description: 'Request an AI response through the governed AI command path', risk: 'safe', requiredRole: 'viewer', scopes: ['control.read'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'ai.chat', label: 'AI Chat', description: 'Request an AI response through the governed AI command path', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'ai.write'], workspaceRequired: true, expectedEvent: 'command.result' },
 ];
 
 const WORKFLOW_CONTROL_COMMANDS: ControlCommandDefinition[] = [
