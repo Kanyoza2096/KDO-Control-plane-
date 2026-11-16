@@ -672,7 +672,8 @@ export function DirectorWorkspace() {
             </div>
           </details>;
         }}/>}
-      </Panel>}
+      </Panel>
+      </>}
 
       {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
