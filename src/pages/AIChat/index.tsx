@@ -323,7 +323,7 @@ export function AIChatPage() {
                 setConversationId(null);
                 setMessages([]);
                 setInput('');
-              }} disabled={thinking || Boolean(conversationId)} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
+              }} disabled={thinking} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
             <option value="general">General intelligence</option>
             <option value="director">Director · strategy advisor</option>
             <option value="guardian">Guardian · security advisor</option>
