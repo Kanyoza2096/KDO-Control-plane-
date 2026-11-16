@@ -22,10 +22,10 @@ export function OrbitalRadarRing({ size = 40, label = 'eBPF' }: { size?: number;
       {/* Center Live LED Core */}
       <div className="rounded-full bg-cyan-300 status-live shadow-[0_0_12px_#06b6d4]" style={{ width: dotSize, height: dotSize }} />
 
-      {/* Orbiting Satellite Emerald Pulse */}
+      {/* Orbiting Satellite Cyan Pulse */}
       <div className="absolute inset-0 animate-spin-slow">
         <div 
-          className="rounded-full bg-emerald-400 absolute shadow-[0_0_8px_#10b981]" 
+          className="rounded-full bg-cyan-300 absolute shadow-[0_0_8px_#06b6d4]" 
           style={{ 
             width: Math.max(5, Math.round(size * 0.16)), 
             height: Math.max(5, Math.round(size * 0.16)),
