@@ -747,7 +747,7 @@ export function DirectorWorkspace() {
         </Panel>
       </div>}
       {tab === 'engineering' && <div className="space-y-4">
-        <Panel title="Engineering change intelligence" eyebrow="Repository evidence · read-only discovery" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
+        <Panel title="Engineering change intelligence" eyebrow="Source evidence · append-only history" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
           <p className="mb-3 text-[10px] leading-relaxed text-slate-400">Director discovers merged engineering changes from connected KDO repositories and correlates them with Render deployment records where the exact commit is available. A merge proves source-control integration; a live deployment is not operational acceptance.</p>
           {engineeringAwarenessError && <FeedError name="Engineering awareness" error={engineeringAwarenessError}/>}
           {engineeringAwarenessLoading && <div className="flex items-center gap-2 py-3 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Consulting GitHub and Render evidence…</div>}
@@ -784,10 +784,35 @@ export function DirectorWorkspace() {
                 </div>
               </div>)}
             </div>
-            <div className="mt-3 rounded-xl border border-white/10 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-400">Evidence boundary: GitHub merge metadata establishes source-control integration. Render is correlated only on an exact commit match and a live deployment status. Operational verification remains unknown until a capability-specific runtime acceptance signal is connected. This is currently an on-demand snapshot, not yet a durable chronological engineering ledger. No plans, tasks, missions, repository mutations or deployments are created here.</div>
+            <div className="mt-3 rounded-xl border border-white/10 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-400">Evidence boundary: GitHub merge metadata establishes source-control integration. Render is correlated only on an exact commit match and a live deployment status. The append-only ledger preserves observed merges, migration-file references, workflow runs and deployments across refreshes. A migration merge does not prove application; operational verification remains unknown until a capability-specific runtime acceptance signal is connected. No plans, tasks, missions, repository mutations or deployments are created here.</div>
           </>}
           {!engineeringAwarenessLoading && !engineeringAwareness && !engineeringAwarenessError && <Empty title="Engineering evidence not loaded" detail="Refresh this view to request the latest GitHub and Render evidence."/>}
         </Panel>
+        {engineeringAwareness?.ledger && <Panel title="Durable engineering change ledger" eyebrow="Append-only platform engineering history">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[10px] leading-relaxed text-slate-400">Director retains observed source events across refreshes. Duplicate source events are ignored; migration merges, deployments and runtime verification remain distinct evidence states.</div>
+            <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(engineeringAwareness.ledger.status ?? 'UNKNOWN').toUpperCase())}`}>{String(engineeringAwareness.ledger.status ?? 'UNKNOWN').toUpperCase()}</span>
+          </div>
+          <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3">
+            <Metric title="Events observed" value={String(engineeringAwareness.ledger.event_count_observed ?? 0)} detail="Current source snapshot"/>
+            <Metric title="New events persisted" value={String(engineeringAwareness.ledger.new_events_persisted ?? 0)} detail="Idempotent append-only writes"/>
+            <Metric title="History returned" value={String(engineeringAwareness.ledger.returned_events ?? 0)} detail="Most recent durable records"/>
+          </div>
+          {engineeringAwareness.ledger.error && <FeedError name="Engineering ledger" error={String(engineeringAwareness.ledger.error)}/>}
+          {Array.isArray(engineeringAwareness.ledger.events) && engineeringAwareness.ledger.events.length > 0 ? <div className="space-y-2">
+            {engineeringAwareness.ledger.events.map((event: any) => {
+              const payload = event.payload ?? {};
+              const title = payload.title ?? payload.migration_path ?? payload.name ?? payload.service_name ?? event.source_id ?? 'Engineering event';
+              const state = event.event_type === 'database_migration_merged' ? 'MERGED · NOT APPLIED' : event.event_type === 'deployment' ? String(payload.status ?? 'UNKNOWN').toUpperCase() : event.event_type === 'workflow_run' ? `${String(payload.status ?? 'UNKNOWN').toUpperCase()} · ${String(payload.conclusion ?? 'NO CONCLUSION').toUpperCase()}` : 'MERGED';
+              return <div key={String(event.event_key ?? event.id)} className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><div className="text-[9px] uppercase tracking-[.14em] text-cyan-300/70">{String(event.event_type ?? 'event').replace(/_/g, ' ')}</div><div className="mt-1 break-words text-xs font-medium text-slate-100">{String(title)}</div></div><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-300">{state}</span></div>
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>{String(event.repository ?? 'Platform')}</span><span>{event.event_at ? new Date(event.event_at).toLocaleString() : 'Event time unavailable'}</span>{event.commit_sha && <span>SHA {String(event.commit_sha).slice(0, 12)}</span>}</div>
+                {payload.url && <a href={String(payload.url)} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[9px] text-cyan-200 hover:underline">Open source evidence ↗</a>}
+              </div>;
+            })}
+          </div> : <Empty title="No durable engineering events yet" detail={engineeringAwareness.ledger.status === 'available' ? 'Refresh after new repository or deployment activity to populate the history.' : 'The ledger is unavailable; source snapshot evidence remains separate.'}/>}
+          <div className="mt-3 text-[9px] leading-relaxed text-slate-500">A migration file appearing in a merged pull request is recorded as merged, not applied. A deployment is not operational acceptance. Runtime verification still requires a separate capability-specific signal.</div>
+        </Panel>}
         {engineeringAwareness && <Panel title="Render service inventory" eyebrow="Deployment source coverage">
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
             <Metric title="Matched services" value={String(engineeringAwareness?.summary?.render_services_matched ?? 'UNKNOWN')} detail="Repository-linked services"/>
