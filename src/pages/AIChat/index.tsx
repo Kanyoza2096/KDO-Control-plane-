@@ -1,19 +1,30 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
 import { useStore } from '../../store/useStore';
-import { Bot, Send, Sparkles, User } from 'lucide-react';
-import { api } from '../../lib/apiClient';
+import { Bot, Send, Sparkles, User, Plus, MessageSquare } from 'lucide-react';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 
+type Engine = 'general' | 'director' | 'guardian' | 'council' | 'ai_brain' | 'content';
 interface ChatMsg {
   id: string;
   sender: 'user' | 'assistant';
   text: string;
   timestamp: string;
+}
+interface ConversationSummary {
+  id: string;
+  engine: Engine;
+  title: string;
+  updated_at: string;
+}
+
+function responsePayload(response: any): Record<string, any> {
+  const first = response?.data && typeof response.data === 'object' ? response.data : {};
+  return first?.data && typeof first.data === 'object' ? first.data : first;
 }
 
 export function AIChatPage() {
@@ -21,35 +32,104 @@ export function AIChatPage() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [thinking, setThinking] = useState(false);
-  const [engine, setEngine] = useState<'general' | 'director' | 'guardian' | 'council' | 'ai_brain' | 'content'>('general');
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [engine, setEngine] = useState<Engine>('general');
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+
+  const refreshConversations = async () => {
+    const response = await runGovernedCommand('ai.chat', {
+      message: 'List my saved conversations',
+      context: { operation: 'list', engine: 'general' },
+    });
+    if (!response.ok) throw new Error(response.message);
+    const data = responsePayload(response);
+    setConversations(Array.isArray(data.conversations) ? data.conversations : []);
+  };
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const response = await runGovernedCommand('ai.chat', {
+          message: 'List my saved conversations',
+          context: { operation: 'list', engine: 'general' },
+        });
+        if (!response.ok) throw new Error(response.message);
+        const data = responsePayload(response);
+        if (active) setConversations(Array.isArray(data.conversations) ? data.conversations : []);
+      } catch (err: any) {
+        if (active) showToast(`Unable to load saved conversations: ${err.message}`);
+      } finally {
+        if (active) setLoadingHistory(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [showToast]);
+
+  const loadConversation = async (id: string) => {
+    if (!id || thinking) return;
+    setLoadingHistory(true);
+    try {
+      const response = await runGovernedCommand('ai.chat', {
+        message: 'Load my saved conversation',
+        context: { operation: 'load', conversation_id: id, engine },
+      });
+      if (!response.ok) throw new Error(response.message);
+      const data = responsePayload(response);
+      const conversation = data.conversation || {};
+      const loadedMessages = Array.isArray(data.messages) ? data.messages : [];
+      setConversationId(id);
+      if (['general', 'director', 'guardian', 'council', 'ai_brain', 'content'].includes(conversation.engine)) {
+        setEngine(conversation.engine as Engine);
+      }
+      setMessages(loadedMessages.map((message: any) => ({
+        id: String(message.id),
+        sender: message.role === 'assistant' ? 'assistant' : 'user',
+        text: String(message.content || ''),
+        timestamp: message.created_at || '',
+      })));
+    } catch (err: any) {
+      showToast(`Unable to open conversation: ${err.message}`);
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
+
+  const startNewConversation = () => {
+    setConversationId(null);
+    setMessages([]);
+    setInput('');
+  };
 
   const sendMessage = async () => {
     if (!input.trim() || thinking) return;
-    const userMsgText = input;
+    const userMsgText = input.trim();
     const userMsg: ChatMsg = { id: `u-${Date.now()}`, sender: 'user', text: userMsgText, timestamp: 'Just now' };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setThinking(true);
 
     try {
-      const history = messages.slice(-12).map((message) => ({
-        role: message.sender === 'assistant' ? 'assistant' : 'user',
-        content: message.text,
-      }));
       const response = await runGovernedCommand('ai.chat', {
         message: userMsgText,
-        context: { engine, history },
+        context: { engine, conversation_id: conversationId },
       });
       if (!response.ok) throw new Error(response.message);
-      const responseData = response.data && typeof response.data === 'object' ? response.data as Record<string, unknown> : {};
+      const responseData = responsePayload(response);
+      const returnedConversationId = typeof responseData.conversation_id === 'string' ? responseData.conversation_id : conversationId;
+      if (returnedConversationId && returnedConversationId !== conversationId) {
+        setConversationId(returnedConversationId);
+        await refreshConversations();
+      }
       const aiMsg: ChatMsg = {
         id: `a-${Date.now()}`,
         sender: 'assistant',
         text: (typeof responseData.reply === 'string' ? responseData.reply : null) || response.message || 'The backend returned no assistant response.',
-        timestamp: 'Just now'
+        timestamp: 'Just now',
       };
       setMessages((prev) => [...prev, aiMsg]);
-      showToast(`Response received from ${engine.replace('_', ' ')} conversation.`);
+      showToast(`Saved response from ${engine.replace('_', ' ')} conversation.`);
     } catch (err: any) {
       showToast(`AI Chat error: ${err.message}`);
     } finally {
@@ -66,19 +146,40 @@ export function AIChatPage() {
             AI INFRASTRUCTURE ASSISTANT & COPILOT
           </h1>
           <p className="text-xs text-slate-400 font-mono mt-0.5">
-            Multi-turn conversations with KDO intelligence engines. Operational actions remain separately governed.
+            Persistent workspace conversations. Operational actions remain separately governed.
           </p>
         </div>
         <Badge variant="cyan" size="md">
           <Sparkles className="w-3.5 h-3.5 mr-1" />
-          Provider-routed conversation
+          Provider-routed · Persistent
         </Badge>
       </div>
 
       <Card variant="glass" className="p-4 flex flex-col justify-between h-[620px] font-mono text-xs">
         <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <label htmlFor="kdo-chat-history" className="text-[10px] uppercase tracking-wider text-slate-400 whitespace-nowrap">Saved conversations</label>
+            <select
+              id="kdo-chat-history"
+              value={conversationId || ''}
+              onChange={(event) => event.target.value ? loadConversation(event.target.value) : startNewConversation()}
+              disabled={thinking || loadingHistory}
+              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400"
+            >
+              <option value="">{loadingHistory ? 'Loading history…' : 'New conversation'}</option>
+              {conversations.map((conversation) => (
+                <option key={conversation.id} value={conversation.id}>
+                  {conversation.title} · {conversation.engine}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Button onClick={startNewConversation} variant="secondary" icon={<Plus className="w-3.5 h-3.5" />}>New chat</Button>
+        </div>
+
+        <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
           <label htmlFor="kdo-chat-engine" className="text-[10px] uppercase tracking-wider text-slate-400">Conversation engine</label>
-          <select id="kdo-chat-engine" value={engine} onChange={(event) => setEngine(event.target.value as typeof engine)} disabled={thinking} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
+          <select id="kdo-chat-engine" value={engine} onChange={(event) => setEngine(event.target.value as Engine)} disabled={thinking || Boolean(conversationId)} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
             <option value="general">General intelligence</option>
             <option value="director">Director · strategy advisor</option>
             <option value="guardian">Guardian · security advisor</option>
@@ -86,30 +187,26 @@ export function AIChatPage() {
             <option value="ai_brain">AI Brain · intelligence</option>
             <option value="content">Content Engine · writing</option>
           </select>
-          <span className="text-[10px] text-slate-500">Conversation context only · no direct execution authority</span>
+          <span className="text-[10px] text-slate-500">Workspace-isolated history · no direct execution authority</span>
         </div>
+
         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+          {messages.length === 0 && !loadingHistory && (
+            <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2">
+              <MessageSquare className="w-8 h-8 text-cyan-500/50" />
+              <p className="text-xs">Start a conversation. Your messages will be saved to this workspace.</p>
+            </div>
+          )}
           {messages.map((m) => (
-            <div
-              key={m.id}
-              className={`flex gap-3 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
+            <div key={m.id} className={`flex gap-3 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
               {m.sender === 'assistant' && (
                 <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
                   <Bot className="w-4 h-4" />
                 </div>
               )}
-
-              <div
-                className={`p-3.5 rounded-2xl max-w-[80%] whitespace-pre-wrap leading-relaxed text-xs ${
-                  m.sender === 'user'
-                    ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-100 font-sans'
-                    : 'bg-white/5 border border-white/5 text-slate-200 font-mono'
-                }`}
-              >
+              <div className={`p-3.5 rounded-2xl max-w-[80%] whitespace-pre-wrap leading-relaxed text-xs ${m.sender === 'user' ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-100 font-sans' : 'bg-white/5 border border-white/5 text-slate-200 font-mono'}`}>
                 {m.text}
               </div>
-
               {m.sender === 'user' && (
                 <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
                   <User className="w-4 h-4" />
@@ -117,11 +214,10 @@ export function AIChatPage() {
               )}
             </div>
           ))}
-
           {thinking && (
             <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono p-2">
               <Sparkles className="w-4 h-4 animate-spin" />
-              <span>Synthesizing cluster diagnostics from Kanyoza Engine...</span>
+              <span>Thinking with the selected conversation persona…</span>
             </div>
           )}
         </div>
@@ -134,7 +230,7 @@ export function AIChatPage() {
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
             className="flex-1 font-mono"
           />
-          <Button onClick={sendMessage} variant="primary" icon={<Send className="w-4 h-4" />}>
+          <Button onClick={sendMessage} variant="primary" icon={<Send className="w-4 h-4" />} disabled={!input.trim() || thinking}>
             Send
           </Button>
         </div>
@@ -142,4 +238,3 @@ export function AIChatPage() {
     </PageContainer>
   );
 }
-
