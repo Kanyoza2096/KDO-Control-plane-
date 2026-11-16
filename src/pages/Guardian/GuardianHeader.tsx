@@ -5,10 +5,12 @@ import { ShieldAlert, Lock, Zap, RotateCcw } from 'lucide-react';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { api } from '../../lib/apiClient';
 import { useEffect, useState } from 'react';
+import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 
 export function GuardianHeader() {
   const { showToast, addActivity } = useStore();
   const [threatLevel, setThreatLevel] = useState<number | null>(null);
+  const [activeOperation, setActiveOperation] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -27,6 +29,7 @@ export function GuardianHeader() {
   }, []);
 
   const handleEnforceZeroTrust = async () => {
+    setActiveOperation(true);
     try {
       const res = await runGovernedCommand('guardian.lockdown');
       if (!res.ok) throw new Error(res.message);
@@ -39,16 +42,21 @@ export function GuardianHeader() {
       showToast(res.message || 'Zero-Trust Lockdown Enforced: Session keys rotated.');
     } catch (err: any) {
       showToast(`Lockdown failed: ${err.message}`);
+    } finally {
+      setActiveOperation(false);
     }
   };
 
   const handleFlushBlocklists = async () => {
+    setActiveOperation(true);
     try {
       const res = await runGovernedCommand('guardian.security_scan');
       if (!res.ok) throw new Error(res.message);
       showToast('Flushed Edge Proxy WAF IP Blocklists and re-scanned endpoints.');
     } catch (err: any) {
       showToast(`Flush failed: ${err.message}`);
+    } finally {
+      setActiveOperation(false);
     }
   };
 
@@ -60,7 +68,7 @@ export function GuardianHeader() {
             <ShieldAlert className="w-6 h-6 text-emerald-400" />
             GUARDIAN SENTRY MATRIX
           </h1>
-          <Badge variant={threatLevel == null ? 'default' : threatLevel > 50 ? 'error' : 'success'} liveDot={threatLevel != null}>
+          <OperationalActivityIndicator active={activeOperation} available={threatLevel !== null} label="Guardian operation" activeLabel="PROCESSING" idleLabel="MONITORING" /><Badge variant={threatLevel == null ? 'default' : threatLevel > 50 ? 'error' : 'success'} liveDot={threatLevel != null}>
             {threatLevel == null ? 'DEFENSE UNKNOWN' : threatLevel > 50 ? 'ELEVATED DEFENSE' : 'SURVEILLANCE ACTIVE'}
           </Badge>
         </div>
