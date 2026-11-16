@@ -331,7 +331,7 @@ export function DirectorWorkspace() {
     } finally { setCommandBusy(false); }
   };
 
-  const submitStrategicPlan = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitStrategicPlan = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
     const success_criteria = planCriteria.split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
     const constraints = planConstraints.split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
