@@ -28,6 +28,22 @@ function responsePayload(response: any): Record<string, any> {
   return first?.data && typeof first.data === 'object' ? first.data : first;
 }
 
+function formatEvidenceLabel(responseData: Record<string, any>): string {
+  const sources = responseData.engine_context_sources;
+  const tables = Array.isArray(sources?.tables) ? sources.tables : [];
+  if (!tables.length) return 'No additional workspace evidence attached';
+
+  const statuses = sources?.status && typeof sources.status === 'object'
+    ? Object.entries(sources.status).map(([table, value]: [string, any]) =>
+        `${table}: ${value.status}${typeof value.records === 'number' ? ` (${value.records})` : ''}`)
+    : [];
+  const freshness = responseData.engine_context_observed_at
+    ? new Date(responseData.engine_context_observed_at).toLocaleTimeString()
+    : 'time unavailable';
+  const coverage = sources.partial ? 'PARTIAL EVIDENCE' : 'Evidence sources queried';
+  return `Workspace evidence · ${coverage} · ${statuses.join(' · ') || tables.join(', ')} · observed ${freshness}`;
+}
+
 export function AIChatPage() {
   const { showToast, setCurrentPage, setDirectorPlanHandoff, setGuardianConversationHandoff, setContentConversationHandoff, setCouncilConversationHandoff, setAIBrainConversationHandoff } = useStore();
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -216,9 +232,7 @@ export function AIChatPage() {
         sender: 'assistant',
         text: (typeof responseData.reply === 'string' ? responseData.reply : null) || response.message || 'The backend returned no assistant response.',
         timestamp: 'Just now',
-        evidenceLabel: Array.isArray(responseData.engine_context_sources?.tables) && responseData.engine_context_sources.tables.length
-          ? `Fresh workspace evidence · ${responseData.engine_context_sources.tables.join(', ')} · ${responseData.engine_context_sources.partial ? `partial; unavailable: ${(responseData.engine_context_sources.unavailable_tables || []).join(', ')}` : 'sources queried this turn'}${responseData.engine_context_observed_at ? ` · ${new Date(responseData.engine_context_observed_at).toLocaleTimeString()}` : ''}`
-          : 'No additional workspace evidence attached',
+        evidenceLabel: formatEvidenceLabel(responseData),
       };
       setMessages((prev) => [...prev, aiMsg]);
       if (returnedConversationId && returnedConversationId !== conversationId) {
@@ -306,7 +320,7 @@ export function AIChatPage() {
             <option value="ai_brain">AI Brain · intelligence</option>
             <option value="content">Content Engine · writing</option>
           </select>
-          <span className="text-[10px] text-slate-500">Workspace-isolated history · no direct execution authority</span>
+          <span className="text-[10px] text-slate-500">Persistent engine memory · recent 12 messages · evidence refreshed each turn · governed actions separate</span>
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
