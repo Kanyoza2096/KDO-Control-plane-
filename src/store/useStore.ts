@@ -506,6 +506,9 @@ export const apiClient = new APIClient(API_CONFIG.REST_BASE);
 // ─── STORE STATE INTERFACE ─────────────────────────────────────
 
 interface ControlCenterState {
+  // Ephemeral, in-memory handoff from AI Chat to the governed Director plan builder.
+  directorPlanHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setDirectorPlanHandoff: (handoff: ControlCenterState['directorPlanHandoff']) => void;
   // Frontend HTTP diagnostics (metadata only; never store response bodies or credentials)
   httpLogs: HttpLog[];
   addHttpLog: (log: HttpLog) => void;
@@ -666,6 +669,8 @@ export const useStore = create<ControlCenterState>()(
     persist(
       (set, get) => ({
       // ─── HTTP Diagnostics ─────────────────────────────────
+      directorPlanHandoff: null,
+      setDirectorPlanHandoff: (handoff) => set({ directorPlanHandoff: handoff }),
       httpLogs: [],
       addHttpLog: (log) => set((state) => ({ httpLogs: [log, ...state.httpLogs].slice(0, 500) })),
       updateHttpLog: (id, patch) => set((state) => ({
