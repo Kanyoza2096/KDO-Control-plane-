@@ -68,7 +68,7 @@ export function GuardianHeader() {
             <ShieldAlert className="w-6 h-6 text-emerald-400" />
             GUARDIAN SENTRY MATRIX
           </h1>
-          <OperationalActivityIndicator active={activeOperation} available={threatLevel !== null} label="Guardian operation" activeLabel="PROCESSING" idleLabel="MONITORING" /><Badge variant={threatLevel == null ? 'default' : threatLevel > 50 ? 'error' : 'success'} liveDot={threatLevel != null}>
+          <OperationalActivityIndicator active={activeOperation} available={activeOperation || threatLevel !== null} label="Guardian operation" activeLabel="PROCESSING" idleLabel="MONITORING" /><Badge variant={threatLevel == null ? 'default' : threatLevel > 50 ? 'error' : 'success'} liveDot={threatLevel != null}>
             {threatLevel == null ? 'DEFENSE UNKNOWN' : threatLevel > 50 ? 'ELEVATED DEFENSE' : 'SURVEILLANCE ACTIVE'}
           </Badge>
         </div>
