@@ -53,8 +53,9 @@ export function Navbar() {
         <div className="kdo-breadcrumb kdo-desktop-breadcrumb">
           <span>SYSTEM COMMAND CENTER</span><ChevronRight /><b>{section.toUpperCase()}</b><ChevronRight /><strong>{pageTitle}</strong>
         </div>
-        <div className="kdo-mobile-page"><span>{section.toUpperCase()}</span><strong>{pageTitle}</strong></div>
       </div>
+
+      <div className="kdo-mobile-page"><span>{section.toUpperCase()}</span><strong>{pageTitle}</strong></div>
 
       <div className="kdo-topbar-center">
         <button type="button" className="kdo-command-trigger" onClick={() => setCommandPaletteOpen(true)}>
