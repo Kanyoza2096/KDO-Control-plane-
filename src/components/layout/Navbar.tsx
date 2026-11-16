@@ -5,7 +5,7 @@ import { PAGE_BY_ID, resolvePageId } from '../../pages/registry';
 import { useWebSocket } from '../../hooks/useWebSocket';
 import { requestAuthoritativeSessionRefresh } from '../../lib/sessionAuthoritySync';
 import { useOperatorWorkspaceStore } from '../../store/useOperatorWorkspaceStore';
-import { Command, Wifi, WifiOff, Menu, BriefcaseBusiness, LogOut, Search, ShieldCheck, ChevronRight, Server, Sun, Moon } from 'lucide-react';
+import { Command, Menu, BriefcaseBusiness, LogOut, Search, ShieldCheck, ChevronRight, Server, Sun, Moon } from 'lucide-react';
 
 export function Navbar() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -68,15 +68,16 @@ export function Navbar() {
           <Server aria-hidden="true" /><span>{environmentLabel}</span>
         </div>
         <div className="kdo-connection-pill" data-live={isConnected} role="status" aria-label={isConnected ? 'Realtime transport connected; this indicator does not verify backend health' : 'Realtime transport disconnected'} title={isConnected ? 'Realtime transport connected. This does not by itself verify backend health or command readiness.' : 'Realtime transport is disconnected. Backend state may be unknown.'}>
-          {isConnected ? <Wifi /> : <WifiOff />}
+          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${isConnected ? 'bg-cyan-400 motion-safe:animate-ping' : 'bg-slate-500'}`} />
           <span>{isConnected ? 'TRANSPORT' : 'DISCONNECTED'}</span>
-          <i />
         </div>
         <button type="button" onClick={() => setMissionCenterOpen(true)} className="kdo-top-action kdo-desktop-action" aria-label="Open mission center"><BriefcaseBusiness /><span>Mission</span></button>
         <button type="button" onClick={() => setCommandPaletteOpen(true)} className="kdo-top-action kdo-desktop-action"><Command /><span>Commands</span></button>
         <div className="kdo-authority-chip kdo-desktop-detail"><ShieldCheck /><span>{role || 'OPERATOR'}</span><b>SESSION ACTIVE</b></div>
         <div className="kdo-workspace-chip kdo-desktop-detail" title={workspaceId ? `Workspace: ${workspaceId}` : 'No workspace selected'}><span>WORKSPACE</span><strong>{workspaceId ? workspaceId.slice(0, 12) : '—'}</strong></div>
-        <button type="button" onClick={togglePause} className="kdo-icon-button kdo-mobile-realtime" aria-label={isPaused ? 'Resume realtime' : 'Pause realtime'}>{isConnected ? <Wifi /> : <WifiOff />}</button>
+        <button type="button" onClick={togglePause} className="kdo-icon-button kdo-mobile-realtime" aria-label={isPaused ? 'Resume realtime' : 'Pause realtime'} aria-pressed={isPaused} title={isPaused ? 'Resume realtime transport' : 'Pause realtime transport'}>
+          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${isConnected ? 'bg-cyan-400 motion-safe:animate-ping' : 'bg-slate-500'}`} />
+        </button>
         <button type="button" onClick={async () => { try { await api.revokeSession(); } catch {} requestAuthoritativeSessionRefresh('logout'); setCredentialSession({ status: 'disconnected', scopes: [] }); setIsAuthenticated(false); }} className="kdo-icon-button" aria-label="Sign out"><LogOut /></button>
       </div>
     </header>
