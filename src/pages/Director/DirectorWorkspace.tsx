@@ -107,10 +107,7 @@ export function DirectorWorkspace() {
   const [command, setCommand] = useState<CommandRunResult | null>(null);
   const [commandBusy, setCommandBusy] = useState(false);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
-  const [planTitle, setPlanTitle] = useState('');
-  const [planDescription, setPlanDescription] = useState('');
-  const [planCriteria, setPlanCriteria] = useState('');
-  const [planConstraints, setPlanConstraints] = useState('');
+  const [planPrompt, setPlanPrompt] = useState('');
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
   const operatorRole = useStore((state) => state.operatorRole);
@@ -333,19 +330,27 @@ export function DirectorWorkspace() {
 
   const submitStrategicPlan = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
-    const success_criteria = planCriteria.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
-    const constraints = planConstraints.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
-    if (!planTitle.trim() || !planDescription.trim() || success_criteria.length === 0) {
-      setPlanSubmitError('Provide a title, objective description, and at least one success criterion.');
+    const instruction = planPrompt.trim();
+    if (!instruction) {
+      setPlanSubmitError('Describe what you want the Director to accomplish.');
       return;
     }
+    // Keep the familiar single-prompt experience while adapting it to the
+    // existing structured planning contract. The full instruction is preserved
+    // verbatim for the planner; this title is only a concise display label.
+    const firstThought = instruction.split(/[.!?\n]/).map((part) => part.trim()).find(Boolean) || instruction;
+    const title = (firstThought.length > 120 ? `${firstThought.slice(0, 117).trimEnd()}…` : firstThought);
+    const success_criteria = [
+      'The proposal must address the complete operator instruction with evidence-grounded steps and verifiable outcomes.',
+    ];
+    const constraints: string[] = [];
     setPlanSubmitBusy(true);
     setPlanSubmitError(null);
     setCommand(null);
     try {
       const result = await runGovernedCommand('director.strategic_plan.create', {
-        title: planTitle.trim(),
-        description: planDescription.trim(),
+        title,
+        description: instruction,
         success_criteria,
         constraints,
       });
@@ -392,18 +397,16 @@ export function DirectorWorkspace() {
           <Panel title="Director controls" eyebrow="Governed runtime commands">
             <div className="grid grid-cols-2 gap-2">
               <button disabled={commandBusy} onClick={() => void run('director.observe')} className="rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 text-left text-xs text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50"><Activity className="mb-2 h-4 w-4"/>Observe now<span className="mt-1 block text-[10px] text-cyan-100/60">Request an observation cycle</span></button>
-              <button disabled={commandBusy || planSubmitBusy} onClick={() => { setPlanBuilderOpen((open) => !open); setPlanSubmitError(null); }} className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-left text-xs text-violet-100 hover:bg-violet-500/15 disabled:opacity-50"><Sparkles className="mb-2 h-4 w-4"/>{planBuilderOpen ? 'Close plan builder' : 'Build custom plan'}<span className="mt-1 block text-[10px] text-violet-100/60">Define your objective and success criteria</span></button>
+              <button disabled={commandBusy || planSubmitBusy} onClick={() => { setPlanBuilderOpen((open) => !open); setPlanSubmitError(null); }} className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-left text-xs text-violet-100 hover:bg-violet-500/15 disabled:opacity-50"><Sparkles className="mb-2 h-4 w-4"/>{planBuilderOpen ? 'Close plan builder' : 'Build custom plan'}<span className="mt-1 block text-[10px] text-violet-100/60">Describe your objective in one instruction</span></button>
               <button disabled={commandBusy} onClick={() => void run('director.start')} className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-left text-xs text-emerald-100 hover:bg-emerald-500/15 disabled:opacity-50"><Play className="mb-2 h-4 w-4"/>Start Director<span className="mt-1 block text-[10px] text-emerald-100/60">Owner-authorised command</span></button>
               <button disabled={commandBusy} onClick={() => void run('director.stop')} className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-left text-xs text-rose-100 hover:bg-rose-500/15 disabled:opacity-50"><Square className="mb-2 h-4 w-4"/>Stop Director<span className="mt-1 block text-[10px] text-rose-100/60">Owner-authorised command</span></button>
             </div>
             {commandBusy && <div className="mt-3 flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Command lifecycle in progress…</div>}
             {command && <div role="status" className={`mt-3 rounded-xl border p-3 text-xs ${tone(command.lifecycle === 'completed' && command.verification === 'verified' ? 'VERIFIED' : command.lifecycle.toUpperCase())}`}><div className="font-semibold uppercase">{command.lifecycle} · verification {command.verification ?? 'not reported'}</div><div className="mt-1 break-words">{command.message}</div>{command.transactionId && <div className="mt-1 font-mono text-[10px] opacity-70">Transaction {command.transactionId}</div>}</div>}
             {planBuilderOpen && <form onSubmit={(event) => void submitStrategicPlan(event)} className="mt-4 space-y-3 rounded-xl border border-violet-500/20 bg-violet-500/[.04] p-3">
-              <div><div className="text-[10px] font-semibold uppercase tracking-[.16em] text-violet-200/80">Custom strategic plan</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">Describe the outcome you want the Director to plan for. The generated proposal is advisory only; it does not authorize execution or create tasks.</p></div>
-              <label className="block text-[10px] font-medium text-slate-300">Objective title<input required maxLength={200} value={planTitle} onChange={(event) => setPlanTitle(event.target.value)} placeholder="e.g. Improve KDO operational reliability" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-xs text-white outline-none focus:border-violet-400/50"/></label>
-              <label className="block text-[10px] font-medium text-slate-300">What do you want to achieve?<textarea required maxLength={4000} rows={4} value={planDescription} onChange={(event) => setPlanDescription(event.target.value)} placeholder="Describe the business or operational outcome, current situation, and what a successful result should look like…" className="mt-1 w-full resize-y rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-xs text-white outline-none focus:border-violet-400/50"/></label>
-              <label className="block text-[10px] font-medium text-slate-300">Success criteria <span className="font-normal text-slate-500">· one per line</span><textarea required rows={3} value={planCriteria} onChange={(event) => setPlanCriteria(event.target.value)} placeholder={'Evidence-backed findings for each degraded integration\nVerified workspace and brand health\nPrioritized recommendations with measurable outcomes'} className="mt-1 w-full resize-y rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-xs text-white outline-none focus:border-violet-400/50"/></label>
-              <label className="block text-[10px] font-medium text-slate-300">Constraints and boundaries <span className="font-normal text-slate-500">· optional, one per line</span><textarea rows={2} value={planConstraints} onChange={(event) => setPlanConstraints(event.target.value)} placeholder={'Do not publish content or contact customers\nUse current workspace evidence only'} className="mt-1 w-full resize-y rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-xs text-white outline-none focus:border-violet-400/50"/></label>
+              <div><div className="text-[10px] font-semibold uppercase tracking-[.16em] text-violet-200/80">Custom strategic plan</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">Write naturally, just as you would brief a colleague. Include the outcome you want, what matters, and anything the Director must avoid. The proposal remains advisory only; it does not authorize execution or create tasks.</p></div>
+              <label className="block text-[10px] font-medium text-slate-300">What would you like the Director to accomplish?
+                <textarea required maxLength={4000} rows={7} value={planPrompt} onChange={(event) => setPlanPrompt(event.target.value)} aria-label="Describe the strategic objective for the Director" placeholder="Describe your objective, the outcome you expect, the current situation, and any constraints or boundaries. For example: Investigate degraded integrations, identify backend communication failures, prioritize reliability improvements, and recommend verifiable actions. Do not make production changes without approval." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50"/></label>
               {planSubmitError && <div role="alert" className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-2 text-[10px] text-rose-200">{planSubmitError}</div>}
               <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[9px] text-slate-500">Operator authorization · KCPG governed · advisory only</span><button type="submit" disabled={planSubmitBusy || commandBusy} className="inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-500/20 disabled:opacity-50">{planSubmitBusy && <Loader2 className="h-3 w-3 animate-spin"/>}{planSubmitBusy ? 'Building proposal…' : 'Generate strategic proposal'}</button></div>
             </form>}
