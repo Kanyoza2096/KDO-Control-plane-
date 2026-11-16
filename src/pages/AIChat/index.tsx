@@ -120,7 +120,6 @@ export function AIChatPage() {
       const returnedConversationId = typeof responseData.conversation_id === 'string' ? responseData.conversation_id : conversationId;
       if (returnedConversationId && returnedConversationId !== conversationId) {
         setConversationId(returnedConversationId);
-        await refreshConversations();
       }
       const aiMsg: ChatMsg = {
         id: `a-${Date.now()}`,
@@ -129,6 +128,9 @@ export function AIChatPage() {
         timestamp: 'Just now',
       };
       setMessages((prev) => [...prev, aiMsg]);
+      if (returnedConversationId && returnedConversationId !== conversationId) {
+        try { await refreshConversations(); } catch { /* The saved exchange remains visible; history can refresh on next visit. */ }
+      }
       showToast(`Saved response from ${engine.replace('_', ' ')} conversation.`);
     } catch (err: any) {
       showToast(`AI Chat error: ${err.message}`);
