@@ -50,6 +50,7 @@ export function AIChatPage() {
 
   useEffect(() => {
     let active = true;
+    setLoadingHistory(true);
     (async () => {
       try {
         const response = await runGovernedCommand('ai.chat', {
