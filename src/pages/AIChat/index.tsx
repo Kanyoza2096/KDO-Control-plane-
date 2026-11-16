@@ -122,7 +122,7 @@ export function AIChatPage() {
       assistantDiscussion.length ? 'ASSISTANT DISCUSSION (ADVISORY CONTEXT ONLY):' : '',
       ...assistantDiscussion,
       'Create an advisory plan only. Do not stage tasks or execute actions.',
-    ].filter(Boolean).join('\\n\\n').slice(0, 3900);
+    ].filter(Boolean).join('\n\n').slice(0, 3900);
     setDirectorPlanHandoff({
       instruction,
       sourceConversationId: conversationId,
