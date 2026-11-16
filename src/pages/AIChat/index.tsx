@@ -41,7 +41,7 @@ export function AIChatPage() {
   const refreshConversations = async () => {
     const response = await runGovernedCommand('ai.chat', {
       message: 'List my saved conversations',
-      context: { operation: 'list', engine: 'general' },
+      context: { operation: 'list', engine },
     });
     if (!response.ok) throw new Error(response.message);
     const data = responsePayload(response);
@@ -54,7 +54,7 @@ export function AIChatPage() {
       try {
         const response = await runGovernedCommand('ai.chat', {
           message: 'List my saved conversations',
-          context: { operation: 'list', engine: 'general' },
+          context: { operation: 'list', engine },
         });
         if (!response.ok) throw new Error(response.message);
         const data = responsePayload(response);
@@ -66,7 +66,7 @@ export function AIChatPage() {
       }
     })();
     return () => { active = false; };
-  }, [showToast]);
+  }, [showToast, engine]);
 
   const loadConversation = async (id: string) => {
     if (!id || thinking) return;
@@ -216,7 +216,7 @@ export function AIChatPage() {
         text: (typeof responseData.reply === 'string' ? responseData.reply : null) || response.message || 'The backend returned no assistant response.',
         timestamp: 'Just now',
         evidenceLabel: Array.isArray(responseData.engine_context_sources?.tables) && responseData.engine_context_sources.tables.length
-          ? `Workspace evidence · ${responseData.engine_context_sources.tables.join(', ')}`
+          ? `Fresh workspace evidence · ${responseData.engine_context_sources.tables.join(', ')} · ${responseData.engine_context_sources.partial ? `partial; unavailable: ${(responseData.engine_context_sources.unavailable_tables || []).join(', ')}` : 'sources queried this turn'}${responseData.engine_context_observed_at ? ` · ${new Date(responseData.engine_context_observed_at).toLocaleTimeString()}` : ''}`
           : 'No additional workspace evidence attached',
       };
       setMessages((prev) => [...prev, aiMsg]);
@@ -290,7 +290,14 @@ export function AIChatPage() {
 
         <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
           <label htmlFor="kdo-chat-engine" className="text-[10px] uppercase tracking-wider text-slate-400">Conversation engine</label>
-          <select id="kdo-chat-engine" value={engine} onChange={(event) => setEngine(event.target.value as Engine)} disabled={thinking || Boolean(conversationId)} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
+          <select id="kdo-chat-engine" value={engine} onChange={(event) => {
+                const nextEngine = event.target.value as Engine;
+                if (nextEngine === engine) return;
+                setEngine(nextEngine);
+                setConversationId(null);
+                setMessages([]);
+                setInput('');
+              }} disabled={thinking || Boolean(conversationId)} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
             <option value="general">General intelligence</option>
             <option value="director">Director · strategy advisor</option>
             <option value="guardian">Guardian · security advisor</option>
