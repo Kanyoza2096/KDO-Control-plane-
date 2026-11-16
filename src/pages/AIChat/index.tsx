@@ -14,6 +14,7 @@ interface ChatMsg {
   sender: 'user' | 'assistant';
   text: string;
   timestamp: string;
+  evidenceLabel?: string;
 }
 interface ConversationSummary {
   id: string;
@@ -126,6 +127,9 @@ export function AIChatPage() {
         sender: 'assistant',
         text: (typeof responseData.reply === 'string' ? responseData.reply : null) || response.message || 'The backend returned no assistant response.',
         timestamp: 'Just now',
+        evidenceLabel: Array.isArray(responseData.engine_context_sources?.tables) && responseData.engine_context_sources.tables.length
+          ? `Workspace evidence · ${responseData.engine_context_sources.tables.join(', ')}`
+          : 'No additional workspace evidence attached',
       };
       setMessages((prev) => [...prev, aiMsg]);
       if (returnedConversationId && returnedConversationId !== conversationId) {
@@ -206,8 +210,13 @@ export function AIChatPage() {
                   <Bot className="w-4 h-4" />
                 </div>
               )}
-              <div className={`p-3.5 rounded-2xl max-w-[80%] whitespace-pre-wrap leading-relaxed text-xs ${m.sender === 'user' ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-100 font-sans' : 'bg-white/5 border border-white/5 text-slate-200 font-mono'}`}>
-                {m.text}
+              <div className="max-w-[80%]">
+                <div className={`p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed text-xs ${m.sender === 'user' ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-100 font-sans' : 'bg-white/5 border border-white/5 text-slate-200 font-mono'}`}>
+                  {m.text}
+                </div>
+                {m.sender === 'assistant' && m.evidenceLabel && (
+                  <div className="mt-1 px-1 text-[9px] text-cyan-500/80">{m.evidenceLabel}</div>
+                )}
               </div>
               {m.sender === 'user' && (
                 <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
