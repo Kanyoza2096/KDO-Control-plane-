@@ -113,6 +113,8 @@ export function DirectorWorkspace() {
   const [guardianMessage, setGuardianMessage] = useState<string | null>(null);
   const [capabilityHistory, setCapabilityHistory] = useState<{ value: any; error: string | null; loading: boolean }>({ value: null, error: null, loading: false });
   const [planVerification, setPlanVerification] = useState<{ planId: string | null; value: any; error: string | null; loading: boolean }>({ planId: null, value: null, error: null, loading: false });
+  const [missionBrandIds, setMissionBrandIds] = useState<Record<string, Record<string, string>>>({});
+  const [missionStageStates, setMissionStageStates] = useState<Record<string, { busy: boolean; message: string | null; error: string | null }>>({});
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -242,6 +244,47 @@ export function DirectorWorkspace() {
     }
   };
 
+  const stageStrategicMission = async (plan: any, steps: any[]) => {
+    const planId = String(plan?.plan_id ?? '');
+    if (!planId) return;
+    if (!['operator', 'admin', 'owner'].includes(String(operatorRole ?? '').toLowerCase())) {
+      setMissionStageStates((current) => ({ ...current, [planId]: { busy: false, message: null, error: 'Operator role or higher is required.' } }));
+      return;
+    }
+    const verification = planVerification.planId === planId ? planVerification.value : null;
+    if (verification?.verdict !== 'verified_for_governance_review') {
+      setMissionStageStates((current) => ({ ...current, [planId]: { busy: false, message: null, error: 'Verify this plan against current evidence before staging.' } }));
+      return;
+    }
+    const inputs = missionBrandIds[planId] ?? {};
+    const step_parameters: Record<string, Record<string, string>> = {};
+    for (const step of steps) {
+      const capability = capabilityRows?.find((item) => item?.name === step?.capability);
+      if (capability?.mission_staging_ready !== true || capability?.mission_staging_mode !== 'read_only_review' || capability?.target_param !== 'brand_id') {
+        setMissionStageStates((current) => ({ ...current, [planId]: { busy: false, message: null, error: `Step ${String(step?.step_id ?? '')} is not eligible for read-only workspace staging.` } }));
+        return;
+      }
+      const brandId = String(inputs[String(step?.step_id ?? '')] ?? '').trim();
+      if (!brandId) {
+        setMissionStageStates((current) => ({ ...current, [planId]: { busy: false, message: null, error: `Enter the workspace brand ID for step ${String(step?.step_id ?? '')}.` } }));
+        return;
+      }
+      step_parameters[String(step.step_id)] = { brand_id: brandId };
+    }
+    setMissionStageStates((current) => ({ ...current, [planId]: { busy: true, message: null, error: null } }));
+    try {
+      const result = await runGovernedCommand('director.mission.stage', {
+        plan_id: planId,
+        idempotency_key: globalThis.crypto?.randomUUID?.() ?? `director-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        step_parameters,
+      });
+      if (!result.ok) throw new Error(result.message || 'Mission staging was not confirmed.');
+      setMissionStageStates((current) => ({ ...current, [planId]: { busy: false, message: result.message || 'Mission staged for approval.', error: null } }));
+      await refresh();
+    } catch (error) {
+      setMissionStageStates((current) => ({ ...current, [planId]: { busy: false, message: null, error: error instanceof Error ? error.message : 'Mission staging failed.' } }));
+    }
+  };
   const runGuardianControl = async () => {
     if (!guardianConfirm) return;
     const action = guardianConfirm;
@@ -424,9 +467,27 @@ export function DirectorWorkspace() {
               <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Objective</div><div className="mt-1 text-[11px] text-slate-300">{objective?.description ?? 'Objective description not supplied'}</div></div>
               <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Success criteria</div>{criteria.length ? <ul className="mt-1 list-disc space-y-1 pl-4 text-[10px] text-slate-400">{criteria.map((criterion: any, i: number) => <li key={i}>{String(criterion)}</li>)}</ul> : <div className="mt-1 text-[10px] text-slate-500">No objective criteria supplied</div>}</div>
               <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Mission sequence</div>{steps.length ? <div className="mt-2 space-y-2">{steps.map((step: any, i: number) => <div key={String(step?.step_id ?? i)} className="rounded-lg border border-white/5 bg-black/15 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] font-medium text-slate-200">{step?.objective ?? step?.step_id ?? 'Mission step ' + (i + 1)}</span><span className="text-[9px] text-slate-500">{step?.sector ?? 'Sector unknown'} · {step?.capability ?? 'Capability unknown'}</span></div><div className="mt-1 text-[10px] text-slate-400">{step?.rationale ?? 'Rationale not supplied'}</div><div className="mt-2 text-[9px] text-slate-500">Depends on: {Array.isArray(step?.depends_on) && step.depends_on.length ? step.depends_on.join(', ') : 'None reported'} · Capability disposition: {step?.capability_readiness?.disposition ?? 'UNKNOWN'}</div><div className="mt-1 text-[9px] text-slate-500">Verification: {step?.verification_method ?? 'Not supplied'} · Acceptance: {Array.isArray(step?.acceptance_criteria) ? step.acceptance_criteria.join('; ') : 'Not supplied'}</div></div>)}</div> : <Empty title="No steps supplied" detail="The stored plan contains no recognised mission steps."/>}</div>
-              <div className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3 text-[10px] leading-relaxed text-amber-100/75">Advisory only · authority: {plan?.authority ?? 'UNKNOWN'} · execution started: {String(plan?.execution_started ?? 'UNKNOWN')} · tasks created: {String(plan?.tasks_created ?? 'UNKNOWN')}. This proposal does not approve, create, or execute tasks. Consequential work still requires the existing KCPG and Action Kernel governance path.</div>
+              <div className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3 text-[10px] leading-relaxed text-amber-100/75">The strategic plan remains advisory and grants no authority. A separate governed admission can stage eligible read-only review steps as workspace-owned tasks; every staged task waits for explicit approval before execution.</div>
               <div className="flex flex-wrap items-center gap-2"><button onClick={() => void verifyStrategicPlan(String(plan?.plan_id ?? ''))} disabled={!plan?.plan_id || planVerification.loading} className="rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50">{planVerification.loading && planVerification.planId === plan?.plan_id ? 'Verifying…' : 'Verify against current evidence'}</button><span className="text-[9px] text-slate-500">Read-only deterministic checks · no execution</span></div>
               {planVerification.planId === plan?.plan_id && (planVerification.error ? <FeedError name="Plan verification" error={planVerification.error}/> : planVerification.value && <div className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Independent verification</div><span className={'rounded-full border px-2 py-1 text-[9px] ' + tone(String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase())}>{String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase()}</span></div><div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">{Object.entries(planVerification.value.checks ?? {}).map(([name, status]) => <div key={name} className="rounded-lg border border-white/5 bg-slate-900/50 p-2"><div className="text-[9px] text-slate-500">{name.replace(/_/g, ' ')}</div><div className="mt-1 text-[10px] text-slate-200">{String(status)}</div></div>)}</div>{Array.isArray(planVerification.value.errors) && planVerification.value.errors.length > 0 && <div className="mt-2 text-[10px] text-rose-200">Errors: {planVerification.value.errors.join(' · ')}</div>}{Array.isArray(planVerification.value.warnings) && planVerification.value.warnings.length > 0 && <div className="mt-2 text-[10px] text-amber-200">Warnings: {planVerification.value.warnings.join(' · ')}</div>}{Array.isArray(planVerification.value.capabilities_not_ready) && planVerification.value.capabilities_not_ready.length > 0 && <div className="mt-2 text-[10px] text-amber-200">Capabilities not ready: {planVerification.value.capabilities_not_ready.join(', ')}</div>}<div className="mt-2 text-[9px] text-slate-500">Execution permitted: {String(planVerification.value.execution_permitted ?? false)} · Task creation permitted: {String(planVerification.value.task_creation_permitted ?? false)} · Governance required: {String(planVerification.value.governance_required ?? true)}</div></div>)}
+              {(() => {
+                const stageable = steps.length > 0 && steps.every((step: any) => {
+                  const capability = capabilityRows?.find((item) => item?.name === step?.capability);
+                  return capability?.mission_staging_ready === true && capability?.mission_staging_mode === 'read_only_review' && capability?.target_param === 'brand_id';
+                });
+                const planId = String(plan?.plan_id ?? '');
+                const inputs = missionBrandIds[planId] ?? {};
+                const stageState = missionStageStates[planId];
+                const verified = planVerification.planId === planId && planVerification.value?.verdict === 'verified_for_governance_review';
+                const hasInputs = steps.every((step: any) => Boolean(String(inputs[String(step?.step_id ?? '')] ?? '').trim()));
+                return <div className="space-y-3 rounded-xl border border-cyan-500/15 bg-cyan-500/[.035] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Governed mission admission</div><div className="mt-1 text-[10px] text-slate-400">Read-only review tasks only · workspace ownership checked · approval required</div></div><span className="rounded-full border border-slate-700 bg-slate-900/70 px-2 py-1 text-[9px] text-slate-300">{stageable ? 'ELIGIBLE CONTRACTS' : 'NOT ELIGIBLE'}</span></div>
+                  {stageable ? <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{steps.map((step: any) => <label key={String(step.step_id)} className="block rounded-lg border border-white/5 bg-black/15 p-2"><span className="text-[9px] text-slate-400">{step.objective ?? step.step_id} · Workspace brand ID</span><input value={String(inputs[String(step.step_id)] ?? '')} onChange={(event) => setMissionBrandIds((current) => ({ ...current, [planId]: { ...(current[planId] ?? {}), [String(step.step_id)]: event.target.value } }))} placeholder="Enter an existing brand ID" className="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/50" /></label>)}</div> : <div className="text-[10px] text-slate-500">This plan contains steps without a bound, low-risk, workspace-targeted read-only staging contract. No tasks can be staged from it yet.</div>}
+                  <div className="flex flex-wrap items-center gap-2"><button onClick={() => void stageStrategicMission(plan, steps)} disabled={!stageable || !verified || !hasInputs || stageState?.busy || !['operator', 'admin', 'owner'].includes(String(operatorRole ?? '').toLowerCase())} className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{stageState?.busy ? 'Staging mission…' : 'Stage read-only tasks for approval'}</button><span className="text-[9px] text-slate-500">Requires a fresh successful verification and operator authority</span></div>
+                  {stageState?.error && <div role="alert" className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-2 text-[10px] text-rose-200">{stageState.error}</div>}
+                  {stageState?.message && <div role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-[10px] text-emerald-200">{stageState.message}</div>}
+                </div>;
+              })()}
             </div>
           </details>;
         }}/>}
