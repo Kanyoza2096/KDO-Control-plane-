@@ -3,22 +3,22 @@ import { Sparkles } from 'lucide-react';
 
 export function AIBrainHeader() {
   return (
-    <div className="elite-page-heading flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
-      <div>
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white font-mono flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-violet-400" />
-            AI BRAIN / WORKSPACE INTELLIGENCE
+    <div className="elite-page-heading grid min-w-0 grid-cols-1 gap-4 border-b border-slate-800/80 pb-3 xl:grid-cols-[minmax(0,1fr)_minmax(15rem,auto)] xl:items-center">
+      <div className="min-w-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <h1 className="flex min-w-0 items-center gap-2 break-words text-xl font-bold tracking-tight text-white font-mono sm:text-2xl">
+            <Sparkles className="h-6 w-6 shrink-0 text-violet-400" />
+            <span>AI BRAIN / WORKSPACE INTELLIGENCE</span>
           </h1>
           <Badge variant="purple">BACKEND-REPORTED</Badge>
         </div>
-        <p className="text-xs text-slate-400 font-mono mt-0.5">
+        <p className="mt-1 max-w-4xl break-words text-xs leading-5 text-slate-400 font-mono">
           Workspace mind events and configured AI profiles are projected from their actual backend contracts. Model topology, training and performance metrics remain unavailable until exposed.
         </p>
       </div>
-      <div className="flex items-center gap-2.5">
+      <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
         <Badge variant="warning" size="sm">UNBOUND MUTATION CONTROLS</Badge>
-        <span className="text-[10px] text-slate-500 font-mono max-w-sm text-right">
+        <span className="max-w-xl break-words text-left text-[10px] leading-4 text-slate-500 font-mono xl:max-w-sm xl:text-right">
           Warmup and cache-prune endpoints are not present in the live backend contract; controls are intentionally unavailable.
         </span>
       </div>
