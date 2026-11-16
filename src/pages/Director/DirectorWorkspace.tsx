@@ -8,15 +8,16 @@ import { DirectorHeader } from './DirectorHeader';
 import { DirectorStructuredData } from './DirectorStructuredData';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
-import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
+import { Activity, AlertTriangle, BrainCircuit, CircleHelp, Code2, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'tasks' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics';
+type Tab = 'overview' | 'engineering' | 'tasks' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Overview', icon: Activity },
+  { id: 'engineering', label: 'Engineering awareness', icon: Code2 },
   { id: 'tasks', label: 'Tasks & missions', icon: ListChecks },
   { id: 'decisions', label: 'Decisions', icon: GitBranch },
   { id: 'plans', label: 'Strategic plans', icon: Workflow },
@@ -160,6 +161,9 @@ export function DirectorWorkspace() {
   const [collaborationRunsError, setCollaborationRunsError] = useState<string | null>(null);
   const [selectedCollaborationRun, setSelectedCollaborationRun] = useState<any | null>(null);
   const [selectedCollaborationLoading, setSelectedCollaborationLoading] = useState(false);
+  const [engineeringAwareness, setEngineeringAwareness] = useState<any | null>(null);
+  const [engineeringAwarenessLoading, setEngineeringAwarenessLoading] = useState(false);
+  const [engineeringAwarenessError, setEngineeringAwarenessError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -228,6 +232,26 @@ export function DirectorWorkspace() {
       setCollaborationRunsLoading(false);
     }
   }, []);
+
+  const refreshEngineeringAwareness = useCallback(async () => {
+    setEngineeringAwarenessLoading(true);
+    setEngineeringAwarenessError(null);
+    try {
+      const result = await runGovernedCommand('director.engineering_awareness.read');
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      const payload = unwrap(result);
+      setEngineeringAwareness(payload?.data ?? payload);
+    } catch (error) {
+      setEngineeringAwarenessError(error instanceof Error ? error.message : 'Engineering evidence unavailable');
+    } finally {
+      setEngineeringAwarenessLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tab === 'engineering') void refreshEngineeringAwareness();
+  }, [tab, refreshEngineeringAwareness]);
 
   const openCollaborationRun = async (runId: string) => {
     if (!runId) return;
@@ -720,6 +744,39 @@ export function DirectorWorkspace() {
         <Panel title="Diagnostic coverage" eyebrow="Evidence availability">
           <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(feed.error ? 'DEGRADED' : feed.observed ? 'HEALTHY' : 'UNKNOWN')}`}>{feed.error ? 'UNAVAILABLE' : feed.observed ? 'OBSERVED' : 'UNKNOWN'}</span></div>)}</div>
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
+        </Panel>
+      </div>}
+      {tab === 'engineering' && <div className="space-y-4">
+        <Panel title="Engineering change intelligence" eyebrow="Repository evidence · read-only discovery" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
+          <p className="mb-3 text-[10px] leading-relaxed text-slate-400">Director discovers merged engineering changes from the connected KDO repositories. A merge proves implementation in source control only; deployment and operational acceptance require separate evidence.</p>
+          {engineeringAwarenessError && <FeedError name="Engineering awareness" error={engineeringAwarenessError}/>}
+          {engineeringAwarenessLoading && <div className="flex items-center gap-2 py-3 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Consulting GitHub evidence…</div>}
+          {!engineeringAwarenessLoading && engineeringAwareness && <>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Metric title="Repositories available" value={String(engineeringAwareness?.summary?.repositories_available ?? 'UNKNOWN')} detail={`${engineeringAwareness?.summary?.repositories_configured ?? 0} configured repositories`}/>
+              <Metric title="Merged changes" value={String(engineeringAwareness?.summary?.merged_changes ?? 'UNKNOWN')} detail={`Last ${engineeringAwareness?.lookback_days ?? 30} days`}/>
+              <Metric title="Evidence source" value={String(engineeringAwareness?.source ?? 'UNKNOWN').toUpperCase()} detail={engineeringAwareness?.observed_at ? `Observed ${new Date(engineeringAwareness.observed_at).toLocaleString()}` : 'Observation time unavailable'}/>
+            </div>
+            {engineeringAwareness?.message && <div className="mt-3 rounded-xl border border-amber-500/15 bg-amber-500/5 p-3 text-[11px] text-amber-100">{engineeringAwareness.message}</div>}
+            <div className="mt-3 space-y-3">
+              {(Array.isArray(engineeringAwareness?.repositories) ? engineeringAwareness.repositories : []).map((repo: any) => <div key={String(repo.repository)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-xs font-semibold text-slate-100">{String(repo.repository)}</div><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(repo.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(repo.status ?? 'unknown').toUpperCase()}</span></div>
+                {repo.error && <div className="mt-2 text-[10px] text-amber-200">{String(repo.error)}</div>}
+                {repo.latest_workflow && <div className="mt-2 rounded-lg border border-white/5 bg-black/15 p-2 text-[10px] text-slate-400">Latest workflow: <span className="text-slate-200">{String(repo.latest_workflow.name)}</span> · {String(repo.latest_workflow.status)} / {String(repo.latest_workflow.conclusion ?? 'no conclusion')} · not attributed to a specific merge</div>}
+                {!repo.merged_pull_requests?.length && !repo.error && <div className="mt-2 text-[10px] text-slate-500">No merged pull requests observed in this lookback window.</div>}
+                <div className="mt-2 space-y-2">
+                  {(Array.isArray(repo.merged_pull_requests) ? repo.merged_pull_requests : []).map((change: any) => <div key={String(change.number)} className="rounded-lg border border-white/5 bg-black/15 p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2"><a href={change.url} target="_blank" rel="noreferrer" className="text-xs font-medium text-cyan-100 hover:underline">#{String(change.number)} · {String(change.title)}</a><span className="rounded-full border border-cyan-500/20 px-2 py-0.5 text-[9px] text-cyan-200">MERGED</span></div>
+                    {change.body && <p className="mt-1 whitespace-pre-wrap text-[10px] leading-relaxed text-slate-400">{String(change.body)}</p>}
+                    <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>Merged {change.merged_at ? new Date(change.merged_at).toLocaleString() : 'time unavailable'}</span><span>{change.changed_files ?? '—'} files</span><span>+{change.additions ?? '—'} / −{change.deletions ?? '—'}</span></div>
+                    <div className="mt-2 grid grid-cols-1 gap-1 text-[9px] sm:grid-cols-2"><span className="text-amber-200">Deployment: {String(change.deployment_state ?? 'unverified').toUpperCase()}</span><span className="text-amber-200">Operational verification: {String(change.operational_verification_state ?? 'unverified').toUpperCase()}</span></div>
+                  </div>)}
+                </div>
+              </div>)}
+            </div>
+            <div className="mt-3 rounded-xl border border-white/10 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-400">Evidence boundary: GitHub merge metadata establishes source-control implementation. Workflow status is shown as a separate repository observation. Render deployment correlation, live runtime verification, and a persistent chronological change ledger are not yet connected. This panel cannot create plans, tasks, approvals, or deployments.</div>
+          </>}
+          {!engineeringAwarenessLoading && !engineeringAwareness && !engineeringAwarenessError && <Empty title="Engineering evidence not loaded" detail="Refresh this view to request the latest GitHub repository evidence."/>}
         </Panel>
       </div>}
       {tab === 'collaboration' && <div className="space-y-4">
