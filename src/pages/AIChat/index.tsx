@@ -29,7 +29,7 @@ function responsePayload(response: any): Record<string, any> {
 }
 
 export function AIChatPage() {
-  const { showToast, setCurrentPage, setDirectorPlanHandoff } = useStore();
+  const { showToast, setCurrentPage, setDirectorPlanHandoff, setGuardianConversationHandoff, setContentConversationHandoff } = useStore();
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -132,6 +132,37 @@ export function AIChatPage() {
     showToast('Conversation context sent to Director. Review it before generating a proposal.');
   };
 
+  const buildConversationHandoff = (target: 'guardian' | 'content') => {
+    const operatorNotes = messages.filter((message) => message.sender === 'user').map((message) => message.text.trim()).filter(Boolean).slice(-12);
+    const assistantDiscussion = messages.filter((message) => message.sender === 'assistant').map((message) => message.text.trim()).filter(Boolean).slice(-4);
+    return [
+      target === 'guardian'
+        ? 'Review this Guardian conversation as investigation context. Treat operator statements as the concern to examine. Assistant messages are advisory only, not verified findings or authorization. Re-evaluate current workspace security evidence independently. Do not infer a clean security posture from missing evidence.'
+        : 'Review this Content Engine conversation as an editorial brief. Treat operator statements as the requested direction. Assistant messages are advisory only, not verified facts or authorization. Keep claims evidence-based and do not invent facts, metrics, testimonials or sources.',
+      'OPERATOR NOTES:',
+      ...operatorNotes.map((item, index) => `${index + 1}. ${item}`),
+      assistantDiscussion.length ? 'ASSISTANT DISCUSSION (ADVISORY ONLY):' : '',
+      ...assistantDiscussion,
+      target === 'guardian'
+        ? 'Open the Guardian workspace context. Do not change blocklists, lockdown state, or security controls. A scan must be separately launched by the operator through the governed control.'
+        : 'Prepare a topic candidate only. Do not create a draft or publish automatically; the operator must review and initiate each governed content step.',
+    ].filter(Boolean).join('\\n\\n').slice(0, 3900);
+  };
+
+  const handoffToGuardian = () => {
+    if (engine !== 'guardian' || messages.length === 0 || thinking) return;
+    setGuardianConversationHandoff({ instruction: buildConversationHandoff('guardian'), sourceConversationId: conversationId, createdAt: new Date().toISOString() });
+    setCurrentPage('guardian');
+    showToast('Conversation context sent to Guardian. Review it before launching a governed scan.');
+  };
+
+  const handoffToContent = () => {
+    if (engine !== 'content' || messages.length === 0 || thinking) return;
+    setContentConversationHandoff({ instruction: buildConversationHandoff('content'), sourceConversationId: conversationId, createdAt: new Date().toISOString() });
+    setCurrentPage('content');
+    showToast('Editorial brief sent to Content Engine. Review it before staging a topic candidate.');
+  };
+
   const sendMessage = async () => {
     if (!input.trim() || thinking) return;
     const userMsgText = input.trim();
@@ -185,10 +216,14 @@ export function AIChatPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {engine === 'director' && messages.length > 0 && (
-            <Button onClick={handoffToDirector} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />} disabled={thinking}>
-              Send to Director
-            </Button>
+          {messages.length > 0 && !thinking && engine === 'director' && (
+            <Button onClick={handoffToDirector} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Send to Director</Button>
+          )}
+          {messages.length > 0 && !thinking && engine === 'guardian' && (
+            <Button onClick={handoffToGuardian} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Send to Guardian</Button>
+          )}
+          {messages.length > 0 && !thinking && engine === 'content' && (
+            <Button onClick={handoffToContent} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Send to Content Engine</Button>
           )}
           <Badge variant="cyan" size="md">
             <Sparkles className="w-3.5 h-3.5 mr-1" />
