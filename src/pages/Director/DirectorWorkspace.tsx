@@ -57,6 +57,38 @@ function label(value: any, fallback = 'Unlabelled record'): string {
   if (typeof value === 'string' && value.trim()) return value;
   return fallback;
 }
+function extractStrategicPlan(value: any): any | null {
+  const queue: any[] = [value];
+  const seen = new Set<any>();
+  const preferredKeys = ['strategic_plan', 'strategicPlan', 'plan', 'proposal', 'result', 'data', 'outcome', 'payload'];
+  for (let depth = 0; queue.length && depth < 80; depth += 1) {
+    const current = queue.shift();
+    if (!current || typeof current !== 'object' || seen.has(current)) continue;
+    seen.add(current);
+    if (typeof current.plan_id === 'string' || (current.objective && Array.isArray(current.steps))) return current;
+    for (const key of preferredKeys) {
+      const nested = current[key];
+      if (nested && typeof nested === 'object') queue.push(nested);
+    }
+  }
+  return null;
+}
+function StrategicPlanContent({ plan }: { plan: any }) {
+  const objective = plan?.objective ?? {};
+  const steps = Array.isArray(plan?.steps) ? plan.steps : [];
+  const criteria = Array.isArray(objective?.success_criteria) ? objective.success_criteria : Array.isArray(plan?.success_criteria) ? plan.success_criteria : [];
+  const title = objective?.title ?? plan?.title ?? plan?.summary;
+  const description = objective?.description ?? plan?.description;
+  return <div className="space-y-3">
+    {title && <h3 className="text-sm font-semibold text-white">{String(title)}</h3>}
+    {plan?.summary && <p className="text-xs leading-relaxed text-slate-300">{String(plan.summary)}</p>}
+    {description && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Objective</div><p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-300">{String(description)}</p></div>}
+    {criteria.length > 0 && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Success criteria</div><ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] text-slate-300">{criteria.map((item: any, index: number) => <li key={index}>{String(item)}</li>)}</ul></div>}
+    <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Proposed steps · {steps.length}</div>{steps.length ? <div className="mt-2 space-y-2">{steps.map((step: any, index: number) => <div key={String(step?.step_id ?? index)} className="rounded-lg border border-white/10 bg-black/15 p-3"><div className="text-xs font-medium text-slate-100">{String(step?.objective ?? step?.title ?? step?.step_id ?? 'Proposed step ' + (index + 1))}</div>{step?.rationale && <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{String(step.rationale)}</p>}<div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>{String(step?.sector ?? 'Sector not supplied')}</span><span>{String(step?.capability ?? 'Capability not supplied')}</span><span>Depends on: {Array.isArray(step?.depends_on) && step.depends_on.length ? step.depends_on.join(', ') : 'None reported'}</span></div>{step?.verification_method && <p className="mt-1 text-[10px] text-slate-400">Verification: {String(step.verification_method)}</p>}</div>)}</div> : <div className="text-[11px] text-slate-500">The returned plan contains no structured steps.</div>}</div>
+    {plan?.plan_id && <div className="font-mono text-[10px] text-slate-500">Plan ID: {String(plan.plan_id)}</div>}
+  </div>;
+}
+
 function dependencies(value: any): string[] {
   const raw = value?.dependencies ?? value?.depends_on ?? value?.prerequisites;
   return Array.isArray(raw) ? raw.map((item) => typeof item === 'string' ? item : String(item?.name ?? item?.id ?? 'Unlabelled dependency')) : [];
@@ -111,6 +143,7 @@ export function DirectorWorkspace() {
   const [planPrompt, setPlanPrompt] = useState('');
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
+  const [createdPlanResult, setCreatedPlanResult] = useState<{ transactionId?: string; plan: any | null; message: string } | null>(null);
   const operatorRole = useStore((state) => state.operatorRole);
   const directorPlanHandoff = useStore((state) => state.directorPlanHandoff);
   const setDirectorPlanHandoff = useStore((state) => state.setDirectorPlanHandoff);
@@ -422,6 +455,11 @@ export function DirectorWorkspace() {
       if (!result.ok || !['completed', 'acknowledged'].includes(result.lifecycle)) {
         throw new Error(result.message || 'The governed plan request was not confirmed.');
       }
+      setCreatedPlanResult({
+        transactionId: result.transactionId,
+        plan: extractStrategicPlan(result.data),
+        message: result.message,
+      });
       setPlanBuilderOpen(false);
       setTab('plans');
       await refresh();
@@ -588,7 +626,13 @@ export function DirectorWorkspace() {
         </Panel>
       </div>}
 
-      {tab === 'plans' && <Panel title="Strategic mission proposals" eyebrow="Persisted advisory plans · no execution authority">
+      {tab === 'plans' && <>
+        {createdPlanResult && <Panel title="Latest strategic-plan creation" eyebrow="Authoritative command result · advisory only">
+          {createdPlanResult.plan
+            ? <StrategicPlanContent plan={createdPlanResult.plan}/>
+            : <div className="space-y-2"><div className="text-xs leading-relaxed text-slate-300">The strategic-plan command was accepted and its transaction was verified, but the gateway response did not include the proposal body. The persisted plans feed below is the authoritative place to retrieve the complete plan.</div><div className="text-[10px] text-slate-500">{createdPlanResult.message}</div>{createdPlanResult.transactionId && <div className="font-mono text-[10px] text-slate-500">Transaction: {createdPlanResult.transactionId}</div>}</div>}
+        </Panel>}
+        <Panel title="Strategic mission proposals" eyebrow="Persisted advisory plans · no execution authority">
         {feeds.strategicPlans.error ? <FeedError name="Strategic plans" error={feeds.strategicPlans.error}/> : <RecordList items={strategicPlanRows} empty="No persisted strategic plans were returned. Use the governed Build plan command to request an advisory proposal." render={(plan, index) => {
           const objective = plan?.objective ?? {};
           const steps = Array.isArray(plan?.steps) ? plan.steps : [];
@@ -628,7 +672,8 @@ export function DirectorWorkspace() {
             </div>
           </details>;
         }}/>}
-      </Panel>}
+      </Panel>
+      </>}
 
       {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
