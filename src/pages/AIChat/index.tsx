@@ -21,6 +21,7 @@ export function AIChatPage() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [thinking, setThinking] = useState(false);
+  const [engine, setEngine] = useState<'general' | 'director' | 'guardian' | 'council' | 'ai_brain' | 'content'>('general');
 
   const sendMessage = async () => {
     if (!input.trim() || thinking) return;
@@ -31,7 +32,14 @@ export function AIChatPage() {
     setThinking(true);
 
     try {
-      const response = await runGovernedCommand('ai.chat', { message: userMsgText });
+      const history = messages.slice(-12).map((message) => ({
+        role: message.sender === 'assistant' ? 'assistant' : 'user',
+        content: message.text,
+      }));
+      const response = await runGovernedCommand('ai.chat', {
+        message: userMsgText,
+        context: { engine, history },
+      });
       if (!response.ok) throw new Error(response.message);
       const responseData = response.data && typeof response.data === 'object' ? response.data as Record<string, unknown> : {};
       const aiMsg: ChatMsg = {
@@ -41,7 +49,7 @@ export function AIChatPage() {
         timestamp: 'Just now'
       };
       setMessages((prev) => [...prev, aiMsg]);
-      showToast('Engine response received from Kanyoza Backend.');
+      showToast(`Response received from ${engine.replace('_', ' ')} conversation.`);
     } catch (err: any) {
       showToast(`AI Chat error: ${err.message}`);
     } finally {
@@ -58,16 +66,28 @@ export function AIChatPage() {
             AI INFRASTRUCTURE ASSISTANT & COPILOT
           </h1>
           <p className="text-xs text-slate-400 font-mono mt-0.5">
-            Natural language cluster operations, automated root-cause analysis, and runbook generation
+            Multi-turn conversations with KDO intelligence engines. Operational actions remain separately governed.
           </p>
         </div>
         <Badge variant="cyan" size="md">
           <Sparkles className="w-3.5 h-3.5 mr-1" />
-          Neural Reasoning Active
+          Provider-routed conversation
         </Badge>
       </div>
 
-      <Card variant="glass" className="p-4 flex flex-col justify-between h-[560px] font-mono text-xs">
+      <Card variant="glass" className="p-4 flex flex-col justify-between h-[620px] font-mono text-xs">
+        <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
+          <label htmlFor="kdo-chat-engine" className="text-[10px] uppercase tracking-wider text-slate-400">Conversation engine</label>
+          <select id="kdo-chat-engine" value={engine} onChange={(event) => setEngine(event.target.value as typeof engine)} disabled={thinking} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
+            <option value="general">General intelligence</option>
+            <option value="director">Director · strategy advisor</option>
+            <option value="guardian">Guardian · security advisor</option>
+            <option value="council">Council · deliberation</option>
+            <option value="ai_brain">AI Brain · intelligence</option>
+            <option value="content">Content Engine · writing</option>
+          </select>
+          <span className="text-[10px] text-slate-500">Conversation context only · no direct execution authority</span>
+        </div>
         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
           {messages.map((m) => (
             <div
@@ -108,7 +128,7 @@ export function AIChatPage() {
 
         <div className="flex items-center gap-2 pt-3 border-t border-white/5">
           <Input
-            placeholder="Ask AI Copilot to investigate logs, run queries, or rebalance cluster load..."
+            placeholder={`Chat with ${engine === 'ai_brain' ? 'AI Brain' : engine === 'general' ? 'KDO Intelligence' : engine[0].toUpperCase() + engine.slice(1)}. Ask a question or continue the conversation...`}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
