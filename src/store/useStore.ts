@@ -509,6 +509,10 @@ interface ControlCenterState {
   // Ephemeral, in-memory handoff from AI Chat to the governed Director plan builder.
   directorPlanHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
   setDirectorPlanHandoff: (handoff: ControlCenterState['directorPlanHandoff']) => void;
+  guardianConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setGuardianConversationHandoff: (handoff: ControlCenterState['guardianConversationHandoff']) => void;
+  contentConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setContentConversationHandoff: (handoff: ControlCenterState['contentConversationHandoff']) => void;
   // Frontend HTTP diagnostics (metadata only; never store response bodies or credentials)
   httpLogs: HttpLog[];
   addHttpLog: (log: HttpLog) => void;
@@ -671,6 +675,10 @@ export const useStore = create<ControlCenterState>()(
       // ─── HTTP Diagnostics ─────────────────────────────────
       directorPlanHandoff: null,
       setDirectorPlanHandoff: (handoff) => set({ directorPlanHandoff: handoff }),
+      guardianConversationHandoff: null,
+      setGuardianConversationHandoff: (handoff) => set({ guardianConversationHandoff: handoff }),
+      contentConversationHandoff: null,
+      setContentConversationHandoff: (handoff) => set({ contentConversationHandoff: handoff }),
       httpLogs: [],
       addHttpLog: (log) => set((state) => ({ httpLogs: [log, ...state.httpLogs].slice(0, 500) })),
       updateHttpLog: (id, patch) => set((state) => ({
