@@ -29,7 +29,7 @@ function responsePayload(response: any): Record<string, any> {
 }
 
 export function AIChatPage() {
-  const { showToast, setCurrentPage, setDirectorPlanHandoff, setGuardianConversationHandoff, setContentConversationHandoff } = useStore();
+  const { showToast, setCurrentPage, setDirectorPlanHandoff, setGuardianConversationHandoff, setContentConversationHandoff, setCouncilConversationHandoff, setAIBrainConversationHandoff } = useStore();
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -163,6 +163,34 @@ export function AIChatPage() {
     showToast('Editorial brief sent to Content Engine. Review it before staging a topic candidate.');
   };
 
+  const handoffToReadOnlyEngine = (target: 'council' | 'ai_brain') => {
+    if (messages.length === 0 || thinking) return;
+    const operatorNotes = messages.filter((message) => message.sender === 'user').map((message) => message.text.trim()).filter(Boolean).slice(-12);
+    const assistantDiscussion = messages.filter((message) => message.sender === 'assistant').map((message) => message.text.trim()).filter(Boolean).slice(-4);
+    const instruction = [
+      target === 'council'
+        ? 'Review this conversation as advisory Council deliberation context. Operator messages state the question or concern; assistant messages are discussion only, not verified evidence, votes, decisions or authorization. Independently review current workspace Council records. Do not cast votes, approve, reject, quarantine or execute proposals.'
+        : 'Review this conversation as an AI Brain investigation brief. Operator messages state the question or concern; assistant messages are advisory only, not verified evidence. Independently review current workspace mind activity, Director observations, and AI profile records. Do not claim live telemetry that is not present and do not trigger model training or configuration changes.',
+      'OPERATOR NOTES:',
+      ...operatorNotes.map((item, index) => (index + 1) + '. ' + item),
+      assistantDiscussion.length ? 'ASSISTANT DISCUSSION (ADVISORY ONLY):' : '',
+      ...assistantDiscussion,
+      target === 'council'
+        ? 'This handoff is context only. Any Council decision must use the separate authorized governance workflow.'
+        : 'This handoff is context only. Keep all AI Brain controls and profile changes separate and explicitly governed.',
+    ].filter(Boolean).join('\n\n').slice(0, 3900);
+    const handoff = { instruction, sourceConversationId: conversationId, createdAt: new Date().toISOString() };
+    if (target === 'council') {
+      setCouncilConversationHandoff(handoff);
+      setCurrentPage('council');
+      showToast('Conversation context sent to Council. Review current deliberation records; no vote or decision was made.');
+    } else {
+      setAIBrainConversationHandoff(handoff);
+      setCurrentPage('brain');
+      showToast('Conversation context sent to AI Brain for read-only evidence review.');
+    }
+  };
+
   const sendMessage = async () => {
     if (!input.trim() || thinking) return;
     const userMsgText = input.trim();
@@ -224,6 +252,12 @@ export function AIChatPage() {
           )}
           {messages.length > 0 && !thinking && engine === 'content' && (
             <Button onClick={handoffToContent} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Send to Content Engine</Button>
+          )}
+          {messages.length > 0 && !thinking && engine === 'council' && (
+            <Button onClick={() => handoffToReadOnlyEngine('council')} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Send to Council</Button>
+          )}
+          {messages.length > 0 && !thinking && engine === 'ai_brain' && (
+            <Button onClick={() => handoffToReadOnlyEngine('ai_brain')} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Send to AI Brain</Button>
           )}
           <Badge variant="cyan" size="md">
             <Sparkles className="w-3.5 h-3.5 mr-1" />
