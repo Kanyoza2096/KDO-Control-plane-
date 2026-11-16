@@ -146,7 +146,7 @@ export function AIChatPage() {
       target === 'guardian'
         ? 'Open the Guardian workspace context. Do not change blocklists, lockdown state, or security controls. A scan must be separately launched by the operator through the governed control.'
         : 'Prepare a topic candidate only. Do not create a draft or publish automatically; the operator must review and initiate each governed content step.',
-    ].filter(Boolean).join('\\n\\n').slice(0, 3900);
+    ].filter(Boolean).join('\n\n').slice(0, 3900);
   };
 
   const handoffToGuardian = () => {
