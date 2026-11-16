@@ -333,8 +333,8 @@ export function DirectorWorkspace() {
 
   const submitStrategicPlan = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
-    const success_criteria = planCriteria.split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
-    const constraints = planConstraints.split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
+    const success_criteria = planCriteria.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+    const constraints = planConstraints.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
     if (!planTitle.trim() || !planDescription.trim() || success_criteria.length === 0) {
       setPlanSubmitError('Provide a title, objective description, and at least one success criterion.');
       return;
