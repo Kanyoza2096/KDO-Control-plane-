@@ -346,7 +346,7 @@ export function AIChatPage() {
                   type="checkbox"
                   checked={collaborationEnabled}
                   onChange={(event) => setCollaborationEnabled(event.target.checked)}
-                  disabled={thinking || Boolean(conversationId)}
+                  disabled={thinking}
                   className="accent-cyan-400"
                 />
                 Enable collaboration
@@ -367,7 +367,7 @@ export function AIChatPage() {
                       onChange={() => setCollaborationEngines((current) =>
                         current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
                       )}
-                      disabled={thinking || Boolean(conversationId)}
+                      disabled={thinking}
                       className="accent-cyan-400"
                     />
                     {label}
