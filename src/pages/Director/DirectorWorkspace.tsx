@@ -183,10 +183,7 @@ export function DirectorWorkspace() {
     setCollaborationRunsLoading(true);
     setCollaborationRunsError(null);
     try {
-      const result = await runGovernedCommand('ai.chat', {
-        message: 'List Director collaboration runs',
-        context: { operation: 'collaboration_list', engine: 'director' },
-      });
+      const result = await runGovernedCommand('director.collaboration.read');
       const failure = responseError(result);
       if (failure) throw new Error(failure);
       setCollaborationRuns(rows(result, ['collaboration_runs']) ?? []);
@@ -199,17 +196,14 @@ export function DirectorWorkspace() {
 
   const openCollaborationRun = async (runId: string) => {
     if (!runId) return;
+    // The read endpoint returns the bounded workspace list, including each
+    // run's consultations and synthesis. Selecting a row is local and
+    // read-only; it must not dispatch the operator-level ai.chat command.
     setSelectedCollaborationLoading(true);
+    setCollaborationRunsError(null);
     try {
-      const result = await runGovernedCommand('ai.chat', {
-        message: 'Load Director collaboration run',
-        context: { operation: 'collaboration_load', engine: 'director', collaboration_id: runId },
-      });
-      const failure = responseError(result);
-      if (failure) throw new Error(failure);
-      const payload = unwrap(result);
-      const run = payload?.collaboration_run ?? payload?.data?.collaboration_run;
-      if (!run) throw new Error('The backend returned no collaboration record.');
+      const run = (collaborationRuns ?? []).find((item) => String(item?.id) === runId);
+      if (!run) throw new Error('This collaboration record is no longer in the loaded workspace snapshot. Refresh the list.');
       setSelectedCollaborationRun(run);
     } catch (error) {
       setCollaborationRunsError(error instanceof Error ? error.message : 'Unable to load collaboration run');
