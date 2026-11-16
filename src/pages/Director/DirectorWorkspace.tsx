@@ -447,7 +447,7 @@ export function DirectorWorkspace() {
       `Unresolved questions: ${(recommendation.unresolved_questions ?? []).join('; ') || 'None supplied.'}`,
       `Constraints: ${(recommendation.constraints ?? []).join('; ') || 'No additional constraints supplied.'}`,
       'Governance boundary: create an advisory strategic plan only. Do not execute actions or stage a mission automatically. Require fresh plan verification and a separate operator-governed mission admission.'
-    ].join('\\n');
+    ].join('\n');
     setPlanPrompt(instruction);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
