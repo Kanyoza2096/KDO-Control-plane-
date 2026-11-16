@@ -270,7 +270,25 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
     const immediateVerified = dispatch?.verification?.status === 'verified' || raw.verification === 'verified' || raw.verified === true;
 
     if (!backendOk) {
-      return { ok: false, message: `${def.id}: backend rejected the command`, lifecycle: 'failed', commandId: def.id, correlationId, transactionId, verification: 'not_supported' };
+      const errorPayload = raw.error && typeof raw.error === 'object'
+        ? raw.error as Record<string, unknown>
+        : {};
+      const errorMessage = typeof errorPayload.message === 'string'
+        ? errorPayload.message
+        : typeof raw.message === 'string' ? raw.message : 'backend rejected the command';
+      const retrySafe = raw.retryable === true && raw.sideEffects === false;
+      return {
+        ok: false,
+        message: retrySafe
+          ? def.id + ': ' + errorMessage + '. No side effects occurred; retry is safe after the provider recovers.'
+          : def.id + ': ' + errorMessage,
+        lifecycle: 'failed',
+        commandId: def.id,
+        correlationId,
+        transactionId,
+        verification: 'not_supported',
+        data: raw,
+      };
     }
 
     // A durable transaction ID gives the browser a safe reconciliation handle.
