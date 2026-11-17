@@ -98,7 +98,7 @@ function posture(value: any): string {
   const raw = String(value ?? '').toLowerCase();
   if (['healthy', 'nominal', 'ok', 'running', 'ready'].includes(raw)) return 'HEALTHY';
   if (['degraded', 'warning', 'partial'].includes(raw)) return 'DEGRADED';
-  if (['critical', 'failed', 'down', 'blocked'].includes(raw)) return 'CRITICAL';
+  if (['critical', 'failed', 'down', 'blocked', 'offline'].includes(raw)) return 'CRITICAL';
   if (['idle', 'stopped'].includes(raw)) return raw.toUpperCase();
   return 'UNKNOWN';
 }
@@ -121,7 +121,7 @@ function SupervisorEvidencePanel({ evidence, reconciliation }: { evidence: any; 
   const evidenceStatus = String(evidence?.status ?? 'unavailable').toUpperCase();
   const reconciliationStatus = String(reconciliation?.status ?? 'unavailable').toUpperCase();
   const counts = reconciliation?.counts ?? {};
-  const statusTone = evidenceStatus === 'COMPLETE' ? 'HEALTHY' : evidenceStatus === 'PARTIAL' ? 'DEGRADED' : evidenceStatus === 'INCONSISTENT' ? 'CRITICAL' : 'UNKNOWN';
+  const statusTone = evidenceStatus === 'COMPLETE' ? 'HEALTHY' : evidenceStatus === 'PARTIAL' ? 'DEGRADED' : ['INCONSISTENT', 'INVALID_SOURCE'].includes(evidenceStatus) ? 'CRITICAL' : 'UNKNOWN';
   const reconciliationTone = reconciliationStatus === 'AGREEMENT' ? 'HEALTHY' : reconciliationStatus === 'DISAGREEMENT' ? 'CRITICAL' : reconciliationStatus === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN';
   return <Panel title="Supervisor observation evidence" eyebrow="Meta Engine · authoritative contract">
     <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
@@ -138,12 +138,13 @@ function SupervisorEvidencePanel({ evidence, reconciliation }: { evidence: any; 
     </div>
     <div className="mt-3 rounded-xl border border-white/10 bg-slate-900/45 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Director cross-check</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(reconciliationTone)}`}>{reconciliationStatus}</span></div>
-      <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-5">
+      <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
         <Metric title="Compared" value={String(counts.compared ?? 'UNKNOWN')} detail="Exact identities"/>
         <Metric title="Agreement" value={String(counts.agreements ?? 'UNKNOWN')} detail="Same status class"/>
         <Metric title="Disagreement" value={String(counts.disagreements ?? 'UNKNOWN')} detail="Conflicting reports"/>
         <Metric title="Unmatched" value={String(counts.unmatched ?? 'UNKNOWN')} detail="No fresh counterpart"/>
         <Metric title="Unknown" value={String(counts.unknown ?? 'UNKNOWN')} detail="Not comparable"/>
+        <Metric title="Ambiguous" value={String(counts.ambiguous ?? 'UNKNOWN')} detail="Multiple exact matches"/>
       </div>
       {comparisons.length > 0 && <div className="mt-3 space-y-1">{comparisons.slice(0, 12).map((item: any, index: number) => {
         const result = String(item.result ?? 'unknown').toUpperCase();
@@ -863,7 +864,7 @@ export function DirectorWorkspace() {
                 {payload.url && <a href={String(payload.url)} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[9px] text-cyan-200 hover:underline">Open source evidence ↗</a>}
               </div>;
             })}
-          </div> : <Empty title="No durable engineering events yet" detail={engineeringAwareness.ledger.status === 'available' ? 'Refresh after new repository or deployment activity to populate the history.' : 'The ledger is unavailable; source snapshot evidence remains separate.'}/>}
+          </div> : <Empty title="No durable engineering events yet" detail={engineeringAwareness.ledger.status !== 'available' ? 'Ledger persistence is unavailable. The current GitHub and Render source snapshot is separate and has not been confirmed as durable history.' : Number(engineeringAwareness.ledger.event_count_observed ?? 0) > 0 ? 'The source refresh observed events, but no durable rows were returned. Treat persistence as unresolved and inspect the ledger status before relying on this history.' : engineeringAwareness.status !== 'available' ? 'Source coverage is unavailable or partial. Zero events does not mean no engineering changes occurred; check the GitHub and Render source states above.' : 'This successful source refresh returned no eligible events. The ledger is empty as of this observation; it is not a claim that no historical engineering work exists outside the configured lookback window.'}/>}
           <div className="mt-3 text-[9px] leading-relaxed text-slate-500">A migration file appearing in a merged pull request is recorded as merged, not applied. A deployment is not operational acceptance. Runtime verification still requires a separate capability-specific signal.</div>
         </Panel>}
         {engineeringAwareness && <Panel title="Render service inventory" eyebrow="Deployment source coverage">
