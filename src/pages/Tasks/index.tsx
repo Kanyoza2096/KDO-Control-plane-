@@ -118,7 +118,8 @@ export function TasksPage() {
     setActionError('');
     setActionNotice('');
     try {
-      const response = await api.verifyDirectorTaskOutcome(id);
+      const isPlatformTask = !String((task as any).workspace_id || '').trim() && String((task as any).scope_type || 'platform') === 'platform';
+      const response = await api.verifyDirectorTaskOutcome(id, isPlatformTask);
       if (response?.ok === false) throw new Error(response?.message || 'Director outcome verification was rejected by KCPG.');
       const refreshed = await query.refetch();
       if (refreshed.isError) {
