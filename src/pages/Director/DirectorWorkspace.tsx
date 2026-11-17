@@ -114,13 +114,15 @@ function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: 
   </section>;
 }
 
-function SupervisorEvidencePanel({ evidence, reconciliation }: { evidence: any; reconciliation?: any }) {
+function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evidence: any; reconciliation?: any; discovery?: any }) {
   const observations = Array.isArray(evidence?.observations) ? evidence.observations : [];
   const rejected = Array.isArray(evidence?.rejected) ? evidence.rejected : [];
   const comparisons = Array.isArray(reconciliation?.comparisons) ? reconciliation.comparisons : [];
   const evidenceStatus = String(evidence?.status ?? 'unavailable').toUpperCase();
   const reconciliationStatus = String(reconciliation?.status ?? 'unavailable').toUpperCase();
   const counts = reconciliation?.counts ?? {};
+  const coverage = reconciliation?.coverage ?? {};
+  const discoveryEntries = discovery?.entries ?? {};
   const statusTone = evidenceStatus === 'COMPLETE' ? 'HEALTHY' : evidenceStatus === 'PARTIAL' ? 'DEGRADED' : ['INCONSISTENT', 'INVALID_SOURCE'].includes(evidenceStatus) ? 'CRITICAL' : 'UNKNOWN';
   const reconciliationTone = reconciliationStatus === 'AGREEMENT' ? 'HEALTHY' : reconciliationStatus === 'DISAGREEMENT' ? 'CRITICAL' : reconciliationStatus === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN';
   return <Panel title="Supervisor observation evidence" eyebrow="Meta Engine · authoritative contract">
@@ -590,7 +592,7 @@ export function DirectorWorkspace() {
           <Metric title="Attention required" value={activeAlerts === null ? 'UNKNOWN' : String(attention.length)} detail="Open alert records and reported root cause"/>
           <Metric title="Disabled capabilities" value={disabledCount === null ? 'UNKNOWN' : String(disabledCount)} detail={blockedCount === null ? 'Blocked count not reported' : `${blockedCount} explicitly blocked`}/>
         </div>
-        <SupervisorEvidencePanel evidence={supervisorEvidence} reconciliation={decisionContext?.supervisor_evidence_reconciliation}/>
+        <SupervisorEvidencePanel evidence={supervisorEvidence} reconciliation={decisionContext?.supervisor_evidence_reconciliation} discovery={decisionContext?.observer_discovery}/>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_.9fr]">
           <Panel title="Attention required" eyebrow="Operator priorities" action={<span className={`rounded-full border px-2 py-1 text-[9px] ${tone(attention.length ? 'DEGRADED' : alertRows === null ? 'UNKNOWN' : 'HEALTHY')}`}>{alertRows === null ? 'UNKNOWN' : `${attention.length} observed`}</span>}>
             {feeds.alerts.error ? <FeedError name="Alerts" error={feeds.alerts.error}/> : attention.length ? <div className="space-y-2">{attention.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3 rounded-xl border border-amber-500/15 bg-amber-500/5 p-3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"/><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{item.title}</div><div className="mt-1 break-words text-[11px] text-slate-400">{item.detail}</div></div><span className="ml-auto h-fit rounded-full border border-amber-500/20 px-2 py-0.5 text-[9px] uppercase text-amber-200">{item.severity}</span></div>)}</div> : alertRows === null ? <Empty title="Attention state unknown" detail="Alerts or diagnostics have not supplied a recognised record collection."/> : <Empty title="No open alerts reported" detail="This is not a global health assertion; it reflects only the observed alert feed."/>}
