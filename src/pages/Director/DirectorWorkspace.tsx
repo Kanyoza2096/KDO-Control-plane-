@@ -167,7 +167,7 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
 }
 
 function Metric({ title, value, detail, status }: { title: string; value: string; detail: string; status?: string }) {
-  return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex items-baseline gap-2"><div className="break-words text-xl font-semibold tracking-tight text-white sm:text-2xl">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
+  return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-3 sm:p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-2"><div className="break-words text-xl font-semibold tracking-tight text-white sm:text-2xl">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
 }
 function Empty({ title, detail }: { title: string; detail: string }) {
   return <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/35 px-4 py-7 text-center"><CircleHelp className="mx-auto h-5 w-5 text-slate-500"/><div className="mt-2 text-xs font-medium text-slate-300">{title}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
