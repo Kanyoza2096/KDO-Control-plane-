@@ -48,6 +48,7 @@ const WORKFLOW_CONTROL_COMMANDS: ControlCommandDefinition[] = [
   { id: 'director.strategic_plan.create', label: 'Create Custom Director Strategic Plan', description: 'Create an advisory strategic plan from an operator-authored objective', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
   { id: 'director.mission.stage', label: 'Stage Director Mission', description: 'Stage a freshly verified strategic plan as workspace-owned read-only review tasks awaiting explicit approval', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
   { id: 'director.task.verify_outcome', label: 'Verify Director Task Outcome', description: 'Reconcile a completed Director task against fresh authoritative observer evidence', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.platform.task.verify_outcome', label: 'Verify Platform Director Task Outcome', description: 'Verify a platform-scoped Director task under platform super-admin authority', risk: 'caution', requiredRole: 'owner', scopes: ['control.write', 'director.write'], workspaceRequired: false, expectedEvent: 'command.result' },
 ];
 
 const ALL_CONTROL_COMMANDS = [...CONTROL_COMMANDS, ...RESILIENCE_CONTROL_COMMANDS, ...LEGACY_TRANSPORT_COMMANDS, ...WORKFLOW_CONTROL_COMMANDS];

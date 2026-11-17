@@ -552,7 +552,7 @@ export const api = {
   },
   approveDirectorTask: (taskId: string) => dispatchGovernedCommand('director.task.approve', { task_id: taskId }),
   rejectDirectorTask: (taskId: string) => dispatchGovernedCommand('director.task.reject', { task_id: taskId }),
-  verifyDirectorTaskOutcome: (taskId: string) => dispatchGovernedCommand('director.task.verify_outcome', { task_id: taskId, max_age_seconds: 300 }),
+  verifyDirectorTaskOutcome: (taskId: string, platformScoped = false) => dispatchGovernedCommand(platformScoped ? 'director.platform.task.verify_outcome' : 'director.task.verify_outcome', { task_id: taskId, max_age_seconds: 300 }),
   getDirectorHealth: () => request(directorUrl('/health')),
   getDirectorEngines: () => request(directorUrl('/engines')),
   getDirectorDiagnostics: () => request(directorUrl('/diagnostics')),
