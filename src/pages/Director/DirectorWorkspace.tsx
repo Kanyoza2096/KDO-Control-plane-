@@ -113,6 +113,36 @@ function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: 
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div>{eyebrow && <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">{eyebrow}</div>}<h2 className="mt-1 text-sm font-semibold text-slate-100">{title}</h2></div>{action}</div>{children}
   </section>;
 }
+
+function SupervisorEvidencePanel({ evidence }: { evidence: any }) {
+  const observations = Array.isArray(evidence?.observations) ? evidence.observations : [];
+  const rejected = Array.isArray(evidence?.rejected) ? evidence.rejected : [];
+  const evidenceStatus = String(evidence?.status ?? 'unavailable').toUpperCase();
+  const statusTone = evidenceStatus === 'COMPLETE' ? 'HEALTHY' : evidenceStatus === 'PARTIAL' ? 'DEGRADED' : evidenceStatus === 'INCONSISTENT' ? 'CRITICAL' : 'UNKNOWN';
+  return <Panel title="Supervisor observation evidence" eyebrow="Meta Engine · authoritative contract">
+    <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+      <Metric title="Contract" value={String(evidence?.contract ?? 'UNKNOWN').replace('meta_engine.', '')} detail="Versioned observation schema"/>
+      <Metric title="Evidence status" value={evidenceStatus} detail={String(evidence?.integrity_status ?? 'integrity unknown').replace(/_/g, ' ')} status={statusTone}/>
+      <Metric title="Reported system state" value={String(evidence?.reported_system_status ?? 'UNKNOWN').toUpperCase()} detail="Meta Engine's own summary"/>
+      <Metric title="Accepted / rejected" value={`${evidence?.accepted_count ?? 'UNKNOWN'} / ${evidence?.rejected_count ?? 'UNKNOWN'}`} detail={`${evidence?.source_count ?? 'UNKNOWN'} source observations`}/>
+    </div>
+    <div className="mt-3 flex flex-wrap gap-2 text-[9px] text-slate-500">
+      <span>Source: {String(evidence?.source ?? 'UNKNOWN')}</span>
+      <span>Freshness window: {typeof evidence?.freshness_seconds === 'number' ? `${Math.round(evidence.freshness_seconds / 60)} min` : 'UNKNOWN'}</span>
+      <span>Generated: {evidence?.generated_at ? new Date(evidence.generated_at).toLocaleString() : 'UNKNOWN'}</span>
+      <span className="rounded-full border border-cyan-500/20 px-2 py-1 text-cyan-200">SUPERVISOR REPORTED</span>
+    </div>
+    {observations.length ? <div className="mt-3 space-y-2">
+      {observations.map((item: any, index: number) => <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-slate-900/55 px-3 py-2">
+        <div className="min-w-0"><div className="text-xs font-medium text-slate-100">{String(item.service_id ?? 'Unknown service')}</div><div className="mt-1 text-[9px] text-slate-500">Observed {item.observed_at ? new Date(item.observed_at).toLocaleString() : 'time unavailable'} · age {typeof item.age_seconds === 'number' ? `${Math.round(item.age_seconds)}s` : 'unknown'} · version {String(item.source_version ?? 'not supplied')}</div></div>
+        <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(item.status))}`}>{String(item.status ?? 'unknown').toUpperCase()}</span>
+      </div>)}
+    </div> : <Empty title="No accepted observations" detail="The contract did not supply accepted engine observations. Missing evidence is not interpreted as healthy."/>}
+    {rejected.length > 0 && <div className="mt-3 rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3"><div className="text-[10px] font-semibold text-amber-100">Rejected evidence · {rejected.length}</div><div className="mt-2 space-y-1">{rejected.slice(0, 8).map((item: any, index: number) => <div key={index} className="text-[9px] text-amber-100/70">{String(item.service_id ?? 'Unidentified source')} · {String(item.reason ?? 'rejected')}</div>)}</div></div>}
+    <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">{String(evidence?.policy?.interpretation ?? 'Supervisor-reported evidence only. Independent verification is not established.')} This evidence grants no execution authority.</div>
+  </Panel>;
+}
+
 function Metric({ title, value, detail, status }: { title: string; value: string; detail: string; status?: string }) {
   return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex items-baseline gap-2"><div className="text-2xl font-semibold tracking-tight text-white">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
 }
@@ -329,6 +359,7 @@ export function DirectorWorkspace() {
   const missionNodes = Array.isArray(missionGraph?.nodes) ? missionGraph.nodes : null;
   const missionEdges = Array.isArray(missionGraph?.edges) ? missionGraph.edges : null;
   const decisionContext = unwrap(feeds.decisionContext.value);
+  const supervisorEvidence = decisionContext?.supervisor_observation_evidence;
   const meta = unwrap(feeds.meta.value);
   const metaStatus = meta?.status && typeof meta.status === 'object' ? meta.status : meta;
   const systemStatus = posture(metaStatus?.overall ?? metaStatus?.status);
@@ -538,6 +569,7 @@ export function DirectorWorkspace() {
           <Metric title="Attention required" value={activeAlerts === null ? 'UNKNOWN' : String(attention.length)} detail="Open alert records and reported root cause"/>
           <Metric title="Disabled capabilities" value={disabledCount === null ? 'UNKNOWN' : String(disabledCount)} detail={blockedCount === null ? 'Blocked count not reported' : `${blockedCount} explicitly blocked`}/>
         </div>
+        {supervisorEvidence && <SupervisorEvidencePanel evidence={supervisorEvidence}/>}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_.9fr]">
           <Panel title="Attention required" eyebrow="Operator priorities" action={<span className={`rounded-full border px-2 py-1 text-[9px] ${tone(attention.length ? 'DEGRADED' : alertRows === null ? 'UNKNOWN' : 'HEALTHY')}`}>{alertRows === null ? 'UNKNOWN' : `${attention.length} observed`}</span>}>
             {feeds.alerts.error ? <FeedError name="Alerts" error={feeds.alerts.error}/> : attention.length ? <div className="space-y-2">{attention.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3 rounded-xl border border-amber-500/15 bg-amber-500/5 p-3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"/><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{item.title}</div><div className="mt-1 break-words text-[11px] text-slate-400">{item.detail}</div></div><span className="ml-auto h-fit rounded-full border border-amber-500/20 px-2 py-0.5 text-[9px] uppercase text-amber-200">{item.severity}</span></div>)}</div> : alertRows === null ? <Empty title="Attention state unknown" detail="Alerts or diagnostics have not supplied a recognised record collection."/> : <Empty title="No open alerts reported" detail="This is not a global health assertion; it reflects only the observed alert feed."/>}
@@ -764,6 +796,7 @@ export function DirectorWorkspace() {
               <span className="rounded-full border border-cyan-500/20 px-2 py-1 text-cyan-200">READ ONLY</span>
               <span className="text-slate-500">Observed {engineeringAwareness?.observed_at ? new Date(engineeringAwareness.observed_at).toLocaleString() : 'time unavailable'}</span>
             </div>
+            {engineeringAwareness?.supervisor_observation_evidence && <div className="mt-4"><SupervisorEvidencePanel evidence={engineeringAwareness.supervisor_observation_evidence}/></div>}
             {engineeringAwareness?.message && <div className="mt-3 rounded-xl border border-amber-500/15 bg-amber-500/5 p-3 text-[11px] text-amber-100">{engineeringAwareness.message}</div>}
             {engineeringAwareness?.render?.message && <div className="mt-2 rounded-xl border border-amber-500/15 bg-amber-500/[.035] p-3 text-[10px] text-amber-100/80">{engineeringAwareness.render.message}</div>}
             <div className="mt-3 space-y-3">
