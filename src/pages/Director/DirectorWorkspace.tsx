@@ -114,11 +114,15 @@ function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: 
   </section>;
 }
 
-function SupervisorEvidencePanel({ evidence }: { evidence: any }) {
+function SupervisorEvidencePanel({ evidence, reconciliation }: { evidence: any; reconciliation?: any }) {
   const observations = Array.isArray(evidence?.observations) ? evidence.observations : [];
   const rejected = Array.isArray(evidence?.rejected) ? evidence.rejected : [];
+  const comparisons = Array.isArray(reconciliation?.comparisons) ? reconciliation.comparisons : [];
   const evidenceStatus = String(evidence?.status ?? 'unavailable').toUpperCase();
+  const reconciliationStatus = String(reconciliation?.status ?? 'unavailable').toUpperCase();
+  const counts = reconciliation?.counts ?? {};
   const statusTone = evidenceStatus === 'COMPLETE' ? 'HEALTHY' : evidenceStatus === 'PARTIAL' ? 'DEGRADED' : evidenceStatus === 'INCONSISTENT' ? 'CRITICAL' : 'UNKNOWN';
+  const reconciliationTone = reconciliationStatus === 'AGREEMENT' ? 'HEALTHY' : reconciliationStatus === 'DISAGREEMENT' ? 'CRITICAL' : reconciliationStatus === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN';
   return <Panel title="Supervisor observation evidence" eyebrow="Meta Engine · authoritative contract">
     <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
       <Metric title="Contract" value={String(evidence?.contract ?? 'UNKNOWN').replace('meta_engine.', '')} detail="Versioned observation schema"/>
@@ -132,6 +136,22 @@ function SupervisorEvidencePanel({ evidence }: { evidence: any }) {
       <span>Generated: {evidence?.generated_at ? new Date(evidence.generated_at).toLocaleString() : 'UNKNOWN'}</span>
       <span className="rounded-full border border-cyan-500/20 px-2 py-1 text-cyan-200">SUPERVISOR REPORTED</span>
     </div>
+    <div className="mt-3 rounded-xl border border-white/10 bg-slate-900/45 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Director cross-check</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(reconciliationTone)}`}>{reconciliationStatus}</span></div>
+      <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-5">
+        <Metric title="Compared" value={String(counts.compared ?? 'UNKNOWN')} detail="Exact identities"/>
+        <Metric title="Agreement" value={String(counts.agreements ?? 'UNKNOWN')} detail="Same status class"/>
+        <Metric title="Disagreement" value={String(counts.disagreements ?? 'UNKNOWN')} detail="Conflicting reports"/>
+        <Metric title="Unmatched" value={String(counts.unmatched ?? 'UNKNOWN')} detail="No fresh counterpart"/>
+        <Metric title="Unknown" value={String(counts.unknown ?? 'UNKNOWN')} detail="Not comparable"/>
+      </div>
+      {comparisons.length > 0 && <div className="mt-3 space-y-1">{comparisons.slice(0, 12).map((item: any, index: number) => {
+        const result = String(item.result ?? 'unknown').toUpperCase();
+        const resultTone = result === 'AGREEMENT' ? 'HEALTHY' : result === 'DISAGREEMENT' ? 'CRITICAL' : 'UNKNOWN';
+        return <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/15 px-3 py-2 text-[10px]"><span className="text-slate-200">{String(item.service_id ?? 'Unknown source')}</span><span className="text-slate-500">Meta: {String(item.supervisor_status ?? 'unknown')} · Director: {String(item.director_status ?? 'unmatched')}</span><span className={`rounded-full border px-2 py-1 ${tone(resultTone)}`}>{result}</span></div>;
+      })}</div>}
+      <div className="mt-2 text-[9px] text-slate-500">Identity matching is exact. Agreement does not establish independent verification; disagreement is preserved rather than resolved automatically.</div>
+    </div>
     {observations.length ? <div className="mt-3 space-y-2">
       {observations.map((item: any, index: number) => <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-slate-900/55 px-3 py-2">
         <div className="min-w-0"><div className="text-xs font-medium text-slate-100">{String(item.service_id ?? 'Unknown service')}</div><div className="mt-1 text-[9px] text-slate-500">Observed {item.observed_at ? new Date(item.observed_at).toLocaleString() : 'time unavailable'} · age {typeof item.age_seconds === 'number' ? `${Math.round(item.age_seconds)}s` : 'unknown'} · version {String(item.source_version ?? 'not supplied')}</div></div>
@@ -139,7 +159,7 @@ function SupervisorEvidencePanel({ evidence }: { evidence: any }) {
       </div>)}
     </div> : <Empty title="No accepted observations" detail="The contract did not supply accepted engine observations. Missing evidence is not interpreted as healthy."/>}
     {rejected.length > 0 && <div className="mt-3 rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3"><div className="text-[10px] font-semibold text-amber-100">Rejected evidence · {rejected.length}</div><div className="mt-2 space-y-1">{rejected.slice(0, 8).map((item: any, index: number) => <div key={index} className="text-[9px] text-amber-100/70">{String(item.service_id ?? 'Unidentified source')} · {String(item.reason ?? 'rejected')}</div>)}</div></div>}
-    <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">{String(evidence?.policy?.interpretation ?? 'Supervisor-reported evidence only. Independent verification is not established.')} This evidence grants no execution authority.</div>
+    <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">{String(evidence?.policy?.interpretation ?? 'Supervisor-reported evidence is unavailable or has not been verified.')} This evidence grants no execution authority.</div>
   </Panel>;
 }
 
@@ -569,7 +589,7 @@ export function DirectorWorkspace() {
           <Metric title="Attention required" value={activeAlerts === null ? 'UNKNOWN' : String(attention.length)} detail="Open alert records and reported root cause"/>
           <Metric title="Disabled capabilities" value={disabledCount === null ? 'UNKNOWN' : String(disabledCount)} detail={blockedCount === null ? 'Blocked count not reported' : `${blockedCount} explicitly blocked`}/>
         </div>
-        {supervisorEvidence && <SupervisorEvidencePanel evidence={supervisorEvidence}/>}
+        <SupervisorEvidencePanel evidence={supervisorEvidence} reconciliation={decisionContext?.supervisor_evidence_reconciliation}/>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_.9fr]">
           <Panel title="Attention required" eyebrow="Operator priorities" action={<span className={`rounded-full border px-2 py-1 text-[9px] ${tone(attention.length ? 'DEGRADED' : alertRows === null ? 'UNKNOWN' : 'HEALTHY')}`}>{alertRows === null ? 'UNKNOWN' : `${attention.length} observed`}</span>}>
             {feeds.alerts.error ? <FeedError name="Alerts" error={feeds.alerts.error}/> : attention.length ? <div className="space-y-2">{attention.slice(0, 8).map((item) => <div key={item.id} className="flex gap-3 rounded-xl border border-amber-500/15 bg-amber-500/5 p-3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"/><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{item.title}</div><div className="mt-1 break-words text-[11px] text-slate-400">{item.detail}</div></div><span className="ml-auto h-fit rounded-full border border-amber-500/20 px-2 py-0.5 text-[9px] uppercase text-amber-200">{item.severity}</span></div>)}</div> : alertRows === null ? <Empty title="Attention state unknown" detail="Alerts or diagnostics have not supplied a recognised record collection."/> : <Empty title="No open alerts reported" detail="This is not a global health assertion; it reflects only the observed alert feed."/>}
@@ -796,7 +816,7 @@ export function DirectorWorkspace() {
               <span className="rounded-full border border-cyan-500/20 px-2 py-1 text-cyan-200">READ ONLY</span>
               <span className="text-slate-500">Observed {engineeringAwareness?.observed_at ? new Date(engineeringAwareness.observed_at).toLocaleString() : 'time unavailable'}</span>
             </div>
-            {engineeringAwareness?.supervisor_observation_evidence && <div className="mt-4"><SupervisorEvidencePanel evidence={engineeringAwareness.supervisor_observation_evidence}/></div>}
+            {engineeringAwareness && <div className="mt-4"><SupervisorEvidencePanel evidence={engineeringAwareness.supervisor_observation_evidence} reconciliation={engineeringAwareness.supervisor_evidence_reconciliation}/></div>}
             {engineeringAwareness?.message && <div className="mt-3 rounded-xl border border-amber-500/15 bg-amber-500/5 p-3 text-[11px] text-amber-100">{engineeringAwareness.message}</div>}
             {engineeringAwareness?.render?.message && <div className="mt-2 rounded-xl border border-amber-500/15 bg-amber-500/[.035] p-3 text-[10px] text-amber-100/80">{engineeringAwareness.render.message}</div>}
             <div className="mt-3 space-y-3">
