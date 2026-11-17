@@ -109,8 +109,8 @@ function tone(status: string): string {
   return 'text-slate-300 border-slate-700 bg-slate-800/50';
 }
 function Panel({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: ReactNode; action?: ReactNode }) {
-  return <section className="rounded-2xl border border-white/10 bg-slate-950/65 p-4 md:p-5 shadow-[0_16px_50px_rgba(0,0,0,.16)]">
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div>{eyebrow && <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">{eyebrow}</div>}<h2 className="mt-1 text-sm font-semibold text-slate-100">{title}</h2></div>{action}</div>{children}
+  return <section className="min-w-0 w-full max-w-full rounded-2xl border border-white/10 bg-slate-950/65 p-3 shadow-[0_16px_50px_rgba(0,0,0,.16)] sm:p-4 md:p-5 shadow-[0_16px_50px_rgba(0,0,0,.16)]">
+    <div className="mb-4 flex min-w-0 flex-wrap items-start justify-between gap-3"><div>{eyebrow && <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">{eyebrow}</div>}<h2 className="mt-1 text-sm font-semibold text-slate-100">{title}</h2></div>{action}</div>{children}
   </section>;
 }
 
@@ -126,7 +126,7 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
   const statusTone = evidenceStatus === 'COMPLETE' ? 'HEALTHY' : evidenceStatus === 'PARTIAL' ? 'DEGRADED' : ['INCONSISTENT', 'INVALID_SOURCE'].includes(evidenceStatus) ? 'CRITICAL' : 'UNKNOWN';
   const reconciliationTone = reconciliationStatus === 'AGREEMENT' ? 'HEALTHY' : reconciliationStatus === 'DISAGREEMENT' ? 'CRITICAL' : reconciliationStatus === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN';
   return <Panel title="Supervisor observation evidence" eyebrow="Meta Engine · authoritative contract">
-    <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+    <div className="grid min-w-0 grid-cols-1 min-[420px]:grid-cols-2 gap-2 xl:grid-cols-4">
       <Metric title="Contract" value={String(evidence?.contract ?? 'UNKNOWN').replace('meta_engine.', '')} detail="Versioned observation schema"/>
       <Metric title="Evidence status" value={evidenceStatus} detail={String(evidence?.integrity_status ?? 'integrity unknown').replace(/_/g, ' ')} status={statusTone}/>
       <Metric title="Reported system state" value={String(evidence?.reported_system_status ?? 'UNKNOWN').toUpperCase()} detail="Meta Engine's own summary"/>
@@ -167,7 +167,7 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
 }
 
 function Metric({ title, value, detail, status }: { title: string; value: string; detail: string; status?: string }) {
-  return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex items-baseline gap-2"><div className="text-2xl font-semibold tracking-tight text-white">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
+  return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex items-baseline gap-2"><div className="break-words text-xl font-semibold tracking-tight text-white sm:text-2xl">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
 }
 function Empty({ title, detail }: { title: string; detail: string }) {
   return <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/35 px-4 py-7 text-center"><CircleHelp className="mx-auto h-5 w-5 text-slate-500"/><div className="mt-2 text-xs font-medium text-slate-300">{title}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
@@ -574,15 +574,15 @@ export function DirectorWorkspace() {
   const observedTime = lastRefresh ? new Date(lastRefresh).toLocaleTimeString() : 'Not yet observed';
 
   return <PageContainer>
-    <div className="elite-specialist-page space-y-5">
+    <div className="elite-specialist-page min-w-0 w-full max-w-full space-y-5 overflow-x-clip">
       <DirectorHeader posture={systemStatus.toLowerCase() as any} version={metaStatus?.version ?? null} uptimeHours={typeof metaStatus?.uptime_hours === 'number' ? metaStatus.uptime_hours : null} observedAt={sourceObservedAt} />
       <ModuleTruthBar source="Director backend evidence" detail="Executive posture, decisions, alerts, plans, capabilities and learning are read from dedicated Director endpoints. Missing or malformed collections remain unknown." />
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3">
-        <div className="flex items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 px-3 py-3 sm:px-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
         <OperationalActivityIndicator active={refreshing} available={sourceErrors.length === 0} label="Director evidence collection" activeLabel="COLLECTING" idleLabel="OBSERVED"/><button onClick={() => void refresh()} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh evidence</button>
       </div>
-      <nav aria-label="Director workspaces" className="flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-slate-950/70 p-1.5">
-        {TABS.map(({ id, label: title, icon: Icon }) => <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium transition ${tab === id ? 'bg-cyan-400/15 text-cyan-100 shadow-inner' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}><Icon className="h-3.5 w-3.5"/>{title}</button>)}
+      <nav aria-label="Director workspaces" className="grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-white/10 bg-slate-950/70 p-1.5 sm:grid-cols-3 xl:grid-cols-9">
+        {TABS.map(({ id, label: title, icon: Icon }) => <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 items-start gap-2 rounded-lg px-2 py-2.5 text-left text-[11px] font-medium leading-tight transition sm:px-3 sm:text-xs ${tab === id ? 'bg-cyan-400/15 text-cyan-100 shadow-inner' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}><Icon className="mt-0.5 h-3.5 w-3.5 shrink-0"/><span className="min-w-0 whitespace-normal break-words">{title}</span></button>)}
       </nav>
 
       {tab === 'overview' && <>
