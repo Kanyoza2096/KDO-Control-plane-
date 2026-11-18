@@ -139,6 +139,8 @@ export function AIChatPage() {
 
   const loadConversation = async (id: string) => {
     if (!id || thinking) return;
+    setActiveCollaborationId(null);
+    setCollaborationRunData(null);
     setLoadingHistory(true);
     try {
       const response = await runGovernedCommand('ai.chat', {
@@ -525,6 +527,8 @@ export function AIChatPage() {
                 setConversationId(null);
                 setMessages([]);
                 setInput('');
+                setActiveCollaborationId(null);
+                setCollaborationRunData(null);
               }} disabled={thinking} className="min-w-[180px] rounded-lg border border-cyan-500/20 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-400">
             <option value="general">General intelligence</option>
             <option value="director">Director · strategy advisor</option>
