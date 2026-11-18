@@ -587,9 +587,13 @@ export function AIChatPage() {
                       {String(item.status || item.phase || 'queued').replace('_', ' ')}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-[9px] text-slate-500">
-                    {item.sources?.partial ? 'Partial evidence' : item.sources?.tables?.length ? item.sources.tables.join(' · ') : 'Evidence loading / not reported'}
-                  </p>
+                  <div className="mt-1 space-y-0.5 text-[9px] text-slate-500">
+                    {item.sources?.status && Object.entries(item.sources.status).map(([source, detail]: [string, any]) => (
+                      <p key={source}>{source}: {detail.status}{typeof detail.records === 'number' ? ` · ${detail.records} records` : ''}</p>
+                    ))}
+                    {!item.sources?.status && <p>Evidence loading / not reported</p>}
+                    {item.sources?.partial && <p className="text-amber-300">Evidence coverage is partial</p>}
+                  </div>
                   {item.follow_up_questions?.length > 0 && <p className="mt-1 text-[9px] text-violet-200">{item.follow_up_questions.length} peer follow-up question(s)</p>}
                 </div>
               ))}
@@ -604,6 +608,24 @@ export function AIChatPage() {
                 <span>{collaborationRunData.evidence_summary.comparison.agreements?.length || 0} evidence-backed agreements</span>
                 <span>{collaborationRunData.evidence_summary.comparison.disagreements?.length || 0} disagreements</span>
                 <span>{collaborationRunData.evidence_summary.comparison.unresolved_questions?.length || 0} unresolved questions</span>
+              </div>
+            )}
+            {!!collaborationRunData.evidence_summary?.comparison?.agreements?.length && (
+              <div className="mt-3 rounded-lg border border-emerald-400/15 bg-emerald-400/[.025] p-3">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-emerald-200">Cross-engine convergence</div>
+                {collaborationRunData.evidence_summary.comparison.agreements.map((item: any, index: number) => (
+                  <p key={index} className="mt-2 border-t border-white/[.06] pt-2 text-[10px] text-slate-200">
+                    {item.claim} <span className="text-[9px] text-emerald-200">· {(item.engines || []).join(', ')}</span>
+                  </p>
+                ))}
+              </div>
+            )}
+            {!!collaborationRunData.evidence_summary?.comparison?.unresolved_questions?.length && (
+              <div className="mt-3 rounded-lg border border-white/[.08] bg-white/[.02] p-3">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-slate-300">Open intelligence gaps</div>
+                {collaborationRunData.evidence_summary.comparison.unresolved_questions.map((question: string, index: number) => (
+                  <p key={index} className="mt-2 text-[10px] text-slate-400">{index + 1}. {question}</p>
+                ))}
               </div>
             )}
             {collaborationRunData.evidence_summary?.recommendation?.headline && (
