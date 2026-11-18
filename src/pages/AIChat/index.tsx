@@ -617,6 +617,7 @@ export function AIChatPage() {
                     ))}
                     {!item.sources?.status && <p>Evidence loading / not reported</p>}
                     {item.sources?.partial && <p className="text-amber-300">Evidence coverage is partial</p>}
+                    {item.observed_at && <p className="text-slate-600">Observed {new Date(item.observed_at).toLocaleTimeString()}</p>}
                   </div>
                   {item.follow_up_questions?.length > 0 && <p className="mt-1 text-[9px] text-violet-200">{item.follow_up_questions.length} peer follow-up question(s)</p>}
                 </div>
