@@ -260,8 +260,17 @@ export function AIChatPage() {
     ));
     try {
       const result = await runGovernedCommand(commandId, params);
+      const payload = result.data && typeof result.data === 'object'
+        ? result.data as Record<string, any>
+        : {};
+      const nestedResult = payload.candidate || payload.plan || payload;
+      const details = [
+        nestedResult?.id || nestedResult?.plan_id ? `Reference: ${nestedResult.id || nestedResult.plan_id}` : '',
+        nestedResult?.source || payload.source ? `Source: ${nestedResult?.source || payload.source}` : '',
+        typeof payload.message === 'string' ? payload.message : '',
+      ].filter(Boolean).join(' · ');
       const stateText = result.ok
-        ? `KCPG accepted the command request. Lifecycle: ${result.lifecycle}. ${result.message}`
+        ? `KCPG accepted the command request. Lifecycle: ${result.lifecycle}. ${result.message}${details ? ` · ${details}` : ''}`
         : `Not executed: ${result.message}`;
       setMessages((current) => current.map((message) =>
         message.id === messageId ? { ...message, actionState: stateText } : message
