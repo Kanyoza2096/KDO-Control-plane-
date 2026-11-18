@@ -100,7 +100,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'metaengine', label: 'Meta Engine', tier: 'critical', level: 'intelligence', component: L(() => import('./MetaEngine'), 'MetaEnginePage') , contractStatus: getPageContractAlignment('metaengine').status },
   { id: 'condition', label: 'Condition Engine', tier: 'secondary', level: 'intelligence', component: L(() => import('./ConditionEngine'), 'ConditionEnginePage') , contractStatus: getPageContractAlignment('condition').status },
   { id: 'aiengine', legacy: true, label: 'AI Center', tier: 'secondary', level: 'intelligence', component: L(() => import('./AIEngine'), 'AIEnginePage') , contractStatus: getPageContractAlignment('aiengine').status },
-  { id: 'aichat', label: 'AI Chat', tier: 'secondary', level: 'intelligence', component: L(() => import('./AIChat'), 'AIChatPage') , contractStatus: getPageContractAlignment('aichat').status },
+  { id: 'aichat', label: 'Intelligence Nexus', tier: 'critical', level: 'intelligence', component: L(() => import('./AIChat'), 'AIChatPage') , contractStatus: getPageContractAlignment('aichat').status },
   { id: 'aiprofiles', legacy: true, label: 'AI Profiles', tier: 'secondary', level: 'intelligence', component: L(() => import('./AIProfiles'), 'AIProfilesPage') , contractStatus: getPageContractAlignment('aiprofiles').status },
 
   // ─── LEVEL 3 — ORGANISM ───
