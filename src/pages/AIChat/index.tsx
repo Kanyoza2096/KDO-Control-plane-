@@ -613,6 +613,46 @@ export function AIChatPage() {
                 <p className="mt-1 text-[10px] text-slate-400">{collaborationRunData.evidence_summary.recommendation.recommendation}</p>
               </div>
             )}
+            {!!collaborationRunData.evidence_summary?.comparison?.disagreements?.length && (
+              <div className="mt-3 rounded-lg border border-amber-400/15 bg-amber-400/[.035] p-3">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-amber-200">Evidence disagreements · preserve unresolved positions</div>
+                {collaborationRunData.evidence_summary.comparison.disagreements.map((item: any, index: number) => (
+                  <div key={index} className="mt-2 border-t border-white/[.06] pt-2">
+                    <p className="text-[10px] font-semibold text-slate-100">{item.topic}</p>
+                    {(item.positions || []).map((position: any, positionIndex: number) => (
+                      <p key={positionIndex} className="mt-1 text-[9px] text-slate-300">
+                        <span className="text-violet-200">{String(position.engine).replace('_', ' ')}</span>: {position.position}
+                      </p>
+                    ))}
+                    {item.assessment && <p className="mt-1 text-[9px] text-slate-500">{item.assessment}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+            {!!collaborationRunData.consultations?.some((item: any) => item.follow_up_questions?.length) && (
+              <div className="mt-3 rounded-lg border border-violet-400/15 bg-violet-400/[.035] p-3">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-violet-200">Engine-to-engine challenge round</div>
+                {collaborationRunData.consultations.flatMap((item: any) => item.follow_up_questions || []).map((exchange: any, index: number) => (
+                  <div key={index} className="mt-2 border-t border-white/[.06] pt-2">
+                    <p className="text-[9px] text-violet-200">{exchange.from_engine} → {exchange.to_engine} · {exchange.status}</p>
+                    <p className="mt-1 text-[10px] text-slate-200">Q: {exchange.question || 'Question unavailable'}</p>
+                    <p className="mt-1 text-[10px] text-slate-400">A: {exchange.answer || 'Response pending or unavailable'}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {!!collaborationRunData.evidence_summary?.recommendation?.priority_actions?.length && (
+              <div className="mt-3 rounded-lg border border-cyan-400/15 bg-cyan-400/[.025] p-3">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-cyan-200">Prioritized advisory next steps</div>
+                {collaborationRunData.evidence_summary.recommendation.priority_actions.map((item: any, index: number) => (
+                  <div key={index} className="mt-2 border-t border-white/[.06] pt-2">
+                    <p className="text-[10px] font-semibold text-slate-100">{index + 1}. {item.action}</p>
+                    <p className="mt-1 text-[9px] text-slate-400">{item.rationale}</p>
+                    <p className="mt-1 text-[9px] text-cyan-200">Suggested specialist: {item.suggested_engine} · Success signal: {item.success_signal}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
