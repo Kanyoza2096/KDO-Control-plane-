@@ -431,6 +431,12 @@
     },
     {
       "method": "GET",
+      "path": "/director/collaborations",
+      "source": "src/lib/apiClient.ts",
+      "line": 556
+    },
+    {
+      "method": "GET",
       "path": "/director/status",
       "source": "src/lib/apiClient.ts",
       "line": 491
