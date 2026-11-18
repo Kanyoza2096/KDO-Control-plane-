@@ -9,12 +9,30 @@ import { Bot, Send, Sparkles, User, Plus, MessageSquare, ArrowRight } from 'luci
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 
 type Engine = 'general' | 'director' | 'guardian' | 'council' | 'ai_brain' | 'content';
+interface ChatActionProposal {
+  status: 'ready' | 'needs_clarification' | 'not_proposed';
+  engine: Engine;
+  action_key?: 'director_plan' | 'guardian_scan' | 'content_topic';
+  action_label?: string;
+  risk_level?: 'low' | 'medium';
+  title?: string;
+  description?: string;
+  category?: string;
+  success_criteria?: string[];
+  constraints?: string[];
+  clarifying_question?: string;
+  governance_note?: string;
+  executed?: boolean;
+}
+
 interface ChatMsg {
   id: string;
   sender: 'user' | 'assistant';
   text: string;
   timestamp: string;
   evidenceLabel?: string;
+  actionProposal?: ChatActionProposal;
+  actionState?: string;
 }
 interface ConversationSummary {
   id: string;
@@ -213,6 +231,51 @@ export function AIChatPage() {
     }
   };
 
+  const submitActionProposal = async (messageId: string, proposal: ChatActionProposal) => {
+    if (proposal.status !== 'ready') return;
+    // The model never supplies a command ID. This UI mapping is intentionally
+    // fixed and KCPG independently checks the live command registry and policy.
+    const commandByAction: Record<string, string> = {
+      director_plan: 'director.strategic_plan.create',
+      guardian_scan: 'guardian.scan',
+      content_topic: 'content.candidate.stage',
+    };
+    const commandId = proposal.action_key ? commandByAction[proposal.action_key] : undefined;
+    if (!commandId) {
+      showToast('This proposal has no supported governed handoff.');
+      return;
+    }
+    const params: Record<string, unknown> = proposal.action_key === 'director_plan'
+      ? {
+          title: proposal.title,
+          description: proposal.description,
+          success_criteria: proposal.success_criteria || [],
+          constraints: proposal.constraints || [],
+        }
+      : proposal.action_key === 'content_topic'
+        ? { prompt: proposal.description, category: proposal.category || 'general' }
+        : {};
+    setMessages((current) => current.map((message) =>
+      message.id === messageId ? { ...message, actionState: 'Submitting to KCPG for authorization…' } : message
+    ));
+    try {
+      const result = await runGovernedCommand(commandId, params);
+      const stateText = result.ok
+        ? `KCPG accepted the command request. Lifecycle: ${result.lifecycle}. ${result.message}`
+        : `Not executed: ${result.message}`;
+      setMessages((current) => current.map((message) =>
+        message.id === messageId ? { ...message, actionState: stateText } : message
+      ));
+      showToast(result.ok ? 'Governed handoff submitted. Check its verification status.' : result.message);
+    } catch (error: any) {
+      const messageText = error instanceof Error ? error.message : 'Governed handoff failed';
+      setMessages((current) => current.map((message) =>
+        message.id === messageId ? { ...message, actionState: `Not executed: ${messageText}` } : message
+      ));
+      showToast(`Governed handoff failed: ${messageText}`);
+    }
+  };
+
   const sendMessage = async () => {
     if (!input.trim() || thinking || (engine === 'director' && collaborationEnabled && collaborationEngines.length === 0)) return;
     const userMsgText = input.trim();
@@ -244,6 +307,9 @@ export function AIChatPage() {
         text: (typeof responseData.reply === 'string' ? responseData.reply : null) || response.message || 'The backend returned no assistant response.',
         timestamp: 'Just now',
         evidenceLabel: formatEvidenceLabel(responseData),
+        actionProposal: responseData.action_proposal && typeof responseData.action_proposal === 'object'
+          ? responseData.action_proposal as ChatActionProposal
+          : undefined,
       };
       setMessages((prev) => [...prev, aiMsg]);
       if (returnedConversationId && returnedConversationId !== conversationId) {
@@ -405,6 +471,49 @@ export function AIChatPage() {
                 </div>
                 {m.sender === 'assistant' && m.evidenceLabel && (
                   <div className="mt-1 px-1 text-[9px] text-cyan-500/80">{m.evidenceLabel}</div>
+                )}
+                {m.sender === 'assistant' && m.actionProposal && (
+                  <div className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/5 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] uppercase tracking-wider text-amber-300">Governed handoff proposal · not executed</span>
+                      {m.actionProposal.risk_level && (
+                        <Badge variant={m.actionProposal.risk_level === 'medium' ? 'warning' : 'default'} size="sm">
+                          {m.actionProposal.risk_level.toUpperCase()} RISK
+                        </Badge>
+                      )}
+                    </div>
+                    {m.actionProposal.title && <div className="mt-2 text-xs font-semibold text-slate-100">{m.actionProposal.title}</div>}
+                    {m.actionProposal.description && <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{m.actionProposal.description}</p>}
+                    {m.actionProposal.category && <p className="mt-1 text-[10px] text-slate-400">Category: {m.actionProposal.category}</p>}
+                    {!!m.actionProposal.success_criteria?.length && (
+                      <div className="mt-2">
+                        <div className="text-[9px] uppercase tracking-wider text-slate-400">Success criteria</div>
+                        <ul className="mt-1 list-disc pl-4 text-[10px] text-slate-300">
+                          {m.actionProposal.success_criteria.map((item, index) => <li key={index}>{item}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                    {!!m.actionProposal.constraints?.length && (
+                      <div className="mt-2 text-[10px] text-slate-400">Constraints: {m.actionProposal.constraints.join(' · ')}</div>
+                    )}
+                    {m.actionProposal.status === 'needs_clarification' && (
+                      <p className="mt-2 text-[11px] text-amber-200">{m.actionProposal.clarifying_question}</p>
+                    )}
+                    {m.actionState ? (
+                      <p className="mt-3 border-t border-white/10 pt-2 text-[10px] text-cyan-200">{m.actionState}</p>
+                    ) : m.actionProposal.status === 'ready' ? (
+                      <div className="mt-3">
+                        <p className="mb-2 text-[9px] text-slate-400">{m.actionProposal.governance_note || 'Submitting requires fresh KCPG authorization and policy checks.'}</p>
+                        <Button
+                          onClick={() => submitActionProposal(m.id, m.actionProposal!)}
+                          variant="secondary"
+                          disabled={thinking}
+                        >
+                          Submit to KCPG for authorization
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
                 )}
               </div>
               {m.sender === 'user' && (
