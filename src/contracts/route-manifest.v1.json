@@ -25,55 +25,55 @@
       "method": "GET",
       "path": "/ai/persona",
       "source": "src/lib/apiClient.ts",
-      "line": 698
+      "line": 699
     },
     {
       "method": "GET",
       "path": "/alerts",
       "source": "src/lib/apiClient.ts",
-      "line": 690
+      "line": 691
     },
     {
       "method": "GET",
       "path": "/analytics",
       "source": "src/lib/apiClient.ts",
-      "line": 624
+      "line": 625
     },
     {
       "method": "GET",
       "path": "/analytics/engagement-heatmap",
       "source": "src/lib/apiClient.ts",
-      "line": 632
+      "line": 633
     },
     {
       "method": "GET",
       "path": "/analytics/performance",
       "source": "src/lib/apiClient.ts",
-      "line": 628
+      "line": 629
     },
     {
       "method": "GET",
       "path": "/analytics/posts-performance",
       "source": "src/lib/apiClient.ts",
-      "line": 630
+      "line": 631
     },
     {
       "method": "GET",
       "path": "/analytics/token-usage",
       "source": "src/lib/apiClient.ts",
-      "line": 631
+      "line": 632
     },
     {
       "method": "GET",
       "path": "/applications",
       "source": "src/lib/apiClient.ts",
-      "line": 705
+      "line": 706
     },
     {
       "method": "GET",
       "path": "/audit-logs",
       "source": "src/lib/apiClient.ts",
-      "line": 641
+      "line": 642
     },
     {
       "method": "DELETE",
@@ -85,7 +85,7 @@
       "method": "GET",
       "path": "/auth/session",
       "source": "src/lib/apiClient.ts",
-      "line": 589
+      "line": 590
     },
     {
       "method": "POST",
@@ -97,37 +97,37 @@
       "method": "POST",
       "path": "/auth/session/workspace",
       "source": "src/lib/apiClient.ts",
-      "line": 588
+      "line": 589
     },
     {
       "method": "GET",
       "path": "/autonomy/circuit-breakers",
       "source": "src/lib/apiClient.ts",
-      "line": 775
+      "line": 776
     },
     {
       "method": "GET",
       "path": "/autonomy/loop",
       "source": "src/lib/apiClient.ts",
-      "line": 774
+      "line": 775
     },
     {
       "method": "GET",
       "path": "/autonomy/patterns",
       "source": "src/lib/apiClient.ts",
-      "line": 776
+      "line": 777
     },
     {
       "method": "GET",
       "path": "/bot/status",
       "source": "src/lib/apiClient.ts",
-      "line": 650
+      "line": 651
     },
     {
       "method": "GET",
       "path": "/brands/{brand_id}",
       "source": "src/lib/apiClient.ts",
-      "line": 576
+      "line": 577
     },
     {
       "method": "POST",
@@ -163,19 +163,19 @@
       "method": "GET",
       "path": "/business-automation/rules",
       "source": "src/lib/apiClient.ts",
-      "line": 665
+      "line": 666
     },
     {
       "method": "POST",
       "path": "/business-automation/rules",
       "source": "src/lib/apiClient.ts",
-      "line": 666
+      "line": 667
     },
     {
       "method": "PATCH",
       "path": "/business-automation/rules/{rule_id}",
       "source": "src/lib/apiClient.ts",
-      "line": 667
+      "line": 668
     },
     {
       "method": "GET",
@@ -431,6 +431,12 @@
     },
     {
       "method": "GET",
+      "path": "/director/collaborations",
+      "source": "src/lib/apiClient.ts",
+      "line": 556
+    },
+    {
+      "method": "GET",
       "path": "/director/status",
       "source": "src/lib/apiClient.ts",
       "line": 491
@@ -517,7 +523,7 @@
       "method": "GET",
       "path": "/events",
       "source": "src/lib/apiClient.ts",
-      "line": 691
+      "line": 692
     },
     {
       "method": "GET",
@@ -535,31 +541,31 @@
       "method": "GET",
       "path": "/features",
       "source": "src/lib/apiClient.ts",
-      "line": 651
+      "line": 652
     },
     {
       "method": "GET",
       "path": "/github/ci",
       "source": "src/lib/apiClient.ts",
-      "line": 700
+      "line": 701
     },
     {
       "method": "GET",
       "path": "/github/repos",
       "source": "src/lib/apiClient.ts",
-      "line": 699
+      "line": 700
     },
     {
       "method": "GET",
       "path": "/github/repos/{owner}/{repo}/issues",
       "source": "src/lib/apiClient.ts",
-      "line": 704
+      "line": 705
     },
     {
       "method": "GET",
       "path": "/github/repos/{owner}/{repo}/pulls",
       "source": "src/lib/apiClient.ts",
-      "line": 702
+      "line": 703
     },
     {
       "method": "GET",
@@ -607,7 +613,7 @@
       "method": "GET",
       "path": "/integrations",
       "source": "src/lib/apiClient.ts",
-      "line": 753
+      "line": 754
     },
     {
       "method": "GET",
@@ -625,31 +631,31 @@
       "method": "GET",
       "path": "/keys",
       "source": "src/lib/apiClient.ts",
-      "line": 686
+      "line": 687
     },
     {
       "method": "GET",
       "path": "/knowledge",
       "source": "src/lib/apiClient.ts",
-      "line": 706
+      "line": 707
     },
     {
       "method": "GET",
       "path": "/logs/recent",
       "source": "src/lib/apiClient.ts",
-      "line": 638
+      "line": 639
     },
     {
       "method": "GET",
       "path": "/logs/stats",
       "source": "src/lib/apiClient.ts",
-      "line": 639
+      "line": 640
     },
     {
       "method": "GET",
       "path": "/messages",
       "source": "src/lib/apiClient.ts",
-      "line": 635
+      "line": 636
     },
     {
       "method": "GET",
@@ -685,13 +691,13 @@
       "method": "GET",
       "path": "/metabolism/plans",
       "source": "src/lib/apiClient.ts",
-      "line": 708
+      "line": 709
     },
     {
       "method": "GET",
       "path": "/metabolism/status",
       "source": "src/lib/apiClient.ts",
-      "line": 707
+      "line": 708
     },
     {
       "method": "GET",
@@ -715,49 +721,49 @@
       "method": "GET",
       "path": "/monitoring/stats",
       "source": "src/lib/apiClient.ts",
-      "line": 640
+      "line": 641
     },
     {
       "method": "GET",
       "path": "/notifications",
       "source": "src/lib/apiClient.ts",
-      "line": 636
+      "line": 637
     },
     {
       "method": "GET",
       "path": "/organism/body",
       "source": "src/lib/apiClient.ts",
-      "line": 647
+      "line": 648
     },
     {
       "method": "GET",
       "path": "/organism/census",
       "source": "src/lib/apiClient.ts",
-      "line": 648
+      "line": 649
     },
     {
       "method": "GET",
       "path": "/organism/hands",
       "source": "src/lib/apiClient.ts",
-      "line": 645
+      "line": 646
     },
     {
       "method": "GET",
       "path": "/organism/mind",
       "source": "src/lib/apiClient.ts",
-      "line": 644
+      "line": 645
     },
     {
       "method": "GET",
       "path": "/organism/sleep",
       "source": "src/lib/apiClient.ts",
-      "line": 646
+      "line": 647
     },
     {
       "method": "GET",
       "path": "/organism/vitals",
       "source": "src/lib/apiClient.ts",
-      "line": 643
+      "line": 644
     },
     {
       "method": "GET",
@@ -775,37 +781,37 @@
       "method": "GET",
       "path": "/owner/autonomy",
       "source": "src/lib/apiClient.ts",
-      "line": 773
+      "line": 774
     },
     {
       "method": "GET",
       "path": "/persona",
       "source": "src/lib/apiClient.ts",
-      "line": 697
+      "line": 698
     },
     {
       "method": "GET",
       "path": "/plugins",
       "source": "src/lib/apiClient.ts",
-      "line": 652
+      "line": 653
     },
     {
       "method": "POST",
       "path": "/plugins/pdf_merger/execute",
       "source": "src/lib/apiClient.ts",
-      "line": 661
+      "line": 662
     },
     {
       "method": "POST",
       "path": "/plugins/pdf_merger/upload",
       "source": "src/lib/apiClient.ts",
-      "line": 659
+      "line": 660
     },
     {
       "method": "GET",
       "path": "/posts",
       "source": "src/lib/apiClient.ts",
-      "line": 566
+      "line": 567
     },
     {
       "method": "GET",
@@ -865,7 +871,7 @@
       "method": "GET",
       "path": "/rate-limits",
       "source": "src/lib/apiClient.ts",
-      "line": 709
+      "line": 710
     },
     {
       "method": "GET",
@@ -877,7 +883,7 @@
       "method": "GET",
       "path": "/rules",
       "source": "src/lib/apiClient.ts",
-      "line": 685
+      "line": 686
     },
     {
       "method": "GET",
@@ -895,7 +901,7 @@
       "method": "GET",
       "path": "/schedule",
       "source": "src/lib/apiClient.ts",
-      "line": 634
+      "line": 635
     },
     {
       "method": "GET",
@@ -907,19 +913,19 @@
       "method": "GET",
       "path": "/services",
       "source": "src/lib/apiClient.ts",
-      "line": 692
+      "line": 693
     },
     {
       "method": "GET",
       "path": "/slo/health",
       "source": "src/lib/apiClient.ts",
-      "line": 693
+      "line": 694
     },
     {
       "method": "GET",
       "path": "/slo/platform",
       "source": "src/lib/apiClient.ts",
-      "line": 694
+      "line": 695
     },
     {
       "method": "GET",
@@ -937,85 +943,85 @@
       "method": "GET",
       "path": "/tenants",
       "source": "src/lib/apiClient.ts",
-      "line": 622
+      "line": 623
     },
     {
       "method": "GET",
       "path": "/topology",
       "source": "src/lib/apiClient.ts",
-      "line": 695
+      "line": 696
     },
     {
       "method": "GET",
       "path": "/traces/recent",
       "source": "src/lib/apiClient.ts",
-      "line": 696
+      "line": 697
     },
     {
       "method": "GET",
       "path": "/users",
       "source": "src/lib/apiClient.ts",
-      "line": 621
+      "line": 622
     },
     {
       "method": "GET",
       "path": "/website-integrations",
       "source": "src/lib/apiClient.ts",
-      "line": 669
+      "line": 670
     },
     {
       "method": "POST",
       "path": "/website-integrations",
       "source": "src/lib/apiClient.ts",
-      "line": 680
+      "line": 681
     },
     {
       "method": "POST",
       "path": "/website-integrations/{integration_id}/credentials",
       "source": "src/lib/apiClient.ts",
-      "line": 682
+      "line": 683
     },
     {
       "method": "DELETE",
       "path": "/website-integrations/{integration_id}/credentials/{credential_id}",
       "source": "src/lib/apiClient.ts",
-      "line": 684
+      "line": 685
     },
     {
       "method": "GET",
       "path": "/workflow/history",
       "source": "src/lib/apiClient.ts",
-      "line": 562
+      "line": 563
     },
     {
       "method": "GET",
       "path": "/workflow/status",
       "source": "src/lib/apiClient.ts",
-      "line": 561
+      "line": 562
     },
     {
       "method": "GET",
       "path": "/workspaces",
       "source": "src/lib/apiClient.ts",
-      "line": 582
+      "line": 583
     },
     {
       "method": "GET",
       "path": "/workspaces/{workspace_id}/ai-profiles",
       "source": "src/lib/apiClient.ts",
-      "line": 600
+      "line": 601
     },
     {
       "method": "GET",
       "path": "/workspaces/{workspace_id}/brands",
       "source": "src/lib/apiClient.ts",
-      "line": 574
+      "line": 575
     },
     {
       "method": "GET",
       "path": "/workspaces/{workspace_id}/social-accounts",
       "source": "src/lib/apiClient.ts",
-      "line": 612
+      "line": 613
     }
   ],
   "gatewayNativePrefixes": [
