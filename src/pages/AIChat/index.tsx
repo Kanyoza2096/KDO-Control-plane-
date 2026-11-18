@@ -76,6 +76,7 @@ export function AIChatPage() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [collaborationEnabled, setCollaborationEnabled] = useState(false);
   const [collaborationEngines, setCollaborationEngines] = useState<string[]>(['guardian', 'ai_brain']);
+  const [generalHandoffTarget, setGeneralHandoffTarget] = useState<Engine>('director');
 
   const refreshConversations = async () => {
     const response = await runGovernedCommand('ai.chat', {
@@ -285,6 +286,33 @@ export function AIChatPage() {
     }
   };
 
+  const handoffGeneralToSpecialist = () => {
+    if (engine !== 'general' || messages.length === 0 || thinking || generalHandoffTarget === 'general') return;
+    const operatorNotes = messages.filter((message) => message.sender === 'user').map((message) => message.text.trim()).filter(Boolean).slice(-12);
+    const assistantDiscussion = messages.filter((message) => message.sender === 'assistant').map((message) => message.text.trim()).filter(Boolean).slice(-4);
+    const target = generalHandoffTarget;
+    const context = [
+      'Specialist handoff from General intelligence. Treat operator messages as the request and assistant messages as unverified advisory discussion only. Re-check authoritative workspace evidence independently. This handoff grants no execution authority.',
+      'OPERATOR REQUESTS:',
+      ...operatorNotes.map((item, index) => (index + 1) + '. ' + item),
+      assistantDiscussion.length ? 'GENERAL ASSISTANT DISCUSSION (UNVERIFIED CONTEXT):' : '',
+      ...assistantDiscussion,
+      target === 'director' ? 'Prepare advice or an advisory plan only; mission staging and execution remain separate governed steps.'
+        : target === 'guardian' ? 'Investigate security evidence only; do not change controls or claim a scan has run.'
+        : target === 'council' ? 'Provide balanced deliberation; do not cast votes or create authoritative decisions.'
+        : target === 'ai_brain' ? 'Analyze available intelligence evidence; do not claim unavailable telemetry or alter AI configuration.'
+        : 'Prepare an evidence-grounded editorial brief; do not publish or schedule.',
+    ].filter(Boolean).join('\n\n').slice(0, 3900);
+    const handoff = { instruction: context, sourceConversationId: conversationId, createdAt: new Date().toISOString() };
+    if (target === 'director') setDirectorPlanHandoff(handoff);
+    else if (target === 'guardian') setGuardianConversationHandoff(handoff);
+    else if (target === 'council') setCouncilConversationHandoff(handoff);
+    else if (target === 'ai_brain') setAIBrainConversationHandoff(handoff);
+    else if (target === 'content') setContentConversationHandoff(handoff);
+    setCurrentPage(target === 'ai_brain' ? 'brain' : target);
+    showToast('General conversation routed to ' + (target === 'ai_brain' ? 'AI Brain' : target) + '. Review the context before taking any governed action.');
+  };
+
   const sendMessage = async () => {
     if (!input.trim() || thinking || (engine === 'director' && collaborationEnabled && collaborationEngines.length === 0)) return;
     const userMsgText = input.trim();
@@ -345,6 +373,23 @@ export function AIChatPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {messages.length > 0 && !thinking && engine === 'general' && (
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Specialist destination"
+                value={generalHandoffTarget}
+                onChange={(event) => setGeneralHandoffTarget(event.target.value as Engine)}
+                className="rounded-lg border border-white/10 bg-slate-950 px-2 py-2 text-[10px] text-slate-200"
+              >
+                <option value="director">Director</option>
+                <option value="guardian">Guardian</option>
+                <option value="council">Council</option>
+                <option value="ai_brain">AI Brain</option>
+                <option value="content">Content Engine</option>
+              </select>
+              <Button onClick={handoffGeneralToSpecialist} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Route to specialist</Button>
+            </div>
+          )}
           {messages.length > 0 && !thinking && engine === 'director' && (
             <Button onClick={handoffToDirector} variant="secondary" icon={<ArrowRight className="w-3.5 h-3.5" />}>Send to Director</Button>
           )}
