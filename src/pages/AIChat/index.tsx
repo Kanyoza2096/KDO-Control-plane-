@@ -89,7 +89,7 @@ export function AIChatPage() {
     let timer: number | undefined;
     const poll = async () => {
       try {
-        const response = await api.getDirectorCollaborations();
+        const response = await api.request('/director/collaborations');
         const payload = responsePayload(response);
         const runs = Array.isArray(payload.collaboration_runs) ? payload.collaboration_runs : [];
         const run = runs.find((item: any) => item?.id === activeCollaborationId);
