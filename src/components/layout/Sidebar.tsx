@@ -65,7 +65,7 @@ const PAGE_ICONS: Record<string, ReactNode> = {
   metaengine: <Cpu />,
   condition: <Activity />,
   aiengine: <Sparkles />,
-  aichat: <Bot />,
+  aichat: <Network />,
   architecture: <Network />,
   circulation: <Heart />,
   pulse: <Activity />,
