@@ -473,7 +473,7 @@ export function AIChatPage() {
       <Card variant="glass" className="p-4 flex flex-col justify-between h-[620px] font-mono text-xs">
         <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <label htmlFor="kdo-chat-history" className="text-[10px] uppercase tracking-wider text-slate-400 whitespace-nowrap">Saved conversations</label>
+            <label htmlFor="kdo-chat-history" className="text-[10px] uppercase tracking-wider text-slate-400 whitespace-nowrap">Conversation archive</label>
             <select
               id="kdo-chat-history"
               value={conversationId || ''}
@@ -493,7 +493,7 @@ export function AIChatPage() {
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
-          <label htmlFor="kdo-chat-engine" className="text-[10px] uppercase tracking-wider text-slate-400">Conversation engine</label>
+          <label htmlFor="kdo-chat-engine" className="text-[10px] uppercase tracking-wider text-slate-400">Primary intelligence engine</label>
           <select id="kdo-chat-engine" value={engine} onChange={(event) => {
                 const nextEngine = event.target.value as Engine;
                 if (nextEngine === engine) return;
@@ -509,14 +509,14 @@ export function AIChatPage() {
             <option value="ai_brain">AI Brain · intelligence</option>
             <option value="content">Content Engine · writing</option>
           </select>
-          <span className="text-[10px] text-slate-500">Persistent engine memory · recent 12 messages · evidence refreshed each turn · governed actions separate</span>
+          <span className="text-[10px] text-slate-500">Workspace-scoped dialogue · bounded context · refreshed evidence · governed actions separate</span>
         </div>
 
         {engine === 'director' && (
           <div className="mb-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-cyan-300">Engine collaboration</div>
+                <div className="text-[10px] uppercase tracking-wider text-cyan-300">Multi-engine deliberation</div>
                 <p className="mt-1 text-[10px] text-slate-400">Ask Director to consult selected specialists using fresh workspace evidence and, for OODA/Meta, platform-scoped read-only observations available only to authorized operators.</p>
               </div>
               <label className="flex items-center gap-2 text-[10px] text-slate-200">
@@ -527,7 +527,7 @@ export function AIChatPage() {
                   disabled={thinking}
                   className="accent-cyan-400"
                 />
-                Enable collaboration
+                Enable Director-led deliberation
               </label>
             </div>
             {collaborationEnabled && (
@@ -559,7 +559,7 @@ export function AIChatPage() {
               <p className="mt-2 text-[9px] text-amber-300/80">
                 {collaborationEngines.length
                   ? `${collaborationEngines.length}/4 specialist(s) selected · consultations are advisory only · no actions, votes, approvals or state changes`
-                  : 'Select at least one consulting engine before sending.'}
+                  : 'Select at least one specialist to begin a deliberation.'}
               </p>
             )}
           </div>
@@ -660,7 +660,7 @@ export function AIChatPage() {
           {messages.length === 0 && !loadingHistory && (
             <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2">
               <MessageSquare className="w-8 h-8 text-cyan-500/50" />
-              <p className="text-xs">Start a conversation. Your messages will be saved to this workspace.</p>
+              <p className="text-xs">Start an intelligence session. Dialogue is persisted within the authenticated workspace.</p>
             </div>
           )}
           {messages.map((m) => (
