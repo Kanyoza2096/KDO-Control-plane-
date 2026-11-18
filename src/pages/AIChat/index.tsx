@@ -5,8 +5,9 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
 import { useStore } from '../../store/useStore';
-import { Bot, Send, Sparkles, User, Plus, MessageSquare, ArrowRight } from 'lucide-react';
+import { Bot, Send, Sparkles, User, Plus, MessageSquare, ArrowRight, Network, Activity } from 'lucide-react';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
+import { api } from '../../lib/apiClient';
 
 type Engine = 'general' | 'director' | 'guardian' | 'council' | 'ai_brain' | 'content';
 interface ChatActionProposal {
@@ -76,7 +77,34 @@ export function AIChatPage() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [collaborationEnabled, setCollaborationEnabled] = useState(false);
   const [collaborationEngines, setCollaborationEngines] = useState<string[]>(['guardian', 'ai_brain']);
+  const [activeCollaborationId, setActiveCollaborationId] = useState<string | null>(null);
+  const [collaborationRunData, setCollaborationRunData] = useState<any | null>(null);
   const [generalHandoffTarget, setGeneralHandoffTarget] = useState<Engine>('director');
+
+  // Observe persisted collaboration state while the governed chat request is in flight.
+  // Read-only GET polling does not dispatch another ai.chat command.
+  useEffect(() => {
+    if (!activeCollaborationId || !thinking) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    const poll = async () => {
+      try {
+        const response = await api.request('/director/collaborations');
+        const payload = responsePayload(response);
+        const runs = Array.isArray(payload.collaboration_runs) ? payload.collaboration_runs : [];
+        const run = runs.find((item: any) => item?.id === activeCollaborationId);
+        if (run && !cancelled) setCollaborationRunData(run);
+      } catch {
+        // Keep the last known progress; the main chat request remains authoritative.
+      }
+      if (!cancelled) timer = window.setTimeout(poll, 3000);
+    };
+    poll();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [activeCollaborationId, thinking]);
 
   const refreshConversations = async () => {
     const response = await runGovernedCommand('ai.chat', {
@@ -142,6 +170,8 @@ export function AIChatPage() {
     setConversationId(null);
     setMessages([]);
     setInput('');
+    setActiveCollaborationId(null);
+    setCollaborationRunData(null);
   };
 
   const handoffToDirector = () => {
@@ -319,6 +349,19 @@ export function AIChatPage() {
     const userMsg: ChatMsg = { id: `u-${Date.now()}`, sender: 'user', text: userMsgText, timestamp: 'Just now' };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
+    const collaborationRunId = engine === 'director' && collaborationEnabled
+      ? globalThis.crypto.randomUUID()
+      : null;
+    if (collaborationRunId) {
+      setActiveCollaborationId(collaborationRunId);
+      setCollaborationRunData({
+        id: collaborationRunId,
+        status: 'starting',
+        requested_engines: collaborationEngines,
+        consultations: [],
+        evidence_summary: { phase: 'starting' },
+      });
+    }
     setThinking(true);
 
     try {
@@ -327,13 +370,26 @@ export function AIChatPage() {
         context: {
           engine,
           conversation_id: conversationId,
-          ...(engine === 'director' && collaborationEnabled
-            ? { collaboration: true, collaboration_engines: collaborationEngines }
+          ...(collaborationRunId
+            ? { collaboration: true, collaboration_engines: collaborationEngines, collaboration_id: collaborationRunId }
             : {}),
         },
       });
       if (!response.ok) throw new Error(response.message);
       const responseData = responsePayload(response);
+      if (responseData.collaboration?.run_id) {
+        setCollaborationRunData({
+          id: responseData.collaboration.run_id,
+          status: responseData.collaboration.run_status || 'completed',
+          requested_engines: responseData.collaboration.consulted_engines || [],
+          consultations: responseData.collaboration.consultations || [],
+          evidence_summary: {
+            phase: 'completed',
+            comparison: responseData.collaboration.evidence_comparison,
+            recommendation: responseData.collaboration.recommendation,
+          },
+        });
+      }
       const returnedConversationId = typeof responseData.conversation_id === 'string' ? responseData.conversation_id : conversationId;
       if (returnedConversationId && returnedConversationId !== conversationId) {
         setConversationId(returnedConversationId);
@@ -354,9 +410,11 @@ export function AIChatPage() {
       }
       showToast(`Saved response from ${engine.replace('_', ' ')} conversation.`);
     } catch (err: any) {
-      showToast(`AI Chat error: ${err.message}`);
+      if (collaborationRunId) setCollaborationRunData((current: any) => current ? { ...current, status: 'failed' } : current);
+      showToast(`Intelligence Nexus error: ${err.message}`);
     } finally {
       setThinking(false);
+      setActiveCollaborationId(null);
     }
   };
 
@@ -365,11 +423,11 @@ export function AIChatPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-mono">
-            <Bot className="w-5 h-5 text-cyan-400" />
-            AI INFRASTRUCTURE ASSISTANT & COPILOT
+            <Network className="w-5 h-5 text-cyan-400" />
+            KDO INTELLIGENCE NEXUS
           </h1>
           <p className="text-xs text-slate-400 font-mono mt-0.5">
-            Persistent workspace conversations. Operational actions remain separately governed.
+            Unified intelligence · engine deliberation · evidence-led recommendations · governed action handoffs.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -407,7 +465,7 @@ export function AIChatPage() {
           )}
           <Badge variant="cyan" size="md">
             <Sparkles className="w-3.5 h-3.5 mr-1" />
-            Provider-routed · Persistent
+            Multi-engine · Evidence-aware · Governed
           </Badge>
         </div>
       </div>
@@ -431,7 +489,7 @@ export function AIChatPage() {
               ))}
             </select>
           </div>
-          <Button onClick={startNewConversation} variant="secondary" icon={<Plus className="w-3.5 h-3.5" />}>New chat</Button>
+          <Button onClick={startNewConversation} variant="secondary" icon={<Plus className="w-3.5 h-3.5" />}>New session</Button>
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
@@ -505,6 +563,57 @@ export function AIChatPage() {
               </p>
             )}
           </div>
+        )}
+
+        {engine === 'director' && collaborationRunData && (
+          <section className="mb-3 rounded-xl border border-violet-400/20 bg-violet-400/[.04] p-3" aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.14em] text-violet-200">
+                <Activity className="h-3.5 w-3.5" /> Collaboration execution timeline
+              </div>
+              <Badge variant={collaborationRunData.status === 'completed' ? 'cyan' : collaborationRunData.status === 'partial' ? 'warning' : 'default'} size="sm">
+                {String(collaborationRunData.status || 'running').replace('_', ' ').toUpperCase()}
+              </Badge>
+            </div>
+            <p className="mt-1 text-[10px] text-slate-400">
+              Run {String(collaborationRunData.id || '').slice(0, 8)} · phase {collaborationRunData.evidence_summary?.phase || 'consulting'} · advisory only · execution authority none
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {(Array.isArray(collaborationRunData.consultations) ? collaborationRunData.consultations : []).map((item: any) => (
+                <div key={item.engine} className="rounded-lg border border-white/[.07] bg-slate-950/50 p-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold text-slate-200">{String(item.engine || 'Engine').replace('_', ' ').toUpperCase()}</span>
+                    <Badge variant={item.status === 'completed' ? 'cyan' : item.status === 'unavailable' ? 'warning' : 'default'} size="sm">
+                      {String(item.status || item.phase || 'queued').replace('_', ' ')}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-[9px] text-slate-500">
+                    {item.sources?.partial ? 'Partial evidence' : item.sources?.tables?.length ? item.sources.tables.join(' · ') : 'Evidence loading / not reported'}
+                  </p>
+                  {item.follow_up_questions?.length > 0 && <p className="mt-1 text-[9px] text-violet-200">{item.follow_up_questions.length} peer follow-up question(s)</p>}
+                </div>
+              ))}
+              {!collaborationRunData.consultations?.length && (
+                <div className="rounded-lg border border-dashed border-white/10 p-3 text-[10px] text-slate-500">
+                  Waiting for the first persisted consultation update…
+                </div>
+              )}
+            </div>
+            {collaborationRunData.evidence_summary?.comparison && (
+              <div className="mt-3 flex flex-wrap gap-3 text-[9px] text-slate-400">
+                <span>{collaborationRunData.evidence_summary.comparison.agreements?.length || 0} evidence-backed agreements</span>
+                <span>{collaborationRunData.evidence_summary.comparison.disagreements?.length || 0} disagreements</span>
+                <span>{collaborationRunData.evidence_summary.comparison.unresolved_questions?.length || 0} unresolved questions</span>
+              </div>
+            )}
+            {collaborationRunData.evidence_summary?.recommendation?.headline && (
+              <div className="mt-3 rounded-lg border border-cyan-400/15 bg-cyan-400/[.04] p-2">
+                <div className="text-[9px] uppercase tracking-wider text-cyan-200">Director's consolidated recommendation</div>
+                <p className="mt-1 text-[11px] font-semibold text-slate-100">{collaborationRunData.evidence_summary.recommendation.headline}</p>
+                <p className="mt-1 text-[10px] text-slate-400">{collaborationRunData.evidence_summary.recommendation.recommendation}</p>
+              </div>
+            )}
+          </section>
         )}
 
         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
@@ -589,7 +698,7 @@ export function AIChatPage() {
 
         <div className="flex items-center gap-2 pt-3 border-t border-white/5">
           <Input
-            placeholder={`Chat with ${engine === 'ai_brain' ? 'AI Brain' : engine === 'general' ? 'KDO Intelligence' : engine[0].toUpperCase() + engine.slice(1)}. Ask a question or continue the conversation...`}
+            placeholder={`Ask the Nexus · ${engine === 'ai_brain' ? 'AI Brain' : engine === 'general' ? 'General Intelligence' : engine[0].toUpperCase() + engine.slice(1)}. Ask a question or continue the conversation...`}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
