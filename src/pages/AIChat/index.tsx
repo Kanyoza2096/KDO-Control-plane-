@@ -394,7 +394,7 @@ export function AIChatPage() {
           const finalConsultations = Array.isArray(responseData.collaboration.consultations)
             ? responseData.collaboration.consultations
             : [];
-          const consultationsByEngine = new Map(persistedConsultations.map((item: any) => [item.engine, item]));
+          const consultationsByEngine = new Map<string, any>(persistedConsultations.map((item: any) => [String(item.engine), item] as [string, any]));
           const consultations = finalConsultations.map((item: any) => ({
             ...(consultationsByEngine.get(item.engine) || {}),
             ...item,
