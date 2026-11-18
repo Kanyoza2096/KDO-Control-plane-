@@ -389,16 +389,29 @@ export function AIChatPage() {
       if (!response.ok) throw new Error(response.message);
       const responseData = responsePayload(response);
       if (responseData.collaboration?.run_id) {
-        setCollaborationRunData({
-          id: responseData.collaboration.run_id,
-          status: responseData.collaboration.run_status || 'completed',
-          requested_engines: responseData.collaboration.consulted_engines || [],
-          consultations: responseData.collaboration.consultations || [],
-          evidence_summary: {
-            phase: 'completed',
-            comparison: responseData.collaboration.evidence_comparison,
-            recommendation: responseData.collaboration.recommendation,
-          },
+        setCollaborationRunData((current: any) => {
+          const persistedConsultations = Array.isArray(current?.consultations) ? current.consultations : [];
+          const finalConsultations = Array.isArray(responseData.collaboration.consultations)
+            ? responseData.collaboration.consultations
+            : [];
+          const consultationsByEngine = new Map(persistedConsultations.map((item: any) => [item.engine, item]));
+          const consultations = finalConsultations.map((item: any) => ({
+            ...(consultationsByEngine.get(item.engine) || {}),
+            ...item,
+          }));
+          return {
+            ...(current || {}),
+            id: responseData.collaboration.run_id,
+            status: responseData.collaboration.run_status || 'completed',
+            requested_engines: responseData.collaboration.consulted_engines || current?.requested_engines || [],
+            consultations: consultations.length ? consultations : persistedConsultations,
+            evidence_summary: {
+              ...(current?.evidence_summary || {}),
+              phase: 'completed',
+              comparison: responseData.collaboration.evidence_comparison,
+              recommendation: responseData.collaboration.recommendation,
+            },
+          };
         });
       }
       const returnedConversationId = typeof responseData.conversation_id === 'string' ? responseData.conversation_id : conversationId;
