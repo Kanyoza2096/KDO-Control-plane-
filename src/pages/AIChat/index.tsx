@@ -459,7 +459,7 @@ export function AIChatPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-[10px] uppercase tracking-wider text-cyan-300">Engine collaboration</div>
-                <p className="mt-1 text-[10px] text-slate-400">Ask Director to consult selected engines using fresh, workspace-scoped read-only evidence, then synthesize their findings.</p>
+                <p className="mt-1 text-[10px] text-slate-400">Ask Director to consult selected specialists using fresh workspace evidence and, for OODA/Meta, platform-scoped read-only observations available only to authorized operators.</p>
               </div>
               <label className="flex items-center gap-2 text-[10px] text-slate-200">
                 <input
@@ -479,6 +479,8 @@ export function AIChatPage() {
                   ['ai_brain', 'AI Brain · system evidence'],
                   ['council', 'Council · recorded decisions'],
                   ['content', 'Content · brand context'],
+                  ['ooda', 'OODA Loop · runtime state'],
+                  ['meta', 'Meta Engine · diagnostics'],
                 ] as const).map(([value, label]) => (
                   <label key={value} className="flex items-center gap-2 text-[10px] text-slate-300">
                     <input
@@ -487,7 +489,7 @@ export function AIChatPage() {
                       onChange={() => setCollaborationEngines((current) =>
                         current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
                       )}
-                      disabled={thinking}
+                      disabled={thinking || (!collaborationEngines.includes(value) && collaborationEngines.length >= 4)}
                       className="accent-cyan-400"
                     />
                     {label}
@@ -498,7 +500,7 @@ export function AIChatPage() {
             {collaborationEnabled && (
               <p className="mt-2 text-[9px] text-amber-300/80">
                 {collaborationEngines.length
-                  ? `${collaborationEngines.length} engine(s) selected · consultations are advisory only · no actions, votes, approvals or state changes`
+                  ? `${collaborationEngines.length}/4 specialist(s) selected · consultations are advisory only · no actions, votes, approvals or state changes`
                   : 'Select at least one consulting engine before sending.'}
               </p>
             )}
