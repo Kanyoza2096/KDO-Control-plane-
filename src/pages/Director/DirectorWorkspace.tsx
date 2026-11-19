@@ -196,6 +196,7 @@ export function DirectorWorkspace() {
   const [commandBusy, setCommandBusy] = useState(false);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
   const [planPrompt, setPlanPrompt] = useState('');
+  const [planSourceCollaborationRunId, setPlanSourceCollaborationRunId] = useState<string | null>(null);
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
   const [createdPlanResult, setCreatedPlanResult] = useState<{ transactionId?: string; plan: any | null; message: string } | null>(null);
@@ -529,6 +530,7 @@ export function DirectorWorkspace() {
         description: instruction,
         success_criteria,
         constraints,
+        ...(planSourceCollaborationRunId ? { source_collaboration_run_id: planSourceCollaborationRunId } : {}),
       });
       setCommand(result);
       if (!result.ok || !['completed', 'acknowledged'].includes(result.lifecycle)) {
@@ -566,6 +568,7 @@ export function DirectorWorkspace() {
       'Governance boundary: create an advisory strategic plan only. Do not execute actions or stage a mission automatically. Require fresh plan verification and a separate operator-governed mission admission.'
     ].join('\n');
     setPlanPrompt(instruction);
+    setPlanSourceCollaborationRunId(String(run.id ?? '') || null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
     setTab('overview');
