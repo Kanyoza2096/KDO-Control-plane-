@@ -41,6 +41,8 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
     .map((source: unknown) => String(source))
     .find((source: string) => source.startsWith('collaboration_run:'))
     ?.slice('collaboration_run:'.length) ?? null;
+  const admissionEvent = (timeline?.events ?? []).find((event: any) => String(event?.event_type ?? '') === 'mission.admitted');
+  const journalCollaborationRunId = String(admissionEvent?.payload?.source_collaboration_run_id ?? '').trim() || sourceCollaborationRunId;
   const assignment = timeline?.task_assignments?.[taskId] ?? null;
   const progress = timeline?.engine_progress?.[taskId] ?? null;
   const pendingQuestions = Object.entries(timeline?.pending_questions ?? {})
@@ -198,7 +200,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
             </select>
           </label>
 
-          {sourceCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{sourceCollaborationRunId}</span></div>}
+          {journalCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{journalCollaborationRunId}</span>{admissionEvent?.payload?.source_collaboration_run_id ? <span className="ml-2 text-emerald-300">· mission journal</span> : <span className="ml-2 text-slate-500">· task metadata fallback</span>}</div>}
 
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? 'UNKNOWN').toUpperCase()}</div></div>
