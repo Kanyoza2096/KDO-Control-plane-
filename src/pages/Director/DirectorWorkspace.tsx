@@ -8,6 +8,7 @@ import { DirectorHeader } from './DirectorHeader';
 import { DirectorStructuredData } from './DirectorStructuredData';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
+import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, Code2, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
@@ -663,6 +664,7 @@ export function DirectorWorkspace() {
       </>}
 
       {tab === 'tasks' && <div className="space-y-4">
+        <NativeMissionRuntimePanel tasks={taskRows} onRefresh={refresh} operatorRole={operatorRole} />
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-4">
           {[['Returned tasks', taskRows?.length ?? 'UNKNOWN'], ['Active / awaiting', activeTaskRows.length], ['Needs review', reviewTaskRows.length], ['Closed history', closedTaskRows.length]].map(([name, value]) => <div key={String(name)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{value}</div></div>)}
         </div>
