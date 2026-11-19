@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 
-type Props = { tasks: any[] | null; onRefresh: () => void };
+type Props = { tasks: any[] | null; onRefresh: () => void; operatorRole?: string };
 type TimelinePayload = {
   mission_id?: string;
   workspace_id?: string;
@@ -18,7 +18,7 @@ type TimelinePayload = {
 function unwrap(value: any): any { return value?.data ?? value; }
 function idempotency(): string { return window.crypto.randomUUID(); }
 
-export function NativeMissionRuntimePanel({ tasks, onRefresh }: Props) {
+export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'viewer' }: Props) {
   const missionTasks = useMemo(
     () => (tasks ?? []).filter((task) => typeof task?.mission_id === 'string' && task.mission_id.trim()),
     [tasks],
@@ -152,7 +152,7 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh }: Props) {
   });
 
   const events = [...(timeline?.events ?? [])].reverse().slice(0, 12);
-  const canOperate = ['operator', 'admin', 'owner'].includes(String((window as any).__KDO_OPERATOR_ROLE__ ?? '').toLowerCase());
+  const canOperate = ['operator', 'admin', 'owner'].includes(String(operatorRole).toLowerCase());
 
   return (
     <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-3 sm:p-4 space-y-4">
@@ -205,7 +205,6 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh }: Props) {
                 <select value={recipientEngine} onChange={(event) => setRecipientEngine(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
                   <option value="meta_engine">Meta Engine · platform health</option>
                   <option value="content_intelligence">Content Intelligence · research</option>
-                  <option value="condition_engine">Condition Engine · brand health</option>
                 </select>
                 <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} placeholder="Ask the peer engine to challenge or clarify evidence…" className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200"/>
                 <button onClick={() => void ask()} disabled={!question.trim() || !canOperate || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/30 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message' ? 'Sending…' : 'Ask engine'}</button>
