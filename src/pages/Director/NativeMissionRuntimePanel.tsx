@@ -120,27 +120,31 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
     }
   };
 
-  const assign = () => run('director.mission.runtime.task.assign', {
-    mission_id: missionId,
-    task_id: taskId,
-    engine_id: 'content_intelligence',
-    capability: 'research.analyze',
-    idempotency_key: idempotency(),
-    correlation_id: idempotency(),
-  });
+  const assign = () => {
+    const operationId = idempotency();
+    return run('director.mission.runtime.task.assign', {
+      mission_id: missionId,
+      task_id: taskId,
+      engine_id: 'content_intelligence',
+      capability: 'research.analyze',
+      idempotency_key: operationId,
+      correlation_id: operationId,
+    });
+  };
 
   const approve = () => run('director.task.approve', { task_id: taskId });
 
   const execute = () => {
     const objective = String(selectedTask?.description ?? selectedTask?.reason ?? 'Complete the approved mission task');
+    const operationId = idempotency();
     return run('director.mission.runtime.task.execute', {
       mission_id: missionId,
       task_id: taskId,
       engine_id: String(assignment?.engine_id ?? 'content_intelligence'),
       objective,
       inputs: { topic: objective },
-      idempotency_prefix: idempotency(),
-      correlation_id: idempotency(),
+      idempotency_prefix: operationId,
+      correlation_id: operationId,
       estimated_tokens: 1800,
       timeout_seconds: 75,
     });
