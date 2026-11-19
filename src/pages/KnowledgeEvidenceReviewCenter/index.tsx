@@ -11,8 +11,15 @@ type ReviewCase = { id: string; knowledge_entry_id: string; review_status: strin
 
 function collection(payload: any, keys: string[]): any[] {
   if (Array.isArray(payload)) return payload;
-  for (const key of keys) if (Array.isArray(payload?.[key])) return payload[key];
-  if (Array.isArray(payload?.data)) return payload.data;
+  if (!payload || typeof payload !== 'object') return [];
+  for (const key of keys) if (Array.isArray(payload[key])) return payload[key];
+  if (Array.isArray(payload.data)) return payload.data;
+  // KCPG may return the standard API envelope: { ok, data: { ... } }.
+  // Unwrap only the data object; do not mistake arbitrary nested arrays for
+  // the requested collection.
+  if (payload.data && typeof payload.data === 'object' && payload.data !== payload) {
+    return collection(payload.data, keys);
+  }
   return [];
 }
 function errorText(error: any): string {
