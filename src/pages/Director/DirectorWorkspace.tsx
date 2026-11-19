@@ -541,6 +541,7 @@ export function DirectorWorkspace() {
         plan: extractStrategicPlan(result.data),
         message: result.message,
       });
+      setPlanSourceCollaborationRunId(null);
       setPlanBuilderOpen(false);
       setTab('plans');
       await refresh();
