@@ -203,7 +203,7 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
               <button onClick={() => void approve()} disabled={!missionId || !canOperate || !['approval_required', 'planned'].includes(taskStatus) || !!busyCommand} className="rounded-lg border border-amber-700/50 bg-amber-950/20 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.task.approve' ? 'Approving…' : 'Approve task'}</button>
               <button onClick={() => void execute()} disabled={!missionId || !timeline || !canOperate || taskStatus !== 'approved' || !assignment || !!busyCommand} className="rounded-lg border border-emerald-700/50 bg-emerald-950/20 px-3 py-2 text-[10px] text-emerald-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.execute' ? 'Executing…' : 'Execute approved task'}</button>
             </div>
-            {progress && <div className="mt-3 text-[10px] text-slate-400">Engine progress: {String(progress.status ?? 'unknown')} · {String(progress.engine_id ?? assignment?.engine_id ?? 'engine unknown')}</div>}
+            {typeof progress === 'number' && <div className="mt-3 text-[10px] text-slate-400">Engine progress: {Math.round(progress)}% · {String(assignment?.engine_id ?? 'engine unknown')}</div>}
           </div>
 
           {assignment && (
