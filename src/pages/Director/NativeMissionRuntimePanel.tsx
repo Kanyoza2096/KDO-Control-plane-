@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 
-type Props = { tasks: any[] | null; onRefresh: () => void; operatorRole?: string };
+type Props = { tasks: any[] | null; tasksObserved: boolean; tasksError?: string | null; onRefresh: () => void; operatorRole?: string };
 type TimelinePayload = {
   mission_id?: string;
   workspace_id?: string;
@@ -18,7 +18,7 @@ type TimelinePayload = {
 function unwrap(value: any): any { return value?.data ?? value; }
 function idempotency(): string { return window.crypto.randomUUID(); }
 
-export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'viewer' }: Props) {
+export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = null, onRefresh, operatorRole = 'viewer' }: Props) {
   const missionTasks = useMemo(
     () => (tasks ?? []).filter((task) => typeof task?.mission_id === 'string' && task.mission_id.trim()),
     [tasks],
@@ -172,8 +172,12 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
         <button onClick={() => void refreshTimeline()} disabled={!missionId || timelineLoading} className="rounded-lg border border-slate-700 px-3 py-2 text-[10px] text-slate-300 disabled:opacity-40">{timelineLoading ? 'Refreshing…' : 'Refresh timeline'}</button>
       </div>
 
-      {missionTasks.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">No workspace mission-linked tasks are present in the current task feed. Stage a strategic plan into a mission first.</div>
+      {!tasksObserved ? (
+        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">{tasksError ? `Task feed unavailable: ${tasksError}` : 'Waiting for an authoritative workspace task-feed observation…'}</div>
+      ) : tasks === null ? (
+        <div className="rounded-xl border border-dashed border-amber-700/40 p-4 text-xs text-amber-200">The task endpoint responded, but its collection shape was not recognised. No empty-task conclusion is inferred.</div>
+      ) : missionTasks.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">No workspace mission-linked tasks are present in the observed task feed. Stage a strategic plan into a mission first.</div>
       ) : (
         <>
           <label className="block space-y-1">
