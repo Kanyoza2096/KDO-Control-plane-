@@ -562,6 +562,7 @@ export const api = {
   getDirectorImpact: () => request(directorUrl('/diagnostics/impact')),
   getDirectorRecoveryPlans: () => request(directorUrl('/diagnostics/recovery-plans')),
   getDirectorMissionGraph: (missionId?: string) => request(directorUrl(`/missions/graph${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ''}`)),
+  getDirectorMissionTimeline: (missionId: string, limit = 100) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/timeline?limit=${limit}`)),
   getDirectorDecisionContext: (maxAgeSeconds = 300) => request(directorUrl(`/decision-context?max_age_seconds=${maxAgeSeconds}`)),
   getDirectorSignals: (limit = 50) => request(directorUrl(`/signals?limit=${limit}`)),
   getDirectorDecisions: (limit = 50) => request(directorUrl(`/decisions?limit=${limit}`)),
