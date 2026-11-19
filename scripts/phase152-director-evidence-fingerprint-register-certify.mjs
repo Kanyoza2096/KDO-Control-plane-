@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const workspace = fs.readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8');
+const registerStart = workspace.indexOf('Evidence fingerprint register');
+const registerEnd = workspace.indexOf('})()}', registerStart);
+const register = registerStart >= 0 && registerEnd > registerStart ? workspace.slice(registerStart, registerEnd) : '';
+
 const backendContract = [
   '"source_table"',
   '"record_id"',
@@ -21,7 +25,7 @@ const checks = [
   ['manifest digest and declared coverage are shown', workspace.includes('Manifest SHA-256:') && workspace.includes('evidence_manifest_scope')],
   ['full sanitized payload is not serialized into the register', !workspace.includes('JSON.stringify(entry)')],
   ['all backend manifest fields are represented by the UI contract', backendContract.every((field) => workspace.includes(field.replaceAll('"', '')))],
-  ['evidence display remains read-only', !workspace.includes('onClick={() =>') || workspace.includes('Inspect per-record fingerprints')],
+  ['register adds no mutation or command controls', register.length > 0 && !register.includes('onClick') && !register.includes('runGovernedCommand') && !register.includes('api.')],
 ];
 
 for (const [name, passed] of checks) {
