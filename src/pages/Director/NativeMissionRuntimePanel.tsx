@@ -220,7 +220,7 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
         </>
       )}
 
-      {commandResult && <div className={`rounded-lg border p-3 text-[10px] ${commandResult.ok ? 'border-emerald-700/40 bg-emerald-950/20 text-emerald-100' : 'border-rose-700/40 bg-rose-950/20 text-rose-100'}`}>{commandResult.ok ? 'Command accepted and reconciled' : commandResult.lifecycle.toUpperCase()} · {commandResult.message}</div>}
+      {commandResult && <div className={`rounded-lg border p-3 text-[10px] ${commandResult.ok ? 'border-emerald-700/40 bg-emerald-950/20 text-emerald-100' : 'border-rose-700/40 bg-rose-950/20 text-rose-100'}`}>{commandResult.lifecycle.toUpperCase()} · {commandResult.message}</div>}
       <div className="text-[9px] leading-relaxed text-slate-500">Mission collaboration is advisory. Only separately approved tasks can be executed. Publishing, financial, credential, destructive, and other external actions remain outside this runtime and require their own Action Kernel governance.</div>
     </section>
   );
