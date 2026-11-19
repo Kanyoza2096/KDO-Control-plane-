@@ -224,8 +224,32 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
           )}
 
           <div className="rounded-xl border border-white/10 bg-black/15 p-3">
-            <div className="mb-2 flex items-center justify-between"><div className="text-xs font-medium text-slate-100">Durable execution timeline</div><div className="text-[9px] text-slate-500">{timeline?.events?.length ?? 0} events</div></div>
-            {events.length ? <div className="space-y-1">{events.map((event, index) => <div key={String(event.id ?? event.sequence_number ?? index)} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 py-2 text-[10px]"><span className="font-mono text-cyan-200">{String(event.event_type ?? 'event')}</span><span className="text-slate-500">#{String(event.sequence_number ?? '?')} · {String(event.actor_id ?? event.actor_type ?? 'Director')}</span></div>)}</div> : <div className="text-[10px] text-slate-500">No mission events returned yet.</div>}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div><div className="text-xs font-medium text-slate-100">Mission collaboration timeline</div><div className="mt-1 text-[9px] text-slate-500">Durable journal events · newest first</div></div>
+              <div className="text-[9px] tabular-nums text-slate-500">{timeline?.events?.length ?? 0} recorded events</div>
+            </div>
+            {events.length ? <ol className="relative ml-1 space-y-0 border-l border-cyan-500/20 pl-4">
+              {events.map((event, index) => {
+                const occurredAt = event.occurred_at ?? event.published_at ?? event.created_at ?? event.timestamp;
+                const parsedAt = occurredAt ? new Date(occurredAt) : null;
+                const timeLabel = parsedAt && !Number.isNaN(parsedAt.getTime()) ? parsedAt.toLocaleString() : 'Timestamp not supplied';
+                const eventType = String(event.event_type ?? 'event').replace(/[._-]+/g, ' ');
+                const actor = String(event.actor_id ?? event.actor_type ?? 'Director');
+                return <li key={String(event.id ?? event.sequence_number ?? index)} className="relative border-b border-white/5 py-3 last:border-b-0">
+                  <span className="absolute -left-[21px] top-4 h-2 w-2 rounded-full border border-cyan-300/60 bg-slate-950"/>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium capitalize text-cyan-100">{eventType}</div>
+                      <div className="mt-1 break-all text-[9px] text-slate-500">Actor: {actor}</div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="font-mono text-[9px] text-slate-400">#{String(event.sequence_number ?? '?')}</div>
+                      <time className="mt-1 block text-[9px] text-slate-500">{timeLabel}</time>
+                    </div>
+                  </div>
+                </li>;
+              })}
+            </ol> : <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-500">No mission events returned yet. This is an observed empty journal response, not an inferred execution history.</div>}
           </div>
         </>
       )}
