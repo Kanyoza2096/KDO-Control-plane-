@@ -42,6 +42,11 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
     .map(([messageId, value]) => ({ messageId, ...(value as any) }));
   const taskStatus = String(selectedTask?.status ?? '').toLowerCase();
   const budget = timeline?.budget ?? {};
+  const peerEngines = ['meta_engine', 'condition_engine', 'content_intelligence'].filter((engineId) => engineId !== String(assignment?.engine_id ?? ''));
+
+  useEffect(() => {
+    if (peerEngines.length && !peerEngines.includes(recipientEngine)) setRecipientEngine(peerEngines[0]);
+  }, [assignment?.engine_id, recipientEngine]);
 
   useEffect(() => {
     if (!selectedTaskId && missionTasks.length) setSelectedTaskId(String(missionTasks[0].id));
@@ -206,8 +211,7 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
               <div className="text-xs font-medium text-slate-100">Engine-to-engine follow-up</div>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <select value={recipientEngine} onChange={(event) => setRecipientEngine(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
-                  <option value="meta_engine">Meta Engine · platform health</option>
-                  <option value="content_intelligence">Content Intelligence · research</option>
+                  {peerEngines.map((engineId) => <option key={engineId} value={engineId}>{engineId === 'meta_engine' ? 'Meta Engine · platform health' : engineId === 'condition_engine' ? 'Condition Engine · brand health' : 'Content Intelligence · research'}</option>)}
                 </select>
                 <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} placeholder="Ask the peer engine to challenge or clarify evidence…" className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200"/>
                 <button onClick={() => void ask()} disabled={!timeline || !question.trim() || !canOperate || pendingQuestions.length > 0 || Number(budget.rounds_used ?? 0) >= Number(budget.max_rounds ?? 3) || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/30 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message' ? 'Sending…' : 'Ask engine'}</button>
