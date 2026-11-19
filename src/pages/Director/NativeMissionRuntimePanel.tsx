@@ -11,6 +11,8 @@ type TimelinePayload = {
   task_assignments?: Record<string, any>;
   engine_progress?: Record<string, any>;
   pending_questions?: Record<string, any>;
+  evidence_refs?: Array<Record<string, any>>;
+  unresolved_disagreements?: string[];
   budget?: Record<string, any>;
   events?: any[];
 };
@@ -39,6 +41,11 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const progress = timeline?.engine_progress?.[taskId] ?? null;
   const pendingQuestions = Object.entries(timeline?.pending_questions ?? {})
     .map(([messageId, value]) => ({ messageId, ...(value as any) }));
+  const evidenceRefs = Array.isArray(timeline?.evidence_refs) ? timeline.evidence_refs : [];
+  const unresolvedDisagreements = Array.isArray(timeline?.unresolved_disagreements) ? timeline.unresolved_disagreements : [];
+  const disagreementEvents = (timeline?.events ?? []).filter((event: any) =>
+    String(event?.event_type ?? '') === 'engine.disagreement.detected'
+  );
   const taskStatus = String(selectedTask?.status ?? '').toLowerCase();
   const budget = timeline?.budget ?? {};
   const peerEngines = ['meta_engine', 'condition_engine', 'content_intelligence'].filter((engineId) => engineId !== String(assignment?.engine_id ?? ''));
@@ -195,6 +202,35 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
           </div>
 
           {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
+
+          <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3 space-y-3">
+            <div>
+              <div className="text-xs font-medium text-slate-100">Evidence & disagreement register</div>
+              <div className="mt-1 text-[10px] text-slate-500">Engine-submitted evidence references and explicitly journaled disagreements. The panel does not invent consensus or infer a disagreement that the Director has not recorded.</div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="space-y-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Evidence references · {evidenceRefs.length}</div>
+                {evidenceRefs.length ? evidenceRefs.map((item, index) => (
+                  <div key={String(item.ref ?? index)} className="rounded-lg border border-white/5 bg-black/15 p-2">
+                    <div className="break-all text-[10px] text-cyan-100">{String(item.ref ?? 'Reference not supplied')}</div>
+                    <div className="mt-1 text-[9px] text-slate-500">Source: {String(item.source_engine ?? 'unknown engine')} · Task: {String(item.task_id ?? 'unscoped')}</div>
+                  </div>
+                )) : <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-500">No evidence references have been recorded for this mission.</div>}
+              </div>
+              <div className="space-y-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Unresolved disagreements · {unresolvedDisagreements.length}</div>
+                {unresolvedDisagreements.length ? unresolvedDisagreements.map((disagreementId) => {
+                  const event = disagreementEvents.find((item: any) => String(item?.payload?.disagreement_id ?? '') === String(disagreementId));
+                  const attribution = event ? ('Recorded by ' + String(event.actor_id ?? event.actor_type ?? 'Director')) : 'Recorded disagreement details unavailable in this event window';
+                  return <div key={String(disagreementId)} className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2">
+                    <div className="break-all text-[10px] font-medium text-amber-100">{String(event?.payload?.summary ?? disagreementId)}</div>
+                    <div className="mt-1 text-[9px] text-slate-500">Disagreement ID: {String(disagreementId)} · {attribution}</div>
+                  </div>;
+                }) : <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-500">No unresolved disagreements are recorded in the current mission snapshot.</div>}
+              </div>
+            </div>
+          </div>
 
           <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
