@@ -63,6 +63,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'failure-recovery-lab', legacy: true, label: 'Failure & Recovery Lab', tier: 'critical', level: 'command', component: L(() => import('./FailureRecoveryLab'), 'FailureRecoveryLabPage') , contractStatus: 'backend-bound' },
   { id: 'business-activation', label: 'Business Activation', tier: 'critical', level: 'command', component: L(() => import('./BusinessActivation'), 'BusinessActivationPage'), contractStatus: 'backend-bound' },
   { id: 'business-operating-control', label: 'Business Operating Control', tier: 'critical', level: 'command', component: L(() => import('./BusinessOperatingControl'), 'BusinessOperatingControlPage'), contractStatus: 'backend-bound' },
+  { id: 'knowledge-evidence-review', label: 'Knowledge Evidence Review', tier: 'critical', level: 'governance', component: L(() => import('./KnowledgeEvidenceReviewCenter'), 'KnowledgeEvidenceReviewCenterPage'), contractStatus: 'backend-bound' },
   { id: 'sector-platform', label: 'Sector Platform', tier: 'critical', level: 'command', component: L(() => import('./SectorPlatform'), 'SectorPlatformPage'), contractStatus: 'backend-bound' },
 
   // ─── LEVEL 2 — INTELLIGENCE ───

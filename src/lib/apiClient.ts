@@ -772,6 +772,17 @@ export const api = {
     request(`/github/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=${state}`),
   getApplications: () => request('/applications'),
   getKnowledge: () => request('/knowledge'),
+  // Governed reusable knowledge evidence review. Approval and promotion are
+  // separate human-authorized operations; neither is inferred by the UI.
+  getBrandKnowledgeEntries: (brandId: string) => request(`/brands/${encodeURIComponent(brandId)}/knowledge`),
+  getKnowledgeEvidenceReviews: (brandId: string, status: 'pending' | 'approved' | 'rejected' | 'superseded' | 'all' = 'pending') =>
+    request(`/brands/${encodeURIComponent(brandId)}/knowledge-evidence-reviews?status=${status}&limit=100`),
+  submitKnowledgeEvidenceReview: (brandId: string, knowledgeId: string, claimScope = 'empirical_claim_support') =>
+    request(`/brands/${encodeURIComponent(brandId)}/knowledge/${encodeURIComponent(knowledgeId)}/evidence-review`, { method: 'POST', body: JSON.stringify({ claim_scope: claimScope }) }),
+  decideKnowledgeEvidenceReview: (brandId: string, caseId: string, payload: { decision: 'approved' | 'rejected'; notes: string; source_id?: string; source_url?: string; source_title?: string; source_type?: string; trust_class?: string }) =>
+    request(`/brands/${encodeURIComponent(brandId)}/knowledge-evidence-reviews/${encodeURIComponent(caseId)}/decision`, { method: 'POST', body: JSON.stringify(payload) }),
+  promoteKnowledgeEvidenceReview: (brandId: string, caseId: string) =>
+    request(`/brands/${encodeURIComponent(brandId)}/knowledge-evidence-reviews/${encodeURIComponent(caseId)}/promote`, { method: 'POST', body: JSON.stringify({}) }),
   getMetabolismStatus: () => request('/metabolism/status'),
   getMetabolismPlans: () => request('/metabolism/plans'),
   getRateLimits: () => request('/rate-limits'),
