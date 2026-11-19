@@ -774,6 +774,7 @@ export const api = {
   getKnowledge: () => request('/knowledge'),
   // Governed reusable knowledge evidence review. Approval and promotion are
   // separate human-authorized operations; neither is inferred by the UI.
+  getBrandKnowledgeEntries: (brandId: string) => request(`/brands/${encodeURIComponent(brandId)}/knowledge`),
   getKnowledgeEvidenceReviews: (brandId: string, status: 'pending' | 'approved' | 'rejected' | 'superseded' | 'all' = 'pending') =>
     request(`/brands/${encodeURIComponent(brandId)}/knowledge-evidence-reviews?status=${status}&limit=100`),
   submitKnowledgeEvidenceReview: (brandId: string, knowledgeId: string, claimScope = 'empirical_claim_support') =>
