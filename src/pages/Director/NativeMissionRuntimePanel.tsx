@@ -77,7 +77,7 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
     return () => window.clearInterval(timer);
   }, [missionId, refreshTimeline]);
 
-  const run = async (commandId: string, body: Record<string, unknown>) => {
+  const run = async (commandId: string, body: Record<string, unknown>): Promise<CommandRunResult> => {
     setBusyCommand(commandId);
     setCommandResult(null);
     try {
@@ -86,14 +86,17 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
       if (result.ok) {
         await Promise.all([refreshTimeline(), Promise.resolve(onRefresh())]);
       }
+      return result;
     } catch (error) {
-      setCommandResult({
+      const failed: CommandRunResult = {
         ok: false,
         message: error instanceof Error ? error.message : 'Command failed before dispatch',
         lifecycle: 'failed',
         commandId,
         verification: 'not_supported',
-      });
+      };
+      setCommandResult(failed);
+      return failed;
     } finally {
       setBusyCommand(null);
     }
@@ -140,7 +143,7 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
       idempotency_key: idempotency(),
       correlation_id: idempotency(),
       round_number: round,
-    }).then(() => setQuestion(''));
+    }).then((result) => { if (result.ok) setQuestion(''); });
   };
 
   const answer = (messageId: string) => run('director.mission.runtime.engine.message.answer', {
