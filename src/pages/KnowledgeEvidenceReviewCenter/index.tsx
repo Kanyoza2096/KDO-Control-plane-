@@ -65,7 +65,7 @@ export function KnowledgeEvidenceReviewCenterPage() {
     } catch (e) {
       setError(errorText(e));
     }
-  }, [workspaceId]);
+  }, [workspaceId, brandId]);
 
   const load = useCallback(async () => {
     if (!workspaceId || !brandId) return;
