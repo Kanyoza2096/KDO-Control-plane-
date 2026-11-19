@@ -55,8 +55,8 @@ export function NativeMissionRuntimePanel({ tasks, onRefresh, operatorRole = 'vi
     setTimelineLoading(true);
     try {
       const response = await api.getDirectorMissionTimeline(missionId, 100);
-      const failure = response?.error?.message ?? response?.message;
-      if (response?.ok === false || response?.status >= 400 || failure) {
+      const failure = response?.message ?? response?.error;
+      if (response?.ok === false || Number(response?.status) >= 400 || failure) {
         throw new Error(String(failure ?? response?.error ?? 'Mission timeline unavailable'));
       }
       const payload = unwrap(response);
