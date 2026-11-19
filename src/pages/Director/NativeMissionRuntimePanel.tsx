@@ -1,0 +1,228 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { api } from '../../lib/apiClient';
+import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
+
+type Props = { tasks: any[] | null; onRefresh: () => void };
+type TimelinePayload = {
+  mission_id?: string;
+  workspace_id?: string;
+  mission_version?: number;
+  mission_status?: string;
+  task_assignments?: Record<string, any>;
+  engine_progress?: Record<string, any>;
+  pending_questions?: Record<string, any>;
+  budget?: Record<string, any>;
+  events?: any[];
+};
+
+function unwrap(value: any): any { return value?.data ?? value; }
+function idempotency(): string { return window.crypto.randomUUID(); }
+
+export function NativeMissionRuntimePanel({ tasks, onRefresh }: Props) {
+  const missionTasks = useMemo(
+    () => (tasks ?? []).filter((task) => typeof task?.mission_id === 'string' && task.mission_id.trim()),
+    [tasks],
+  );
+  const [selectedTaskId, setSelectedTaskId] = useState('');
+  const [timeline, setTimeline] = useState<TimelinePayload | null>(null);
+  const [timelineError, setTimelineError] = useState<string | null>(null);
+  const [timelineLoading, setTimelineLoading] = useState(false);
+  const [busyCommand, setBusyCommand] = useState<string | null>(null);
+  const [commandResult, setCommandResult] = useState<CommandRunResult | null>(null);
+  const [question, setQuestion] = useState('');
+  const [recipientEngine, setRecipientEngine] = useState('meta_engine');
+
+  const selectedTask = missionTasks.find((task) => String(task.id) === selectedTaskId) ?? missionTasks[0] ?? null;
+  const missionId = String(selectedTask?.mission_id ?? '');
+  const taskId = String(selectedTask?.id ?? '');
+  const assignment = timeline?.task_assignments?.[taskId] ?? null;
+  const progress = timeline?.engine_progress?.[taskId] ?? null;
+  const pendingQuestions = Object.entries(timeline?.pending_questions ?? {})
+    .filter(([, value]: [string, any]) => String(value?.task_id ?? '') === taskId)
+    .map(([messageId, value]) => ({ messageId, ...(value as any) }));
+  const taskStatus = String(selectedTask?.status ?? '').toLowerCase();
+  const budget = timeline?.budget ?? {};
+
+  useEffect(() => {
+    if (!selectedTaskId && missionTasks.length) setSelectedTaskId(String(missionTasks[0].id));
+    else if (selectedTaskId && !missionTasks.some((task) => String(task.id) === selectedTaskId)) {
+      setSelectedTaskId(missionTasks.length ? String(missionTasks[0].id) : '');
+    }
+  }, [missionTasks, selectedTaskId]);
+
+  const refreshTimeline = useCallback(async () => {
+    if (!missionId) { setTimeline(null); setTimelineError(null); return; }
+    setTimelineLoading(true);
+    try {
+      const response = await api.getDirectorMissionTimeline(missionId, 100);
+      const failure = response?.error?.message ?? response?.message;
+      if (response?.ok === false || response?.status >= 400 || failure) {
+        throw new Error(String(failure ?? response?.error ?? 'Mission timeline unavailable'));
+      }
+      const payload = unwrap(response);
+      if (!payload || !Array.isArray(payload.events)) throw new Error('Mission timeline response did not contain an event list');
+      setTimeline(payload);
+      setTimelineError(null);
+    } catch (error) {
+      setTimelineError(error instanceof Error ? error.message : 'Mission timeline unavailable');
+    } finally {
+      setTimelineLoading(false);
+    }
+  }, [missionId]);
+
+  useEffect(() => { void refreshTimeline(); }, [refreshTimeline]);
+  useEffect(() => {
+    if (!missionId) return;
+    const timer = window.setInterval(() => { void refreshTimeline(); }, 4000);
+    return () => window.clearInterval(timer);
+  }, [missionId, refreshTimeline]);
+
+  const run = async (commandId: string, body: Record<string, unknown>) => {
+    setBusyCommand(commandId);
+    setCommandResult(null);
+    try {
+      const result = await runGovernedCommand(commandId, body);
+      setCommandResult(result);
+      if (result.ok) {
+        await Promise.all([refreshTimeline(), Promise.resolve(onRefresh())]);
+      }
+    } catch (error) {
+      setCommandResult({
+        ok: false,
+        message: error instanceof Error ? error.message : 'Command failed before dispatch',
+        lifecycle: 'failed',
+        commandId,
+        verification: 'not_supported',
+      });
+    } finally {
+      setBusyCommand(null);
+    }
+  };
+
+  const assign = () => run('director.mission.runtime.task.assign', {
+    mission_id: missionId,
+    task_id: taskId,
+    engine_id: 'content_intelligence',
+    capability: 'research.analyze',
+    idempotency_key: idempotency(),
+    correlation_id: idempotency(),
+  });
+
+  const approve = () => run('director.task.approve', { task_id: taskId });
+
+  const execute = () => {
+    const objective = String(selectedTask?.description ?? selectedTask?.reason ?? 'Complete the approved mission task');
+    return run('director.mission.runtime.task.execute', {
+      mission_id: missionId,
+      task_id: taskId,
+      engine_id: String(assignment?.engine_id ?? 'content_intelligence'),
+      objective,
+      inputs: { topic: objective },
+      idempotency_prefix: idempotency(),
+      correlation_id: idempotency(),
+      estimated_tokens: 1800,
+      timeout_seconds: 75,
+    });
+  };
+
+  const ask = () => {
+    if (!question.trim()) return;
+    const round = Math.min(Number(budget.rounds_used ?? 0) + 1, 3);
+    return run('director.mission.runtime.engine.message', {
+      mission_id: missionId,
+      task_id: taskId,
+      recipient_engine_id: recipientEngine,
+      question: question.trim(),
+      recipient_capability: recipientEngine === 'meta_engine' ? 'platform.health.snapshot' : 'research.analyze',
+      context: String(selectedTask?.description ?? '').slice(0, 1000),
+      recipient_inputs: {},
+      message_id: idempotency(),
+      idempotency_key: idempotency(),
+      correlation_id: idempotency(),
+      round_number: round,
+    }).then(() => setQuestion(''));
+  };
+
+  const answer = (messageId: string) => run('director.mission.runtime.engine.message.answer', {
+    mission_id: missionId,
+    message_id: messageId,
+    answer_message_id: idempotency(),
+    idempotency_prefix: idempotency(),
+    correlation_id: idempotency(),
+  });
+
+  const events = [...(timeline?.events ?? [])].reverse().slice(0, 12);
+  const canOperate = ['operator', 'admin', 'owner'].includes(String((window as any).__KDO_OPERATOR_ROLE__ ?? '').toLowerCase());
+
+  return (
+    <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-3 sm:p-4 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">Native orchestration runtime</div>
+          <h3 className="mt-1 text-sm font-semibold text-slate-100">Mission execution & engine collaboration</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Real native engine adapters, durable mission events, and KCPG-governed task decisions. Collaboration remains advisory.</p>
+        </div>
+        <button onClick={() => void refreshTimeline()} disabled={!missionId || timelineLoading} className="rounded-lg border border-slate-700 px-3 py-2 text-[10px] text-slate-300 disabled:opacity-40">{timelineLoading ? 'Refreshing…' : 'Refresh timeline'}</button>
+      </div>
+
+      {missionTasks.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">No workspace mission-linked tasks are present in the current task feed. Stage a strategic plan into a mission first.</div>
+      ) : (
+        <>
+          <label className="block space-y-1">
+            <span className="text-[10px] uppercase tracking-wider text-slate-500">Mission task</span>
+            <select value={taskId} onChange={(event) => setSelectedTaskId(event.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
+              {missionTasks.map((task) => <option key={String(task.id)} value={String(task.id)}>{String(task.description ?? task.id)} · {String(task.status ?? 'unknown')} · {String(task.mission_id)}</option>)}
+            </select>
+          </label>
+
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? 'UNKNOWN').toUpperCase()}</div></div>
+            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? 'UNKNOWN'}</div></div>
+            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Task state</div><div className="mt-1 text-xs font-semibold text-slate-100">{taskStatus.toUpperCase() || 'UNKNOWN'}</div></div>
+            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Reasoning rounds</div><div className="mt-1 text-xs font-semibold text-slate-100">{budget.rounds_used ?? 0} / {budget.max_rounds ?? 3}</div></div>
+          </div>
+
+          {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
+
+          <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div><div className="text-xs font-medium text-slate-100">Task assignment</div><div className="mt-1 text-[10px] text-slate-500">Assignment does not approve execution.</div></div>
+              <div className="text-[10px] text-cyan-200">{assignment?.engine_id ? `${assignment.engine_id} · ${assignment.capability}` : 'No engine assigned'}</div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={() => void assign()} disabled={!missionId || !canOperate || !!assignment || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/30 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.assign' ? 'Assigning…' : 'Assign Content Intelligence'}</button>
+              <button onClick={() => void approve()} disabled={!missionId || !canOperate || !['approval_required', 'planned'].includes(taskStatus) || !!busyCommand} className="rounded-lg border border-amber-700/50 bg-amber-950/20 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.task.approve' ? 'Approving…' : 'Approve task'}</button>
+              <button onClick={() => void execute()} disabled={!missionId || !canOperate || taskStatus !== 'approved' || !assignment || !!busyCommand} className="rounded-lg border border-emerald-700/50 bg-emerald-950/20 px-3 py-2 text-[10px] text-emerald-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.execute' ? 'Executing…' : 'Execute approved task'}</button>
+            </div>
+            {progress && <div className="mt-3 text-[10px] text-slate-400">Engine progress: {String(progress.status ?? 'unknown')} · {String(progress.engine_id ?? assignment?.engine_id ?? 'engine unknown')}</div>}
+          </div>
+
+          {assignment && (
+            <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3 space-y-2">
+              <div className="text-xs font-medium text-slate-100">Engine-to-engine follow-up</div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <select value={recipientEngine} onChange={(event) => setRecipientEngine(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
+                  <option value="meta_engine">Meta Engine · platform health</option>
+                  <option value="content_intelligence">Content Intelligence · research</option>
+                  <option value="condition_engine">Condition Engine · brand health</option>
+                </select>
+                <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} placeholder="Ask the peer engine to challenge or clarify evidence…" className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200"/>
+                <button onClick={() => void ask()} disabled={!question.trim() || !canOperate || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/30 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message' ? 'Sending…' : 'Ask engine'}</button>
+              </div>
+              {pendingQuestions.length > 0 && <div className="space-y-2">{pendingQuestions.map((item) => <div key={item.messageId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/15 bg-amber-500/5 p-2"><div className="text-[10px] text-slate-300">Pending response from {String(item.to_engine)} · round {String(item.round)}</div><button onClick={() => void answer(item.messageId)} disabled={!canOperate || !!busyCommand} className="rounded border border-amber-700/50 px-2 py-1 text-[9px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message.answer' ? 'Consulting…' : 'Request response'}</button></div>)}</div>}
+            </div>
+          )}
+
+          <div className="rounded-xl border border-white/10 bg-black/15 p-3">
+            <div className="mb-2 flex items-center justify-between"><div className="text-xs font-medium text-slate-100">Durable execution timeline</div><div className="text-[9px] text-slate-500">{timeline?.events?.length ?? 0} events</div></div>
+            {events.length ? <div className="space-y-1">{events.map((event, index) => <div key={String(event.id ?? event.sequence_number ?? index)} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 py-2 text-[10px]"><span className="font-mono text-cyan-200">{String(event.event_type ?? 'event')}</span><span className="text-slate-500">#{String(event.sequence_number ?? '?')} · {String(event.actor_id ?? event.actor_type ?? 'Director')}</span></div>)}</div> : <div className="text-[10px] text-slate-500">No mission events returned yet.</div>}
+          </div>
+        </>
+      )}
+
+      {commandResult && <div className={`rounded-lg border p-3 text-[10px] ${commandResult.ok ? 'border-emerald-700/40 bg-emerald-950/20 text-emerald-100' : 'border-rose-700/40 bg-rose-950/20 text-rose-100'}`}>{commandResult.ok ? 'Command accepted and reconciled' : commandResult.lifecycle.toUpperCase()} · {commandResult.message}</div>}
+      <div className="text-[9px] leading-relaxed text-slate-500">Mission collaboration is advisory. Only separately approved tasks can be executed. Publishing, financial, credential, destructive, and other external actions remain outside this runtime and require their own Action Kernel governance.</div>
+    </section>
+  );
+}
