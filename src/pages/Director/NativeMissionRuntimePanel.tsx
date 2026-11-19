@@ -43,6 +43,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
     ?.slice('collaboration_run:'.length) ?? null;
   const admissionEvent = (timeline?.events ?? []).find((event: any) => String(event?.event_type ?? '') === 'mission.admitted');
   const journalCollaborationRunId = String(admissionEvent?.payload?.source_collaboration_run_id ?? '').trim() || sourceCollaborationRunId;
+  const journalCollaborationDigest = String(admissionEvent?.payload?.source_collaboration_provenance_sha256 ?? '').trim();
   const assignment = timeline?.task_assignments?.[taskId] ?? null;
   const progress = timeline?.engine_progress?.[taskId] ?? null;
   const pendingQuestions = Object.entries(timeline?.pending_questions ?? {})
@@ -200,7 +201,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
             </select>
           </label>
 
-          {journalCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{journalCollaborationRunId}</span>{admissionEvent?.payload?.source_collaboration_run_id ? <span className="ml-2 text-emerald-300">· mission journal</span> : <span className="ml-2 text-slate-500">· task metadata fallback</span>}</div>}
+          {journalCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{journalCollaborationRunId}</span>{admissionEvent?.payload?.source_collaboration_run_id ? <span className="ml-2 text-emerald-300">· mission journal</span> : <span className="ml-2 text-slate-500">· task metadata fallback</span>}{journalCollaborationDigest && <div className="mt-1 text-slate-400">Source fingerprint: <span className="font-mono text-cyan-200">{journalCollaborationDigest.slice(0, 20)}…</span><span className="ml-1 text-slate-500">· SHA-256 reference</span></div>}</div>}
 
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? 'UNKNOWN').toUpperCase()}</div></div>
