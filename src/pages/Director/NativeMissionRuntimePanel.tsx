@@ -37,6 +37,10 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const selectedTask = missionTasks.find((task) => String(task.id) === selectedTaskId) ?? missionTasks[0] ?? null;
   const missionId = String(selectedTask?.mission_id ?? '');
   const taskId = String(selectedTask?.id ?? '');
+  const sourceCollaborationRunId = (Array.isArray(selectedTask?.sources) ? selectedTask.sources : [])
+    .map((source: unknown) => String(source))
+    .find((source: string) => source.startsWith('collaboration_run:'))
+    ?.slice('collaboration_run:'.length) ?? null;
   const assignment = timeline?.task_assignments?.[taskId] ?? null;
   const progress = timeline?.engine_progress?.[taskId] ?? null;
   const pendingQuestions = Object.entries(timeline?.pending_questions ?? {})
@@ -193,6 +197,8 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
               {missionTasks.map((task) => <option key={String(task.id)} value={String(task.id)}>{String(task.description ?? task.id)} · {String(task.status ?? 'unknown')} · {String(task.mission_id)}</option>)}
             </select>
           </label>
+
+          {sourceCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{sourceCollaborationRunId}</span></div>}
 
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? 'UNKNOWN').toUpperCase()}</div></div>
