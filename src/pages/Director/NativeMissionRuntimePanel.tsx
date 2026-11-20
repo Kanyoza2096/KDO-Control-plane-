@@ -10,6 +10,7 @@ type TimelinePayload = {
   mission_status?: string;
   task_assignments?: Record<string, any>;
   engine_progress?: Record<string, any>;
+  task_reconciliations?: Record<string, any>;
   pending_questions?: Record<string, any>;
   evidence_refs?: Array<Record<string, any>>;
   unresolved_disagreements?: string[];
@@ -33,6 +34,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const [commandResult, setCommandResult] = useState<CommandRunResult | null>(null);
   const [question, setQuestion] = useState('');
   const [recipientEngine, setRecipientEngine] = useState('meta_engine');
+  const [recoveryReason, setRecoveryReason] = useState('The prior execution outcome requires authoritative verification.');
 
   const selectedTask = missionTasks.find((task) => String(task.id) === selectedTaskId) ?? missionTasks[0] ?? null;
   const missionId = String(selectedTask?.mission_id ?? '');
@@ -46,6 +48,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const journalCollaborationDigest = String(admissionEvent?.payload?.source_collaboration_provenance_sha256 ?? '').trim();
   const assignment = timeline?.task_assignments?.[taskId] ?? null;
   const progress = timeline?.engine_progress?.[taskId] ?? null;
+  const reconciliation = timeline?.task_reconciliations?.[taskId] ?? null;
   const pendingQuestions = Object.entries(timeline?.pending_questions ?? {})
     .map(([messageId, value]) => ({ messageId, ...(value as any) }));
   const evidenceRefs = Array.isArray(timeline?.evidence_refs) ? timeline.evidence_refs : [];
@@ -176,6 +179,27 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
     correlation_id: idempotency(),
   });
 
+  const reviewRecovery = (decision: 'hold' | 'request_reconciliation') => {
+    const operationId = idempotency();
+    return run('director.mission.runtime.task.recovery.review', {
+      mission_id: missionId,
+      task_id: taskId,
+      decision,
+      reason: recoveryReason.trim(),
+      idempotency_key: operationId,
+      correlation_id: operationId,
+    });
+  };
+
+  const reconcileAttempt = () => {
+    const operationId = idempotency();
+    return run('director.mission.runtime.task.reconcile', {
+      mission_id: missionId,
+      task_id: taskId,
+      correlation_id: operationId,
+    });
+  };
+
   const events = [...(timeline?.events ?? [])].reverse().slice(0, 12);
   const canOperate = ['operator', 'admin', 'owner'].includes(String(operatorRole).toLowerCase());
 
@@ -257,6 +281,35 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
             </div>
             {typeof progress === 'number' && <div className="mt-3 text-[10px] text-slate-400">Engine progress: {Math.round(progress)}% · {String(assignment?.engine_id ?? 'engine unknown')}</div>}
           </div>
+
+          {['executing', 'failed', 'blocked'].includes(taskStatus) && (
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 space-y-3">
+              <div>
+                <div className="text-xs font-medium text-amber-100">Execution recovery review</div>
+                <div className="mt-1 text-[10px] leading-relaxed text-slate-400">The previous attempt may have crossed an external side-effect boundary. Review decisions are journalled; inspection never replays the engine and cannot approve a retry.</div>
+              </div>
+              <label className="block space-y-1">
+                <span className="text-[10px] uppercase tracking-wider text-slate-500">Operator review reason</span>
+                <textarea value={recoveryReason} onChange={(event) => setRecoveryReason(event.target.value)} maxLength={1000} rows={2} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200" />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => void reviewRecovery('hold')} disabled={!canOperate || !recoveryReason.trim() || !!busyCommand} className="rounded-lg border border-amber-700/50 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.recovery.review' ? 'Recording review…' : 'Record hold'}</button>
+                <button onClick={() => void reviewRecovery('request_reconciliation')} disabled={!canOperate || !recoveryReason.trim() || !!busyCommand} className="rounded-lg border border-amber-700/50 bg-amber-950/20 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">Request reconciliation</button>
+                <button onClick={() => void reconcileAttempt()} disabled={!canOperate || !assignment || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/20 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.reconcile' ? 'Inspecting attempt…' : 'Inspect exact attempt'}</button>
+              </div>
+              <div className="rounded-lg border border-white/5 bg-black/15 p-2 text-[10px]">
+                <div className="font-medium text-slate-300">Latest journalled reconciliation</div>
+                {reconciliation ? (
+                  <>
+                    <div className="mt-1 text-amber-100">{String(reconciliation.status ?? 'unknown').toUpperCase()} · {reconciliation.authoritative === true ? 'authoritative' : 'not authoritative'}</div>
+                    <div className="mt-1 break-all text-slate-500">Attempt: {String(reconciliation.attempt_id ?? 'not supplied')} · Engine: {String(reconciliation.engine_id ?? 'not supplied')}</div>
+                    {reconciliation.evidence_ref && <div className="mt-1 break-all text-slate-500">Evidence: {String(reconciliation.evidence_ref)}</div>}
+                    {reconciliation.summary && <div className="mt-1 text-slate-400">{String(reconciliation.summary)}</div>}
+                  </>
+                ) : <div className="mt-1 text-slate-500">No reconciliation observation has been journalled for this task.</div>}
+              </div>
+            </div>
+          )}
 
           {assignment && (
             <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3 space-y-2">
