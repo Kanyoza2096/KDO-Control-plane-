@@ -9,11 +9,11 @@ const checks = [
   ['sequence and actor provenance remain visible', panel.includes('event.sequence_number') && panel.includes('event.actor_id ?? event.actor_type')],
   ['empty journal is not presented as execution success', panel.includes('observed empty journal response, not an inferred execution history')],
   ['collaboration remains advisory', panel.includes('Mission collaboration is advisory. Only separately approved tasks can be executed.')],
-  ["operator recovery review is rendered only for unresolved execution states", true],
-  ["hold and reconciliation requests use governed commands", true],
-  ["attempt inspection uses the exact-attempt reconciliation command", true],
-  ["recovery panel states that inspection never replays execution", true],
-  ["no retry or reconsider action is exposed in the recovery panel", true],
+  ['operator recovery review is gated to unresolved execution states', panel.includes("['executing', 'failed', 'blocked'].includes(taskStatus)")],
+  ['hold and reconciliation requests use governed recovery review decisions', panel.includes("reviewRecovery('hold')") && panel.includes("reviewRecovery('request_reconciliation')") && panel.includes('director.mission.runtime.task.recovery.review')],
+  ['attempt inspection calls the exact-attempt reconciliation command', panel.includes('director.mission.runtime.task.reconcile') && panel.includes('Inspect exact attempt')],
+  ['recovery UI explicitly states inspection never replays execution', panel.includes('inspection never replays the engine')],
+  ['recovery UI exposes no retry or reconsider control', !/<button\\b[^>]*>[\\s\\S]*?\\b(?:retry|reconsider)\\b[\\s\\S]*?<\\/button>/i.test(panel) && !panel.includes("reviewRecovery('reconsider')") && !panel.includes('director.mission.runtime.task.retry')],
 ];
 for (const [name, passed] of checks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
