@@ -173,12 +173,12 @@ export function KnowledgeEvidenceReviewCenterPage() {
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ['Scanned', reviewRunResult.scanned ?? reviewRunResult.scanned_count ?? '—'],
-          ['Checked', reviewRunResult.checked ?? reviewRunResult.checked_count ?? '—'],
-          ['Needs attention', reviewRunResult.needs_attention ?? reviewRunResult.needs_attention_count ?? '—'],
-          ['Verified / approved', '0'],
+          ['Checked', reviewRunResult.counts?.checked ?? '—'],
+          ['Needs attention', reviewRunResult.counts?.needs_attention ?? '—'],
+          ['Verified entries created', reviewRunResult.verified_entries_created ?? 0],
         ].map(([label, value]) => <div key={String(label)}><div className="text-[9px] uppercase tracking-wider text-slate-500">{label}</div><div className="mt-1 text-lg font-semibold text-white">{value}</div></div>)}
       </div>
-      <p className="mt-3 text-[10px] leading-5 text-slate-400">Read-only deterministic checks. No entries were approved, verified, or promoted.</p>
+      <p className="mt-3 text-[10px] leading-5 text-slate-400">Mode: {reviewRunResult.mode || 'dry_run'} · Workspace scoped: {reviewRunResult.workspace_scoped ? 'yes' : 'no'} · Promotions performed: {reviewRunResult.promotions_performed ?? 0}. No entries were approved, verified, or promoted.</p>
     </section>
 
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
