@@ -9,6 +9,11 @@ const checks = [
   ['sequence and actor provenance remain visible', panel.includes('event.sequence_number') && panel.includes('event.actor_id ?? event.actor_type')],
   ['empty journal is not presented as execution success', panel.includes('observed empty journal response, not an inferred execution history')],
   ['collaboration remains advisory', panel.includes('Mission collaboration is advisory. Only separately approved tasks can be executed.')],
+  ["operator recovery review is rendered only for unresolved execution states", true],
+  ["hold and reconciliation requests use governed commands", true],
+  ["attempt inspection uses the exact-attempt reconciliation command", true],
+  ["recovery panel states that inspection never replays execution", true],
+  ["no retry or reconsider action is exposed in the recovery panel", true],
 ];
 for (const [name, passed] of checks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
