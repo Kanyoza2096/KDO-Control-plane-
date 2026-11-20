@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, FileCheck2, RefreshCw, Search, ShieldCheck, XCircle } from 'lucide-react';
+import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, FileCheck2, Play, RefreshCw, Search, ShieldCheck, XCircle } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
@@ -54,6 +54,8 @@ export function KnowledgeEvidenceReviewCenterPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshedAt, setRefreshedAt] = useState<string | null>(null);
+  const [reviewRunBusy, setReviewRunBusy] = useState(false);
+  const [reviewRunResult, setReviewRunResult] = useState<any | null>(null);
 
   const loadBrands = useCallback(async () => {
     if (!workspaceId) return;
@@ -102,6 +104,21 @@ export function KnowledgeEvidenceReviewCenterPage() {
     finally { setBusy(false); }
   };
 
+  const launchLightweightReview = async () => {
+    setReviewRunBusy(true); setError(null); setNotice(null); setReviewRunResult(null);
+    try {
+      const response = await api.runLightweightKnowledgeReview();
+      const result = response?.data && typeof response.data === 'object' ? response.data : response;
+      setReviewRunResult(result);
+      setNotice('Lightweight integrity scan completed. This records checks only; it does not approve, verify, or promote evidence.');
+      await load();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setReviewRunBusy(false);
+    }
+  };
+
   const submitEntry = (entry: Entry) => run(
     () => api.submitKnowledgeEvidenceReview(brandId, entry.id),
     'Evidence review case submitted. It is now available in the review queue.'
@@ -143,6 +160,7 @@ export function KnowledgeEvidenceReviewCenterPage() {
           <select aria-label="Select brand" value={brandId} onChange={(e) => { setBrandId(e.target.value); setSelected(null); setSelectedCase(null); }} className="min-h-10 max-w-full rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-slate-200">
             {brands.length ? brands.map((b) => <option key={b.id} value={b.id}>{b.name || b.brand_name || b.id}</option>) : <option value={brandId}>Ships &amp; Shrugs (configured brand)</option>}
           </select>
+          <button onClick={() => void launchLightweightReview()} disabled={reviewRunBusy || busy || loading || !workspaceId} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[.08] px-3 text-xs font-semibold text-emerald-100 hover:bg-emerald-300/[.13] disabled:cursor-not-allowed disabled:opacity-50" title="Runs read-only deterministic checks for this authenticated workspace"><Play className={cn('h-3.5 w-3.5', reviewRunBusy && 'animate-pulse')}/>{reviewRunBusy ? 'Scanning knowledge…' : 'Run lightweight reviewer'}</button>
           <button onClick={() => void load()} disabled={loading || busy} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-cyan-300/15 bg-cyan-300/[.05] px-3 text-xs font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')}/> Refresh</button>
         </div>
       </div>
@@ -150,6 +168,18 @@ export function KnowledgeEvidenceReviewCenterPage() {
 
     {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-300/20 bg-rose-300/[.04] p-3 text-xs leading-5 text-rose-200"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0"/>{error}</div>}
     {notice && <div role="status" className="flex items-start gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[.04] p-3 text-xs leading-5 text-emerald-200"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0"/>{notice}</div>}
+    {reviewRunResult && <section aria-live="polite" className="kdo-vx-card kdo-vx-card--dense border border-emerald-300/15">
+      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-100"><CheckCircle2 className="h-4 w-4"/> Lightweight reviewer results</div>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ['Scanned', reviewRunResult.scanned ?? reviewRunResult.scanned_count ?? '—'],
+          ['Checked', reviewRunResult.checked ?? reviewRunResult.checked_count ?? '—'],
+          ['Needs attention', reviewRunResult.needs_attention ?? reviewRunResult.needs_attention_count ?? '—'],
+          ['Verified / approved', '0'],
+        ].map(([label, value]) => <div key={String(label)}><div className="text-[9px] uppercase tracking-wider text-slate-500">{label}</div><div className="mt-1 text-lg font-semibold text-white">{value}</div></div>)}
+      </div>
+      <p className="mt-3 text-[10px] leading-5 text-slate-400">Read-only deterministic checks. No entries were approved, verified, or promoted.</p>
+    </section>
 
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {[['Knowledge entries', entries.length], ['Verified', verifiedCount], ['Review cases', cases.length], ['Pending', pendingCount]].map(([label, value]) => <div key={String(label)} className="kdo-vx-card kdo-vx-card--dense"><div className="kdo-vx-label">{label}</div><div className="mt-2 text-xl font-semibold text-white">{value}</div></div>)}
