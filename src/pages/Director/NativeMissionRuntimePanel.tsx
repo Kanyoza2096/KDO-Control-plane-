@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
+import { DynamicSwarmPanel } from './DynamicSwarmPanel';
 
 type Props = { tasks: any[] | null; tasksObserved: boolean; tasksError?: string | null; onRefresh: () => void; operatorRole?: string };
 type TimelinePayload = {
@@ -16,6 +17,7 @@ type TimelinePayload = {
   unresolved_disagreements?: string[];
   budget?: Record<string, any>;
   events?: any[];
+  agents?: Record<string, any>;
 };
 
 function unwrap(value: any): any { return value?.data ?? value; }
@@ -239,6 +241,8 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
           </div>
 
           {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
+
+          <DynamicSwarmPanel missionId={missionId} taskId={taskId} taskLabel={String(selectedTask?.description ?? selectedTask?.reason ?? taskId)} agents={timeline?.agents ?? {}} canOperate={canOperate} onRefresh={refreshTimeline} />
 
           <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3 space-y-3">
             <div>
