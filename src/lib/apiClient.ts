@@ -779,6 +779,8 @@ export const api = {
     request(`/brands/${encodeURIComponent(brandId)}/knowledge-evidence-reviews?status=${status}&limit=100`),
   runLightweightKnowledgeReview: () =>
     request('/admin/knowledge/lightweight-review', { method: 'POST', body: JSON.stringify({}) }),
+  applyLightweightKnowledgeReview: () =>
+    request('/admin/knowledge/lightweight-review/apply', { method: 'POST', body: JSON.stringify({}) }),
   submitKnowledgeEvidenceReview: (brandId: string, knowledgeId: string, claimScope = 'empirical_claim_support') =>
     request(`/brands/${encodeURIComponent(brandId)}/knowledge/${encodeURIComponent(knowledgeId)}/evidence-review`, { method: 'POST', body: JSON.stringify({ claim_scope: claimScope }) }),
   decideKnowledgeEvidenceReview: (brandId: string, caseId: string, payload: { decision: 'approved' | 'rejected'; notes: string; source_id?: string; source_url?: string; source_title?: string; source_type?: string; trust_class?: string }) =>
