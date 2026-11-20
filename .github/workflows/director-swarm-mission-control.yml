@@ -1,0 +1,26 @@
+name: Director Swarm Mission Control
+
+on:
+  pull_request:
+    branches: [KDO]
+    paths:
+      - "src/lib/apiClient.ts"
+      - "src/pages/Director/**"
+      - "scripts/phase153-director-swarm-mission-control-certify.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/director-swarm-mission-control.yml"
+
+jobs:
+  director-swarm-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:director-swarm-ui
+      - run: npm run lint
+      - run: npm run build
