@@ -23,7 +23,20 @@ function collection(payload: any, keys: string[]): any[] {
   return [];
 }
 function errorText(error: any): string {
-  return typeof error?.message === 'string' ? error.message : 'The request failed. Check your access and backend availability.';
+  const message = typeof error?.message === 'string'
+    ? error.message
+    : 'The request failed. Check your access and backend availability.';
+  // Surface safe transport metadata so failures can be correlated with gateway
+  // logs. Never expose response bodies, cookies, tokens, or request headers.
+  const details: string[] = [];
+  if (Number.isInteger(error?.status)) details.push(`HTTP ${error.status}`);
+  const method = typeof error?.method === 'string' ? error.method.toUpperCase() : '';
+  const path = typeof error?.path === 'string' ? error.path : '';
+  if (path) details.push(`${method || 'REQUEST'} ${path}`);
+  if (typeof error?.correlationId === 'string' && error.correlationId) {
+    details.push(`Request ID ${error.correlationId}`);
+  }
+  return details.length ? `${message} (${details.join(' · ')})` : message;
 }
 const statusTone: Record<string, string> = {
   pending: 'border-amber-300/20 bg-amber-300/[.06] text-amber-200',
