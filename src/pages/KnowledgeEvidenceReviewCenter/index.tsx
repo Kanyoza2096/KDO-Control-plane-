@@ -179,7 +179,7 @@ export function KnowledgeEvidenceReviewCenterPage() {
         ].map(([label, value]) => <div key={String(label)}><div className="text-[9px] uppercase tracking-wider text-slate-500">{label}</div><div className="mt-1 text-lg font-semibold text-white">{value}</div></div>)}
       </div>
       <p className="mt-3 text-[10px] leading-5 text-slate-400">Mode: {reviewRunResult.mode || 'dry_run'} · Workspace scoped: {reviewRunResult.workspace_scoped ? 'yes' : 'no'} · Promotions performed: {reviewRunResult.promotions_performed ?? 0}. No entries were approved, verified, or promoted.</p>
-    </section>
+    </section>}
 
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {[['Knowledge entries', entries.length], ['Verified', verifiedCount], ['Review cases', cases.length], ['Pending', pendingCount]].map(([label, value]) => <div key={String(label)} className="kdo-vx-card kdo-vx-card--dense"><div className="kdo-vx-label">{label}</div><div className="mt-2 text-xl font-semibold text-white">{value}</div></div>)}
