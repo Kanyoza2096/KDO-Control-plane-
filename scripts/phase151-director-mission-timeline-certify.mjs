@@ -13,7 +13,7 @@ const checks = [
   ['hold and reconciliation requests use governed recovery review decisions', panel.includes("reviewRecovery('hold')") && panel.includes("reviewRecovery('request_reconciliation')") && panel.includes('director.mission.runtime.task.recovery.review')],
   ['attempt inspection calls the exact-attempt reconciliation command', panel.includes('director.mission.runtime.task.reconcile') && panel.includes('Inspect exact attempt')],
   ['recovery UI explicitly states inspection never replays execution', panel.includes('inspection never replays the engine')],
-  ['recovery UI exposes no retry or reconsider control', !/<button\\b[^>]*>[\\s\\S]*?\\b(?:retry|reconsider)\\b[\\s\\S]*?<\\/button>/i.test(panel) && !panel.includes("reviewRecovery('reconsider')") && !panel.includes('director.mission.runtime.task.retry')],
+  ['recovery UI exposes no retry or reconsider control', !/<button[^>]*>[\s\S]*?\b(?:retry|reconsider)\b[\s\S]*?<\/button>/i.test(panel) && !panel.includes("reviewRecovery('reconsider')") && !panel.includes('director.mission.runtime.task.retry')],
 ];
 for (const [name, passed] of checks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
