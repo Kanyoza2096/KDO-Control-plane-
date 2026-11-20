@@ -26,7 +26,7 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, canOpe
     if (!missionId || !taskId || busy) return;
     setBusy('assess'); setError(null); setNotice(null);
     try {
-      const response = unwrap(await api.assessDirectorSwarm(missionId, { task_ids: [taskId], idempotency_key: idempotency() }));
+      const key = idempotency();\n      const response = unwrap(await api.assessDirectorSwarm(missionId, { task_ids: [taskId], idempotency_prefix: key, correlation_id: key }));
       if (!response || response.ok === false || response.error) throw new Error(safeText(response?.message ?? response?.error, 'Director swarm assessment was rejected'));
       setAssessment(response);
       setNotice('Assessment recorded. Specialist execution has not started.');
@@ -39,7 +39,7 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, canOpe
     if (!missionId || !agentId || busy) return;
     setBusy(agentId); setError(null); setNotice(null);
     try {
-      const response = unwrap(await api.executeDirectorSwarmAgent(missionId, agentId, { idempotency_key: idempotency() }));
+      const key = idempotency();\n      const response = unwrap(await api.executeDirectorSwarmAgent(missionId, agentId, { objective: taskLabel.slice(0, 4000) || 'Provide bounded advisory analysis for the selected mission task', inputs: { task_id: taskId }, idempotency_prefix: key, correlation_id: key, timeout_seconds: 75 }));
       if (!response || response.ok === false || response.error) throw new Error(safeText(response?.message ?? response?.error, 'Specialist execution was rejected'));
       setNotice(`Advisory specialist ${agentId} returned: ${safeText(response?.contribution?.status ?? response?.status, 'response recorded')}.`);
       await onRefresh();
@@ -47,7 +47,7 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, canOpe
       setError(e instanceof Error ? e.message : 'Specialist execution unavailable');
     } finally { setBusy(null); }
   };
-  const selected = Array.isArray(assessment?.selected_agents) ? assessment.selected_agents : [];
+  const spawnedIds = Array.isArray(assessment?.spawned_agents) ? assessment.spawned_agents : [];\n  const selected = spawnedIds.map((id: string) => ({ agent_id: id, ...(assessment?.agents?.[id] ?? {}) }));
   const deferred = Array.isArray(assessment?.deferred_agents) ? assessment.deferred_agents : [];
   const complexity = typeof assessment?.complexity_score === 'number' ? `${Math.round(assessment.complexity_score * 100)}%` : 'Not assessed';
 
@@ -73,7 +73,7 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, canOpe
         <span className="text-[9px] text-slate-400">{safeText(agent.agent_id ?? agent.id, 'Registered')}</span>
       </div>)}
     </div>}
-    {deferred.length > 0 && <div className="text-[10px] text-slate-400">Deferred by capacity or Director selection: {deferred.map((item: any) => safeText(item.engine_id ?? item.agent_id, 'Specialist')).join(', ')}</div>}
+    {deferred.length > 0 && <div className="text-[10px] text-slate-400">Deferred by capacity or Director selection: {deferred.map((item: any) => typeof item === 'string' ? item : safeText(item.engine_id ?? item.agent_id, 'Specialist')).join(', ')}</div>}
     <div className="space-y-2">
       <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Persisted specialist roster · {agentRows.length}</div>
       {agentRows.length ? agentRows.map((agent) => <div key={agent.id} className="rounded-lg border border-white/10 bg-black/15 p-2">
