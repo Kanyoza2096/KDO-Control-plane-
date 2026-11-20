@@ -10,7 +10,10 @@ type TimelinePayload = {
   mission_status?: string;
   task_assignments?: Record<string, any>;
   engine_progress?: Record<string, any>;
+  task_reconciliations?: Record<string, any>;
   pending_questions?: Record<string, any>;
+  evidence_refs?: Array<Record<string, any>>;
+  unresolved_disagreements?: string[];
   budget?: Record<string, any>;
   events?: any[];
 };
@@ -31,14 +34,28 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const [commandResult, setCommandResult] = useState<CommandRunResult | null>(null);
   const [question, setQuestion] = useState('');
   const [recipientEngine, setRecipientEngine] = useState('meta_engine');
+  const [recoveryReason, setRecoveryReason] = useState('The prior execution outcome requires authoritative verification.');
 
   const selectedTask = missionTasks.find((task) => String(task.id) === selectedTaskId) ?? missionTasks[0] ?? null;
   const missionId = String(selectedTask?.mission_id ?? '');
   const taskId = String(selectedTask?.id ?? '');
+  const sourceCollaborationRunId = (Array.isArray(selectedTask?.sources) ? selectedTask.sources : [])
+    .map((source: unknown) => String(source))
+    .find((source: string) => source.startsWith('collaboration_run:'))
+    ?.slice('collaboration_run:'.length) ?? null;
+  const admissionEvent = (timeline?.events ?? []).find((event: any) => String(event?.event_type ?? '') === 'mission.admitted');
+  const journalCollaborationRunId = String(admissionEvent?.payload?.source_collaboration_run_id ?? '').trim() || sourceCollaborationRunId;
+  const journalCollaborationDigest = String(admissionEvent?.payload?.source_collaboration_provenance_sha256 ?? '').trim();
   const assignment = timeline?.task_assignments?.[taskId] ?? null;
   const progress = timeline?.engine_progress?.[taskId] ?? null;
+  const reconciliation = timeline?.task_reconciliations?.[taskId] ?? null;
   const pendingQuestions = Object.entries(timeline?.pending_questions ?? {})
     .map(([messageId, value]) => ({ messageId, ...(value as any) }));
+  const evidenceRefs = Array.isArray(timeline?.evidence_refs) ? timeline.evidence_refs : [];
+  const unresolvedDisagreements = Array.isArray(timeline?.unresolved_disagreements) ? timeline.unresolved_disagreements : [];
+  const disagreementEvents = (timeline?.events ?? []).filter((event: any) =>
+    String(event?.event_type ?? '') === 'engine.disagreement.detected'
+  );
   const taskStatus = String(selectedTask?.status ?? '').toLowerCase();
   const budget = timeline?.budget ?? {};
   const peerEngines = ['meta_engine', 'condition_engine', 'content_intelligence'].filter((engineId) => engineId !== String(assignment?.engine_id ?? ''));
@@ -106,27 +123,31 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
     }
   };
 
-  const assign = () => run('director.mission.runtime.task.assign', {
-    mission_id: missionId,
-    task_id: taskId,
-    engine_id: 'content_intelligence',
-    capability: 'research.analyze',
-    idempotency_key: idempotency(),
-    correlation_id: idempotency(),
-  });
+  const assign = () => {
+    const operationId = idempotency();
+    return run('director.mission.runtime.task.assign', {
+      mission_id: missionId,
+      task_id: taskId,
+      engine_id: 'content_intelligence',
+      capability: 'research.analyze',
+      idempotency_key: operationId,
+      correlation_id: operationId,
+    });
+  };
 
   const approve = () => run('director.task.approve', { task_id: taskId });
 
   const execute = () => {
     const objective = String(selectedTask?.description ?? selectedTask?.reason ?? 'Complete the approved mission task');
+    const operationId = idempotency();
     return run('director.mission.runtime.task.execute', {
       mission_id: missionId,
       task_id: taskId,
       engine_id: String(assignment?.engine_id ?? 'content_intelligence'),
       objective,
       inputs: { topic: objective },
-      idempotency_prefix: idempotency(),
-      correlation_id: idempotency(),
+      idempotency_prefix: operationId,
+      correlation_id: operationId,
       estimated_tokens: 1800,
       timeout_seconds: 75,
     });
@@ -158,6 +179,27 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
     correlation_id: idempotency(),
   });
 
+  const reviewRecovery = (decision: 'hold' | 'request_reconciliation') => {
+    const operationId = idempotency();
+    return run('director.mission.runtime.task.recovery.review', {
+      mission_id: missionId,
+      task_id: taskId,
+      decision,
+      reason: recoveryReason.trim(),
+      idempotency_key: operationId,
+      correlation_id: operationId,
+    });
+  };
+
+  const reconcileAttempt = () => {
+    const operationId = idempotency();
+    return run('director.mission.runtime.task.reconcile', {
+      mission_id: missionId,
+      task_id: taskId,
+      correlation_id: operationId,
+    });
+  };
+
   const events = [...(timeline?.events ?? [])].reverse().slice(0, 12);
   const canOperate = ['operator', 'admin', 'owner'].includes(String(operatorRole).toLowerCase());
 
@@ -187,6 +229,8 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
             </select>
           </label>
 
+          {journalCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{journalCollaborationRunId}</span>{admissionEvent?.payload?.source_collaboration_run_id ? <span className="ml-2 text-emerald-300">· mission journal</span> : <span className="ml-2 text-slate-500">· task metadata fallback</span>}{journalCollaborationDigest && <div className="mt-1 text-slate-400">Source fingerprint: <span className="font-mono text-cyan-200">{journalCollaborationDigest.slice(0, 20)}…</span><span className="ml-1 text-slate-500">· SHA-256 reference</span></div>}</div>}
+
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? 'UNKNOWN').toUpperCase()}</div></div>
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? 'UNKNOWN'}</div></div>
@@ -196,6 +240,35 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
 
           {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
 
+          <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3 space-y-3">
+            <div>
+              <div className="text-xs font-medium text-slate-100">Evidence & disagreement register</div>
+              <div className="mt-1 text-[10px] text-slate-500">Engine-submitted evidence references and explicitly journaled disagreements. The panel does not invent consensus or infer a disagreement that the Director has not recorded.</div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="space-y-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Evidence references · {evidenceRefs.length}</div>
+                {evidenceRefs.length ? evidenceRefs.map((item, index) => (
+                  <div key={String(item.ref ?? index)} className="rounded-lg border border-white/5 bg-black/15 p-2">
+                    <div className="break-all text-[10px] text-cyan-100">{String(item.ref ?? 'Reference not supplied')}</div>
+                    <div className="mt-1 text-[9px] text-slate-500">Source: {String(item.source_engine ?? 'unknown engine')} · Task: {String(item.task_id ?? 'unscoped')}</div>
+                  </div>
+                )) : <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-500">No evidence references have been recorded for this mission.</div>}
+              </div>
+              <div className="space-y-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Unresolved disagreements · {unresolvedDisagreements.length}</div>
+                {unresolvedDisagreements.length ? unresolvedDisagreements.map((disagreementId) => {
+                  const event = disagreementEvents.find((item: any) => String(item?.payload?.disagreement_id ?? '') === String(disagreementId));
+                  const attribution = event ? ('Recorded by ' + String(event.actor_id ?? event.actor_type ?? 'Director')) : 'Recorded disagreement details unavailable in this event window';
+                  return <div key={String(disagreementId)} className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2">
+                    <div className="break-all text-[10px] font-medium text-amber-100">{String(event?.payload?.summary ?? disagreementId)}</div>
+                    <div className="mt-1 text-[9px] text-slate-500">Disagreement ID: {String(disagreementId)} · {attribution}</div>
+                  </div>;
+                }) : <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-500">No unresolved disagreements are recorded in the current mission snapshot.</div>}
+              </div>
+            </div>
+          </div>
+
           <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div><div className="text-xs font-medium text-slate-100">Task assignment</div><div className="mt-1 text-[10px] text-slate-500">Assignment does not approve execution.</div></div>
@@ -203,11 +276,40 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={() => void assign()} disabled={!missionId || !timeline || !canOperate || !!assignment || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/30 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.assign' ? 'Assigning…' : 'Assign Content Intelligence'}</button>
-              <button onClick={() => void approve()} disabled={!missionId || !canOperate || !['approval_required', 'planned'].includes(taskStatus) || !!busyCommand} className="rounded-lg border border-amber-700/50 bg-amber-950/20 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.task.approve' ? 'Approving…' : 'Approve task'}</button>
+              <button onClick={() => void approve()} disabled={!missionId || !canOperate || taskStatus !== 'approval_required' || !!busyCommand} className="rounded-lg border border-amber-700/50 bg-amber-950/20 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.task.approve' ? 'Approving…' : 'Approve task'}</button>
               <button onClick={() => void execute()} disabled={!missionId || !timeline || !canOperate || taskStatus !== 'approved' || !assignment || !!busyCommand} className="rounded-lg border border-emerald-700/50 bg-emerald-950/20 px-3 py-2 text-[10px] text-emerald-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.execute' ? 'Executing…' : 'Execute approved task'}</button>
             </div>
             {typeof progress === 'number' && <div className="mt-3 text-[10px] text-slate-400">Engine progress: {Math.round(progress)}% · {String(assignment?.engine_id ?? 'engine unknown')}</div>}
           </div>
+
+          {['executing', 'failed', 'blocked'].includes(taskStatus) && (
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 space-y-3">
+              <div>
+                <div className="text-xs font-medium text-amber-100">Execution recovery review</div>
+                <div className="mt-1 text-[10px] leading-relaxed text-slate-400">The previous attempt may have crossed an external side-effect boundary. Review decisions are journalled; inspection never replays the engine and cannot approve a retry.</div>
+              </div>
+              <label className="block space-y-1">
+                <span className="text-[10px] uppercase tracking-wider text-slate-500">Operator review reason</span>
+                <textarea value={recoveryReason} onChange={(event) => setRecoveryReason(event.target.value)} maxLength={1000} rows={2} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200" />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => void reviewRecovery('hold')} disabled={!canOperate || !recoveryReason.trim() || !!busyCommand} className="rounded-lg border border-amber-700/50 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.recovery.review' ? 'Recording review…' : 'Record hold'}</button>
+                <button onClick={() => void reviewRecovery('request_reconciliation')} disabled={!canOperate || !recoveryReason.trim() || !!busyCommand} className="rounded-lg border border-amber-700/50 bg-amber-950/20 px-3 py-2 text-[10px] text-amber-100 disabled:opacity-40">Request reconciliation</button>
+                <button onClick={() => void reconcileAttempt()} disabled={!canOperate || !assignment || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/20 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.task.reconcile' ? 'Inspecting attempt…' : 'Inspect exact attempt'}</button>
+              </div>
+              <div className="rounded-lg border border-white/5 bg-black/15 p-2 text-[10px]">
+                <div className="font-medium text-slate-300">Latest journalled reconciliation</div>
+                {reconciliation ? (
+                  <>
+                    <div className="mt-1 text-amber-100">{String(reconciliation.status ?? 'unknown').toUpperCase()} · {reconciliation.authoritative === true ? 'authoritative' : 'not authoritative'}</div>
+                    <div className="mt-1 break-all text-slate-500">Attempt: {String(reconciliation.attempt_id ?? 'not supplied')} · Engine: {String(reconciliation.engine_id ?? 'not supplied')}</div>
+                    {reconciliation.evidence_ref && <div className="mt-1 break-all text-slate-500">Evidence: {String(reconciliation.evidence_ref)}</div>}
+                    {reconciliation.summary && <div className="mt-1 text-slate-400">{String(reconciliation.summary)}</div>}
+                  </>
+                ) : <div className="mt-1 text-slate-500">No reconciliation observation has been journalled for this task.</div>}
+              </div>
+            </div>
+          )}
 
           {assignment && (
             <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3 space-y-2">
@@ -224,8 +326,32 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
           )}
 
           <div className="rounded-xl border border-white/10 bg-black/15 p-3">
-            <div className="mb-2 flex items-center justify-between"><div className="text-xs font-medium text-slate-100">Durable execution timeline</div><div className="text-[9px] text-slate-500">{timeline?.events?.length ?? 0} events</div></div>
-            {events.length ? <div className="space-y-1">{events.map((event, index) => <div key={String(event.id ?? event.sequence_number ?? index)} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 py-2 text-[10px]"><span className="font-mono text-cyan-200">{String(event.event_type ?? 'event')}</span><span className="text-slate-500">#{String(event.sequence_number ?? '?')} · {String(event.actor_id ?? event.actor_type ?? 'Director')}</span></div>)}</div> : <div className="text-[10px] text-slate-500">No mission events returned yet.</div>}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div><div className="text-xs font-medium text-slate-100">Mission collaboration timeline</div><div className="mt-1 text-[9px] text-slate-500">Durable journal events · newest first</div></div>
+              <div className="text-[9px] tabular-nums text-slate-500">{timeline?.events?.length ?? 0} recorded events</div>
+            </div>
+            {events.length ? <ol className="relative ml-1 space-y-0 border-l border-cyan-500/20 pl-4">
+              {events.map((event, index) => {
+                const occurredAt = event.occurred_at ?? event.published_at ?? event.created_at ?? event.timestamp;
+                const parsedAt = occurredAt ? new Date(occurredAt) : null;
+                const timeLabel = parsedAt && !Number.isNaN(parsedAt.getTime()) ? parsedAt.toLocaleString() : 'Timestamp not supplied';
+                const eventType = String(event.event_type ?? 'event').replace(/[._-]+/g, ' ');
+                const actor = String(event.actor_id ?? event.actor_type ?? 'Director');
+                return <li key={String(event.id ?? event.sequence_number ?? index)} className="relative border-b border-white/5 py-3 last:border-b-0">
+                  <span className="absolute -left-[21px] top-4 h-2 w-2 rounded-full border border-cyan-300/60 bg-slate-950"/>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium capitalize text-cyan-100">{eventType}</div>
+                      <div className="mt-1 break-all text-[9px] text-slate-500">Actor: {actor}</div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="font-mono text-[9px] text-slate-400">#{String(event.sequence_number ?? '?')}</div>
+                      <time className="mt-1 block text-[9px] text-slate-500">{timeLabel}</time>
+                    </div>
+                  </div>
+                </li>;
+              })}
+            </ol> : <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-500">No mission events returned yet. This is an observed empty journal response, not an inferred execution history.</div>}
           </div>
         </>
       )}
