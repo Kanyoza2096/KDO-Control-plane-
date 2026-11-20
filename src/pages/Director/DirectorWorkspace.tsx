@@ -196,6 +196,7 @@ export function DirectorWorkspace() {
   const [commandBusy, setCommandBusy] = useState(false);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
   const [planPrompt, setPlanPrompt] = useState('');
+  const [planSourceCollaborationRunId, setPlanSourceCollaborationRunId] = useState<string | null>(null);
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
   const [createdPlanResult, setCreatedPlanResult] = useState<{ transactionId?: string; plan: any | null; message: string } | null>(null);
@@ -339,6 +340,7 @@ export function DirectorWorkspace() {
   useEffect(() => {
     if (!directorPlanHandoff?.instruction) return;
     setPlanPrompt(directorPlanHandoff.instruction);
+    setPlanSourceCollaborationRunId(null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
     setTab('overview');
@@ -529,6 +531,7 @@ export function DirectorWorkspace() {
         description: instruction,
         success_criteria,
         constraints,
+        ...(planSourceCollaborationRunId ? { source_collaboration_run_id: planSourceCollaborationRunId } : {}),
       });
       setCommand(result);
       if (!result.ok || !['completed', 'acknowledged'].includes(result.lifecycle)) {
@@ -539,6 +542,7 @@ export function DirectorWorkspace() {
         plan: extractStrategicPlan(result.data),
         message: result.message,
       });
+      setPlanSourceCollaborationRunId(null);
       setPlanBuilderOpen(false);
       setTab('plans');
       await refresh();
@@ -566,6 +570,7 @@ export function DirectorWorkspace() {
       'Governance boundary: create an advisory strategic plan only. Do not execute actions or stage a mission automatically. Require fresh plan verification and a separate operator-governed mission admission.'
     ].join('\n');
     setPlanPrompt(instruction);
+    setPlanSourceCollaborationRunId(String(run.id ?? '') || null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
     setTab('overview');
@@ -938,6 +943,40 @@ export function DirectorWorkspace() {
               {Array.isArray(item.follow_up_responses) && item.follow_up_responses.length > 0 && <div className="mt-3 rounded-lg border border-white/10 bg-black/15 p-3"><div className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-400">Questions received from peer engines</div><div className="space-y-2">{item.follow_up_responses.map((exchange: any, index: number) => <div key={index} className="text-xs"><div className="text-[9px] text-slate-500">From {String(exchange.from_engine ?? 'peer').replace('_', ' ')} · {String(exchange.status ?? 'unknown').replace('_', ' ')}</div><div className="mt-1 text-slate-300">{exchange.question ?? 'Question unavailable'}</div>{exchange.answer && <div className="mt-1 text-slate-200">{exchange.answer}</div>}</div>)}</div></div>}
               {item.reason && <div className="mt-3 text-xs text-amber-200">{item.reason}</div>}
               <div className="mt-3 rounded-lg bg-black/20 p-2"><div className="mb-1 text-[9px] uppercase tracking-wider text-slate-500">Evidence provenance and availability</div><DirectorStructuredData value={item.sources}/></div>
+              {item.sources && typeof item.sources === 'object' && (() => {
+                const manifestProvided = Array.isArray(item.sources.evidence_manifest);
+                const manifest = manifestProvided ? item.sources.evidence_manifest : [];
+                const sourceCounts = manifest.reduce((counts: Record<string, number>, entry: any) => {
+                  const source = String(entry?.source_table ?? 'Unknown source');
+                  counts[source] = (counts[source] ?? 0) + 1;
+                  return counts;
+                }, {} as Record<string, number>);
+                return <div className="mt-2 rounded-lg border border-cyan-500/10 bg-cyan-500/[.025] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/75">Evidence fingerprint register</div><span className="text-[9px] text-slate-500">{manifestProvided ? `${manifest.length} workspace rows` : 'Manifest not supplied'}</span></div>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div><div className="text-[9px] text-slate-500">Stable record IDs</div><div className="text-sm font-semibold text-slate-100">{manifestProvided ? manifest.filter((entry: any) => entry?.identity_quality === 'stable_record_id').length : 'UNKNOWN'}</div></div>
+                    <div><div className="text-[9px] text-slate-500">Content-fingerprint only</div><div className="text-sm font-semibold text-slate-100">{manifestProvided ? manifest.filter((entry: any) => entry?.identity_quality === 'content_fingerprint_only').length : 'UNKNOWN'}</div></div>
+                  </div>
+                  <div className="mt-2 break-all font-mono text-[9px] text-slate-400">Manifest SHA-256: {typeof item.sources.evidence_manifest_sha256 === 'string' ? item.sources.evidence_manifest_sha256 : 'Not supplied'}</div>
+                  <div className="mt-2 text-[9px] leading-relaxed text-slate-500">Coverage: {String(item.sources.evidence_manifest_scope ?? 'Scope not supplied').replace(/_/g, ' ')}. Per-row hashes cover sanitized snapshots supplied to the model; platform-runtime aggregates are not record-fingerprinted. Hashes provide traceability, not signatures or independent source verification.</div>
+                  {!manifestProvided && <div className="mt-3 text-[10px] text-amber-200">Record-level manifest was not supplied; row counts and fingerprints are unknown.</div>}
+                  {manifestProvided && manifest.length === 0 && <div className="mt-3 text-[10px] text-slate-400">Manifest supplied with zero workspace database rows.</div>}
+                  {manifestProvided && manifest.length > 0 && <div className="mt-3">
+                    <div className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-400">Rows by source table</div>
+                    <div className="flex flex-wrap gap-2">{Object.entries(sourceCounts).map(([source, count]) => <span key={source} className="rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-slate-300">{source}: {count}</span>)}</div>
+                    <details className="mt-3 rounded-lg border border-white/10 bg-black/15 p-2">
+                      <summary className="cursor-pointer text-[10px] font-semibold text-cyan-100">Inspect per-record fingerprints ({manifest.length})</summary>
+                      <div className="mt-2 max-h-80 space-y-2 overflow-y-auto">{manifest.map((entry: any, index: number) => <div key={`${entry?.source_table ?? 'source'}-${entry?.record_id ?? index}-${index}`} className="rounded-md border border-white/5 bg-slate-950/50 p-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-semibold text-slate-200">{String(entry?.source_table ?? 'Unknown source')}</span><span className="text-[9px] text-slate-500">{String(entry?.identity_quality ?? 'Identity quality unknown').replace(/_/g, ' ')}</span></div>
+                        <div className="mt-1 break-all text-[9px] text-slate-400">Record ID: {entry?.record_id == null ? 'Not supplied' : String(entry.record_id)}</div>
+                        <div className="mt-1 text-[9px] text-slate-400">Observed: {entry?.observed_at == null ? 'Not supplied' : String(entry.observed_at)}</div>
+                        <div className="mt-1 break-all font-mono text-[9px] text-slate-500">Sanitized snapshot SHA-256: {typeof entry?.sanitized_snapshot_sha256 === 'string' ? entry.sanitized_snapshot_sha256 : 'Not supplied'}</div>
+                      </div>)}</div>
+                    </details>
+                  </div>}
+                </div>;
+              })()}
+
             </details>)}</div> : <Empty title="No consultation details stored" detail="This run did not return consultation records."/>}
           </Panel>
         </div>}
