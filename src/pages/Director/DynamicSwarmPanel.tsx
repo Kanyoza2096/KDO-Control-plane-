@@ -26,7 +26,8 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, canOpe
     if (!missionId || !taskId || busy) return;
     setBusy('assess'); setError(null); setNotice(null);
     try {
-      const key = idempotency();\n      const response = unwrap(await api.assessDirectorSwarm(missionId, { task_ids: [taskId], idempotency_prefix: key, correlation_id: key }));
+      const key = idempotency().replace(/-/g, '').slice(0, 24);
+      const response = unwrap(await api.assessDirectorSwarm(missionId, { task_ids: [taskId], idempotency_prefix: key, correlation_id: key }));
       if (!response || response.ok === false || response.error) throw new Error(safeText(response?.message ?? response?.error, 'Director swarm assessment was rejected'));
       setAssessment(response);
       setNotice('Assessment recorded. Specialist execution has not started.');
@@ -39,7 +40,8 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, canOpe
     if (!missionId || !agentId || busy) return;
     setBusy(agentId); setError(null); setNotice(null);
     try {
-      const key = idempotency();\n      const response = unwrap(await api.executeDirectorSwarmAgent(missionId, agentId, { objective: taskLabel.slice(0, 4000) || 'Provide bounded advisory analysis for the selected mission task', inputs: { task_id: taskId }, idempotency_prefix: key, correlation_id: key, timeout_seconds: 75 }));
+      const key = idempotency();
+      const response = unwrap(await api.executeDirectorSwarmAgent(missionId, agentId, { objective: taskLabel.slice(0, 4000) || 'Provide bounded advisory analysis for the selected mission task', inputs: { task_id: taskId }, idempotency_prefix: key, correlation_id: key, timeout_seconds: 75 }));
       if (!response || response.ok === false || response.error) throw new Error(safeText(response?.message ?? response?.error, 'Specialist execution was rejected'));
       setNotice(`Advisory specialist ${agentId} returned: ${safeText(response?.contribution?.status ?? response?.status, 'response recorded')}.`);
       await onRefresh();
@@ -47,7 +49,8 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, canOpe
       setError(e instanceof Error ? e.message : 'Specialist execution unavailable');
     } finally { setBusy(null); }
   };
-  const spawnedIds = Array.isArray(assessment?.spawned_agents) ? assessment.spawned_agents : [];\n  const selected = spawnedIds.map((id: string) => ({ agent_id: id, ...(assessment?.agents?.[id] ?? {}) }));
+  const spawnedIds = Array.isArray(assessment?.spawned_agents) ? assessment.spawned_agents : [];
+  const selected = spawnedIds.map((id: string) => ({ agent_id: id, ...(assessment?.agents?.[id] ?? {}) }));
   const deferred = Array.isArray(assessment?.deferred_agents) ? assessment.deferred_agents : [];
   const complexity = typeof assessment?.complexity_score === 'number' ? `${Math.round(assessment.complexity_score * 100)}%` : 'Not assessed';
 
