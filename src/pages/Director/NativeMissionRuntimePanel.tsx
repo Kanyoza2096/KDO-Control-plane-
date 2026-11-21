@@ -307,7 +307,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
 
           {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
 
-          <DynamicSwarmPanel missionId={missionId} taskId={taskId} taskLabel={String(selectedTask?.description ?? selectedTask?.reason ?? taskId)} agents={timeline?.agents ?? {}} canOperate={canOperate} onRefresh={refreshTimeline} />
+          <DynamicSwarmPanel missionId={missionId} taskId={taskId} taskLabel={String(selectedTask?.description ?? selectedTask?.reason ?? taskId)} agents={timeline?.agents ?? {}} events={timeline?.events ?? []} missionBudget={timeline?.budget ?? {}} canOperate={canOperate} onRefresh={refreshTimeline} />
 
           <div className="rounded-xl border border-white/10 bg-slate-900/45 p-3 space-y-3">
             <div>
