@@ -3,7 +3,7 @@ import { confirmAction } from '../store/useConfirmStore';
 import { evaluateAutonomy } from './autonomyPolicy';
 import { reconcileAuthoritativeTransaction, reconcileCommand } from './commandReconciliation';
 import { awaitCommandResult } from './commandEventReconciliation';
-import { normalizeCommandDispatch, normalizeCommandTransaction, normalizeCommandDescriptor } from './kcpgDomainContracts';
+import { isUncertainCommandDispatch, normalizeCommandDispatch, normalizeCommandTransaction, normalizeCommandDescriptor } from './kcpgDomainContracts';
 import { classifyFreshness } from './frontendResilience';
 export type ControlCommandRisk = 'safe' | 'caution' | 'dangerous';
 export type ControlCommandLifecycle = 'authorizing' | 'dispatching' | 'acknowledged' | 'verifying' | 'completed' | 'failed' | 'uncertain' | 'cancelled';
@@ -282,6 +282,21 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
     const immediateVerified = dispatch?.verification?.status === 'verified' || raw.verification === 'verified' || raw.verified === true;
 
     if (!backendOk) {
+      // A gateway transport timeout is not a backend rejection. KCPG returns
+      // HTTP 202 with an uncertain transaction when the upstream may still
+      // have completed side effects; preserve that state and never invite replay.
+      if (isUncertainCommandDispatch({ ...raw, status: dispatch?.status ?? raw.status, transaction })) {
+        return {
+          ok: false,
+          message: `${def.id}: dispatch outcome is uncertain; the backend may still have completed the operation. Reconcile the existing transaction before any retry.`,
+          lifecycle: 'uncertain',
+          commandId: def.id,
+          correlationId: transaction?.correlationId || correlationId,
+          transactionId: transaction?.transactionId || transactionId,
+          verification: 'pending',
+          data: raw,
+        };
+      }
       // KCPG normally returns the reconciled result at the top level. Some
       // transport adapters wrap the response body in `data`; inspect both
       // shapes without discarding the durable transaction envelope.
