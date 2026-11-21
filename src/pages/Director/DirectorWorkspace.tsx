@@ -979,6 +979,27 @@ export function DirectorWorkspace() {
         </Panel>
         {selectedCollaborationLoading && <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Loading selected collaboration evidence…</div>}
         {selectedCollaborationRun && <div className="space-y-4">
+          <section className="dx-collaboration-deck" aria-label="Selected collaboration run summary">
+            <div className="dx-collaboration-deck__heading">
+              <div><div className="dx-command-deck__eyebrow">COLLABORATION INTELLIGENCE <span>·</span> SELECTED RUN</div><h3>Consultation command view</h3><p>Follow every engine, cross-engine exchange and evidence outcome without granting execution authority.</p></div>
+              <span className="dx-collaboration-deck__run">{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span>
+            </div>
+            <div className="dx-collaboration-deck__stats">
+              <div><span>ENGINES REQUESTED</span><strong>{Array.isArray(selectedCollaborationRun.requested_engines) ? selectedCollaborationRun.requested_engines.length : '—'}</strong><small>Selected for consultation</small></div>
+              <div><span>CONSULTATIONS COMPLETE</span><strong>{Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations.filter((item: any) => item.status === 'completed').length : '—'}<i> / {Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations.length : '—'}</i></strong><small>Engine responses observed</small></div>
+              <div><span>FOLLOW-UP QUESTIONS</span><strong>{Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations.reduce((count: number, item: any) => count + (Array.isArray(item.follow_up_questions) ? item.follow_up_questions.length : 0), 0) : '—'}</strong><small>Engine-to-engine exchanges</small></div>
+              <div><span>EVIDENCE COMPARISON</span><strong className="dx-collaboration-deck__word">{String(selectedCollaborationRun.evidence_summary?.comparison?.status ?? 'PENDING').toUpperCase()}</strong><small>Disagreement remains explicit</small></div>
+            </div>
+            <div className="dx-collaboration-deck__engine-track">
+              {(Array.isArray(selectedCollaborationRun.requested_engines) ? selectedCollaborationRun.requested_engines : []).map((engine: string) => {
+                const consultation = (Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations : []).find((item: any) => item.engine === engine);
+                const state = String(consultation?.status ?? 'queued').toLowerCase();
+                const stateClass = state === 'completed' ? 'is-complete' : state === 'unavailable' || state === 'failed' ? 'is-attention' : state === 'running' ? 'is-running' : 'is-pending';
+                return <div key={engine} className="dx-collaboration-engine"><i className={stateClass}/><div><strong>{engine.replace(/_/g, ' ')}</strong><span>{state.toUpperCase()}</span></div></div>;
+              })}
+            </div>
+            <div className="dx-collaboration-deck__boundary"><span>GOVERNANCE BOUNDARY</span> Director synthesis is advisory. Strategic-plan creation, mission admission, task approval and execution remain separate governed transitions.</div>
+          </section>
           <Panel title="Collaboration run detail" eyebrow="Live execution timeline · workspace audit">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : String(selectedCollaborationRun.status).toUpperCase() === 'RUNNING' ? 'UNKNOWN' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Synthesis pending'} · {selectedCollaborationRun.synthesis_model ?? 'Model pending'}</span></div>
             <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-3">
