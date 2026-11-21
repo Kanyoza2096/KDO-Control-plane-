@@ -164,7 +164,7 @@ export function DynamicSwarmPanel({ missionId, taskId, taskLabel, agents, events
 
       <div className="rounded-xl border border-violet-300/15 bg-violet-400/[.045] p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0"><div className="text-[9px] font-bold uppercase tracking-[.18em] text-violet-200/70">Director intelligence</div><div className="mt-1 text-xs font-semibold text-white">Adaptive swarm assessment</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">Director selects registered specialists against this task, mission limits and reserved resources. Assessment does not start specialist execution.</p></div>
+          <div className="min-w-0"><div className="text-[9px] font-bold uppercase tracking-[.18em] text-violet-200/70">Director intelligence</div><div className="mt-1 text-xs font-semibold text-white">Adaptive swarm assessment</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">Director selects registered specialists against this task, mission limits and reserved resources. Assessment does not start specialist execution, does not admit a mission or authorize external actions.</p></div>
           <button onClick={() => void assess()} disabled={!canOperate || !missionId || !taskId || !!busy} className="shrink-0 rounded-lg border border-violet-300/30 bg-violet-400/10 px-3 py-2 text-[10px] font-semibold text-violet-100 transition hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{busy === 'assess' ? 'Assessing…' : 'Assess & assemble swarm'}</button>
         </div>
         {assessment && <div className="mt-3 grid grid-cols-3 gap-2">
