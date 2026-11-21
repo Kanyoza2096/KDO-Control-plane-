@@ -17,14 +17,16 @@ type Tab = 'overview' | 'engineering' | 'tasks' | 'decisions' | 'plans' | 'capab
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
-  { id: 'overview', label: 'Overview', icon: Activity },
-  { id: 'engineering', label: 'Engineering awareness', icon: Code2 },
-  { id: 'tasks', label: 'Tasks & missions', icon: ListChecks },
-  { id: 'decisions', label: 'Decisions', icon: GitBranch },
-  { id: 'plans', label: 'Strategic plans', icon: Workflow },
+  { id: 'overview', label: 'Mission Control', icon: Activity },
+  { id: 'engineering', label: 'Intelligence', icon: BrainCircuit },
+  { id: 'collaboration', label: 'Collaboration', icon: Workflow },
+  { id: 'decisions', label: 'Evidence & recommendation', icon: GitBranch },
+  { id: 'plans', label: 'Strategy & admission', icon: ListChecks },
+  { id: 'tasks', label: 'Mission runtime', icon: Play },
+];
+const SUPPORT_TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'capabilities', label: 'Capabilities', icon: ListChecks },
   { id: 'learning', label: 'Learning', icon: BrainCircuit },
-  { id: 'collaboration', label: 'Collaboration runs', icon: Workflow },
   { id: 'diagnostics', label: 'Diagnostics', icon: ShieldAlert },
 ];
 
@@ -587,9 +589,15 @@ export function DirectorWorkspace() {
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
         <OperationalActivityIndicator active={refreshing} available={sourceErrors.length === 0} label="Director evidence collection" activeLabel="COLLECTING" idleLabel="OBSERVED"/><button onClick={() => void refresh()} disabled={refreshing} className="inline-flex w-full items-center justify-center gap-2 rounded-lg sm:w-auto border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh evidence</button>
       </div>
-      <nav aria-label="Director workspaces" className="grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-white/10 bg-slate-950/70 p-1.5 sm:grid-cols-3 xl:grid-cols-9">
-        {TABS.map(({ id, label: title, icon: Icon }) => <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 items-start gap-2 rounded-lg px-2 py-2.5 text-left text-[11px] font-medium leading-tight transition sm:px-3 sm:text-xs ${tab === id ? 'bg-cyan-400/15 text-cyan-100 shadow-inner' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}><Icon className="mt-0.5 h-3.5 w-3.5 shrink-0"/><span className="min-w-0 whitespace-normal break-words">{title}</span></button>)}
-      </nav>
+      <div className="space-y-2">
+        <nav aria-label="Director v2 lifecycle" className="grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-cyan-500/15 bg-slate-950/70 p-1.5 sm:grid-cols-3 xl:grid-cols-6">
+          {TABS.map(({ id, label: title, icon: Icon }) => <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 items-start gap-2 rounded-lg px-2 py-2.5 text-left text-[11px] font-medium leading-tight transition sm:px-3 sm:text-xs ${tab === id ? 'bg-cyan-400/15 text-cyan-100 shadow-inner' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}><Icon className="mt-0.5 h-3.5 w-3.5 shrink-0"/><span className="min-w-0 whitespace-normal break-words">{title}</span></button>)}
+        </nav>
+        <div className="flex flex-wrap items-center gap-2 px-1" aria-label="Supporting Director workspaces">
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-600">Supporting workspaces</span>
+          {SUPPORT_TABS.map(({ id, label: title }) => <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`rounded-md border px-2.5 py-1 text-[10px] transition ${tab === id ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-100' : 'border-white/10 text-slate-500 hover:bg-white/5 hover:text-slate-200'}`}>{title}</button>)}
+        </div>
+      </div>
 
       {tab === 'overview' && <>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4">
