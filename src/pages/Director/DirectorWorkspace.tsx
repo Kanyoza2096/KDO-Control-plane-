@@ -710,7 +710,7 @@ export function DirectorWorkspace() {
       </>}
 
       {tab === 'tasks' && <div className="space-y-4">
-      {tab === 'tasks' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+      <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
           <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
           {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
@@ -726,7 +726,7 @@ export function DirectorWorkspace() {
           })}</div> : <Empty title="No mission tasks reported" detail="The Director returned an explicitly empty task graph."/>}
           {missionEdges.some((edge: any) => edge.resolved === false) && <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-200">One or more prerequisite references are unresolved in the returned task graph.</div>}
         </div>}
-      </Panel>}
+      </Panel>
         <NativeMissionRuntimePanel tasks={taskRows} tasksObserved={feeds.tasks.observed} tasksError={feeds.tasks.error} onRefresh={refresh} operatorRole={operatorRole} />
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-4">
           {[['Returned tasks', taskRows?.length ?? 'UNKNOWN'], ['Active / awaiting', activeTaskRows.length], ['Needs review', reviewTaskRows.length], ['Closed history', closedTaskRows.length]].map(([name, value]) => <div key={String(name)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{value}</div></div>)}
