@@ -8,24 +8,20 @@
 
 The registered Director route renders `DirectorWorkspace` as its canonical experience. That workspace still presents an older operational taxonomy (Overview, Engineering awareness, Tasks & missions, Decisions, Strategic plans, Capabilities, Learning, Collaboration runs, Diagnostics). It loads useful Director feeds, but it does not present the v2 orchestration lifecycle as one connected operator journey.
 
-The v2 collaboration experience is split across two surfaces:
+The audit confirms that most v2 collaboration capabilities already exist inside the Director workspace: persisted collaboration runs, per-engine progress, follow-up exchanges, evidence provenance/comparison, disagreements, consolidated recommendation, and a governed recommendation-to-plan handoff. AI Chat is the advisory collaboration launch surface; Director is the read-only review and strategy handoff surface.
 
-- `src/pages/AIChat/index.tsx` renders the live advisory collaboration experience: per-engine consultation progress, the collaboration timeline, follow-up exchanges, evidence agreement/disagreement, Director synthesis, and a separate strategic-planning handoff.
-- `src/pages/Director/DirectorWorkspace.tsx` reads persisted collaboration history and strategic plans, but its collaboration tab is read-only and its strategic-plan staging path is limited to eligible `read_only_review` capabilities.
-- `src/pages/Director/NativeMissionRuntimePanel.tsx` already renders durable mission events, task assignments, engine progress, peer messages, evidence references, disagreements, budgets, approvals, execution, and recovery. It is task-feed-driven, so the operator can encounter a dead end before a mission has admitted tasks.
-
-The problem is therefore primarily **workflow composition, discoverability, and lifecycle continuity**, not absence of every v2 component.
+`NativeMissionRuntimePanel` already renders durable mission events, task assignments, engine progress, peer messages, evidence references, disagreements, budgets, approvals, execution, and recovery. However, the dependency graph was placed under Strategic Plans, and the runtime panel itself is task-feed-driven. The principal gap is **lifecycle composition and correct placement of existing capabilities**, not the absence of the six collaboration acceptance criteria.
 
 ## Contract-to-UI map
 
 | v2 lifecycle / acceptance criterion | Existing frontend implementation | Alignment gap |
 |---|---|---|
 | Intelligence and consultation | AI Chat Director deliberation; Director engineering-awareness feed | Not surfaced as the Director's first-class entry workflow |
-| Visual collaboration execution timeline | AI Chat collaboration timeline | Separated from Director Mission Control |
-| Live progress for each participating engine | AI Chat consultation cards; mission runtime engine progress | No unified view across collaboration and admitted mission |
-| Durable engine-to-engine questions / responses | AI Chat collaboration follow-ups; mission runtime peer messages | Two different lifecycle representations; handoff into mission provenance needs a continuous view |
-| Evidence provenance and disagreement | AI Chat comparison; mission runtime evidence and disagreement register | Split between advisory run and durable mission journal |
-| Consolidated recommendation and dissent | AI Chat synthesis and disagreement panels | Recommendation-to-plan handoff is separate from the Director workspace |
+| Visual collaboration execution timeline | Director Collaboration tab and AI Chat active-run panel | Exists; make it discoverable from Mission Control |
+| Live progress for each participating engine | Director Collaboration detail and AI Chat active-run panel | Exists; advisory consultation and durable mission progress must remain clearly distinguished |
+| Engine-to-engine questions / responses | Director Collaboration detail and mission runtime peer messages | Both exist; preserve separate advisory and mission-journal provenance |
+| Evidence provenance and disagreement | Director Collaboration detail and mission runtime evidence/disagreement register | Both exist; improve cross-stage navigation and provenance continuity |
+| Consolidated recommendation and dissent | Director Collaboration detail, with recommendation-to-plan handoff | Exists; surface latest recommendation context on Mission Control |
 | Recommendation → strategic plan → verification → admission | Director plan builder, verification, and governed stage command | Current workspace stage UI explicitly limits admission to read-only review capabilities; this is not a general v2 lifecycle surface |
 | Durable mission runtime | `NativeMissionRuntimePanel`, mission graph, timeline API | Runtime is not the primary Director landing view and depends on mission-linked tasks already being present |
 | Approval, execution, verification, recovery | Governed runtime commands and task controls | Must remain visibly separate from advisory collaboration and plan verification |
@@ -80,7 +76,8 @@ Capabilities, Learning, Engineering awareness, and Diagnostics remain available 
 - Make the Mission Control landing view useful before the first mission exists.
 
 ### UI phase B — collaboration and evidence integration
-- Extract shared collaboration timeline, consultation-progress, follow-up, comparison, and recommendation views from AI Chat.
+- Reuse the existing Director collaboration read model and detailed panels; do not duplicate the AI Chat consultation engine.
+- Surface latest collaboration status and a direct evidence-review handoff on Mission Control.
 - Preserve the existing governed AI Chat request path and bounded consultation behavior.
 - Link collaboration run identity and evidence provenance into the strategic-plan handoff.
 - Clearly distinguish advisory collaboration records from durable mission events.
