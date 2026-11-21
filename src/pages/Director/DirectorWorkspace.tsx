@@ -623,11 +623,11 @@ export function DirectorWorkspace() {
           {latestCollaborationRun ? <div className="mt-3 rounded-lg border border-cyan-500/15 bg-cyan-500/[.035] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Latest advisory collaboration</div><div className="mt-1 line-clamp-2 text-xs text-slate-200">{label(latestCollaborationRun?.objective, 'Objective not supplied')}</div></div>
-              <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(collaborationRuns[0]?.status ?? 'UNKNOWN').toUpperCase() === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN')}`}>{String(collaborationRuns[0]?.status ?? 'UNKNOWN').toUpperCase()}</span>
+              <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase() === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN')}`}>{String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase()}</span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[9px] text-slate-500">
-              <span>{Array.isArray(latestCollaborationRun?.consultations) ? collaborationRuns[0].consultations.length : 'UNKNOWN'} consultations</span>
-              <span>·</span><span>{latestCollaborationRun?.created_at ? new Date(collaborationRuns[0].created_at).toLocaleString() : 'Timestamp unavailable'}</span>
+              <span>{Array.isArray(latestCollaborationRun?.consultations) ? latestCollaborationRun.consultations.length : 'UNKNOWN'} consultations</span>
+              <span>·</span><span>{latestCollaborationRun?.created_at ? new Date(latestCollaborationRun.created_at).toLocaleString() : 'Timestamp unavailable'}</span>
               <button onClick={() => { setSelectedCollaborationRun(latestCollaborationRun); setTab('collaboration'); }} className="ml-auto rounded-md border border-cyan-500/20 px-2 py-1 text-cyan-100 hover:bg-cyan-500/10">Open collaboration evidence</button>
             </div>
           </div> : !collaborationRunsLoading && collaborationRuns !== null ? <div className="mt-3 text-[10px] text-slate-500">No collaboration runs are currently reported. Start an advisory session from Intelligence and Collaboration.</div> : null}
