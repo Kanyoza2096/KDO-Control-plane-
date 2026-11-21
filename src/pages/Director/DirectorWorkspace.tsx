@@ -803,6 +803,19 @@ export function DirectorWorkspace() {
       </div>}
 
       {tab === 'plans' && <>
+        <section className="dx-governance-rail" aria-label="Governed strategy lifecycle">
+          <div className="dx-governance-rail__intro"><div><div className="dx-command-deck__eyebrow">GOVERNED STRATEGY LIFECYCLE <span>·</span> DISTINCT AUTHORITY GATES</div><h3>From recommendation to mission — deliberately.</h3><p>Each transition has its own evidence, permission and authoritative outcome. Progress in one stage never silently authorizes the next.</p></div><span>NO IMPLICIT AUTHORITY</span></div>
+          <div className="dx-governance-rail__steps">
+            <div><i>01</i><span>ADVISORY</span><strong>Director recommendation</strong><small>Collaboration synthesis and evidence remain non-binding.</small></div>
+            <b aria-hidden="true">→</b>
+            <div><i>02</i><span>VERIFICATION</span><strong>Strategic plan review</strong><small>Check the persisted proposal against current evidence.</small></div>
+            <b aria-hidden="true">→</b>
+            <div><i>03</i><span>ADMISSION</span><strong>Governed mission staging</strong><small>Separate operator-authorized admission for eligible read-only tasks.</small></div>
+            <b aria-hidden="true">→</b>
+            <div><i>04</i><span>EXECUTION GATE</span><strong>Approval before action</strong><small>Assignment is not approval; approval is not execution.</small></div>
+          </div>
+          <div className="dx-governance-rail__foot"><span>STRATEGY ≠ ADMISSION</span><span>ADMISSION ≠ APPROVAL</span><span>APPROVAL ≠ EXECUTION</span></div>
+        </section>
         {createdPlanResult && <Panel title="Latest strategic-plan creation" eyebrow="Authoritative command result · advisory only">
           {createdPlanResult.plan
             ? <StrategicPlanContent plan={createdPlanResult.plan}/>
