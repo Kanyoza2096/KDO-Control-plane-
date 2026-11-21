@@ -45,3 +45,31 @@
 .director-experience .dx-command-deck__actions button:hover{background:rgba(76,161,181,.15)}
 .director-experience .dx-command-deck__actions button span{margin-left:5px;color:#78d9e6}
 @media(max-width:760px){.director-experience .dx-command-deck__top{flex-direction:column}.director-experience .dx-command-deck__metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:15px}.director-experience .dx-command-metric{padding:11px}.director-experience .dx-command-deck__footer{align-items:flex-start;flex-direction:column}.director-experience .dx-command-deck__actions{width:100%}.director-experience .dx-command-deck__actions button{flex:1 1 auto}}
+
+/* Collaboration command view — consultation and evidence topology */
+.director-experience .dx-collaboration-deck{position:relative;overflow:hidden;border:1px solid rgba(174,153,255,.2);border-radius:19px;padding:clamp(15px,2vw,22px);background:radial-gradient(ellipse at 90% 0%,rgba(126,92,196,.15),transparent 35%),linear-gradient(135deg,rgba(17,27,49,.97),rgba(9,16,31,.98))}
+.director-experience .dx-collaboration-deck__heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.director-experience .dx-collaboration-deck__heading h3{margin:7px 0 4px;font-size:18px;font-weight:750;letter-spacing:-.035em;color:#f2efff}
+.director-experience .dx-collaboration-deck__heading p{max-width:600px;margin:0;color:#999db8;font-size:10px;line-height:1.6}
+.director-experience .dx-collaboration-deck__run{border:1px solid rgba(174,153,255,.24);border-radius:999px;padding:7px 10px;background:rgba(130,100,201,.1);color:#d4c7ff;font-size:8px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+.director-experience .dx-collaboration-deck__stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:17px}
+.director-experience .dx-collaboration-deck__stats>div{min-width:0;border:1px solid rgba(156,160,204,.13);border-radius:12px;padding:11px;background:rgba(8,14,28,.52)}
+.director-experience .dx-collaboration-deck__stats>div>span{display:block;color:#858baa;font-size:7px;letter-spacing:.13em;font-weight:800}
+.director-experience .dx-collaboration-deck__stats strong{display:block;margin-top:7px;color:#f0f1ff;font-size:clamp(17px,2vw,23px);font-weight:750;letter-spacing:-.04em;overflow-wrap:anywhere}
+.director-experience .dx-collaboration-deck__stats strong i{font-style:normal;color:#8490ad;font-size:12px}
+.director-experience .dx-collaboration-deck__stats strong.dx-collaboration-deck__word{font-size:clamp(12px,1.4vw,17px);letter-spacing:-.01em}
+.director-experience .dx-collaboration-deck__stats small{display:block;margin-top:3px;color:#77839f;font-size:8px;line-height:1.4}
+.director-experience .dx-collaboration-deck__engine-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:12px}
+.director-experience .dx-collaboration-engine{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid rgba(156,160,204,.12);border-radius:10px;padding:9px;background:rgba(8,14,28,.42)}
+.director-experience .dx-collaboration-engine>i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#8290a8}
+.director-experience .dx-collaboration-engine>i.is-complete{background:#66ddb1;box-shadow:0 0 10px rgba(102,221,177,.55)}
+.director-experience .dx-collaboration-engine>i.is-attention{background:#f1bd69;box-shadow:0 0 9px rgba(241,189,105,.45)}
+.director-experience .dx-collaboration-engine>i.is-running{background:#69ddec;box-shadow:0 0 10px rgba(105,221,236,.55);animation:dx-pulse 1.5s ease-in-out infinite}
+.director-experience .dx-collaboration-engine>div{display:flex;min-width:0;flex-direction:column;gap:3px}
+.director-experience .dx-collaboration-engine strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9d9ef;font-size:9px;font-weight:650;text-transform:capitalize}
+.director-experience .dx-collaboration-engine span{color:#828ca7;font-size:7px;letter-spacing:.1em}
+.director-experience .dx-collaboration-deck__boundary{margin-top:12px;border-top:1px solid rgba(156,160,204,.12);padding-top:10px;color:#999ab5;font-size:9px;line-height:1.6}
+.director-experience .dx-collaboration-deck__boundary span{margin-right:8px;color:#c0adff;font-size:7px;font-weight:800;letter-spacing:.15em}
+@keyframes dx-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:760px){.director-experience .dx-collaboration-deck__heading{flex-direction:column}.director-experience .dx-collaboration-deck__stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.director-experience .dx-collaboration-deck__engine-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.director-experience .dx-collaboration-engine>i.is-running{animation:none}}
