@@ -368,6 +368,21 @@ export function DirectorWorkspace() {
   }, [selectedCapability]);
 
   const capabilityRows = useMemo(() => rows(feeds.capabilities.value, ['capabilities', 'items']), [feeds.capabilities.value]);
+  const capabilityGroups = useMemo(() => {
+    const groups: Record<string, any[]> = {};
+    (capabilityRows ?? []).forEach((item: any) => {
+      const rawName = String(item?.name ?? item?.id ?? 'Unnamed capability');
+      const normalized = rawName.replace(/^goal-driven:\\s*/i, '').toLowerCase();
+      const category = /^goal-driven:/i.test(rawName) ? 'Strategic objectives'
+        : /security|privacy|access|auth|governance/.test(normalized) ? 'Security & governance'
+        : /health|diagnostic|monitor|observab|recovery/.test(normalized) ? 'Platform health & reliability'
+        : /content|publish|social|brand|marketing/.test(normalized) ? 'Content & brand operations'
+        : /business|growth|sales|client|commitment/.test(normalized) ? 'Business operations'
+        : 'Other capabilities';
+      (groups[category] ??= []).push(item);
+    });
+    return groups;
+  }, [capabilityRows]);
   const capabilitySummary = unwrap(feeds.capabilities.value)?.summary ?? null;
   const decisionRows = useMemo(() => rows(feeds.decisions.value, ['decisions', 'items', 'results']), [feeds.decisions.value]);
   const alertRows = useMemo(() => rows(feeds.alerts.value, ['alerts', 'items']), [feeds.alerts.value]);
@@ -882,11 +897,27 @@ export function DirectorWorkspace() {
       {tab === 'capabilities' && <Panel title="Capability registry" eyebrow="Readiness and authority">
         {capabilitySummary && <div className="mb-4 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-4">{[["Catalogued", capabilitySummary.total], ["Ready", capabilitySummary.ready], ["Runtime bound", capabilitySummary.runtime_bound], ["Dependencies verified", capabilitySummary.runtime_dependencies_verified]].map(([name, value]) => <div key={String(name)} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{typeof value === "number" ? value : "UNKNOWN"}</div></div>)}</div>}
         {capabilitySummary && <div className="mb-3 rounded-lg border border-amber-500/15 bg-amber-500/5 p-3 text-[10px] text-amber-100/80">Readiness scope: {capabilitySummary.readiness_scope ?? "not supplied"}. End-to-end runtime verified: {capabilitySummary.end_to_end_runtime_verified === true ? "YES" : capabilitySummary.end_to_end_runtime_verified === false ? "NO" : "UNKNOWN"}. A ready capability is not an execution authorisation.</div>}
-        {feeds.capabilities.error ? <FeedError name="Capabilities" error={feeds.capabilities.error}/> : <RecordList items={capabilityRows} empty="The backend returned an explicitly empty capability collection." render={(item, index) => {
-          const id = String(item?.id ?? item?.name ?? `capability-${index}`);
-          const readiness = item?.ready === true ? 'READY' : item?.ready === false ? 'NOT READY' : 'NOT REPORTED';
-          return <div className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><button onClick={() => setSelectedCapability(selectedCapability === id ? null : id)} className="flex w-full flex-wrap items-center justify-between gap-3 text-left"><div className="min-w-0"><div className="text-xs font-medium text-slate-100">{label(item?.name ?? item?.id, id)}</div><div className="mt-1 text-[10px] text-slate-500">{item?.authority ?? item?.effective_authority ?? 'Authority not reported'} · {item?.enabled === true ? 'enabled' : item?.enabled === false ? 'disabled' : 'enabled state unknown'} · {item?.definition_source === 'built_in_registry' ? 'Predefined capability' : 'Origin not reported'}</div></div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(readiness)}`}>{readiness}</span></button>{selectedCapability === id && <div className="mt-3 space-y-2 border-t border-white/5 pt-3"><div className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Capability learning detail</div>{capabilityHistory.loading ? <div className="text-[10px] text-slate-500">Loading capability learning evidence…</div> : capabilityHistory.error ? <FeedError name="Capability learning" error={capabilityHistory.error}/> : capabilityHistory.value == null ? <div className="text-[10px] text-slate-500">No capability learning detail observed.</div> : <div className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/20 p-2 text-[10px] text-slate-400"><DirectorStructuredData value={unwrap(capabilityHistory.value)}/></div>}</div>}</div>;
-        }}/>}
+        {feeds.capabilities.error ? <FeedError name="Capabilities" error={feeds.capabilities.error}/> : capabilityRows === null ? <div className="rounded-xl border border-white/10 bg-slate-900/40 p-4 text-xs text-slate-400">Capability registry has not been observed yet. No readiness claims are being inferred.</div> : capabilityRows.length === 0 ? <div className="rounded-xl border border-white/10 bg-slate-900/40 p-4 text-xs text-slate-400">The backend returned no capability records.</div> : <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[10px] text-slate-400">{capabilityRows.length} registered capabilities · grouped by operational domain</div><div className="text-[9px] text-slate-500">Registry records are not mission tasks or execution authorisations.</div></div>
+          {Object.entries(capabilityGroups).map(([group, items]) => <section key={group} className="overflow-hidden rounded-xl border border-white/10 bg-slate-950/35">
+            <div className="flex items-center justify-between gap-3 border-b border-white/5 px-3 py-3"><div className="text-xs font-semibold text-slate-100">{group}</div><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-400">{items.length} capabilities</span></div>
+            <div className="divide-y divide-white/5">{items.map((item: any, index: number) => {
+              const id = String(item?.id ?? item?.name ?? group + '-' + index);
+              const rawName = String(item?.name ?? item?.id ?? 'Unnamed capability');
+              const displayName = rawName.replace(/^goal-driven:\\s*/i, '');
+              const readiness = item?.ready === true ? 'READY' : item?.ready === false ? 'NOT READY' : 'READINESS NOT REPORTED';
+              const enabled = item?.enabled === true ? 'Enabled' : item?.enabled === false ? 'Disabled' : 'Enablement not reported';
+              const authority = item?.authority ?? item?.effective_authority;
+              return <div key={id} className="px-3 py-2.5">
+                <button onClick={() => setSelectedCapability(selectedCapability === id ? null : id)} className="flex w-full flex-wrap items-center justify-between gap-2 text-left">
+                  <div className="min-w-0"><div className="text-xs font-medium text-slate-100">{displayName}</div><div className="mt-1 text-[9px] text-slate-500">{enabled}{authority ? ' · ' + String(authority) : ''}</div></div>
+                  <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(readiness)}`}>{readiness}</span>
+                </button>
+                {selectedCapability === id && <div className="mt-3 space-y-2 border-t border-white/5 pt-3"><div className="text-[9px] text-slate-400">Source record · readiness details</div><div className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Capability learning evidence</div>{capabilityHistory.loading ? <div className="text-[10px] text-slate-500">Loading learning evidence…</div> : capabilityHistory.error ? <FeedError name="Capability learning" error={capabilityHistory.error}/> : capabilityHistory.value == null ? <div className="text-[10px] text-slate-500">No capability learning detail observed.</div> : <div className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/20 p-2 text-[10px] text-slate-400"><DirectorStructuredData value={unwrap(capabilityHistory.value)}/></div>}</div>}
+              </div>;
+            })}</div>
+          </section>)}
+        </div>}
       </Panel>}
 
       {tab === 'learning' && <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
