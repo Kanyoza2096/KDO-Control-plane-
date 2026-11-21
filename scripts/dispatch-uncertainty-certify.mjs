@@ -13,7 +13,7 @@ const cases = [
 for (const [name, input, expected] of cases) {
   const actual = isUncertainCommandDispatch(input);
   assert.equal(actual, expected, name);
-  console.log(`${actual ? 'PASS' : 'PASS'} ${name}`);
+  console.log(`PASS ${name}`);
 }
 
 console.log(`DISPATCH UNCERTAINTY CERTIFICATION: PASS (${cases.length} cases)`);
