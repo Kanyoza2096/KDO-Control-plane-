@@ -742,6 +742,16 @@ export function DirectorWorkspace() {
       </>}
 
       {tab === 'tasks' && <div className="space-y-4">
+      <section className="dx-runtime-deck" aria-label="Mission operations overview">
+        <div className="dx-runtime-deck__head"><div><div className="dx-command-deck__eyebrow">MISSION OPERATIONS <span>·</span> WORKSPACE RUNTIME</div><h3>Execution control surface</h3><p>Inspect admitted missions, task dependencies and governed runtime state. No task is retried automatically.</p></div><span>GOVERNED OPERATIONS</span></div>
+        <div className="dx-runtime-deck__metrics">
+          <div><span>MISSION GRAPH</span><strong>{missionNodes === null ? '—' : missionNodes.length}</strong><small>Tasks represented in graph</small></div>
+          <div><span>ACTIVE / AWAITING</span><strong>{taskRows === null ? '—' : activeTaskRows.length}</strong><small>Planned, approval or executing</small></div>
+          <div><span>REQUIRES REVIEW</span><strong>{taskRows === null ? '—' : reviewTaskRows.length}</strong><small>Flagged, failed or blocked</small></div>
+          <div><span>DEPENDENCIES</span><strong>{missionEdges === null ? '—' : missionEdges.length}</strong><small>Backend-reported relationships</small></div>
+        </div>
+        <div className="dx-runtime-deck__footer"><span><i/> Assignment, approval and execution remain separate lifecycle states.</span><span>{feeds.tasks.error ? 'TASK FEED UNAVAILABLE' : feeds.tasks.observed ? 'TASK FEED OBSERVED' : 'TASK FEED NOT YET OBSERVED'}</span></div>
+      </section>
       <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
           <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
