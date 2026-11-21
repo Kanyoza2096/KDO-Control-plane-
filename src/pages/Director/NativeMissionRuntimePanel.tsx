@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { DynamicSwarmPanel } from './DynamicSwarmPanel';
+import { useStore } from '../../store/useStore';
 
 type Props = { tasks: any[] | null; tasksObserved: boolean; tasksError?: string | null; onRefresh: () => void; operatorRole?: string };
 type TimelinePayload = {
@@ -24,6 +25,9 @@ function unwrap(value: any): any { return value?.data ?? value; }
 function idempotency(): string { return window.crypto.randomUUID(); }
 
 export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = null, onRefresh, operatorRole = 'viewer' }: Props) {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const credentialStatus = useStore((state) => state.credentialStatus);
+  const setCurrentPage = useStore((state) => state.setCurrentPage);
   const [missionIndex, setMissionIndex] = useState<any[] | null>(null);
   const [missionIndexError, setMissionIndexError] = useState<string | null>(null);
   const [missionIndexLoading, setMissionIndexLoading] = useState(true);
@@ -74,6 +78,14 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
 
   useEffect(() => {
     let cancelled = false;
+    if (credentialStatus !== 'active' || !workspaceId) {
+      setMissionIndex(null);
+      setMissionIndexLoading(false);
+      setMissionIndexError(credentialStatus !== 'active'
+        ? 'An active authenticated gateway session is required.'
+        : 'No workspace is bound to the authenticated gateway session. Open Workspaces and activate a workspace to bind the session.');
+      return () => { cancelled = true; };
+    }
     setMissionIndexLoading(true);
     api.getDirectorMissions(100, 0).then((response: any) => {
       if (cancelled) return;
@@ -93,7 +105,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
       }
     }).finally(() => { if (!cancelled) setMissionIndexLoading(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [credentialStatus, workspaceId]);
 
   useEffect(() => {
     if (!selectedMissionId && missionRows.length) setSelectedMissionId(String(missionRows[0]?.mission_id ?? ''));
@@ -263,7 +275,10 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
       {missionIndexLoading ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">Loading the authenticated workspace mission index…</div>
       ) : missionIndex === null ? (
-        <div className="rounded-xl border border-dashed border-amber-700/40 p-4 text-xs text-amber-200">Mission index unavailable: {missionIndexError ?? 'No authoritative response'}. The runtime will not infer missions from task labels.</div>
+        <div className="rounded-xl border border-dashed border-amber-700/40 p-4 text-xs text-amber-200">
+          <div>Mission index unavailable: {missionIndexError ?? 'No authoritative response'}. The runtime will not infer missions from task labels.</div>
+          <button type="button" onClick={() => setCurrentPage('workspaces')} className="mt-3 rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-100">Open workspace selector</button>
+        </div>
       ) : missionRows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">The authenticated mission index returned no admitted missions for this workspace.</div>
       ) : !tasksObserved ? (
