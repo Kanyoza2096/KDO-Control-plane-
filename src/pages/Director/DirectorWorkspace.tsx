@@ -601,6 +601,38 @@ export function DirectorWorkspace() {
       </div>
 
       {tab === 'overview' && <>
+        <section className="dx-command-deck" aria-label="Director executive command overview">
+          <div className="dx-command-deck__top">
+            <div>
+              <div className="dx-command-deck__eyebrow">EXECUTIVE SNAPSHOT <span>·</span> WORKSPACE SCOPE</div>
+              <h2>Command overview</h2>
+              <p>Live operating picture assembled from the Director's authoritative workspace feeds.</p>
+            </div>
+            <div className="dx-command-deck__status"><i className={sourceErrors.length ? 'is-warning' : loading ? 'is-pending' : 'is-ready'}/><span>{sourceErrors.length ? 'PARTIAL EVIDENCE' : loading ? 'OBSERVING' : 'FEEDS RESPONDED'}</span></div>
+          </div>
+          <div className="dx-command-deck__metrics">
+            <button type="button" onClick={() => setTab('engineering')} className="dx-command-metric">
+              <span>DIRECTOR POSTURE</span><strong>{systemStatus}</strong><small>Meta status observation</small>
+            </button>
+            <button type="button" onClick={() => setTab('collaboration')} className="dx-command-metric">
+              <span>COLLABORATION RUNS</span><strong>{collaborationRuns === null ? '—' : collaborationRuns.length}</strong><small>Advisory workspace records</small>
+            </button>
+            <button type="button" onClick={() => setTab('plans')} className="dx-command-metric">
+              <span>STRATEGIC PROPOSALS</span><strong>{strategicPlanRows === null ? '—' : strategicPlanRows.length}</strong><small>Separate from mission admission</small>
+            </button>
+            <button type="button" onClick={() => setTab('tasks')} className="dx-command-metric">
+              <span>MISSION GRAPH NODES</span><strong>{missionNodes === null ? '—' : missionNodes.length}</strong><small>{missionEdges === null ? 'Dependencies unknown' : missionEdges.length + ' dependencies observed'}</small>
+            </button>
+          </div>
+          <div className="dx-command-deck__footer">
+            <div><span className="dx-command-deck__attention-dot"/><strong>{attention.length}</strong> attention items <span className="dx-command-deck__muted">· {sourceErrors.length} feeds unavailable · queried {observedTime}</span></div>
+            <div className="dx-command-deck__actions">
+              <button type="button" onClick={() => setTab('collaboration')}>Open collaboration <span>↗</span></button>
+              <button type="button" onClick={() => setTab('plans')}>Review strategy <span>↗</span></button>
+              <button type="button" onClick={() => setTab('tasks')}>Mission operations <span>↗</span></button>
+            </div>
+          </div>
+        </section>
         <Panel title="Lifecycle handoff" eyebrow="Advisory collaboration → governed strategy → mission runtime">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
