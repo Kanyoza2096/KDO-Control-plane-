@@ -631,7 +631,8 @@ export function DirectorWorkspace() {
             </div>
           </div> : !collaborationRunsLoading && collaborationRuns !== null ? <div className="mt-3 text-[10px] text-slate-500">No collaboration runs are currently reported. Start an advisory session from Intelligence and Collaboration.</div> : null}
           <div className="mt-3 text-[9px] leading-relaxed text-slate-500">Collaboration and recommendations are advisory only. Strategic-plan verification is separate from mission admission. Task approval and execution remain separately governed.</div>
-        </Panel>        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4">
+        </Panel>
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4">
           <Metric title="Director posture" value={systemStatus} detail="Derived from explicit meta status only" status={systemStatus}/>
           <Metric title="Capabilities ready" value={readyCount === null ? 'UNKNOWN' : String(readyCount)} detail={capabilityRows === null ? 'Registry not observed' : `of ${capabilityRows.length} returned capability records`}/>
           <Metric title="Attention required" value={activeAlerts === null ? 'UNKNOWN' : String(attention.length)} detail="Open alert records and reported root cause"/>
@@ -708,7 +709,7 @@ export function DirectorWorkspace() {
       </>}
 
       {tab === 'tasks' && <div className="space-y-4">
-      {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+      {tab === 'tasks' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
           <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
           {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
