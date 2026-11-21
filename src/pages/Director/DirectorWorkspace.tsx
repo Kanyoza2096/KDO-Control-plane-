@@ -13,7 +13,7 @@ import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListCheck
 
 type FeedState = { value: any; error: string | null; observed: boolean };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'engineering' | 'tasks' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics';
+type Tab = 'overview' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
@@ -23,6 +23,7 @@ const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'decisions', label: 'Evidence & recommendation', icon: GitBranch },
   { id: 'plans', label: 'Strategy & admission', icon: ListChecks },
   { id: 'tasks', label: 'Mission runtime', icon: Play },
+  { id: 'swarm', label: 'Swarm operations', icon: Workflow },
 ];
 const SUPPORT_TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'capabilities', label: 'Capabilities', icon: ListChecks },
@@ -740,6 +741,8 @@ export function DirectorWorkspace() {
           </Panel>
         </div>
       </>}
+
+      {tab === 'swarm' && <div className="space-y-4"><div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.08] via-slate-950 to-cyan-500/[.06] p-4"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-200/70">Director · specialist orchestration</div><h2 className="mt-2 text-xl font-semibold text-white">Swarm operations</h2><p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">Inspect persisted specialist agents, lifecycle events, advisory findings and resource usage. Agent activity is shown only when recorded by the mission runtime.</p></div><NativeMissionRuntimePanel tasks={taskRows} tasksObserved={feeds.tasks.observed} tasksError={feeds.tasks.error} onRefresh={refresh} operatorRole={operatorRole} /></div>}
 
       {tab === 'tasks' && <div className="space-y-4">
       <section className="dx-runtime-deck" aria-label="Mission operations overview">
