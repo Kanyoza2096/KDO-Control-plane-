@@ -28,6 +28,7 @@
     "test:phase70": "node scripts/phase70-authority-posture-certify.mjs",
     "test:capabilities": "node scripts/capability-certify.mjs",
     "test:transaction-reconciliation": "node scripts/transaction-reconciliation-certify.mjs",
+    "test:dispatch-uncertainty": "node --import tsx scripts/dispatch-uncertainty-certify.mjs",
     "test:event-reconciliation": "node scripts/event-reconciliation-certify.mjs",
     "test:governed-mutations": "node scripts/governed-mutation-certify.mjs",
     "test:identity": "node scripts/auth-identity-certify.mjs",
