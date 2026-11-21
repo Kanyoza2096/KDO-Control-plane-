@@ -372,7 +372,7 @@ export function DirectorWorkspace() {
     const groups: Record<string, any[]> = {};
     (capabilityRows ?? []).forEach((item: any) => {
       const rawName = String(item?.name ?? item?.id ?? 'Unnamed capability');
-      const normalized = rawName.replace(/^goal-driven:\\s*/i, '').toLowerCase();
+      const normalized = rawName.replace(/^goal-driven:\s*/i, '').toLowerCase();
       const category = /^goal-driven:/i.test(rawName) ? 'Strategic objectives'
         : /security|privacy|access|auth|governance/.test(normalized) ? 'Security & governance'
         : /health|diagnostic|monitor|observab|recovery/.test(normalized) ? 'Platform health & reliability'
@@ -904,7 +904,7 @@ export function DirectorWorkspace() {
             <div className="divide-y divide-white/5">{items.map((item: any, index: number) => {
               const id = String(item?.id ?? item?.name ?? group + '-' + index);
               const rawName = String(item?.name ?? item?.id ?? 'Unnamed capability');
-              const displayName = rawName.replace(/^goal-driven:\\s*/i, '');
+              const displayName = rawName.replace(/^goal-driven:\s*/i, '');
               const readiness = item?.ready === true ? 'READY' : item?.ready === false ? 'NOT READY' : 'READINESS NOT REPORTED';
               const enabled = item?.enabled === true ? 'Enabled' : item?.enabled === false ? 'Disabled' : 'Enablement not reported';
               const authority = item?.authority ?? item?.effective_authority;
