@@ -24,9 +24,16 @@ function unwrap(value: any): any { return value?.data ?? value; }
 function idempotency(): string { return window.crypto.randomUUID(); }
 
 export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = null, onRefresh, operatorRole = 'viewer' }: Props) {
+  const [missionIndex, setMissionIndex] = useState<any[] | null>(null);
+  const [missionIndexError, setMissionIndexError] = useState<string | null>(null);
+  const [missionIndexLoading, setMissionIndexLoading] = useState(true);
+  const [selectedMissionId, setSelectedMissionId] = useState('');
+  const missionRows = useMemo(() => missionIndex ?? [], [missionIndex]);
+  const selectedMission = missionRows.find((mission) => String(mission?.mission_id) === selectedMissionId) ?? missionRows[0] ?? null;
+  const missionId = String(selectedMission?.mission_id ?? '');
   const missionTasks = useMemo(
-    () => (tasks ?? []).filter((task) => typeof task?.mission_id === 'string' && task.mission_id.trim()),
-    [tasks],
+    () => (tasks ?? []).filter((task) => typeof task?.mission_id === 'string' && task.mission_id === missionId),
+    [tasks, missionId],
   );
   const [selectedTaskId, setSelectedTaskId] = useState('');
   const [timeline, setTimeline] = useState<TimelinePayload | null>(null);
@@ -39,7 +46,6 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const [recoveryReason, setRecoveryReason] = useState('The prior execution outcome requires authoritative verification.');
 
   const selectedTask = missionTasks.find((task) => String(task.id) === selectedTaskId) ?? missionTasks[0] ?? null;
-  const missionId = String(selectedTask?.mission_id ?? '');
   const taskId = String(selectedTask?.id ?? '');
   const sourceCollaborationRunId = (Array.isArray(selectedTask?.sources) ? selectedTask.sources : [])
     .map((source: unknown) => String(source))
@@ -65,6 +71,36 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   useEffect(() => {
     if (peerEngines.length && !peerEngines.includes(recipientEngine)) setRecipientEngine(peerEngines[0]);
   }, [assignment?.engine_id, recipientEngine]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setMissionIndexLoading(true);
+    api.getDirectorMissions(100, 0).then((response: any) => {
+      if (cancelled) return;
+      const failure = response?.message ?? response?.error;
+      if (response?.ok === false || Number(response?.status) >= 400 || failure) {
+        throw new Error(String(failure ?? 'Mission index unavailable'));
+      }
+      const payload = unwrap(response);
+      if (!payload || !Array.isArray(payload.missions)) throw new Error('Mission index response did not contain a missions list');
+      setMissionIndex(payload.missions);
+      setMissionIndexError(null);
+      setSelectedMissionId((current) => current && payload.missions.some((item: any) => String(item?.mission_id) === current) ? current : String(payload.missions[0]?.mission_id ?? ''));
+    }).catch((error) => {
+      if (!cancelled) {
+        setMissionIndex(null);
+        setMissionIndexError(error instanceof Error ? error.message : 'Mission index unavailable');
+      }
+    }).finally(() => { if (!cancelled) setMissionIndexLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedMissionId && missionRows.length) setSelectedMissionId(String(missionRows[0]?.mission_id ?? ''));
+    else if (selectedMissionId && !missionRows.some((item) => String(item?.mission_id) === selectedMissionId)) {
+      setSelectedMissionId(missionRows.length ? String(missionRows[0]?.mission_id ?? '') : '');
+    }
+  }, [missionRows, selectedMissionId]);
 
   useEffect(() => {
     if (!selectedTaskId && missionTasks.length) setSelectedTaskId(String(missionTasks[0].id));
@@ -216,14 +252,35 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
         <button onClick={() => void refreshTimeline()} disabled={!missionId || timelineLoading} className="rounded-lg border border-slate-700 px-3 py-2 text-[10px] text-slate-300 disabled:opacity-40">{timelineLoading ? 'Refreshing…' : 'Refresh timeline'}</button>
       </div>
 
-      {!tasksObserved ? (
-        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">{tasksError ? `Task feed unavailable: ${tasksError}` : 'Waiting for an authoritative workspace task-feed observation…'}</div>
+      {missionIndexLoading ? (
+        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">Loading the authenticated workspace mission index…</div>
+      ) : missionIndex === null ? (
+        <div className="rounded-xl border border-dashed border-amber-700/40 p-4 text-xs text-amber-200">Mission index unavailable: {missionIndexError ?? 'No authoritative response'}. The runtime will not infer missions from task labels.</div>
+      ) : missionRows.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">The authenticated mission index returned no admitted missions for this workspace.</div>
+      ) : !tasksObserved ? (
+        <div className="space-y-3">
+          <label className="block space-y-1"><span className="text-[10px] uppercase tracking-wider text-slate-500">Mission</span><select value={missionId} onChange={(event) => { setSelectedMissionId(event.target.value); setSelectedTaskId(''); }} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">{missionRows.map((mission) => <option key={String(mission.mission_id)} value={String(mission.mission_id)}>{String(mission.mission_id)} · {String(mission.status ?? 'unknown')}</option>)}</select></label>
+          <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">{tasksError ? `Task feed unavailable: ${tasksError}` : 'Waiting for an authoritative workspace task-feed observation…'}</div>
+        </div>
       ) : tasks === null ? (
         <div className="rounded-xl border border-dashed border-amber-700/40 p-4 text-xs text-amber-200">The task endpoint responded, but its collection shape was not recognised. No empty-task conclusion is inferred.</div>
       ) : missionTasks.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">No workspace mission-linked tasks are present in the observed task feed. Stage a strategic plan into a mission first.</div>
+        <div className="space-y-3">
+          <label className="block space-y-1"><span className="text-[10px] uppercase tracking-wider text-slate-500">Mission</span><select value={missionId} onChange={(event) => { setSelectedMissionId(event.target.value); setSelectedTaskId(''); }} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">{missionRows.map((mission) => <option key={String(mission.mission_id)} value={String(mission.mission_id)}>{String(mission.mission_id)} · {String(mission.status ?? 'unknown')}</option>)}</select></label>
+          <div className="grid grid-cols-2 gap-2"><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? selectedMission?.status ?? 'UNKNOWN').toUpperCase()}</div></div><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? selectedMission?.version ?? 'UNKNOWN'}</div></div></div>
+          {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
+          <div className="rounded-xl border border-black/15 p-3"><div className="text-xs font-medium text-slate-100">Mission collaboration timeline</div><div className="mt-1 text-[9px] text-slate-500">{timeline?.events?.length ?? 0} recorded events · newest first</div>{(timeline?.events ?? []).length ? <ol className="mt-2 space-y-2">{[...(timeline?.events ?? [])].reverse().slice(0, 12).map((event: any, index: number) => <li key={String(event.event_id ?? event.sequence_number ?? index)} className="border-l border-cyan-500/30 pl-3"><div className="text-[10px] text-cyan-100">{String(event.event_type ?? 'event')}</div><div className="text-[9px] text-slate-500">#{String(event.sequence_number ?? '?')} · {String(event.actor_id ?? event.actor_type ?? 'Director')}</div></li>)}</ol> : <div className="mt-2 text-[10px] text-slate-500">No events were returned for this mission.</div>}</div>
+          <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-400">No task rows are currently linked to this admitted mission in the observed task feed. Mission state and event history remain available; task operations are not shown without a selected task.</div>
+        </div>
       ) : (
         <>
+          <label className="block space-y-1">
+            <span className="text-[10px] uppercase tracking-wider text-slate-500">Mission</span>
+            <select value={missionId} onChange={(event) => { setSelectedMissionId(event.target.value); setSelectedTaskId(''); }} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
+              {missionRows.map((mission) => <option key={String(mission.mission_id)} value={String(mission.mission_id)}>{String(mission.mission_id)} · {String(mission.status ?? 'unknown')}</option>)}
+            </select>
+          </label>
           <label className="block space-y-1">
             <span className="text-[10px] uppercase tracking-wider text-slate-500">Mission task</span>
             <select value={taskId} onChange={(event) => setSelectedTaskId(event.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
