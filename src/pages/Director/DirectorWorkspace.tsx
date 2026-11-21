@@ -329,7 +329,7 @@ export function DirectorWorkspace() {
   };
 
   useEffect(() => {
-    if (tab === 'collaboration') void refreshCollaborationRuns();
+    if (tab === 'collaboration' || tab === 'overview') void refreshCollaborationRuns();
   }, [tab, refreshCollaborationRuns]);
 
   useEffect(() => {
@@ -600,7 +600,38 @@ export function DirectorWorkspace() {
       </div>
 
       {tab === 'overview' && <>
-        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4">
+        <Panel title="Lifecycle handoff" eyebrow="Advisory collaboration → governed strategy → mission runtime">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
+              <div className="text-[9px] uppercase tracking-wider text-slate-500">Collaboration runs</div>
+              <div className="mt-1 text-lg font-semibold text-slate-100">{collaborationRuns === null ? 'UNKNOWN' : collaborationRuns.length}</div>
+              <div className="mt-1 text-[9px] text-slate-500">{collaborationRunsLoading ? 'Refreshing workspace history…' : collaborationRunsError ? 'Last read unavailable' : 'Read-only advisory records'}</div>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
+              <div className="text-[9px] uppercase tracking-wider text-slate-500">Strategic proposals</div>
+              <div className="mt-1 text-lg font-semibold text-slate-100">{strategicPlanRows === null ? 'UNKNOWN' : strategicPlanRows.length}</div>
+              <div className="mt-1 text-[9px] text-slate-500">Proposals do not admit missions</div>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
+              <div className="text-[9px] uppercase tracking-wider text-slate-500">Mission graph</div>
+              <div className="mt-1 text-lg font-semibold text-slate-100">{missionNodes === null ? 'UNKNOWN' : missionNodes.length}</div>
+              <div className="mt-1 text-[9px] text-slate-500">{missionEdges === null ? 'Dependency data unavailable' : `${missionEdges.length} dependencies observed`}</div>
+            </div>
+          </div>
+          {collaborationRunsError && <FeedError name="Collaboration history" error={collaborationRunsError}/>}
+          {collaborationRuns?.length ? <div className="mt-3 rounded-lg border border-cyan-500/15 bg-cyan-500/[.035] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Latest advisory collaboration</div><div className="mt-1 line-clamp-2 text-xs text-slate-200">{label(collaborationRuns[0]?.objective, 'Objective not supplied')}</div></div>
+              <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(collaborationRuns[0]?.status ?? 'UNKNOWN').toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(collaborationRuns[0]?.status ?? 'UNKNOWN').toUpperCase() === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN')}`}>{String(collaborationRuns[0]?.status ?? 'UNKNOWN').toUpperCase()}</span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[9px] text-slate-500">
+              <span>{Array.isArray(collaborationRuns[0]?.consultations) ? collaborationRuns[0].consultations.length : 'UNKNOWN'} consultations</span>
+              <span>·</span><span>{collaborationRuns[0]?.created_at ? new Date(collaborationRuns[0].created_at).toLocaleString() : 'Timestamp unavailable'}</span>
+              <button onClick={() => { setSelectedCollaborationRun(collaborationRuns[0]); setTab('collaboration'); }} className="ml-auto rounded-md border border-cyan-500/20 px-2 py-1 text-cyan-100 hover:bg-cyan-500/10">Open collaboration evidence</button>
+            </div>
+          </div> : !collaborationRunsLoading && collaborationRuns !== null ? <div className="mt-3 text-[10px] text-slate-500">No collaboration runs are currently reported. Start an advisory session from Intelligence and Collaboration.</div> : null}
+          <div className="mt-3 text-[9px] leading-relaxed text-slate-500">Collaboration and recommendations are advisory only. Strategic-plan verification is separate from mission admission. Task approval and execution remain separately governed.</div>
+        </Panel>        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4">
           <Metric title="Director posture" value={systemStatus} detail="Derived from explicit meta status only" status={systemStatus}/>
           <Metric title="Capabilities ready" value={readyCount === null ? 'UNKNOWN' : String(readyCount)} detail={capabilityRows === null ? 'Registry not observed' : `of ${capabilityRows.length} returned capability records`}/>
           <Metric title="Attention required" value={activeAlerts === null ? 'UNKNOWN' : String(attention.length)} detail="Open alert records and reported root cause"/>
@@ -677,6 +708,23 @@ export function DirectorWorkspace() {
       </>}
 
       {tab === 'tasks' && <div className="space-y-4">
+      {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+        {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
+          <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
+          {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
+            const prerequisites = missionEdges.filter((edge: any) => edge.dependent === node.task_id);
+            const dependents = missionEdges.filter((edge: any) => edge.prerequisite === node.task_id);
+            return <div key={String(node.task_id ?? index)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-xs font-semibold text-slate-100">{label(node.description ?? node.capability, 'Task ' + (index + 1))}</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(node.status))}`}>{posture(node.status)}</span></div>
+              <div className="mt-1 font-mono text-[9px] text-slate-500">{node.task_id ?? 'Task ID unavailable'} · {node.capability ?? 'Capability not supplied'}</div>
+              <div className="mt-3 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2"><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Prerequisites</div><div className="mt-1 text-xs text-slate-200">{prerequisites.length}</div></div><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Downstream tasks</div><div className="mt-1 text-xs text-slate-200">{dependents.length}</div></div></div>
+              {prerequisites.length > 0 && <div className="mt-2"><div className="text-[9px] uppercase tracking-wider text-slate-500">Depends on</div><div className="mt-1 flex flex-wrap gap-1">{prerequisites.map((edge: any, edgeIndex: number) => <span key={String(edge.prerequisite ?? edgeIndex)} className={`rounded-md border px-2 py-1 text-[9px] ${edge.resolved === true ? 'border-emerald-500/20 text-emerald-200' : edge.resolved === false ? 'border-rose-500/20 text-rose-200' : 'border-slate-700 text-slate-300'}`}>{edge.prerequisite ?? 'Unknown prerequisite'} · {edge.resolved === true ? 'resolved' : edge.resolved === false ? 'missing' : 'unknown'}</span>)}</div></div>}
+              <div className="mt-2 text-[9px] text-slate-500">Priority {typeof node.mission_priority === 'number' ? node.mission_priority : 'UNKNOWN'} · Impact {typeof node.impact_score === 'number' ? node.impact_score : 'UNKNOWN'} · Recovery policy {node.recovery_policy ?? 'UNKNOWN'}</div>
+            </div>;
+          })}</div> : <Empty title="No mission tasks reported" detail="The Director returned an explicitly empty task graph."/>}
+          {missionEdges.some((edge: any) => edge.resolved === false) && <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-200">One or more prerequisite references are unresolved in the returned task graph.</div>}
+        </div>}
+      </Panel>}
         <NativeMissionRuntimePanel tasks={taskRows} tasksObserved={feeds.tasks.observed} tasksError={feeds.tasks.error} onRefresh={refresh} operatorRole={operatorRole} />
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-4">
           {[['Returned tasks', taskRows?.length ?? 'UNKNOWN'], ['Active / awaiting', activeTaskRows.length], ['Needs review', reviewTaskRows.length], ['Closed history', closedTaskRows.length]].map(([name, value]) => <div key={String(name)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{value}</div></div>)}
@@ -769,23 +817,7 @@ export function DirectorWorkspace() {
       </Panel>
       </>}
 
-      {tab === 'plans' && <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
-        {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
-          <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
-          {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
-            const prerequisites = missionEdges.filter((edge: any) => edge.dependent === node.task_id);
-            const dependents = missionEdges.filter((edge: any) => edge.prerequisite === node.task_id);
-            return <div key={String(node.task_id ?? index)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-xs font-semibold text-slate-100">{label(node.description ?? node.capability, 'Task ' + (index + 1))}</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(node.status))}`}>{posture(node.status)}</span></div>
-              <div className="mt-1 font-mono text-[9px] text-slate-500">{node.task_id ?? 'Task ID unavailable'} · {node.capability ?? 'Capability not supplied'}</div>
-              <div className="mt-3 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2"><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Prerequisites</div><div className="mt-1 text-xs text-slate-200">{prerequisites.length}</div></div><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Downstream tasks</div><div className="mt-1 text-xs text-slate-200">{dependents.length}</div></div></div>
-              {prerequisites.length > 0 && <div className="mt-2"><div className="text-[9px] uppercase tracking-wider text-slate-500">Depends on</div><div className="mt-1 flex flex-wrap gap-1">{prerequisites.map((edge: any, edgeIndex: number) => <span key={String(edge.prerequisite ?? edgeIndex)} className={`rounded-md border px-2 py-1 text-[9px] ${edge.resolved === true ? 'border-emerald-500/20 text-emerald-200' : edge.resolved === false ? 'border-rose-500/20 text-rose-200' : 'border-slate-700 text-slate-300'}`}>{edge.prerequisite ?? 'Unknown prerequisite'} · {edge.resolved === true ? 'resolved' : edge.resolved === false ? 'missing' : 'unknown'}</span>)}</div></div>}
-              <div className="mt-2 text-[9px] text-slate-500">Priority {typeof node.mission_priority === 'number' ? node.mission_priority : 'UNKNOWN'} · Impact {typeof node.impact_score === 'number' ? node.impact_score : 'UNKNOWN'} · Recovery policy {node.recovery_policy ?? 'UNKNOWN'}</div>
-            </div>;
-          })}</div> : <Empty title="No mission tasks reported" detail="The Director returned an explicitly empty task graph."/>}
-          {missionEdges.some((edge: any) => edge.resolved === false) && <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-200">One or more prerequisite references are unresolved in the returned task graph.</div>}
-        </div>}
-      </Panel>}
+
 
       {tab === 'capabilities' && <Panel title="Capability registry" eyebrow="Readiness and authority">
         {capabilitySummary && <div className="mb-4 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-4">{[["Catalogued", capabilitySummary.total], ["Ready", capabilitySummary.ready], ["Runtime bound", capabilitySummary.runtime_bound], ["Dependencies verified", capabilitySummary.runtime_dependencies_verified]].map(([name, value]) => <div key={String(name)} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{typeof value === "number" ? value : "UNKNOWN"}</div></div>)}</div>}
