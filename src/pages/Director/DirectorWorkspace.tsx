@@ -9,7 +9,7 @@ import { DirectorStructuredData } from './DirectorStructuredData';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
-import { Activity, AlertTriangle, BrainCircuit, CircleHelp, Code2, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
+import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
