@@ -242,7 +242,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const canOperate = ['operator', 'admin', 'owner'].includes(String(operatorRole).toLowerCase());
 
   return (
-    <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-3 sm:p-4 space-y-4">
+    <section className="dx-mission-runtime rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-3 sm:p-4 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cyan-300/70">Native orchestration runtime</div>
@@ -250,6 +250,14 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
           <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Real native engine adapters, durable mission events, and KCPG-governed task decisions. Collaboration remains advisory.</p>
         </div>
         <button onClick={() => void refreshTimeline()} disabled={!missionId || timelineLoading} className="rounded-lg border border-slate-700 px-3 py-2 text-[10px] text-slate-300 disabled:opacity-40">{timelineLoading ? 'Refreshing…' : 'Refresh timeline'}</button>
+      </div>
+
+      <div className="dx-mission-runtime__signal" aria-live="polite">
+        <div><span>WORKSPACE MISSION INDEX</span><strong>{missionIndex === null ? 'UNAVAILABLE' : missionIndexLoading ? 'SYNCING' : `${missionRows.length} ADMITTED`}</strong></div>
+        <div><span>SELECTED MISSION</span><strong>{missionId ? missionId.slice(0, 18) : 'NONE SELECTED'}</strong></div>
+        <div><span>LINKED TASKS</span><strong>{tasksObserved && tasks !== null ? missionTasks.length : 'UNKNOWN'}</strong></div>
+        <div><span>JOURNAL EVENTS</span><strong>{timeline?.events?.length ?? '—'}</strong></div>
+        <div className={`dx-mission-runtime__sync ${timelineError || missionIndexError || tasksError ? 'is-warning' : timelineLoading || missionIndexLoading ? 'is-syncing' : 'is-ready'}`}><i/>{timelineError || missionIndexError || tasksError ? 'SOURCE ATTENTION' : timelineLoading || missionIndexLoading ? 'SYNCING' : 'LIVE OBSERVATION'}</div>
       </div>
 
       {missionIndexLoading ? (
@@ -290,7 +298,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
 
           {journalCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{journalCollaborationRunId}</span>{admissionEvent?.payload?.source_collaboration_run_id ? <span className="ml-2 text-emerald-300">· mission journal</span> : <span className="ml-2 text-slate-500">· task metadata fallback</span>}{journalCollaborationDigest && <div className="mt-1 text-slate-400">Source fingerprint: <span className="font-mono text-cyan-200">{journalCollaborationDigest.slice(0, 20)}…</span><span className="ml-1 text-slate-500">· SHA-256 reference</span></div>}</div>}
 
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <div className="dx-mission-runtime__metrics grid grid-cols-2 gap-2 md:grid-cols-4">
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? 'UNKNOWN').toUpperCase()}</div></div>
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? 'UNKNOWN'}</div></div>
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Task state</div><div className="mt-1 text-xs font-semibold text-slate-100">{taskStatus.toUpperCase() || 'UNKNOWN'}</div></div>
