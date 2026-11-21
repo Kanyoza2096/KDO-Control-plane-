@@ -54,6 +54,17 @@ The Director route should become one connected Mission Control with these operat
 
 Capabilities, Learning, Engineering awareness, and Diagnostics remain available as supporting/secondary workspaces. They should not compete with the primary lifecycle navigation.
 
+## Backend contract gap discovered during implementation
+
+The current backend exposes:
+- `GET /missions/graph` for the workspace-filtered task dependency graph.
+- `GET /missions/{mission_id}/orchestration/timeline` for a known mission's durable event journal.
+- Governed admission and runtime mutation endpoints.
+
+The audited Director API does **not** expose a workspace-scoped mission index/list endpoint. The graph is task-centric, and the timeline requires a known `mission_id`. Consequently, the frontend cannot reliably render all admitted missions (including missions with no currently returned task rows) or offer an authoritative mission selector from these contracts alone.
+
+Do not manufacture mission identities from task labels, query the production database directly from the browser, or add an unscoped list query. A follow-up backend contract should add an authenticated, trusted-workspace-scoped read such as `GET /missions`, backed by `director_missions`, with bounded pagination and minimal mission metadata. The frontend can then select a mission first and load its timeline and tasks independently. This is a backend contract dependency, not something a frontend-only patch should fake.
+
 ## Required UI invariants
 
 - Collaboration and recommendations are advisory and must visibly show that they grant no execution authority.
