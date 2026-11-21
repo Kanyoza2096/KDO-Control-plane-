@@ -1,13 +1,5 @@
-import { DirectorWorkspace } from './DirectorWorkspace';
+import { DirectorPage } from './DirectorExperience';
 
-/**
- * Registered Director page entry point.
- * Keep the executive workspace as the single canonical Director experience;
- * legacy subsystem visualisations remain available to the dedicated system
- * surfaces rather than competing with the operator navigation.
- */
-export function DirectorPage() {
-  return <DirectorWorkspace />;
-}
-
+/** Canonical Director v2 executive command experience. */
+export { DirectorPage };
 export default DirectorPage;
