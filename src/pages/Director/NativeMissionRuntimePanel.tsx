@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { DynamicSwarmPanel } from './DynamicSwarmPanel';
+import { useStore } from '../../store/useStore';
 
 type Props = { tasks: any[] | null; tasksObserved: boolean; tasksError?: string | null; onRefresh: () => void; operatorRole?: string };
 type TimelinePayload = {
@@ -24,6 +25,9 @@ function unwrap(value: any): any { return value?.data ?? value; }
 function idempotency(): string { return window.crypto.randomUUID(); }
 
 export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = null, onRefresh, operatorRole = 'viewer' }: Props) {
+  const workspaceId = useStore((state) => state.workspaceId);
+  const credentialStatus = useStore((state) => state.credentialStatus);
+  const setCurrentPage = useStore((state) => state.setCurrentPage);
   const [missionIndex, setMissionIndex] = useState<any[] | null>(null);
   const [missionIndexError, setMissionIndexError] = useState<string | null>(null);
   const [missionIndexLoading, setMissionIndexLoading] = useState(true);
@@ -74,6 +78,14 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
 
   useEffect(() => {
     let cancelled = false;
+    if (credentialStatus !== 'active' || !workspaceId) {
+      setMissionIndex(null);
+      setMissionIndexLoading(false);
+      setMissionIndexError(credentialStatus !== 'active'
+        ? 'An active authenticated gateway session is required.'
+        : 'No workspace is bound to the authenticated gateway session. Open Workspaces and activate a workspace to bind the session.');
+      return () => { cancelled = true; };
+    }
     setMissionIndexLoading(true);
     api.getDirectorMissions(100, 0).then((response: any) => {
       if (cancelled) return;
@@ -93,7 +105,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
       }
     }).finally(() => { if (!cancelled) setMissionIndexLoading(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [credentialStatus, workspaceId]);
 
   useEffect(() => {
     if (!selectedMissionId && missionRows.length) setSelectedMissionId(String(missionRows[0]?.mission_id ?? ''));
@@ -263,7 +275,10 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
       {missionIndexLoading ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">Loading the authenticated workspace mission index…</div>
       ) : missionIndex === null ? (
-        <div className="rounded-xl border border-dashed border-amber-700/40 p-4 text-xs text-amber-200">Mission index unavailable: {missionIndexError ?? 'No authoritative response'}. The runtime will not infer missions from task labels.</div>
+        <div className="rounded-xl border border-dashed border-amber-700/40 p-4 text-xs text-amber-200">
+          <div>Mission index unavailable: {missionIndexError ?? 'No authoritative response'}. The runtime will not infer missions from task labels.</div>
+          <button type="button" onClick={() => setCurrentPage('workspaces')} className="mt-3 rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-100">Open workspace selector</button>
+        </div>
       ) : missionRows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">The authenticated mission index returned no admitted missions for this workspace.</div>
       ) : !tasksObserved ? (
@@ -279,6 +294,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
           <div className="grid grid-cols-2 gap-2"><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? selectedMission?.status ?? 'UNKNOWN').toUpperCase()}</div></div><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? selectedMission?.version ?? 'UNKNOWN'}</div></div></div>
           {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
           <div className="rounded-xl border border-black/15 p-3"><div className="text-xs font-medium text-slate-100">Mission collaboration timeline</div><div className="mt-1 text-[9px] text-slate-500">{timeline?.events?.length ?? 0} recorded events · newest first</div>{(timeline?.events ?? []).length ? <ol className="mt-2 space-y-2">{[...(timeline?.events ?? [])].reverse().slice(0, 12).map((event: any, index: number) => <li key={String(event.event_id ?? event.sequence_number ?? index)} className="border-l border-cyan-500/30 pl-3"><div className="text-[10px] text-cyan-100">{String(event.event_type ?? 'event')}</div><div className="text-[9px] text-slate-500">#{String(event.sequence_number ?? '?')} · {String(event.actor_id ?? event.actor_type ?? 'Director')}</div></li>)}</ol> : <div className="mt-2 text-[10px] text-slate-500">No events were returned for this mission.</div>}</div>
+          <DynamicSwarmPanel missionId={missionId} taskId="" taskLabel="Mission-level specialist activity" agents={timeline?.agents ?? {}} events={timeline?.events ?? []} missionBudget={timeline?.budget ?? {}} canOperate={false} onRefresh={refreshTimeline} />
           <div className="rounded-lg border border-dashed border-slate-700 p-3 text-[10px] text-slate-400">No task rows are currently linked to this admitted mission in the observed task feed. Mission state and event history remain available; task operations are not shown without a selected task.</div>
         </div>
       ) : (
