@@ -208,9 +208,14 @@ export function AIChatPage() {
       collaborationProvenance.length ? JSON.stringify(collaborationProvenance).slice(0, 1000) : '',
       'Prepare review context only. This handoff does not create a strategic plan, stage a mission, admit a mission, approve work, or execute actions.',
     ].filter(Boolean).join('\n\n').slice(0, 3900);
+    const sourceCollaborationRunId =
+      collaborationRunData?.status === 'completed' && collaborationRecommendation?.status === 'available'
+        ? String(collaborationRunData.id ?? '').trim() || null
+        : null;
     setDirectorPlanHandoff({
       instruction,
       sourceConversationId: conversationId,
+      sourceCollaborationRunId,
       createdAt: new Date().toISOString(),
     });
     setCurrentPage('director');
