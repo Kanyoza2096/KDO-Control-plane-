@@ -9,6 +9,7 @@ import { DirectorStructuredData } from './DirectorStructuredData';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
+import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
@@ -757,7 +758,7 @@ export function DirectorWorkspace() {
         </div>
       </>}
 
-      {tab === 'swarm' && <div className="space-y-4"><div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.08] via-slate-950 to-cyan-500/[.06] p-4"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-200/70">Director · specialist orchestration</div><h2 className="mt-2 text-xl font-semibold text-white">Swarm operations</h2><p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">Inspect persisted specialist agents, lifecycle events, advisory findings and resource usage. Agent activity is shown only when recorded by the mission runtime.</p></div><NativeMissionRuntimePanel tasks={taskRows} tasksObserved={feeds.tasks.observed} tasksError={feeds.tasks.error} onRefresh={refresh} operatorRole={operatorRole} /></div>}
+      {tab === 'swarm' && <div className="space-y-4"><div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.08] via-slate-950 to-cyan-500/[.06] p-4"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-200/70">Director · specialist orchestration</div><h2 className="mt-2 text-xl font-semibold text-white">Swarm operations</h2><p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">Inspect persisted specialist agents, lifecycle events, advisory findings and resource usage. Agent activity is shown only when recorded by the mission runtime.</p></div><NativeMissionRuntimePanel tasks={taskRows} tasksObserved={feeds.tasks.observed} tasksError={feeds.tasks.error} onRefresh={refresh} operatorRole={operatorRole} />{Array.isArray(taskRows) && taskRows.find((task: any) => typeof task?.mission_id === 'string')?.mission_id && <SwarmMissionControlPanel missionId={String(taskRows.find((task: any) => typeof task?.mission_id === 'string')?.mission_id)} />}</div>}
 
       {tab === 'tasks' && <div className="space-y-4">
       <section className="dx-runtime-deck" aria-label="Mission operations overview">
