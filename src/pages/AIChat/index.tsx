@@ -110,7 +110,7 @@ export function AIChatPage() {
   const refreshConversations = async () => {
     const response = await runGovernedCommand('ai.chat', {
       message: 'List my saved conversations',
-      context: { operation: 'list', engine },
+      context: { operation: 'list', engine, include_all_engines: true },
     });
     if (!response.ok) throw new Error(response.message);
     const data = responsePayload(response);
@@ -124,7 +124,7 @@ export function AIChatPage() {
       try {
         const response = await runGovernedCommand('ai.chat', {
           message: 'List my saved conversations',
-          context: { operation: 'list', engine },
+          context: { operation: 'list', engine, include_all_engines: true },
         });
         if (!response.ok) throw new Error(response.message);
         const data = responsePayload(response);
@@ -162,6 +162,25 @@ export function AIChatPage() {
         text: String(message.content || ''),
         timestamp: message.created_at || '',
       })));
+
+      // Restore persisted collaboration evidence associated with this conversation.
+      // The endpoint is read-only and derives workspace scope from the authenticated session.
+      if (conversation.engine === 'director') {
+        try {
+          const collaborationResponse = await api.getDirectorCollaborations();
+          const collaborationPayload = responsePayload(collaborationResponse);
+          const runs = Array.isArray(collaborationPayload.collaboration_runs)
+            ? collaborationPayload.collaboration_runs
+            : [];
+          const linkedRun = runs.find((run: any) => run?.conversation_id === id);
+          if (linkedRun) {
+            setActiveCollaborationId(String(linkedRun.id));
+            setCollaborationRunData(linkedRun);
+          }
+        } catch {
+          // Conversation history remains available even if collaboration history is temporarily unavailable.
+        }
+      }
     } catch (err: any) {
       showToast(`Unable to open conversation: ${err.message}`);
     } finally {
