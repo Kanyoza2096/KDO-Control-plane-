@@ -497,8 +497,8 @@ export function AIChatPage() {
         </div>
       </div>
 
-      <Card variant="glass" className="p-4 flex flex-col justify-between h-[620px] font-mono text-xs">
-        <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
+      <Card variant="glass" className="p-2 sm:p-4 flex flex-col h-[min(78dvh,620px)] min-h-[460px] sm:h-[620px] min-w-0 overflow-hidden font-mono text-xs">
+        <div className="mb-2 sm:mb-3 flex shrink-0 flex-wrap items-center gap-2 sm:gap-3 border-b border-white/5 pb-2 sm:pb-3">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <label htmlFor="kdo-chat-history" className="text-[10px] uppercase tracking-wider text-slate-400 whitespace-nowrap">Conversation archive</label>
             <select
@@ -519,7 +519,7 @@ export function AIChatPage() {
           <Button onClick={startNewConversation} variant="secondary" icon={<Plus className="w-3.5 h-3.5" />}>New session</Button>
         </div>
 
-        <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-white/5 pb-3">
+        <div className="mb-2 sm:mb-3 flex shrink-0 flex-wrap items-center gap-2 sm:gap-3 border-b border-white/5 pb-2 sm:pb-3">
           <label htmlFor="kdo-chat-engine" className="text-[10px] uppercase tracking-wider text-slate-400">Primary intelligence engine</label>
           <select id="kdo-chat-engine" value={engine} onChange={(event) => {
                 const nextEngine = event.target.value as Engine;
@@ -732,7 +732,7 @@ export function AIChatPage() {
           </section>
         )}
 
-        <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+        <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-contain space-y-3 sm:space-y-4 pr-1 sm:pr-2">
           {messages.length === 0 && !loadingHistory && (
             <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2">
               <MessageSquare className="w-8 h-8 text-cyan-500/50" />
@@ -740,14 +740,14 @@ export function AIChatPage() {
             </div>
           )}
           {messages.map((m) => (
-            <div key={m.id} className={`flex gap-3 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div key={m.id} className={`flex min-w-0 gap-2 sm:gap-3 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
               {m.sender === 'assistant' && (
                 <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
                   <Bot className="w-4 h-4" />
                 </div>
               )}
-              <div className="max-w-[80%]">
-                <div className={`p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed text-xs ${m.sender === 'user' ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-100 font-sans' : 'bg-white/5 border border-white/5 text-slate-200 font-mono'}`}>
+              <div className="min-w-0 max-w-[88%] sm:max-w-[80%]">
+                <div className={`p-3.5 rounded-2xl whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed text-xs ${m.sender === 'user' ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-100 font-sans' : 'bg-white/5 border border-white/5 text-slate-200 font-mono'}`}>
                   {m.text}
                 </div>
                 {m.sender === 'assistant' && m.evidenceLabel && (
@@ -812,13 +812,13 @@ export function AIChatPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 pt-3 border-t border-white/5">
+        <div className="flex shrink-0 min-w-0 items-center gap-2 pt-2 sm:pt-3 border-t border-white/5">
           <Input
             placeholder={`Ask the Nexus · ${engine === 'ai_brain' ? 'AI Brain' : engine === 'general' ? 'General Intelligence' : engine[0].toUpperCase() + engine.slice(1)}. Ask a question or continue the conversation...`}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-            className="flex-1 font-mono"
+            className="min-w-0 flex-1 font-mono"
           />
           <Button onClick={sendMessage} variant="primary" icon={<Send className="w-4 h-4" />} disabled={!input.trim() || thinking || (engine === 'director' && collaborationEnabled && collaborationEngines.length === 0)}>
             Send
