@@ -652,6 +652,7 @@ interface ControlCenterState {
   lastSyncAt: string | null;
   setLastSyncAt: (ts: string | null) => void;
   workspaceId: string;
+  workspacePreferenceId: string;
   operatorRole: 'viewer' | 'operator' | 'owner' | 'admin';
 
   // Live Stats Updater
@@ -846,6 +847,7 @@ export const useStore = create<ControlCenterState>()(
           : '';
 
         set({
+          ...(authenticated && workspaceId ? { workspacePreferenceId: workspaceId } : {}),
           isAuthenticated: authenticated,
           credentialStatus: session.status,
           credentialScopes: authorized ? scopes : [],
@@ -1018,6 +1020,8 @@ export const useStore = create<ControlCenterState>()(
           commandCenterScope: state.commandCenterScope,
           restEndpoint: state.restEndpoint,
           wsEndpoint: state.wsEndpoint,
+          // Persist only as a hint; it never grants workspace access.
+          workspacePreferenceId: state.workspacePreferenceId,
         }),
       }
     ),
