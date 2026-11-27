@@ -225,7 +225,6 @@ export const PAGE_ALIASES: Record<string, string> = {
   failurerecoverylab: 'reliability-operations',
   security: 'security-governance',
   tenants: 'security-governance',
-  workspaces: 'security-governance',
   users: 'security-governance',
   governanceoperations: 'security-governance',
 };
