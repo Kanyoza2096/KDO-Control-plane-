@@ -23,7 +23,9 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
     try {
       // Read-only endpoint contract; backend implementation is tracked separately.
       const raw: Payload = await api.getDirectorWorkerWaves(missionId, 50);
-      const payload = (raw as any)?.data ?? raw;\n      const rows = Array.isArray(payload?.waves) ? payload.waves : Array.isArray(payload?.data?.waves) ? payload.data.waves : [];\n      if (payload?.read_only !== true || payload?.automatic_retry_permitted !== false) throw new Error('Observability response did not confirm the read-only/no-retry contract.');
+      const payload = (raw as any)?.data ?? raw;
+      const rows = Array.isArray(payload?.waves) ? payload.waves : Array.isArray(payload?.data?.waves) ? payload.data.waves : [];
+      if (payload?.read_only !== true || payload?.automatic_retry_permitted !== false) throw new Error('Observability response did not confirm the read-only/no-retry contract.');
       setWaves(rows); setObservedAt(new Date().toISOString());
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Mission Control observations unavailable');
