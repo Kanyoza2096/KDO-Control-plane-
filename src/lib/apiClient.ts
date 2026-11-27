@@ -216,7 +216,13 @@ export function dispatchGovernedCommand(commandId: string, body?: Record<string,
 
 export const api = {
   request,
-  login: (email: string, password: string) => request('/auth/session', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  login: (email: string, password: string) => {
+    const workspaceId = useStore.getState().workspacePreferenceId;
+    return request('/auth/session', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, ...(workspaceId ? { workspace_id: workspaceId } : {}) }),
+    });
+  },
   getSession: () => request('/auth/session'),
   revokeSession: () => request('/auth/session', { method: 'DELETE' }),
 
