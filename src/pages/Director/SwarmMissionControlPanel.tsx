@@ -4,7 +4,7 @@ import { api } from '../../lib/apiClient';
 
 type Wave = {
   wave_id?: string; id?: string; status?: string; created_at?: string; updated_at?: string;
-  agent_count?: number; reserved_agents?: number; completed_agents?: number; estimated_tokens?: number; selected_agent_ids?: string[]; agents?: any[]; result_summary?: any; stop_reason_code?: string; recovery_assessment?: any;
+  agent_count?: number; selected_agent_count?: number; reserved_agents?: number; completed_agents?: number; estimated_tokens?: number; selected_agent_ids?: string[]; agents?: any[]; result_summary?: any; stop_reason_code?: string; recovery_assessment?: any;
 };
 type Payload = { waves?: Wave[]; data?: { waves?: Wave[] }; detail?: string; message?: string; read_only?: boolean; automatic_retry_permitted?: boolean };
 
@@ -46,8 +46,8 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
     {!error && !loading && waves.length === 0 && <div className="mt-3 rounded-lg border border-dashed border-white/10 p-5 text-center text-xs text-slate-400">No wave observations returned for this mission.</div>}
     {waves.length > 0 && <div className="mt-3 space-y-2">{waves.map((wave, i) => <article key={wave.wave_id ?? wave.id ?? i} className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-[10px] text-cyan-100">{label(wave.wave_id ?? wave.id)}</span><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] uppercase text-slate-300">{label(wave.status)}</span></div>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{[['Agents',wave.agent_count ?? wave.selected_agent_ids?.length ?? wave.agents?.length ?? wave.reserved_agents ?? 0],['Completed',wave.completed_agents ?? wave.result_summary?.completed_count ?? 0],['Est. tokens',Number(wave.estimated_tokens ?? 0).toLocaleString()],['Updated',date(wave.updated_at ?? wave.created_at)]].map(([k,v])=><div key={String(k)} className="rounded-lg bg-black/20 p-2"><div className="text-[9px] text-slate-500">{k}</div><div className="mt-1 text-xs font-medium text-slate-200">{v}</div></div>)}</div>
-      <div className="mt-2 flex items-center gap-1 text-[9px] text-slate-500"><Clock3 size={11}/> Created {date(wave.created_at)}</div>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{[['Agents',wave.agent_count ?? wave.selected_agent_count ?? wave.selected_agent_ids?.length ?? wave.agents?.length ?? wave.reserved_agents ?? 0],['Completed',wave.completed_agents ?? wave.result_summary?.completed_count ?? 0],['Est. tokens',Number(wave.estimated_tokens ?? 0).toLocaleString()],['Updated',date(wave.updated_at ?? wave.created_at)]].map(([k,v])=><div key={String(k)} className="rounded-lg bg-black/20 p-2"><div className="text-[9px] text-slate-500">{k}</div><div className="mt-1 text-xs font-medium text-slate-200">{v}</div></div>)}</div>
+      {wave.recovery_assessment?.classification && <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.04] px-2 py-1.5 text-[10px] text-amber-100/80">Recovery assessment: {label(wave.recovery_assessment.classification)} · automatic retry prohibited</div>}\n      <div className="mt-2 flex items-center gap-1 text-[9px] text-slate-500"><Clock3 size={11}/> Created {date(wave.created_at)}</div>
     </article>)}</div>}
     <footer className="mt-3 border-t border-white/5 pt-2 text-[9px] text-slate-500">Last observed {observedAt ? date(observedAt) : 'not yet'} · estimates are not provider billing telemetry.</footer>
   </section>;
