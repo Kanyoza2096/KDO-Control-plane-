@@ -39,7 +39,7 @@ import {
 import { cn } from '../../lib/utils';
 import { formatUptime } from '../../utils/formatters';
 import { useStore } from '../../store/useStore';
-import { getVisiblePages, LEVEL_LABELS, type PageLevel, type PageDef } from '../../pages/registry';
+import { getVisiblePages, PAGE_BY_ID, LEVEL_LABELS, type PageLevel, type PageDef } from '../../pages/registry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { normalizeHealth } from '../../lib/observability';
@@ -186,8 +186,10 @@ export function Sidebar() {
     if (activePage?.level) {
       setExpanded((prev) => prev[activePage.level] ? prev : { ...prev, [activePage.level]: true });
     }
-    const current = activePage;
-    if (current) return;
+    // Pages hidden from the sidebar (for example, legacy compatibility pages)
+    // may still be opened intentionally by an in-app workflow. Only reset truly
+    // unknown page IDs; do not override a valid registered destination.
+    if (PAGE_BY_ID[currentPage]) return;
     const fallback = workspaceMode === 'product'
       ? (pages.find((page) => page.id === 'posts')?.id || pages[0]?.id)
       : 'dashboard';
