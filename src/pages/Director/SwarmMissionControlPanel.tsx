@@ -16,6 +16,23 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [observedAt, setObservedAt] = useState<string | null>(null);
+  const [selectedWaveId, setSelectedWaveId] = useState<string | null>(null);
+  const [waveDetail, setWaveDetail] = useState<any>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  async function inspectWave(waveId: string) {
+    if (selectedWaveId === waveId) { setSelectedWaveId(null); setWaveDetail(null); return; }
+    setSelectedWaveId(waveId); setWaveDetail(null); setDetailLoading(true);
+    try {
+      const raw: any = await api.getDirectorWorkerWave(missionId, waveId);
+      const payload = raw?.data ?? raw;
+      if (payload?.read_only !== true || payload?.automatic_retry_permitted !== false || payload?.external_action_authority_granted !== false) throw new Error('Wave detail did not confirm the read-only, no-retry, no-authority contract.');
+      setWaveDetail(payload?.wave ?? null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Wave detail unavailable');
+      setSelectedWaveId(null);
+    } finally { setDetailLoading(false); }
+  }
 
   async function refresh() {
     if (!missionId) return;
@@ -48,7 +65,25 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-[10px] text-cyan-100">{label(wave.wave_id ?? wave.id)}</span><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] uppercase text-slate-300">{label(wave.status)}</span></div>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{[['Agents',wave.agent_count ?? wave.selected_agent_count ?? wave.selected_agent_ids?.length ?? wave.agents?.length ?? wave.reserved_agents ?? 0],['Completed',wave.completed_agents ?? wave.result_summary?.completed_count ?? 0],['Est. tokens',Number(wave.estimated_tokens ?? 0).toLocaleString()],['Updated',date(wave.updated_at ?? wave.created_at)]].map(([k,v])=><div key={String(k)} className="rounded-lg bg-black/20 p-2"><div className="text-[9px] text-slate-500">{k}</div><div className="mt-1 text-xs font-medium text-slate-200">{v}</div></div>)}</div>
       {wave.recovery_assessment?.classification && <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.04] px-2 py-1.5 text-[10px] text-amber-100/80">Recovery assessment: {label(wave.recovery_assessment.classification)} · automatic retry prohibited</div>}
-      <div className="mt-2 flex items-center gap-1 text-[9px] text-slate-500"><Clock3 size={11}/> Created {date(wave.created_at)}</div>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1 text-[9px] text-slate-500"><Clock3 size={11}/> Created {date(wave.created_at)}</div>
+        <button onClick={() => void inspectWave(String(wave.wave_id ?? wave.id ?? ''))} className="rounded-md border border-cyan-300/20 px-2 py-1 text-[10px] text-cyan-100 hover:bg-cyan-300/10">{selectedWaveId === String(wave.wave_id ?? wave.id ?? '') ? 'Hide details' : 'Inspect wave'}</button>
+      </div>
+      {selectedWaveId === String(wave.wave_id ?? wave.id ?? '') && <div className="mt-3 rounded-lg border border-cyan-300/15 bg-black/20 p-3">
+        {detailLoading && <p className="text-xs text-slate-400">Loading sanitized wave detail…</p>}
+        {!detailLoading && waveDetail && <>
+          <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100">Agent observations</h4><span className="text-[9px] text-emerald-200/70">Read-only · no automatic retry</span></div>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{Object.entries(waveDetail.resource_limits ?? {}).map(([k,v]) => <div key={k} className="rounded bg-slate-950/70 p-2"><div className="text-[8px] text-slate-500">{k.replaceAll('_',' ')}</div><div className="mt-1 text-xs text-slate-200">{String(v)}</div></div>)}</div>
+          <div className="mt-3 space-y-2">{(Array.isArray(waveDetail.agents) ? waveDetail.agents : []).map((agent: any, n: number) => <div key={agent.agent_id ?? n} className="rounded-lg border border-white/5 bg-slate-950/60 p-2">
+            <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-[9px] text-cyan-100">{label(agent.agent_id)}</span><span className="text-[9px] uppercase text-slate-400">{label(agent.status)}</span></div>
+            <div className="mt-1 text-[9px] text-slate-400">{label(agent.engine_id)} · {label(agent.capability)} · {Number(agent.estimated_tokens ?? 0).toLocaleString()} estimated tokens</div>
+            {agent.result_summary?.summary && <p className="mt-1 text-[10px] text-slate-300">{agent.result_summary.summary}</p>}
+            {agent.stop_reason_code && <p className="mt-1 text-[9px] text-amber-200/70">Stop reason: {label(agent.stop_reason_code)}</p>}
+          </div>)}</div>
+          {waveDetail.recovery_assessment?.explanation && <p className="mt-2 text-[10px] text-amber-100/80">{waveDetail.recovery_assessment.explanation}</p>}
+          <p className="mt-2 text-[9px] text-slate-500">External action authority: none. These observations cannot dispatch, retry or reconcile agents.</p>
+        </>}
+      </div>}
     </article>)}</div>}
     <footer className="mt-3 border-t border-white/5 pt-2 text-[9px] text-slate-500">Last observed {observedAt ? date(observedAt) : 'not yet'} · estimates are not provider billing telemetry.</footer>
   </section>;
