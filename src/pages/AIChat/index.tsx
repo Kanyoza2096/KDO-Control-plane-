@@ -76,6 +76,7 @@ export function AIChatPage() {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [collaborationEnabled, setCollaborationEnabled] = useState(false);
+  const [showCollaborationSettings, setShowCollaborationSettings] = useState(false);
   const [collaborationEngines, setCollaborationEngines] = useState<string[]>(['guardian', 'ai_brain']);
   const [activeCollaborationId, setActiveCollaborationId] = useState<string | null>(null);
   const [collaborationRunData, setCollaborationRunData] = useState<any | null>(null);
@@ -543,52 +544,72 @@ export function AIChatPage() {
         {engine === 'director' && (
           <div className="mb-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-wider text-cyan-300">Multi-engine deliberation</div>
-                <p className="mt-1 text-[10px] text-slate-400">Ask Director to consult selected specialists using fresh workspace evidence and, for OODA/Meta, platform-scoped read-only observations available only to authorized operators.</p>
+                <p className="mt-1 text-[10px] text-slate-400">
+                  {collaborationEnabled
+                    ? `Director-led advisory collaboration · ${collaborationEngines.length}/4 specialists selected`
+                    : 'Single-engine chat · enable collaboration when you need specialist consultations'}
+                </p>
               </div>
-              <label className="flex items-center gap-2 text-[10px] text-slate-200">
-                <input
-                  type="checkbox"
-                  checked={collaborationEnabled}
-                  onChange={(event) => setCollaborationEnabled(event.target.checked)}
+              <div className="flex items-center gap-2">
+                <label className="flex items-center gap-2 text-[10px] text-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={collaborationEnabled}
+                    onChange={(event) => setCollaborationEnabled(event.target.checked)}
+                    disabled={thinking}
+                    className="accent-cyan-400"
+                  />
+                  Enable deliberation
+                </label>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setShowCollaborationSettings((visible) => !visible)}
                   disabled={thinking}
-                  className="accent-cyan-400"
-                />
-                Enable Director-led deliberation
-              </label>
-            </div>
-            {collaborationEnabled && (
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
-                {([
-                  ['guardian', 'Guardian · security'],
-                  ['ai_brain', 'AI Brain · system evidence'],
-                  ['council', 'Council · recorded decisions'],
-                  ['content', 'Content · brand context'],
-                  ['ooda', 'OODA Loop · runtime state'],
-                  ['meta', 'Meta Engine · diagnostics'],
-                ] as const).map(([value, label]) => (
-                  <label key={value} className="flex items-center gap-2 text-[10px] text-slate-300">
-                    <input
-                      type="checkbox"
-                      checked={collaborationEngines.includes(value)}
-                      onChange={() => setCollaborationEngines((current) =>
-                        current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
-                      )}
-                      disabled={thinking || (!collaborationEngines.includes(value) && collaborationEngines.length >= 4)}
-                      className="accent-cyan-400"
-                    />
-                    {label}
-                  </label>
-                ))}
+                >
+                  {showCollaborationSettings ? 'Hide settings' : 'Configure engines'}
+                </Button>
               </div>
-            )}
-            {collaborationEnabled && (
-              <p className="mt-2 text-[9px] text-amber-300/80">
-                {collaborationEngines.length
-                  ? `${collaborationEngines.length}/4 specialist(s) selected · consultations are advisory only · no actions, votes, approvals or state changes`
-                  : 'Select at least one specialist to begin a deliberation.'}
-              </p>
+            </div>
+            {showCollaborationSettings && (
+              <div className="mt-3 border-t border-cyan-500/15 pt-3">
+                <p className="text-[10px] text-slate-400">
+                  Select up to four specialists. Consultations are advisory only; they cannot approve, execute, or change system state.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                  {([
+                    ['guardian', 'Guardian · security'],
+                    ['ai_brain', 'AI Brain · system evidence'],
+                    ['council', 'Council · recorded decisions'],
+                    ['content', 'Content · brand context'],
+                    ['ooda', 'OODA Loop · runtime state'],
+                    ['meta', 'Meta Engine · diagnostics'],
+                  ] as const).map(([value, label]) => (
+                    <label key={value} className="flex items-center gap-2 text-[10px] text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={collaborationEngines.includes(value)}
+                        onChange={() => setCollaborationEngines((current) =>
+                          current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
+                        )}
+                        disabled={thinking || (!collaborationEngines.includes(value) && collaborationEngines.length >= 4)}
+                        className="accent-cyan-400"
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                {collaborationEnabled && (
+                  <p className="mt-2 text-[9px] text-amber-300/80">
+                    {collaborationEngines.length
+                      ? `${collaborationEngines.length}/4 specialist(s) selected · advisory only · no actions, votes, approvals or state changes`
+                      : 'Select at least one specialist to begin a deliberation.'}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         )}
