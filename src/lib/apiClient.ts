@@ -564,6 +564,8 @@ export const api = {
   getDirectorMissions: (limit = 100, offset = 0) => request(directorUrl(`/missions?limit=${Math.min(100, Math.max(1, limit))}&offset=${Math.max(0, offset)}`)),
   getDirectorMissionGraph: (missionId?: string) => request(directorUrl(`/missions/graph${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ''}`)),
   getDirectorMissionTimeline: (missionId: string, limit = 100) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/timeline?limit=${limit}`)),
+  getDirectorWorkerWaves: (missionId: string, limit = 50) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves?limit=${Math.min(Math.max(limit, 1), 100)}`)),
+  getDirectorWorkerWave: (missionId: string, waveId: string) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves/${encodeURIComponent(waveId)}`)),
   assessDirectorSwarm: (missionId: string, body: { task_ids: string[]; idempotency_prefix: string; correlation_id: string }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/swarm/assess`), { method: 'POST', body: JSON.stringify(body) }),
   executeDirectorSwarmAgent: (missionId: string, agentId: string, body: { objective: string; inputs: Record<string, unknown>; idempotency_prefix: string; correlation_id: string; timeout_seconds: number }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/agents/${encodeURIComponent(agentId)}/execute`), { method: 'POST', body: JSON.stringify(body) }),
   getDirectorDecisionContext: (maxAgeSeconds = 300) => request(directorUrl(`/decision-context?max_age_seconds=${maxAgeSeconds}`)),
