@@ -1235,7 +1235,7 @@ export function DirectorWorkspace() {
                   {manifestProvided && manifest.length === 0 && <div className="mt-3 text-[10px] text-slate-400">Manifest supplied with zero workspace database rows.</div>}
                   {manifestProvided && manifest.length > 0 && <div className="mt-3">
                     <div className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-400">Rows by source table</div>
-                    <div className="flex flex-wrap gap-2">{Object.entries(sourceCounts).map(([source, count]) => <span key={source} className="rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-slate-300">{source}: {count}</span>)}</div>
+                    <div className="flex flex-wrap gap-2">{Object.entries(sourceCounts).map(([source, count]) => <span key={source} className="rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-slate-300">{source}: {String(count)}</span>)}</div>
                     <details className="mt-3 rounded-lg border border-white/10 bg-black/15 p-2">
                       <summary className="cursor-pointer text-[10px] font-semibold text-cyan-100">Inspect per-record fingerprints ({manifest.length})</summary>
                       <div className="mt-2 max-h-80 space-y-2 overflow-y-auto">{manifest.map((entry: any, index: number) => <div key={`${entry?.source_table ?? 'source'}-${entry?.record_id ?? index}-${index}`} className="rounded-md border border-white/5 bg-slate-950/50 p-2">
