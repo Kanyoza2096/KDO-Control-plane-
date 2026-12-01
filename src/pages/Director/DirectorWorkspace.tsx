@@ -379,8 +379,17 @@ export function DirectorWorkspace() {
           ? 'This run was already finalized as ' + String(outcome.status ?? 'terminal') + '.'
           : 'Recovery held: ' + String(outcome.recovery_assessment?.classification ?? 'outcome unknown') + '. No provider request was replayed.';
       setCollaborationReconciliationState({ runId, busy: false, message, error: null });
+      const terminalAssessment = outcome.reconciled || outcome.idempotent
+        ? {
+            classification: outcome.status === 'completed' ? 'terminal_completed' : 'terminal_partial',
+            recovery_action: 'none',
+            reason_code: 'authoritative_terminal_receipt',
+          }
+        : outcome.recovery_assessment ?? null;
+      if (terminalAssessment) {
+        setCollaborationRecoveryAssessment({ runId, value: terminalAssessment, error: null, loading: false });
+      }
       await refreshCollaborationRuns();
-      await assessCollaborationRecovery(runId);
     } catch (error) {
       setCollaborationReconciliationState({
         runId,
@@ -401,7 +410,6 @@ export function DirectorWorkspace() {
   }, [
     selectedCollaborationRun?.id,
     selectedCollaborationRun?.status,
-    selectedCollaborationRun?.evidence_summary?.updated_at,
     canReconcileCollaboration,
     assessCollaborationRecovery,
   ]);
