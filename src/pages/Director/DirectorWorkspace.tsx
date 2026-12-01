@@ -206,6 +206,7 @@ export function DirectorWorkspace() {
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
   const [createdPlanResult, setCreatedPlanResult] = useState<{ transactionId?: string; plan: any | null; message: string } | null>(null);
   const operatorRole = useStore((state) => state.operatorRole);
+  const canReconcileCollaboration = ["owner", "admin", "operator", "superuser"].includes(String(operatorRole ?? "").toLowerCase());
   const directorPlanHandoff = useStore((state) => state.directorPlanHandoff);
   const setDirectorPlanHandoff = useStore((state) => state.setDirectorPlanHandoff);
   const [guardianConfirm, setGuardianConfirm] = useState<'lock' | 'unlock' | null>(null);
@@ -221,6 +222,8 @@ export function DirectorWorkspace() {
   const [collaborationRunsError, setCollaborationRunsError] = useState<string | null>(null);
   const [selectedCollaborationRun, setSelectedCollaborationRun] = useState<any | null>(null);
   const [selectedCollaborationLoading, setSelectedCollaborationLoading] = useState(false);
+  const [collaborationRecoveryAssessment, setCollaborationRecoveryAssessment] = useState<{ runId: string | null; value: any; error: string | null; loading: boolean }>({ runId: null, value: null, error: null, loading: false });
+  const [collaborationReconciliationState, setCollaborationReconciliationState] = useState<{ runId: string | null; busy: boolean; message: string | null; error: string | null }>({ runId: null, busy: false, message: null, error: null });
   const [engineeringAwareness, setEngineeringAwareness] = useState<any | null>(null);
   const [engineeringAwarenessLoading, setEngineeringAwarenessLoading] = useState(false);
   const [engineeringAwarenessError, setEngineeringAwarenessError] = useState<string | null>(null);
@@ -331,6 +334,77 @@ export function DirectorWorkspace() {
       setSelectedCollaborationLoading(false);
     }
   };
+
+  const assessCollaborationRecovery = useCallback(async (runId: string) => {
+    if (!runId) return;
+    setCollaborationRecoveryAssessment({ runId, value: null, error: null, loading: true });
+    try {
+      const result = await runGovernedCommand('ai.chat', {
+        message: 'Assess persisted Director collaboration recovery. Do not dispatch or replay provider work.',
+        context: { operation: 'collaboration_assess', engine: 'director', collaboration_id: runId },
+      });
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      const payload = unwrap(result);
+      const assessment = payload?.recovery_assessment ?? payload?.data?.recovery_assessment ?? null;
+      if (!assessment) throw new Error('The backend did not return an authoritative recovery assessment.');
+      setCollaborationRecoveryAssessment({ runId, value: assessment, error: null, loading: false });
+    } catch (error) {
+      setCollaborationRecoveryAssessment({
+        runId,
+        value: null,
+        error: error instanceof Error ? error.message : 'Recovery assessment unavailable',
+        loading: false,
+      });
+    }
+  }, []);
+
+  const reconcileSelectedCollaboration = async () => {
+    const runId = String(selectedCollaborationRun?.id ?? '').trim();
+    if (!runId || !canReconcileCollaboration) return;
+    setCollaborationReconciliationState({ runId, busy: true, message: null, error: null });
+    try {
+      const result = await runGovernedCommand('ai.chat', {
+        message: 'Finalize only the already-persisted Director collaboration result. Never replay provider requests.',
+        context: { operation: 'collaboration_reconcile', engine: 'director', collaboration_id: runId },
+      });
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      const payload = unwrap(result);
+      const outcome = payload?.reconciliation ?? payload?.data?.reconciliation ?? null;
+      if (!outcome) throw new Error('The backend did not return a reconciliation receipt.');
+      const message = outcome.reconciled
+        ? \`Persisted result finalized as \${String(outcome.status ?? 'terminal')}. No provider request was replayed.\`
+        : outcome.idempotent
+          ? \`This run was already finalized as \${String(outcome.status ?? 'terminal')}.\`
+          : \`Recovery held: \${String(outcome.recovery_assessment?.classification ?? 'outcome unknown')}. No provider request was replayed.\`;
+      setCollaborationReconciliationState({ runId, busy: false, message, error: null });
+      await refreshCollaborationRuns();
+      await assessCollaborationRecovery(runId);
+    } catch (error) {
+      setCollaborationReconciliationState({
+        runId,
+        busy: false,
+        message: null,
+        error: error instanceof Error ? error.message : 'Collaboration reconciliation failed',
+      });
+    }
+  };
+
+  useEffect(() => {
+    const runId = String(selectedCollaborationRun?.id ?? '').trim();
+    if (!runId || !canReconcileCollaboration) {
+      setCollaborationRecoveryAssessment({ runId: null, value: null, error: null, loading: false });
+      return;
+    }
+    void assessCollaborationRecovery(runId);
+  }, [
+    selectedCollaborationRun?.id,
+    selectedCollaborationRun?.status,
+    selectedCollaborationRun?.evidence_summary?.updated_at,
+    canReconcileCollaboration,
+    assessCollaborationRecovery,
+  ]);
 
   useEffect(() => {
     if (tab === 'collaboration' || tab === 'overview') void refreshCollaborationRuns();
@@ -1061,6 +1135,42 @@ export function DirectorWorkspace() {
           </section>
           <Panel title="Collaboration run detail" eyebrow="Live execution timeline · workspace audit">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : String(selectedCollaborationRun.status).toUpperCase() === 'RUNNING' ? 'UNKNOWN' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Synthesis pending'} · {selectedCollaborationRun.synthesis_model ?? 'Model pending'}</span></div>
+            {canReconcileCollaboration && (
+              <div className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[.035] p-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-amber-200/80">Restart recovery assessment</div>
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.loading && <p className="mt-1 text-[10px] text-slate-400">Checking persisted attempt receipts…</p>}
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.error && <p className="mt-1 text-[10px] text-rose-300">{collaborationRecoveryAssessment.error}</p>}
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.value && (
+                      <>
+                        <p className="mt-1 text-[10px] font-semibold text-slate-100">{String(collaborationRecoveryAssessment.value.classification ?? 'unknown').replace(/_/g, ' ').toUpperCase()}</p>
+                        <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
+                          {collaborationRecoveryAssessment.value.recovery_action === 'finalize_persisted_result'
+                            ? 'All required results are already persisted. This run can be finalized without another provider call.'
+                            : collaborationRecoveryAssessment.value.classification === 'outcome_unknown'
+                              ? 'An attempt is incomplete or ambiguous. The run remains held; provider replay is prohibited.'
+                              : collaborationRecoveryAssessment.value.reason_code ?? 'No recovery action is currently available.'}
+                        </p>
+                      </>
+                    )}
+                    {collaborationReconciliationState.runId === String(selectedCollaborationRun.id) && collaborationReconciliationState.message && <p className="mt-2 text-[10px] text-emerald-200">{collaborationReconciliationState.message}</p>}
+                    {collaborationReconciliationState.runId === String(selectedCollaborationRun.id) && collaborationReconciliationState.error && <p className="mt-2 text-[10px] text-rose-300">{collaborationReconciliationState.error}</p>}
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <button type="button" onClick={() => void assessCollaborationRecovery(String(selectedCollaborationRun.id))} disabled={collaborationRecoveryAssessment.loading || collaborationReconciliationState.busy} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-slate-300 hover:bg-white/[.05] disabled:cursor-not-allowed disabled:opacity-50">
+                      Recheck
+                    </button>
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.value?.recovery_action === 'finalize_persisted_result' && (
+                      <button type="button" onClick={() => void reconcileSelectedCollaboration()} disabled={collaborationReconciliationState.busy} className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-50">
+                        {collaborationReconciliationState.busy ? 'Finalizing…' : 'Finalize persisted result'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <p className="mt-2 text-[9px] text-slate-500">Operator-gated, workspace-scoped and idempotent. This transition never replays provider work and grants no mission or execution authority.</p>
+              </div>
+            )}
             <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-3">
               <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/75">Execution sequence</span><span className="text-[9px] text-slate-500">Auto-refresh while running</span></div>
               <ol className="relative ml-2 space-y-3 border-l border-cyan-500/20 pl-4">
