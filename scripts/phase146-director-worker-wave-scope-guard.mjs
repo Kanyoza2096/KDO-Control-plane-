@@ -14,3 +14,10 @@ assert.ok(missionGuard > workspaceIndex, 'refresh must match the requested missi
 assert.ok(waveRead > missionGuard, 'worker-wave read must occur only after workspace mission validation');
 assert.match(refresh, /no wave request was made/i, 'out-of-scope mission must be reported without calling the wave API');
 console.log('Director worker-wave workspace-scope guard checks passed.');
+const workspace = fs.readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8');
+const runtime = fs.readFileSync('src/pages/Director/NativeMissionRuntimePanel.tsx', 'utf8');
+assert.match(runtime, /onMissionChange\?\.\(missionId\)/, 'native runtime must expose its selected workspace mission');
+assert.match(workspace, /onMissionChange=\{setSelectedWorkspaceMissionId\}/, 'Director workspace must receive the selected workspace mission');
+assert.match(workspace, /SwarmMissionControlPanel missionId=\{selectedWorkspaceMissionId\}/, 'wave observations must use the native runtime mission selection');
+assert.doesNotMatch(workspace, /SwarmMissionControlPanel missionId=\{String\(taskRows\.find/, 'wave observations must not derive mission scope from the generic task feed');
+console.log('Director workspace mission-source integration checks passed.');
