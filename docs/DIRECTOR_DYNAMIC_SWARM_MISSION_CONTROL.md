@@ -23,4 +23,4 @@ The Director workspace adds a dynamic specialist swarm panel to the existing nat
 - Missing timeline data remains an unavailable/unknown state; the UI does not fabricate progress.
 
 ## Verification
-Run `npm run test:director-swarm-ui` for static frontend/backend contract alignment checks, then `npm run lint` and `npm run build` in CI.
+Run `npm run test:director-swarm-ui` for static frontend/backend contract alignment checks, including the Phase 154 operator-gated collaboration recovery contract, then `npm run lint` and `npm run build` in CI.
