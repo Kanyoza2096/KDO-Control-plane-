@@ -166,7 +166,7 @@
     "test:p149": "node scripts/phase149-knowledge-base-evidence-integrity-certify.mjs",
     "test:p150": "node scripts/phase150-github-connector-contract-certify.mjs",
     "test:p152": "node scripts/phase152-director-evidence-fingerprint-register-certify.mjs",
-    "test:director-swarm-ui": "node scripts/phase153-director-swarm-mission-control-certify.mjs"
+    "test:director-swarm-ui": "node scripts/phase153-director-swarm-mission-control-certify.mjs && node scripts/phase146-director-worker-wave-scope-guard.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
