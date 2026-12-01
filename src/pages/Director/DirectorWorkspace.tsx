@@ -374,10 +374,10 @@ export function DirectorWorkspace() {
       const outcome = payload?.reconciliation ?? payload?.data?.reconciliation ?? null;
       if (!outcome) throw new Error('The backend did not return a reconciliation receipt.');
       const message = outcome.reconciled
-        ? \`Persisted result finalized as \${String(outcome.status ?? 'terminal')}. No provider request was replayed.\`
+        ? 'Persisted result finalized as ' + String(outcome.status ?? 'terminal') + '. No provider request was replayed.'
         : outcome.idempotent
-          ? \`This run was already finalized as \${String(outcome.status ?? 'terminal')}.\`
-          : \`Recovery held: \${String(outcome.recovery_assessment?.classification ?? 'outcome unknown')}. No provider request was replayed.\`;
+          ? 'This run was already finalized as ' + String(outcome.status ?? 'terminal') + '.'
+          : 'Recovery held: ' + String(outcome.recovery_assessment?.classification ?? 'outcome unknown') + '. No provider request was replayed.';
       setCollaborationReconciliationState({ runId, busy: false, message, error: null });
       await refreshCollaborationRuns();
       await assessCollaborationRecovery(runId);
