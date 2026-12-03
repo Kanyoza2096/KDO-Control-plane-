@@ -38,6 +38,13 @@ const checks = [
       'getDirectorOodaIntelligenceReport'].every((method) => panel.includes(method)),
   ],
   [
+    'learning metrics disclose the intelligence and learner report sources and their freshness',
+    panel.includes('GET /director/ooda/intelligence-report') &&
+      panel.includes('GET /director/ooda/learner-report') &&
+      panel.includes('feedState(feeds.intelligence)') &&
+      panel.includes('feedState(feeds.learner)'),
+  ],
+  [
     'OODA evidence cards disclose their exact Director API route',
     ['GET /director/ooda/state', 'GET /director/ooda/world-model', 'GET /director/ooda/priorities', 'GET /director/ooda/causal-insights'].every((route) => panel.includes(`source="${route}"`)) &&
       panel.includes('dx-ooda-card__source'),
