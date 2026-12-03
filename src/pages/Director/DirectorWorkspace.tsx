@@ -14,7 +14,7 @@ import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
 import { DirectorCognitionPanel } from './DirectorCognitionPanel';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
-type FeedState = { value: any; error: string | null; observed: boolean };
+type FeedState = { value: any; error: string | null; observed: boolean; observedAt?: number | null; attemptedAt?: number | null };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
 type Tab = 'overview' | 'cognition' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
@@ -62,6 +62,20 @@ function stamp(value: any): number | null {
   if (typeof raw !== 'string' && typeof raw !== 'number') return null;
   const parsed = typeof raw === 'number' ? (raw < 100000000000 ? raw * 1000 : raw) : Date.parse(raw);
   return Number.isFinite(parsed) ? parsed : null;
+}
+function feedCondition(feed: FeedState): 'STALE' | 'UNAVAILABLE' | 'OBSERVED' | 'UNKNOWN' {
+  if (feed.error) return feed.observed && feed.value !== null ? 'STALE' : 'UNAVAILABLE';
+  return feed.observed ? 'OBSERVED' : 'UNKNOWN';
+}
+function feedConditionClass(feed: FeedState): string {
+  const condition = feedCondition(feed);
+  return condition === 'STALE' ? 'is-stale' : condition === 'UNAVAILABLE' ? 'is-warning' : condition === 'OBSERVED' ? 'is-observed' : 'is-unknown';
+}
+function feedFreshness(feed: FeedState): string {
+  return feed.observedAt ? `Last good read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet';
+}
+function FeedSource({ label: sourceLabel, route, feed }: { label: string; route: string; feed: FeedState }) {
+  return <span className={`dx-situation-source ${feedConditionClass(feed)}`}><strong>{sourceLabel}</strong><small>{route}</small><small>{feedCondition(feed)} · {feedFreshness(feed)}</small>{feed.error && <small className="dx-situation-source__error">{feed.error}</small>}</span>;
 }
 function label(value: any, fallback = 'Unlabelled record'): string {
   if (typeof value === 'string' && value.trim()) return value;
@@ -321,14 +335,15 @@ export function DirectorWorkspace() {
       ['platformAuthority', api.getPlatformAuthorityCheck],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
+      const attemptedAt = Date.now();
       try {
         const value = await load();
         const responseFailure = responseError(value);
         return [key, responseFailure
-          ? { value: null, error: responseFailure, observed: false }
-          : { value, error: null, observed: true }] as const;
+          ? { value: null, error: responseFailure, observed: false, attemptedAt, observedAt: null }
+          : { value, error: null, observed: true, attemptedAt, observedAt: Date.now() }] as const;
       } catch (error) {
-        return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false }] as const;
+        return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false, attemptedAt, observedAt: null }] as const;
       }
     }));
     setFeeds((current) => {
@@ -339,7 +354,7 @@ export function DirectorWorkspace() {
         // the source error banner makes its stale/unverified state explicit.
         nextFeeds[key] = nextFeed.observed
           ? nextFeed
-          : { ...nextFeed, value: current[key].value, observed: current[key].observed };
+          : { ...nextFeed, value: current[key].value, observed: current[key].observed, observedAt: current[key].observedAt };
       }
       return nextFeeds;
     });
@@ -757,7 +772,7 @@ export function DirectorWorkspace() {
       <DirectorHeader posture={systemStatus.toLowerCase() as any} version={metaStatus?.version ?? null} uptimeHours={typeof metaStatus?.uptime_hours === 'number' ? metaStatus.uptime_hours : null} observedAt={sourceObservedAt} />
       <ModuleTruthBar source="Director backend evidence" detail="Executive posture, decisions, alerts, plans, capabilities and learning are read from dedicated Director endpoints. Missing or malformed collections remain unknown." />
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 px-3 py-3 sm:px-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence source reads degraded` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
         <OperationalActivityIndicator active={refreshing} available={sourceErrors.length === 0} label="Director evidence collection" activeLabel="COLLECTING" idleLabel="OBSERVED"/><button onClick={() => void refresh()} disabled={refreshing} className="inline-flex w-full items-center justify-center gap-2 rounded-lg sm:w-auto border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh evidence</button>
       </div>
       <div className="space-y-2">
@@ -818,10 +833,11 @@ export function DirectorWorkspace() {
               <div className="dx-situation-card__title">
                 <span className="dx-situation-card__index">01</span>
                 <div><h3>Evidence position</h3><p>Facts, inferences, unknowns and conflicts</p></div>
-                <span className={`dx-situation-card__state ${feeds.decisionContext.error ? 'is-warning' : feeds.decisionContext.observed ? 'is-observed' : 'is-unknown'}`}>
-                  {feeds.decisionContext.error ? 'READ DEGRADED' : feeds.decisionContext.observed ? 'OBSERVED' : 'UNKNOWN'}
+                <span className={`dx-situation-card__state ${feedConditionClass(feeds.decisionContext)}`}>
+                  {feedCondition(feeds.decisionContext)}
                 </span>
               </div>
+              <div className="dx-situation-card__sources"><FeedSource label="Decision context" route="GET /director/decision-context?max_age_seconds=300" feed={feeds.decisionContext}/></div>
               <div className="dx-situation-card__evidence-grid">
                 {[
                   ['FACTS', decisionContext && Array.isArray(decisionContext.facts) ? decisionContext.facts.length : null],
@@ -845,10 +861,11 @@ export function DirectorWorkspace() {
               <div className="dx-situation-card__title">
                 <span className="dx-situation-card__index">02</span>
                 <div><h3>Mission situation</h3><p>Open work, review queue and completed outcomes</p></div>
-                <span className={`dx-situation-card__state ${feeds.tasks.error ? 'is-warning' : feeds.tasks.observed ? 'is-observed' : 'is-unknown'}`}>
-                  {feeds.tasks.error ? 'READ DEGRADED' : feeds.tasks.observed ? 'OBSERVED' : 'UNKNOWN'}
+                <span className={`dx-situation-card__state ${feedConditionClass(feeds.tasks)}`}>
+                  {feedCondition(feeds.tasks)}
                 </span>
               </div>
+              <div className="dx-situation-card__sources"><FeedSource label="Director tasks" route="api.getDirectorTasks · gateway /director/tasks · BFF fallback /director/tasks" feed={feeds.tasks}/><FeedSource label="Mission graph" route="GET /director/missions/graph" feed={feeds.missionGraph}/></div>
               <div className="dx-situation-card__work-grid">
                 <div><span>ACTIVE / OPEN</span><strong>{taskRows === null ? '—' : String(activeTaskRows.length)}</strong><small>Planned, pending approval or executing</small></div>
                 <div><span>NEEDS REVIEW</span><strong>{taskRows === null ? '—' : String(reviewTaskRows.length)}</strong><small>Flagged, failed, ineffective or blocked</small></div>
@@ -868,6 +885,13 @@ export function DirectorWorkspace() {
                 <div><h3>Recent operational signals</h3><p>Latest timestamped decisions, alerts and task events</p></div>
                 <span className="dx-situation-card__count">SHOWING {Math.min(timeline.length, 5)} / {timeline.length}</span>
               </div>
+              <div className="dx-situation-card__sources dx-situation-card__sources--activity">
+                <FeedSource label="Decisions" route="GET /director/decisions?limit=50" feed={feeds.decisions}/>
+                <FeedSource label="Alerts" route="GET /director/alerts?limit=50" feed={feeds.alerts}/>
+                <FeedSource label="Tasks" route="api.getDirectorTasks · gateway /director/tasks · BFF fallback /director/tasks" feed={feeds.tasks}/>
+                <FeedSource label="Signals" route="GET /director/signals?limit=50" feed={feeds.signals}/>
+                <FeedSource label="Command transactions" route="GET /commands/transactions/recent?limit=50" feed={feeds.commandTransactions}/>
+              </div>
               {timeline.length > 0 ? <div className="dx-situation-timeline">
                 {timeline.slice(0, 5).map((item) => <div className="dx-situation-timeline__item" key={item.id}>
                   <span className={`dx-situation-timeline__marker is-${item.kind.toLowerCase().replace(/[^a-z]+/g, '-')}`}/>
@@ -883,7 +907,7 @@ export function DirectorWorkspace() {
           </div>
           <div className="dx-situation-board__foot">
             <span><span className="dx-situation-board__foot-dot"/>EVIDENCE BOUNDARY</span>
-            <p>Counts and activity reflect the latest successfully parsed workspace responses. Stale data remains visible with its source error; unavailable, missing or un-timestamped information is never promoted into a verified fact.</p>
+            <p>Each source reports its own last successful browser-observed read. A failed refresh retains the last good value as STALE and shows the error; unavailable, missing or un-timestamped information is never promoted into a verified fact.</p>
           </div>
         </section>
 
