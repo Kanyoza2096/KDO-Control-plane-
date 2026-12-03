@@ -91,9 +91,9 @@ function HistoryPager({
 }
 
 /**
- * Read-only view of the Persistent Director supervisor aggregate and bounded
- * append-only evidence pages. There are deliberately no reconcile, approve,
- * retry, admission, dispatch or other mutation controls in this component.
+ * Evidence view of the Persistent Director supervisor aggregate and bounded
+ * append-only evidence pages. The only mutation is the explicitly confirmed,
+ * platform-Super-Admin-only closure of one outcome-unknown cycle as failed.
  */
 export function PersistentSupervisionPanel() {
   const [snapshot, setSnapshot] = useState<SupervisorSnapshot | null>(null);
@@ -200,7 +200,7 @@ export function PersistentSupervisionPanel() {
     }
   }, [aggregate?.version, cycleId, reconciliationConfirmed, reconciliationEligible, reconciliationEvidenceRefs, refresh]);
 
-  return <section className="space-y-4 rounded-xl border border-cyan-500/15 bg-slate-950/70 p-4" aria-label="Persistent Director supervision read-only evidence">
+  return <section className="space-y-4 rounded-xl border border-cyan-500/15 bg-slate-950/70 p-4" aria-label="Persistent Director supervision evidence and reconciliation">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-3">
         <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/10 p-2 text-cyan-200"><Activity className="h-4 w-4"/></div>
