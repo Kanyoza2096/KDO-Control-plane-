@@ -21,10 +21,10 @@ function num(value: any): number | null {
 }
 function metric(value: any, suffix = ''): string { const n = num(value); return n === null ? 'UNKNOWN' : n.toLocaleString() + suffix; }
 function Card({ title, subtitle, source, icon, feed, children }: { title: string; subtitle: string; source: string; icon: ReactNode; feed: Feed; children: ReactNode }) {
-  const feedStatus = feed.error ? (feed.value !== null ? 'STALE' : 'UNAVAILABLE') : feed.value !== null ? 'OBSERVED' : 'UNKNOWN';
+  const feedStatus = feedState(feed);
   const stateClass = feedStatus === 'STALE' ? 'is-stale' : feedStatus === 'UNAVAILABLE' ? 'is-error' : feedStatus === 'OBSERVED' ? 'is-observed' : 'is-unknown';
   return <section className="dx-ooda-card">
-    <div className="dx-ooda-card__head"><span className="dx-ooda-card__icon">{icon}</span><div><h3>{title}</h3><p>{subtitle}</p><span className="dx-ooda-card__freshness">{feed.observedAt ? `Last successful read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet'}</span><span className="dx-ooda-card__source">{source}</span></div><span className={`dx-ooda-card__state ${stateClass}`}>{feedStatus}</span></div>
+    <div className="dx-ooda-card__head"><span className="dx-ooda-card__icon">{icon}</span><div><h3>{title}</h3><p>{subtitle}</p><span className="dx-ooda-card__freshness">Last successful read · {lastRead(feed)}</span><span className="dx-ooda-card__source">{source}</span></div><span className={`dx-ooda-card__state ${stateClass}`}>{feedStatus}</span></div>
     {feed.error && <div className="dx-ooda-card__error"><AlertTriangle size={13}/><span><strong>{feed.value !== null ? 'Refresh failed; last successful value retained. ' : 'Source read failed. '}</strong>{feed.error}</span></div>}
     {children}
   </section>;
@@ -33,6 +33,10 @@ function Metric({ label, value, detail }: { label: string; value: string; detail
   return <div className="dx-ooda-metric"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>;
 }
 function objectEntries(value: any): [string, any][] { return Object.entries(obj(value)); }
+function feedState(feed: Feed): 'STALE' | 'UNAVAILABLE' | 'OBSERVED' | 'UNKNOWN' {
+  return feed.error ? (feed.value !== null ? 'STALE' : 'UNAVAILABLE') : feed.value !== null ? 'OBSERVED' : 'UNKNOWN';
+}
+function lastRead(feed: Feed): string { return feed.observedAt ? new Date(feed.observedAt).toLocaleString() : 'No successful read yet'; }
 
 export function DirectorCognitionPanel() {
   const [feeds, setFeeds] = useState<FeedMap>({ state: EMPTY, world: EMPTY, priorities: EMPTY, causal: EMPTY, learner: EMPTY, intelligence: EMPTY });
@@ -138,9 +142,10 @@ export function DirectorCognitionPanel() {
         <Metric label="VERIFIED OUTCOMES" value={metric(reportMetrics.verified_outcomes_learned)} detail="Outcome feedback count"/>
         <Metric label="PATTERNS LEARNED" value={metric(reportMetrics.patterns_learned ?? learner?.intelligence?.patterns_learned)} detail="Patterns retained in this loop"/>
       </div>
+      <div className="dx-ooda-learning__sources"><span><strong>Intelligence report</strong> · GET /director/ooda/intelligence-report · {feedState(feeds.intelligence)} · Last good read {lastRead(feeds.intelligence)}</span><span><strong>Learner report</strong> · GET /director/ooda/learner-report · {feedState(feeds.learner)} · Last good read {lastRead(feeds.learner)}</span></div>
       <div className="dx-ooda-learning__foot"><span>Confidence {num(reportMetrics.confidence) === null ? 'UNKNOWN' : (Number(reportMetrics.confidence) * 100).toFixed(1) + '%'}</span><span>Successful decisions {metric(reportMetrics.decisions_successful)}</span><span>Predictions made {metric(reportMetrics.predictions_made)}</span><span>Bayesian model {metric(learner?.bayesian?.updates ?? learner?.bayesian?.observations, ' updates')}</span></div>
-      {feeds.learner.error && <div className="dx-ooda-note"><AlertTriangle size={12}/>Learner report unavailable: {feeds.learner.error}</div>}
-      {feeds.intelligence.error && <div className="dx-ooda-note"><AlertTriangle size={12}/>Intelligence report unavailable: {feeds.intelligence.error}</div>}
+      {feeds.learner.error && <div className="dx-ooda-note"><AlertTriangle size={12}/>Learner report {feedState(feeds.learner).toLowerCase()}: {feeds.learner.error}</div>}
+      {feeds.intelligence.error && <div className="dx-ooda-note"><AlertTriangle size={12}/>Intelligence report {feedState(feeds.intelligence).toLowerCase()}: {feeds.intelligence.error}</div>}
     </section>
 
     <div className="dx-ooda-footer"><ArrowDownRight size={13}/> These OODA diagnostics are a separate evidence stream from Director cognition PR #514. Missing records remain unknown; this read-only surface confers no mission-admission or execution authority.</div>
