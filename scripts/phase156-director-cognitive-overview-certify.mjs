@@ -38,6 +38,11 @@ const checks = [
       'getDirectorOodaIntelligenceReport'].every((method) => panel.includes(method)),
   ],
   [
+    'OODA evidence cards disclose their exact Director API route',
+    ['GET /director/ooda/state', 'GET /director/ooda/world-model', 'GET /director/ooda/priorities', 'GET /director/ooda/causal-insights'].every((route) => panel.includes(`source="${route}"`)) &&
+      panel.includes('dx-ooda-card__source'),
+  ],
+  [
     'OODA feeds preserve last-success timestamps and visibly distinguish stale from unavailable data',
     panel.includes('observedAt') &&
       panel.includes('is-stale') &&
