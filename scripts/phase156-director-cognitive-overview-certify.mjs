@@ -25,6 +25,23 @@ const checks = [
       workspace.includes(`'${status}'`)),
   ],
   [
+    'Mission Control feeds retain last-success timestamps and distinguish stale, unavailable and unknown states',
+    workspace.includes('observedAt?: number | null') &&
+      workspace.includes('function feedCondition(') &&
+      workspace.includes("'STALE'") &&
+      workspace.includes('current[key].observedAt') &&
+      workspace.includes('Last good read'),
+  ],
+  [
+    'Mission Control situation cards disclose their exact source routes',
+    workspace.includes('GET /director/decision-context?max_age_seconds=300') &&
+      workspace.includes('GET /director/missions/graph') &&
+      workspace.includes('GET /director/decisions?limit=50') &&
+      workspace.includes('GET /director/alerts?limit=50') &&
+      workspace.includes('GET /director/signals?limit=50') &&
+      workspace.includes('GET /commands/transactions/recent?limit=50'),
+  ],
+  [
     'recent activity is derived from timestamped source records',
     workspace.includes('const timeline = useMemo') &&
       ['decisionRows', 'alertRows', 'taskRows', 'signalRows', 'commandTransactionRows'].every((source) =>
