@@ -218,7 +218,7 @@ export function PersistentSupervisionPanel() {
           {transitions.map((item: any, index: number) => <div key={String(item.transition_id ?? item.sequence_number ?? index)} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-md border border-white/5 bg-slate-950/50 p-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[9px] tabular-nums text-slate-400">{text(String(item.sequence_number ?? ''), String(index + 1))}</span>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2"><span className="text-[10px] text-slate-500">{text(item.from_status, 'START')}</span><span className="text-slate-600">→</span><StatusPill value={item.to_status}/><span className="text-[10px] text-slate-500">{formatTime(item.created_at)}</span></div>
+              <div className="flex flex-wrap items-center gap-2"><span className="text-[10px] text-slate-500">{text(item.from_status, 'START')}</span><span className="text-slate-600">→</span><StatusPill value={item.to_status}/><span className="text-[10px] text-slate-500">{formatTime(item.occurred_at ?? item.created_at)}</span></div>
               <div className="mt-1 break-all text-[10px] text-slate-400">{text(item.actor_type, 'Actor')} · {text(item.actor_id, 'Identity not recorded')}{item.reason_code ? ` · ${String(item.reason_code)}` : ''}</div>
             </div>
           </div>)}
