@@ -114,16 +114,20 @@ export function DirectorPage() {
             </div>
             <div className="dx-cognition-node">
               <span className="dx-cognition-node__icon"><Gauge size={14} /></span>
-              <span><strong>Calibration</strong><small>Confidence & uncertainty</small></span>
+              <span><strong>Confidence calibration</strong><small>Confidence & uncertainty</small></span>
             </div>
             <div className="dx-cognition-node">
               <span className="dx-cognition-node__icon"><GitBranch size={14} /></span>
-              <span><strong>Causal analysis</strong><small>Cause, effect & impact</small></span>
+              <span><strong>Causal attribution</strong><small>Cause, effect & impact</small></span>
             </div>
             <div className="dx-cognition-node">
               <span className="dx-cognition-node__icon"><Workflow size={14} /></span>
-              <span><strong>Adaptive planning</strong><small>Dependencies & priorities</small></span>
+              <span><strong>Adaptive planning</strong><small>Dependency-aware priorities</small></span>
             </div>
+          </div>
+          <div className="dx-cognition-node dx-cognition-node--wide">
+            <span className="dx-cognition-node__icon"><Sparkles size={14} /></span>
+            <span><strong>Meta-cognition</strong><small>Reasoning review & self-correction</small></span>
           </div>
 
           <div className="dx-cognition-map__ooda">
@@ -132,7 +136,8 @@ export function DirectorPage() {
               <span>OBSERVE</span><i />
               <span>ORIENT</span><i />
               <span>DECIDE</span><i />
-              <span>ADAPT</span>
+              <span>ACT</span><i />
+              <span>LEARN</span>
             </div>
           </div>
 
