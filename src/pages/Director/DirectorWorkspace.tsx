@@ -175,6 +175,27 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
   </Panel>;
 }
 
+function ComparisonEvidenceBreakdown({ comparison }: { comparison: any }) {
+  const groups = [
+    { key: 'agreements', label: 'Agreements', tone: 'HEALTHY' },
+    { key: 'disagreements', label: 'Disagreements', tone: 'CRITICAL' },
+    { key: 'conflicts', label: 'Conflicts', tone: 'CRITICAL' },
+    { key: 'unknowns', label: 'Unknowns', tone: 'UNKNOWN' },
+    { key: 'unmatched', label: 'Unmatched evidence', tone: 'DEGRADED' },
+  ];
+  const observed = groups.filter(({ key }) => Array.isArray(comparison?.[key]));
+  if (!observed.length) return <div className="mt-3 rounded-lg border border-white/5 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-500">The comparison response does not expose itemised agreement, disagreement, conflict, unknown or unmatched collections. Its complete source payload is retained below; no category counts are inferred.</div>;
+  return <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+    {observed.map(({ key, label: title, tone: status }) => (
+      <div key={key} className="rounded-lg border border-white/10 bg-slate-950/45 p-3">
+        <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">{title}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(status)}`}>{comparison[key].length} reported</span></div>
+        {comparison[key].length ? <div className="mt-2 space-y-2">{comparison[key].slice(0, 6).map((item: any, index: number) => <details key={String(item?.id ?? item?.claim_id ?? item?.engine ?? index)} className="rounded-md border border-white/5 bg-black/15 p-2"><summary className="cursor-pointer text-[10px] text-slate-200">{label(item?.claim ?? item?.statement ?? item?.finding ?? item?.title ?? item?.engine ?? item?.id, `${title} item ${index + 1}`)}</summary><div className="mt-2 break-words text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>)}</div> : <div className="mt-2 text-[10px] text-slate-500">No items in this reported collection.</div>}
+        {comparison[key].length > 6 && <div className="mt-2 text-[9px] text-slate-500">Showing 6 of {comparison[key].length}; full payload remains available below.</div>}
+      </div>
+    ))}
+  </div>;
+}
+
 function Metric({ title, value, detail, status }: { title: string; value: string; detail: string; status?: string }) {
   return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-3 sm:p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-2"><div className="break-words text-xl font-semibold tracking-tight text-white sm:text-2xl">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
 }
@@ -1291,7 +1312,7 @@ export function DirectorWorkspace() {
           </Panel>
           <Panel title="Evidence comparison & disagreement detection" eyebrow="Director structured cross-engine analysis">
             <div className="mb-2 text-[10px] leading-relaxed text-slate-500">Agreements and conflicts are compared across completed engine consultations. A source reference means the named workspace query returned evidence; it does not independently prove every claim.</div>
-            {selectedCollaborationRun.evidence_summary?.comparison ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.comparison.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.comparison.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.comparison.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.comparison.model ?? 'Model unknown'}</span></div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.comparison}/></> : <Empty title="Comparison not available" detail="This run has no persisted structured evidence comparison."/>}
+            {selectedCollaborationRun.evidence_summary?.comparison ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.comparison.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.comparison.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.comparison.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.comparison.model ?? 'Model unknown'}</span></div><ComparisonEvidenceBreakdown comparison={selectedCollaborationRun.evidence_summary.comparison}/><div className="mt-3 border-t border-white/5 pt-3"><div className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Complete comparison payload · source record</div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.comparison}/></div></> : <Empty title="Comparison not available" detail="This run has no persisted structured evidence comparison."/>}
           </Panel>
           <Panel title="Director consolidated recommendation" eyebrow="Structured advisory outcome">
             {selectedCollaborationRun.evidence_summary?.recommendation ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.recommendation.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.recommendation.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.recommendation.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.recommendation.model ?? 'Model unknown'}</span></div><div className="mb-3 text-sm font-semibold text-slate-100">{selectedCollaborationRun.evidence_summary.recommendation.headline ?? 'Recommendation'}</div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.recommendation}/>{selectedCollaborationRun.evidence_summary.recommendation.status === 'available' && <div className="mt-3 flex flex-wrap items-center gap-3"><button disabled={!['operator', 'admin', 'owner'].includes(String(operatorRole ?? '').toLowerCase())} onClick={() => draftPlanFromCollaboration(selectedCollaborationRun)} className="rounded-lg border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-500/20 disabled:opacity-40">Use recommendation to draft strategic plan</button><span className="text-[9px] text-slate-500">Operator review required · no plan or mission is created by this handoff</span></div>}</> : <Empty title="Recommendation not available" detail="This run has no structured Director recommendation."/>}
