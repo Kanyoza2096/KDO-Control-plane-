@@ -4,6 +4,7 @@ import fs from 'node:fs';
 const api = fs.readFileSync('src/lib/apiClient.ts', 'utf8');
 const panel = fs.readFileSync('src/pages/Director/PersistentSupervisionPanel.tsx', 'utf8');
 const workspace = fs.readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8');
+const capabilities = fs.readFileSync('src/contracts/capabilities.ts', 'utf8');
 
 const checks = [
   ['Director client uses the dedicated read-only supervision route',
@@ -30,6 +31,9 @@ const checks = [
     workspace.includes('<PersistentSupervisionPanel/>')],
   ['panel declares its advisory-only execution boundary',
     panel.includes('Authority: advisory') && panel.includes('Grants execution authority: no') && !panel.includes('dispatchGovernedCommand')],
+  ['reconciliation is registered as an authoritative KCPG route capability',
+    capabilities.includes("id: 'director.supervision.reconcile'") &&
+    capabilities.includes("apiMethod: 'reconcileDirectorSupervisionCycle'")],
   ['reconciliation API posts to the existing Director backend endpoint with an idempotency key',
     api.includes('reconcileDirectorSupervisionCycle:') && api.includes('/supervision/cycles/') &&
     api.includes("method: 'POST'") && api.includes("'Idempotency-Key': body.idempotency_key")],
