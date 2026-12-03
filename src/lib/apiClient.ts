@@ -626,6 +626,16 @@ export const api = {
     const query = new URLSearchParams(Object.entries(bounded).map(([key, value]) => [key, String(value)]));
     return request(directorUrl(`/supervision/state?${query.toString()}`));
   },
+  reconcileDirectorSupervisionCycle: (cycleId: string, body: {
+    expected_version: number;
+    idempotency_key: string;
+    evidence_refs: string[];
+    reason_code: string;
+  }) => request(directorUrl(`/supervision/cycles/${encodeURIComponent(cycleId)}/reconcile`), {
+    method: 'POST',
+    headers: { 'Idempotency-Key': body.idempotency_key },
+    body: JSON.stringify(body),
+  }),
 
   // Workflows
   getWorkflows: () => request('/workflow/status'),
