@@ -11,16 +11,18 @@ import { OperationalActivityIndicator } from '../../components/ui/OperationalAct
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
 import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
+import { DirectorCognitionPanel } from './DirectorCognitionPanel';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
+type Tab = 'overview' | 'cognition' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Mission Control', icon: Activity },
-  { id: 'engineering', label: 'Intelligence', icon: BrainCircuit },
+  { id: 'cognition', label: 'Cognition & OODA', icon: BrainCircuit },
+  { id: 'engineering', label: 'Engineering awareness', icon: GitBranch },
   { id: 'collaboration', label: 'Collaboration', icon: Workflow },
   { id: 'decisions', label: 'Evidence & recommendation', icon: GitBranch },
   { id: 'plans', label: 'Strategy & admission', icon: ListChecks },
@@ -1025,6 +1027,7 @@ export function DirectorWorkspace() {
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
       </div>}
+      {tab === 'cognition' && <DirectorCognitionPanel/>}
       {tab === 'engineering' && <div className="space-y-4">
         <Panel title="Engineering change intelligence" eyebrow="Source evidence · append-only history" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
           <p className="mb-3 text-[10px] leading-relaxed text-slate-400">Director discovers merged engineering changes from connected KDO repositories and correlates them with Render deployment records where the exact commit is available. A merge proves source-control integration; a live deployment is not operational acceptance.</p>
