@@ -475,7 +475,7 @@ export function DirectorWorkspace() {
   const decisionRows = useMemo(() => rows(feeds.decisions.value, ['decisions', 'items', 'results']), [feeds.decisions.value]);
   const alertRows = useMemo(() => rows(feeds.alerts.value, ['alerts', 'items']), [feeds.alerts.value]);
   const taskRows = useMemo(() => rows(feeds.tasks.value, ['tasks', 'items', 'results']), [feeds.tasks.value]);
-  const activeTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['planned', 'approval_required', 'approved', 'approved_pending_execution', 'executing'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
+  const activeTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['planned', 'approval', 'approval_required', 'awaiting_approval', 'pending_approval', 'approved', 'approved_pending_execution', 'executing'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const reviewTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['flagged', 'failed', 'ineffective', 'blocked'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const closedTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['completed', 'verified', 'cancelled', 'skipped'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const initiativeRows = useMemo(() => rows(feeds.initiatives.value, ['initiatives', 'plans', 'items']), [feeds.initiatives.value]);
