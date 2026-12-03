@@ -320,7 +320,7 @@
 .dx-ooda-footer{display:flex;align-items:flex-start;gap:7px;padding:8px 2px;color:#71869c;font-size:8px;line-height:1.6}
 .dx-ooda-footer svg{flex:0 0 13px;margin-top:1px;color:#8e9bbe}
 @media(max-width:850px){.dx-ooda-grid{grid-template-columns:1fr}.dx-ooda-metrics,.dx-ooda-learning__metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.dx-ooda-learning__sources{grid-template-columns:1fr}.dx-ooda-hero__top{flex-direction:column}.dx-ooda-refresh{width:100%;justify-content:center}.dx-ooda-statusline__scope{margin-left:0}.dx-ooda-learning__head{align-items:flex-start;flex-direction:column}.dx-ooda-card{padding:11px}.dx-ooda-card__head{flex-wrap:wrap}.dx-ooda-card__state{margin-left:auto}.dx-ooda-loop span{font-size:6px}}
+@media(max-width:580px){.dx-situation-card__sources,.dx-situation-card__sources--activity{grid-template-columns:1fr}.dx-ooda-learning__sources{grid-template-columns:1fr}.dx-ooda-hero__top{flex-direction:column}.dx-ooda-refresh{width:100%;justify-content:center}.dx-ooda-statusline__scope{margin-left:0}.dx-ooda-learning__head{align-items:flex-start;flex-direction:column}.dx-ooda-card{padding:11px}.dx-ooda-card__head{flex-wrap:wrap}.dx-ooda-card__state{margin-left:auto}.dx-ooda-loop span{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.dx-ooda-workspace *{animation:none!important;transition:none!important}}
 
 /* Organisational situation board — live source evidence, unresolved context and mission state */
@@ -341,6 +341,15 @@
 .dx-situation-card__title h3{margin:0;color:#e6f0fb;font-size:10px;font-weight:760}
 .dx-situation-card__title p{margin:3px 0 0;color:#748ba2;font-size:7px;line-height:1.4}
 .dx-situation-card__state,.dx-situation-card__count{flex:0 0 auto;border:1px solid rgba(139,164,190,.16);border-radius:999px;padding:5px 7px;color:#8c9fb2;font-size:6px;font-weight:850;letter-spacing:.08em;white-space:nowrap}
+.dx-situation-card__state.is-stale{border-color:rgba(232,177,99,.26);color:#edc27e;background:rgba(190,132,54,.07)}
+.dx-situation-card__sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 12px}
+.dx-situation-card__sources--activity{grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0}
+.dx-situation-source{display:flex;min-width:0;flex-direction:column;gap:3px;border:1px solid rgba(132,170,206,.1);border-radius:9px;padding:8px;background:rgba(4,11,21,.28);overflow-wrap:anywhere}
+.dx-situation-source strong{color:#a9c4d8;font-size:8px;font-weight:750}
+.dx-situation-source small{color:#7289a0;font-size:7px;line-height:1.4}
+.dx-situation-source.is-stale{border-color:rgba(232,177,99,.22)}.dx-situation-source.is-stale small:last-child{color:#edc27e}
+.dx-situation-source.is-warning{border-color:rgba(228,139,111,.2)}.dx-situation-source.is-warning small:last-child{color:#e6aa97}
+.dx-situation-source__error{color:#d89b88!important}
 .dx-situation-card__state.is-observed{border-color:rgba(89,209,169,.2);background:rgba(73,173,136,.06);color:#8bd9bc}
 .dx-situation-card__state.is-warning{border-color:rgba(237,181,100,.2);background:rgba(168,116,42,.07);color:#e3bd83}
 .dx-situation-card__state.is-unknown{color:#8997aa}
