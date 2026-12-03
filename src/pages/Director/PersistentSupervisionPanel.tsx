@@ -4,6 +4,12 @@ import { api } from '../../lib/apiClient';
 
 type SupervisorSnapshot = Record<string, any>;
 
+const DEFAULT_RECONCILIATION_EVIDENCE = [
+  'render-log:2026-12-03T12:58:40Z:director_supervisor_checkpoint_evidence_digest_mismatch',
+  'github-pr:507:58057c7bb587ca08cff3766d1e124da89606c26b',
+  'supabase-migration:20261203130239',
+].join('\\n');
+
 function unwrap(value: any): any {
   return value?.data ?? value;
 }
@@ -97,6 +103,10 @@ export function PersistentSupervisionPanel() {
   const [transitionOffset, setTransitionOffset] = useState(0);
   const [receiptOffset, setReceiptOffset] = useState(0);
   const [lastReadAt, setLastReadAt] = useState<number | null>(null);
+  const [reconciliationEvidenceText, setReconciliationEvidenceText] = useState(DEFAULT_RECONCILIATION_EVIDENCE);
+  const [reconciliationConfirmed, setReconciliationConfirmed] = useState(false);
+  const [reconciliationBusy, setReconciliationBusy] = useState(false);
+  const [reconciliationFeedback, setReconciliationFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -141,6 +151,54 @@ export function PersistentSupervisionPanel() {
     : {};
   const unknowns = Array.isArray(assessmentPayload.unknowns) ? assessmentPayload.unknowns : [];
   const reasons = Array.isArray(assessmentPayload.reason_codes) ? assessmentPayload.reason_codes : [];
+  const cycleId = String(cycle?.cycle_id ?? aggregate?.last_cycle_id ?? '');
+  const platformSupervisor = snapshot?.scope_type === 'platform'
+    && snapshot?.scope_id === 'platform'
+    && snapshot?.supervisor_id === 'director-platform-supervisor';
+  const cycleStatus = String(cycle?.status ?? aggregateStatus).toLowerCase();
+  const reconciliationEligible = platformSupervisor
+    && Boolean(cycleId)
+    && cycleStatus === 'outcome_unknown'
+    && Number.isInteger(aggregate?.version);
+  const reconciliationEvidenceRefs = useMemo(
+    () => reconciliationEvidenceText.split(/\\r?\\n/).map((value) => value.trim()).filter(Boolean),
+    [reconciliationEvidenceText],
+  );
+
+  const submitReconciliation = useCallback(async () => {
+    if (!reconciliationEligible || !reconciliationConfirmed || reconciliationEvidenceRefs.length < 1) return;
+    setReconciliationBusy(true);
+    setReconciliationFeedback(null);
+    try {
+      const idempotencyKey = `director-reconcile:${cycleId.slice(-12)}`;
+      const result = await api.reconcileDirectorSupervisionCycle(cycleId, {
+        expected_version: Number(aggregate.version),
+        idempotency_key: idempotencyKey,
+        evidence_refs: reconciliationEvidenceRefs,
+        reason_code: 'live_test_commit_digest_mismatch',
+      });
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      const payload = unwrap(result);
+      const reconciledStatus = String(payload?.status ?? payload?.cycle?.status ?? '').toLowerCase();
+      if (reconciledStatus !== 'failed') {
+        throw new Error('The backend response did not confirm that the cycle was closed as failed. The state must be checked before retrying.');
+      }
+      setReconciliationFeedback({
+        kind: 'success',
+        message: 'The backend confirmed the unknown cycle was closed as failed. No provider replay or execution authority was granted.',
+      });
+      setReconciliationConfirmed(false);
+      await refresh();
+    } catch (caught) {
+      setReconciliationFeedback({
+        kind: 'error',
+        message: caught instanceof Error ? caught.message : 'Reconciliation was not confirmed. Refresh the evidence before retrying.',
+      });
+    } finally {
+      setReconciliationBusy(false);
+    }
+  }, [aggregate?.version, cycleId, reconciliationConfirmed, reconciliationEligible, reconciliationEvidenceRefs, refresh]);
 
   return <section className="space-y-4 rounded-xl border border-cyan-500/15 bg-slate-950/70 p-4" aria-label="Persistent Director supervision read-only evidence">
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -151,7 +209,7 @@ export function PersistentSupervisionPanel() {
             <h2 className="text-sm font-semibold text-white">Persistent Director supervision</h2>
             <StatusPill value={aggregateStatus}/>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Durable supervisor state, cycle journal and observation receipts. This panel is read-only; advisory evidence does not grant execution authority.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Durable supervisor state, cycle journal and observation receipts. Reconciliation is available only for an uncertain platform cycle and requires a signed Super Admin session plus explicit evidence review.</p>
         </div>
       </div>
       <button type="button" onClick={() => void refresh()} disabled={refreshing} className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-3 py-2 text-[11px] font-semibold text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50">
@@ -209,6 +267,65 @@ export function PersistentSupervisionPanel() {
         </section>
       </div>
 
+      {reconciliationEligible && <section className="space-y-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.04] p-3" aria-label="Platform Super Admin cycle reconciliation">
+        <div className="flex items-start gap-2">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"/>
+          <div className="min-w-0">
+            <h3 className="text-xs font-semibold text-amber-100">Resolve uncertain supervisory cycle</h3>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-300">This operation records a human-reviewed closure from <strong>outcome_unknown</strong> to <strong>failed</strong>. It does not retry or replay providers, dispatch workers, or grant execution authority.</p>
+          </div>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="rounded-md border border-white/8 bg-slate-950/50 p-2">
+            <div className="text-[9px] uppercase tracking-wider text-slate-500">Cycle ID</div>
+            <div className="mt-1 break-all font-mono text-[10px] text-slate-200">{cycleId}</div>
+          </div>
+          <div className="rounded-md border border-white/8 bg-slate-950/50 p-2">
+            <div className="text-[9px] uppercase tracking-wider text-slate-500">Expected aggregate version</div>
+            <div className="mt-1 text-sm font-semibold tabular-nums text-slate-100">{String(aggregate?.version)}</div>
+          </div>
+        </div>
+        <label className="block space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Evidence references (one per line)</span>
+          <textarea
+            value={reconciliationEvidenceText}
+            onChange={(event) => { setReconciliationEvidenceText(event.target.value); setReconciliationFeedback(null); }}
+            rows={4}
+            maxLength={8000}
+            spellCheck={false}
+            className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 font-mono text-[10px] leading-relaxed text-slate-200 outline-none focus:border-cyan-400/50"
+            aria-label="Evidence references for Director cycle reconciliation"
+          />
+        </label>
+        <div className="text-[10px] text-slate-500">Reason code: <span className="font-mono text-slate-300">live_test_commit_digest_mismatch</span> · {reconciliationEvidenceRefs.length} evidence references</div>
+        <label className="flex min-h-11 items-start gap-2 rounded-lg border border-white/8 bg-slate-950/60 p-3 text-[11px] leading-relaxed text-slate-200">
+          <input
+            type="checkbox"
+            checked={reconciliationConfirmed}
+            onChange={(event) => { setReconciliationConfirmed(event.target.checked); setReconciliationFeedback(null); }}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-cyan-400"
+          />
+          <span>I have reviewed these evidence references and authorize closing this platform supervisory cycle as failed.</span>
+        </label>
+        {reconciliationFeedback && <div role="status" className={reconciliationFeedback.kind === 'success'
+          ? 'rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-3 text-[11px] text-emerald-100'
+          : 'rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[11px] text-rose-100'}>
+          {reconciliationFeedback.message}
+        </div>}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[10px] text-slate-500">The gateway verifies your signed platform role. Workspace roles alone cannot perform this operation.</p>
+          <button
+            type="button"
+            onClick={() => void submitReconciliation()}
+            disabled={!reconciliationConfirmed || reconciliationEvidenceRefs.length < 1 || reconciliationBusy}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[11px] font-semibold text-amber-100 hover:bg-amber-400/15 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {reconciliationBusy ? <RefreshCw className="h-3.5 w-3.5 animate-spin"/> : <CheckCircle2 className="h-3.5 w-3.5"/>}
+            {reconciliationBusy ? 'Reconciling…' : 'Confirm reconciliation'}
+          </button>
+        </div>
+      </section>}
+
       <section className="space-y-3 rounded-lg border border-white/8 bg-black/15 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2"><Clock3 className="h-3.5 w-3.5 text-cyan-300"/><h3 className="text-xs font-semibold text-slate-100">Cycle transition journal</h3></div>
@@ -247,7 +364,7 @@ export function PersistentSupervisionPanel() {
     </>}
 
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-[10px] text-slate-500">
-      <span>Authority: advisory · Grants execution authority: no</span>
+      <span>Authority: advisory · Grants execution authority: no · Provider replay: never</span>
       <span>Last read: {lastReadAt ? new Date(lastReadAt).toLocaleTimeString() : 'Not yet read'}</span>
     </div>
   </section>;
