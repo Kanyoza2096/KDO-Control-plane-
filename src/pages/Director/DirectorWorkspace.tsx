@@ -11,16 +11,18 @@ import { OperationalActivityIndicator } from '../../components/ui/OperationalAct
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
 import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
+import { DirectorCognitionPanel } from './DirectorCognitionPanel';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
-type FeedState = { value: any; error: string | null; observed: boolean };
+type FeedState = { value: any; error: string | null; observed: boolean; observedAt?: number | null; attemptedAt?: number | null };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
+type Tab = 'overview' | 'cognition' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Mission Control', icon: Activity },
-  { id: 'engineering', label: 'Intelligence', icon: BrainCircuit },
+  { id: 'cognition', label: 'Cognition & OODA', icon: BrainCircuit },
+  { id: 'engineering', label: 'Engineering awareness', icon: GitBranch },
   { id: 'collaboration', label: 'Collaboration', icon: Workflow },
   { id: 'decisions', label: 'Evidence & recommendation', icon: GitBranch },
   { id: 'plans', label: 'Strategy & admission', icon: ListChecks },
@@ -60,6 +62,22 @@ function stamp(value: any): number | null {
   if (typeof raw !== 'string' && typeof raw !== 'number') return null;
   const parsed = typeof raw === 'number' ? (raw < 100000000000 ? raw * 1000 : raw) : Date.parse(raw);
   return Number.isFinite(parsed) ? parsed : null;
+}
+function feedCondition(feed: FeedState): 'STALE' | 'UNAVAILABLE' | 'OBSERVED' | 'UNKNOWN' {
+  if (feed.error) return feed.observed ? 'STALE' : 'UNAVAILABLE';
+  return feed.observed ? 'OBSERVED' : 'UNKNOWN';
+}
+function feedConditionClass(feed: FeedState): string {
+  const condition = feedCondition(feed);
+  return condition === 'STALE' ? 'is-stale' : condition === 'UNAVAILABLE' ? 'is-warning' : condition === 'OBSERVED' ? 'is-observed' : 'is-unknown';
+}
+function feedFreshness(feed: FeedState): string {
+  const lastGood = feed.observedAt ? `Last good read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet';
+  const lastAttempt = feed.attemptedAt ? `Last attempt · ${new Date(feed.attemptedAt).toLocaleString()}` : 'No read attempt yet';
+  return `${lastGood} · ${lastAttempt}`;
+}
+function FeedSource({ label: sourceLabel, route, feed }: { label: string; route: string; feed: FeedState }) {
+  return <span className={`dx-situation-source ${feedConditionClass(feed)}`}><strong>{sourceLabel}</strong><small>{route}</small><small>{feedCondition(feed)} · {feedFreshness(feed)}</small>{feed.error && <small className="dx-situation-source__error">{feed.error}</small>}</span>;
 }
 function label(value: any, fallback = 'Unlabelled record'): string {
   if (typeof value === 'string' && value.trim()) return value;
@@ -173,6 +191,72 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
   </Panel>;
 }
 
+
+function CollaborationExchangeTopology({ consultations }: { consultations: any[] }) {
+  const outbound = consultations.flatMap((item) =>
+    (Array.isArray(item?.follow_up_questions) ? item.follow_up_questions : []).map((exchange: any, index: number) => ({
+      id: `out-${String(item?.engine ?? 'engine')}-${index}`,
+      from: String(item?.engine ?? 'Unknown engine'),
+      to: String(exchange?.to_engine ?? 'Peer not identified'),
+      status: String(exchange?.status ?? 'unknown'),
+      question: exchange?.question,
+      answer: exchange?.answer,
+      direction: 'Outbound follow-up',
+    })),
+  );
+  const inbound = consultations.flatMap((item) =>
+    (Array.isArray(item?.follow_up_responses) ? item.follow_up_responses : []).map((exchange: any, index: number) => ({
+      id: `in-${String(item?.engine ?? 'engine')}-${index}`,
+      from: String(exchange?.from_engine ?? 'Peer not identified'),
+      to: String(item?.engine ?? 'Unknown engine'),
+      status: String(exchange?.status ?? 'unknown'),
+      question: exchange?.question,
+      answer: exchange?.answer,
+      direction: 'Inbound peer request',
+    })),
+  );
+  const exchanges = [...outbound, ...inbound];
+  return <Panel title="Engine-to-engine exchange topology" eyebrow="Directed collaboration · persisted follow-up records">
+    <div className="mb-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+      <Metric title="Outbound follow-ups" value={String(outbound.length)} detail="Questions sent to peer engines"/>
+      <Metric title="Inbound peer requests" value={String(inbound.length)} detail="Questions received by consulting engines"/>
+    </div>
+    {exchanges.length ? <div className="space-y-2">
+      {exchanges.map((exchange) => <details key={exchange.id} className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+          <span className="min-w-0 text-xs font-semibold text-slate-100">{exchange.from.replace(/_/g, ' ')} <span className="px-1 text-cyan-300">→</span> {exchange.to.replace(/_/g, ' ')}</span>
+          <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(exchange.status.toUpperCase() === 'COMPLETED' ? 'HEALTHY' : exchange.status.toUpperCase() === 'FAILED' || exchange.status.toUpperCase() === 'UNAVAILABLE' ? 'DEGRADED' : 'UNKNOWN')}`}>{exchange.status.toUpperCase()}</span>
+        </summary>
+        <div className="mt-2 text-[9px] uppercase tracking-wider text-slate-500">{exchange.direction}</div>
+        <div className="mt-2 text-[10px] leading-relaxed text-slate-200">{label(exchange.question, 'Question text not supplied')}</div>
+        <div className="mt-2 border-l border-cyan-500/25 pl-3 text-[10px] leading-relaxed text-slate-400">{label(exchange.answer, 'No persisted peer answer supplied')}</div>
+      </details>)}
+    </div> : <Empty title="No directed follow-up records" detail="This run contains no persisted outbound questions or inbound peer responses. The absence of records is not interpreted as successful collaboration."/>}
+    <div className="mt-3 text-[9px] leading-relaxed text-slate-500">Edges are rendered only from persisted follow-up question and response records. They do not imply that every engine communicated directly, nor that an unanswered request was resolved.</div>
+  </Panel>;
+}
+
+function ComparisonEvidenceBreakdown({ comparison }: { comparison: any }) {
+  const groups = [
+    { key: 'agreements', label: 'Agreements', tone: 'HEALTHY' },
+    { key: 'disagreements', label: 'Disagreements', tone: 'CRITICAL' },
+    { key: 'conflicts', label: 'Conflicts', tone: 'CRITICAL' },
+    { key: 'unknowns', label: 'Unknowns', tone: 'UNKNOWN' },
+    { key: 'unmatched', label: 'Unmatched evidence', tone: 'DEGRADED' },
+  ];
+  const observed = groups.filter(({ key }) => Array.isArray(comparison?.[key]));
+  if (!observed.length) return <div className="mt-3 rounded-lg border border-white/5 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-500">The comparison response does not expose itemised agreement, disagreement, conflict, unknown or unmatched collections. Its complete source payload is retained below; no category counts are inferred.</div>;
+  return <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+    {observed.map(({ key, label: title, tone: status }) => (
+      <div key={key} className="rounded-lg border border-white/10 bg-slate-950/45 p-3">
+        <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">{title}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(status)}`}>{comparison[key].length} reported</span></div>
+        {comparison[key].length ? <div className="mt-2 space-y-2">{comparison[key].slice(0, 6).map((item: any, index: number) => <details key={String(item?.id ?? item?.claim_id ?? item?.engine ?? index)} className="rounded-md border border-white/5 bg-black/15 p-2"><summary className="cursor-pointer text-[10px] text-slate-200">{label(item?.claim ?? item?.statement ?? item?.finding ?? item?.title ?? item?.engine ?? item?.id, `${title} item ${index + 1}`)}</summary><div className="mt-2 break-words text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>)}</div> : <div className="mt-2 text-[10px] text-slate-500">No items in this reported collection.</div>}
+        {comparison[key].length > 6 && <div className="mt-2 text-[9px] text-slate-500">Showing 6 of {comparison[key].length}; full payload remains available below.</div>}
+      </div>
+    ))}
+  </div>;
+}
+
 function Metric({ title, value, detail, status }: { title: string; value: string; detail: string; status?: string }) {
   return <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/70 p-3 sm:p-4"><div className="text-[10px] uppercase tracking-[.15em] text-slate-500">{title}</div><div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-2"><div className="break-words text-xl font-semibold tracking-tight text-white sm:text-2xl">{value}</div>{status && <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${tone(status)}`}>{status}</span>}</div><div className="mt-1 text-[11px] text-slate-500">{detail}</div></div>;
 }
@@ -253,25 +337,26 @@ export function DirectorWorkspace() {
       ['platformAuthority', api.getPlatformAuthorityCheck],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
+      const attemptedAt = Date.now();
       try {
         const value = await load();
         const responseFailure = responseError(value);
         return [key, responseFailure
-          ? { value: null, error: responseFailure, observed: false }
-          : { value, error: null, observed: true }] as const;
+          ? { value: null, error: responseFailure, observed: false, attemptedAt, observedAt: null }
+          : { value, error: null, observed: true, attemptedAt, observedAt: Date.now() }] as const;
       } catch (error) {
-        return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false }] as const;
+        return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false, attemptedAt, observedAt: null }] as const;
       }
     }));
     setFeeds((current) => {
       const nextFeeds = { ...current };
       for (const [key, nextFeed] of results) {
         // Failed refreshes must not erase the last successful evidence snapshot.
-        // Keep the previous value visible while marking this source unavailable;
-        // the source error banner makes its stale/unverified state explicit.
+        // Keep the previous value and last-success timestamp while marking this read failed;
+        // the source status distinguishes retained stale evidence from no successful read.
         nextFeeds[key] = nextFeed.observed
           ? nextFeed
-          : { ...nextFeed, value: current[key].value, observed: current[key].observed };
+          : { ...nextFeed, value: current[key].value, observed: current[key].observed, observedAt: current[key].observedAt };
       }
       return nextFeeds;
     });
@@ -473,7 +558,7 @@ export function DirectorWorkspace() {
   const decisionRows = useMemo(() => rows(feeds.decisions.value, ['decisions', 'items', 'results']), [feeds.decisions.value]);
   const alertRows = useMemo(() => rows(feeds.alerts.value, ['alerts', 'items']), [feeds.alerts.value]);
   const taskRows = useMemo(() => rows(feeds.tasks.value, ['tasks', 'items', 'results']), [feeds.tasks.value]);
-  const activeTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['planned', 'approval_required', 'approved', 'approved_pending_execution', 'executing'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
+  const activeTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['planned', 'approval', 'approval_required', 'awaiting_approval', 'pending_approval', 'approved', 'approved_pending_execution', 'executing'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const reviewTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['flagged', 'failed', 'ineffective', 'blocked'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const closedTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['completed', 'verified', 'cancelled', 'skipped'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const initiativeRows = useMemo(() => rows(feeds.initiatives.value, ['initiatives', 'plans', 'items']), [feeds.initiatives.value]);
@@ -689,7 +774,7 @@ export function DirectorWorkspace() {
       <DirectorHeader posture={systemStatus.toLowerCase() as any} version={metaStatus?.version ?? null} uptimeHours={typeof metaStatus?.uptime_hours === 'number' ? metaStatus.uptime_hours : null} observedAt={sourceObservedAt} />
       <ModuleTruthBar source="Director backend evidence" detail="Executive posture, decisions, alerts, plans, capabilities and learning are read from dedicated Director endpoints. Missing or malformed collections remain unknown." />
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 px-3 py-3 sm:px-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence source reads degraded` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
         <OperationalActivityIndicator active={refreshing} available={sourceErrors.length === 0} label="Director evidence collection" activeLabel="COLLECTING" idleLabel="OBSERVED"/><button onClick={() => void refresh()} disabled={refreshing} className="inline-flex w-full items-center justify-center gap-2 rounded-lg sm:w-auto border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh evidence</button>
       </div>
       <div className="space-y-2">
@@ -708,7 +793,7 @@ export function DirectorWorkspace() {
             <div>
               <div className="dx-command-deck__eyebrow">EXECUTIVE SNAPSHOT <span>·</span> WORKSPACE SCOPE</div>
               <h2>Command overview</h2>
-              <p>Live operating picture assembled from the Director's authoritative workspace feeds.</p>
+              <p>Source-backed operating picture assembled from the latest Director workspace responses. Each feed reports its own freshness state.</p>
             </div>
             <div className="dx-command-deck__status"><i className={sourceErrors.length ? 'is-warning' : loading ? 'is-pending' : 'is-ready'}/><span>{sourceErrors.length ? 'PARTIAL EVIDENCE' : loading ? 'OBSERVING' : 'FEEDS RESPONDED'}</span></div>
           </div>
@@ -727,7 +812,7 @@ export function DirectorWorkspace() {
             </button>
           </div>
           <div className="dx-command-deck__footer">
-            <div><span className="dx-command-deck__attention-dot"/><strong>{attention.length}</strong> attention items <span className="dx-command-deck__muted">· {sourceErrors.length} feeds unavailable · queried {observedTime}</span></div>
+            <div><span className="dx-command-deck__attention-dot"/><strong>{attention.length}</strong> attention items <span className="dx-command-deck__muted">· {sourceErrors.length} source reads degraded · queried {observedTime}</span></div>
             <div className="dx-command-deck__actions">
               <button type="button" onClick={() => setTab('collaboration')}>Open collaboration <span>↗</span></button>
               <button type="button" onClick={() => setTab('plans')}>Review strategy <span>↗</span></button>
@@ -735,6 +820,99 @@ export function DirectorWorkspace() {
             </div>
           </div>
         </section>
+        <section className="dx-situation-board" aria-label="Director organisational situation board">
+          <div className="dx-situation-board__heading">
+            <div>
+              <div className="dx-command-deck__eyebrow">ORGANISATIONAL SITUATION <span>·</span> EVIDENCE & OPERATIONS</div>
+              <h2>What is happening. What is known. What needs attention.</h2>
+              <p>A working picture assembled from timestamped Director records and the current decision-context response.</p>
+            </div>
+            <span className="dx-situation-board__scope">SOURCE-BOUND VIEW</span>
+          </div>
+
+          <div className="dx-situation-board__grid">
+            <article className="dx-situation-card dx-situation-card--evidence">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">01</span>
+                <div><h3>Evidence position</h3><p>Facts, inferences, unknowns and conflicts</p></div>
+                <span className={`dx-situation-card__state ${feedConditionClass(feeds.decisionContext)}`}>
+                  {feedCondition(feeds.decisionContext)}
+                </span>
+              </div>
+              <div className="dx-situation-card__sources"><FeedSource label="Decision context" route="GET /director/decision-context?max_age_seconds=300" feed={feeds.decisionContext}/></div>
+              <div className="dx-situation-card__evidence-grid">
+                {[
+                  ['FACTS', decisionContext && Array.isArray(decisionContext.facts) ? decisionContext.facts.length : null],
+                  ['INFERENCES', decisionContext && Array.isArray(decisionContext.inferences) ? decisionContext.inferences.length : null],
+                  ['UNKNOWNS', decisionContext && Array.isArray(decisionContext.unknowns) ? decisionContext.unknowns.length : null],
+                  ['CONFLICTS', decisionContext && Array.isArray(decisionContext.conflicts) ? decisionContext.conflicts.length : null],
+                ].map(([name, value]) => <div key={String(name)}><span>{String(name)}</span><strong>{value === null ? '—' : String(value)}</strong></div>)}
+              </div>
+              {feeds.decisionContext.error && <div className="dx-situation-card__notice">{feeds.decisionContext.error}</div>}
+              {Array.isArray(decisionContext?.conflicts) && decisionContext.conflicts.length > 0
+                ? <div className="dx-situation-card__signal is-conflict"><span>CONFLICT REQUIRES REVIEW</span><strong>{label(decisionContext.conflicts[0]?.kind ?? decisionContext.conflicts[0]?.observer, 'Conflicting evidence reported')}</strong><small>Open Evidence & recommendation to inspect the source records.</small></div>
+                : Array.isArray(decisionContext?.unknowns) && decisionContext.unknowns.length > 0
+                  ? <div className="dx-situation-card__signal is-unknown"><span>UNRESOLVED INFORMATION</span><strong>{label(decisionContext.unknowns[0]?.kind ?? decisionContext.unknowns[0]?.observer, 'Unknown evidence remains')}</strong><small>Unobserved information is not treated as a negative finding.</small></div>
+                  : decisionContext && Array.isArray(decisionContext.conflicts) && Array.isArray(decisionContext.unknowns)
+                    ? <div className="dx-situation-card__signal is-clear"><span>CONTEXT RECONCILIATION</span><strong>No conflicts or unknowns reported in this response</strong><small>This describes only the returned decision-context snapshot.</small></div>
+                    : <div className="dx-situation-card__signal is-unknown"><span>WAITING FOR SOURCE EVIDENCE</span><strong>Decision context not yet established</strong><small>Counts remain unknown until the backend supplies structured collections.</small></div>}
+              <button type="button" onClick={() => setTab('decisions')} className="dx-situation-card__link">Inspect decision evidence <span>→</span></button>
+            </article>
+
+            <article className="dx-situation-card dx-situation-card--work">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">02</span>
+                <div><h3>Mission situation</h3><p>Open work, review queue and completed outcomes</p></div>
+                <span className={`dx-situation-card__state ${feedConditionClass(feeds.tasks)}`}>
+                  {feedCondition(feeds.tasks)}
+                </span>
+              </div>
+              <div className="dx-situation-card__sources"><FeedSource label="Director tasks" route="api.getDirectorTasks · gateway /director/tasks · BFF fallback /director/tasks" feed={feeds.tasks}/><FeedSource label="Mission graph" route="GET /director/missions/graph" feed={feeds.missionGraph}/></div>
+              <div className="dx-situation-card__work-grid">
+                <div><span>ACTIVE / OPEN</span><strong>{taskRows === null ? '—' : String(activeTaskRows.length)}</strong><small>Planned, pending approval or executing</small></div>
+                <div><span>NEEDS REVIEW</span><strong>{taskRows === null ? '—' : String(reviewTaskRows.length)}</strong><small>Flagged, failed, ineffective or blocked</small></div>
+                <div><span>CLOSED RECORDS</span><strong>{taskRows === null ? '—' : String(closedTaskRows.length)}</strong><small>Completed, verified, cancelled or skipped</small></div>
+              </div>
+              <div className="dx-situation-card__queue">
+                <div><span>Explicit approval queue</span><strong>{taskRows === null ? 'UNKNOWN' : String(taskRows.filter((item) => ['approval', 'approval_required', 'awaiting_approval', 'pending_approval'].includes(String(item?.status ?? '').toLowerCase())).length)}</strong></div>
+                <div><span>Mission graph</span><strong>{missionNodes === null ? 'UNKNOWN' : String(missionNodes.length) + ' nodes'}</strong></div>
+              </div>
+              {feeds.tasks.error && <div className="dx-situation-card__notice">{feeds.tasks.error}</div>}
+              <button type="button" onClick={() => setTab('tasks')} className="dx-situation-card__link">Open mission runtime <span>→</span></button>
+            </article>
+
+            <article className="dx-situation-card dx-situation-card--activity">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">03</span>
+                <div><h3>Recent operational signals</h3><p>Latest timestamped decisions, alerts and task events</p></div>
+                <span className="dx-situation-card__count">SHOWING {Math.min(timeline.length, 5)} / {timeline.length}</span>
+              </div>
+              <div className="dx-situation-card__sources dx-situation-card__sources--activity">
+                <FeedSource label="Decisions" route="GET /director/decisions?limit=50" feed={feeds.decisions}/>
+                <FeedSource label="Alerts" route="GET /director/alerts?limit=50" feed={feeds.alerts}/>
+                <FeedSource label="Tasks" route="api.getDirectorTasks · gateway /director/tasks · BFF fallback /director/tasks" feed={feeds.tasks}/>
+                <FeedSource label="Signals" route="GET /director/signals?limit=50" feed={feeds.signals}/>
+                <FeedSource label="Command transactions" route="GET /commands/transactions/recent?limit=50" feed={feeds.commandTransactions}/>
+              </div>
+              {timeline.length > 0 ? <div className="dx-situation-timeline">
+                {timeline.slice(0, 5).map((item) => <div className="dx-situation-timeline__item" key={item.id}>
+                  <span className={`dx-situation-timeline__marker is-${item.kind.toLowerCase().replace(/[^a-z]+/g, '-')}`}/>
+                  <div><div className="dx-situation-timeline__meta"><span>{item.kind}</span><time>{item.at ? new Date(item.at).toLocaleTimeString() : 'Time unknown'}</time></div><strong>{item.title}</strong><small>{String(item.detail ?? 'No additional detail reported')}</small></div>
+                </div>)}
+              </div> : <div className="dx-situation-card__empty">
+                <span>NO TIMESTAMPED ACTIVITY</span>
+                <strong>{sourceErrors.length ? 'Some source reads are degraded' : 'No timestamped records were returned'}</strong>
+                <small>Missing timestamps and unavailable feeds are not converted into fabricated activity.</small>
+              </div>}
+              <button type="button" onClick={() => setTab('decisions')} className="dx-situation-card__link">Review decision and event records <span>→</span></button>
+            </article>
+          </div>
+          <div className="dx-situation-board__foot">
+            <span><span className="dx-situation-board__foot-dot"/>EVIDENCE BOUNDARY</span>
+            <p>Each source reports its own last successful browser-observed read. A failed refresh retains the last good value as STALE and shows the error; unavailable, missing or un-timestamped information is never promoted into a verified fact.</p>
+          </div>
+        </section>
+
         <Panel title="Lifecycle handoff" eyebrow="Advisory collaboration → governed strategy → mission runtime">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
@@ -856,7 +1034,7 @@ export function DirectorWorkspace() {
         </div>
         <div className="dx-runtime-deck__footer"><span><i/> Assignment, approval and execution remain separate lifecycle states.</span><span>{feeds.tasks.error ? 'TASK FEED UNAVAILABLE' : feeds.tasks.observed ? 'TASK FEED OBSERVED' : 'TASK FEED NOT YET OBSERVED'}</span></div>
       </section>
-      <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+      <Panel title="Mission dependency graph" eyebrow="Director task graph · current source snapshot">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
           <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
           {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
@@ -1021,10 +1199,11 @@ export function DirectorWorkspace() {
           {feeds.diagnostics.error ? <FeedError name="Diagnostics" error={feeds.diagnostics.error}/> : <div className="max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-black/25 p-3 text-[10px] text-slate-300"><DirectorStructuredData value={unwrap(feeds.diagnostics.value)}/></div>}
         </Panel>
         <Panel title="Diagnostic coverage" eyebrow="Evidence availability">
-          <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(feed.error ? 'DEGRADED' : feed.observed ? 'HEALTHY' : 'UNKNOWN')}`}>{feed.error ? 'UNAVAILABLE' : feed.observed ? 'OBSERVED' : 'UNKNOWN'}</span></div>)}</div>
+          <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => { const condition = feedCondition(feed); const statusTone = condition === 'OBSERVED' ? 'HEALTHY' : condition === 'STALE' ? 'DEGRADED' : condition === 'UNAVAILABLE' ? 'CRITICAL' : 'UNKNOWN'; return <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(statusTone)}`}>{condition}</span></div>; })}</div>
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
       </div>}
+      {tab === 'cognition' && <DirectorCognitionPanel/>}
       {tab === 'engineering' && <div className="space-y-4">
         <Panel title="Engineering change intelligence" eyebrow="Source evidence · append-only history" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
           <p className="mb-3 text-[10px] leading-relaxed text-slate-400">Director discovers merged engineering changes from connected KDO repositories and correlates them with Render deployment records where the exact commit is available. A merge proves source-control integration; a live deployment is not operational acceptance.</p>
@@ -1143,7 +1322,8 @@ export function DirectorWorkspace() {
             </div>
             <div className="dx-collaboration-deck__boundary"><span>GOVERNANCE BOUNDARY</span> Director synthesis is advisory. Strategic-plan creation, mission admission, task approval and execution remain separate governed transitions.</div>
           </section>
-          <Panel title="Collaboration run detail" eyebrow="Live execution timeline · workspace audit">
+          <CollaborationExchangeTopology consultations={Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations : []}/>
+          <Panel title="Collaboration run detail" eyebrow="Persisted execution timeline · workspace audit">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : String(selectedCollaborationRun.status).toUpperCase() === 'RUNNING' ? 'UNKNOWN' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Synthesis pending'} · {selectedCollaborationRun.synthesis_model ?? 'Model pending'}</span></div>
             {canReconcileCollaboration && (
               <div className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[.035] p-3">
@@ -1204,7 +1384,7 @@ export function DirectorWorkspace() {
           </Panel>
           <Panel title="Evidence comparison & disagreement detection" eyebrow="Director structured cross-engine analysis">
             <div className="mb-2 text-[10px] leading-relaxed text-slate-500">Agreements and conflicts are compared across completed engine consultations. A source reference means the named workspace query returned evidence; it does not independently prove every claim.</div>
-            {selectedCollaborationRun.evidence_summary?.comparison ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.comparison.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.comparison.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.comparison.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.comparison.model ?? 'Model unknown'}</span></div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.comparison}/></> : <Empty title="Comparison not available" detail="This run has no persisted structured evidence comparison."/>}
+            {selectedCollaborationRun.evidence_summary?.comparison ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.comparison.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.comparison.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.comparison.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.comparison.model ?? 'Model unknown'}</span></div><ComparisonEvidenceBreakdown comparison={selectedCollaborationRun.evidence_summary.comparison}/><div className="mt-3 border-t border-white/5 pt-3"><div className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Complete comparison payload · source record</div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.comparison}/></div></> : <Empty title="Comparison not available" detail="This run has no persisted structured evidence comparison."/>}
           </Panel>
           <Panel title="Director consolidated recommendation" eyebrow="Structured advisory outcome">
             {selectedCollaborationRun.evidence_summary?.recommendation ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.recommendation.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.recommendation.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.recommendation.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.recommendation.model ?? 'Model unknown'}</span></div><div className="mb-3 text-sm font-semibold text-slate-100">{selectedCollaborationRun.evidence_summary.recommendation.headline ?? 'Recommendation'}</div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.recommendation}/>{selectedCollaborationRun.evidence_summary.recommendation.status === 'available' && <div className="mt-3 flex flex-wrap items-center gap-3"><button disabled={!['operator', 'admin', 'owner'].includes(String(operatorRole ?? '').toLowerCase())} onClick={() => draftPlanFromCollaboration(selectedCollaborationRun)} className="rounded-lg border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-500/20 disabled:opacity-40">Use recommendation to draft strategic plan</button><span className="text-[9px] text-slate-500">Operator review required · no plan or mission is created by this handoff</span></div>}</> : <Empty title="Recommendation not available" detail="This run has no structured Director recommendation."/>}
