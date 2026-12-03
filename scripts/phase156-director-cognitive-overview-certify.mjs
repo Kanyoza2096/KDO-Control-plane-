@@ -57,6 +57,14 @@ const checks = [
       workspace.includes('Complete comparison payload · source record'),
   ],
   [
+    'collaboration view exposes directed persisted engine-to-engine exchanges',
+    workspace.includes('function CollaborationExchangeTopology') &&
+      workspace.includes('Outbound follow-ups') &&
+      workspace.includes('Inbound peer requests') &&
+      workspace.includes('persisted follow-up question and response records') &&
+      workspace.includes('<CollaborationExchangeTopology consultations='),
+  ],
+  [
     'architectural cognition map is clearly marked as a design target',
     experience.includes('DESIGN TARGET') &&
       experience.includes('World model') &&
