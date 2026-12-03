@@ -30,7 +30,9 @@ const checks = [
       workspace.includes('function feedCondition(') &&
       workspace.includes("'STALE'") &&
       workspace.includes('current[key].observedAt') &&
-      workspace.includes('Last good read'),
+      workspace.includes('Last good read') &&
+      workspace.includes('Last attempt') &&
+      workspace.includes('return feed.observed ? \'STALE\' : \'UNAVAILABLE\';'),
   ],
   [
     'Mission Control situation cards disclose their exact source routes',
