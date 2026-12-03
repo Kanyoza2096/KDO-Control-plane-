@@ -793,7 +793,7 @@ export function DirectorWorkspace() {
             <div>
               <div className="dx-command-deck__eyebrow">EXECUTIVE SNAPSHOT <span>·</span> WORKSPACE SCOPE</div>
               <h2>Command overview</h2>
-              <p>Live operating picture assembled from the Director's authoritative workspace feeds.</p>
+              <p>Source-backed operating picture assembled from the latest Director workspace responses. Each feed reports its own freshness state.</p>
             </div>
             <div className="dx-command-deck__status"><i className={sourceErrors.length ? 'is-warning' : loading ? 'is-pending' : 'is-ready'}/><span>{sourceErrors.length ? 'PARTIAL EVIDENCE' : loading ? 'OBSERVING' : 'FEEDS RESPONDED'}</span></div>
           </div>
@@ -812,7 +812,7 @@ export function DirectorWorkspace() {
             </button>
           </div>
           <div className="dx-command-deck__footer">
-            <div><span className="dx-command-deck__attention-dot"/><strong>{attention.length}</strong> attention items <span className="dx-command-deck__muted">· {sourceErrors.length} feeds unavailable · queried {observedTime}</span></div>
+            <div><span className="dx-command-deck__attention-dot"/><strong>{attention.length}</strong> attention items <span className="dx-command-deck__muted">· {sourceErrors.length} source reads degraded · queried {observedTime}</span></div>
             <div className="dx-command-deck__actions">
               <button type="button" onClick={() => setTab('collaboration')}>Open collaboration <span>↗</span></button>
               <button type="button" onClick={() => setTab('plans')}>Review strategy <span>↗</span></button>
@@ -901,7 +901,7 @@ export function DirectorWorkspace() {
                 </div>)}
               </div> : <div className="dx-situation-card__empty">
                 <span>NO TIMESTAMPED ACTIVITY</span>
-                <strong>{sourceErrors.length ? 'Some evidence sources are unavailable' : 'No timestamped records were returned'}</strong>
+                <strong>{sourceErrors.length ? 'Some source reads are degraded' : 'No timestamped records were returned'}</strong>
                 <small>Missing timestamps and unavailable feeds are not converted into fabricated activity.</small>
               </div>}
               <button type="button" onClick={() => setTab('decisions')} className="dx-situation-card__link">Review decision and event records <span>→</span></button>
@@ -1034,7 +1034,7 @@ export function DirectorWorkspace() {
         </div>
         <div className="dx-runtime-deck__footer"><span><i/> Assignment, approval and execution remain separate lifecycle states.</span><span>{feeds.tasks.error ? 'TASK FEED UNAVAILABLE' : feeds.tasks.observed ? 'TASK FEED OBSERVED' : 'TASK FEED NOT YET OBSERVED'}</span></div>
       </section>
-      <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+      <Panel title="Mission dependency graph" eyebrow="Director task graph · current source snapshot">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
           <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
           {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
@@ -1199,7 +1199,7 @@ export function DirectorWorkspace() {
           {feeds.diagnostics.error ? <FeedError name="Diagnostics" error={feeds.diagnostics.error}/> : <div className="max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-black/25 p-3 text-[10px] text-slate-300"><DirectorStructuredData value={unwrap(feeds.diagnostics.value)}/></div>}
         </Panel>
         <Panel title="Diagnostic coverage" eyebrow="Evidence availability">
-          <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(feed.error ? 'DEGRADED' : feed.observed ? 'HEALTHY' : 'UNKNOWN')}`}>{feed.error ? 'UNAVAILABLE' : feed.observed ? 'OBSERVED' : 'UNKNOWN'}</span></div>)}</div>
+          <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => { const condition = feedCondition(feed); const statusTone = condition === 'OBSERVED' ? 'HEALTHY' : condition === 'STALE' ? 'DEGRADED' : condition === 'UNAVAILABLE' ? 'CRITICAL' : 'UNKNOWN'; return <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(statusTone)}`}>{condition}</span></div>; })}</div>
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
       </div>}
@@ -1323,7 +1323,7 @@ export function DirectorWorkspace() {
             <div className="dx-collaboration-deck__boundary"><span>GOVERNANCE BOUNDARY</span> Director synthesis is advisory. Strategic-plan creation, mission admission, task approval and execution remain separate governed transitions.</div>
           </section>
           <CollaborationExchangeTopology consultations={Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations : []}/>
-          <Panel title="Collaboration run detail" eyebrow="Live execution timeline · workspace audit">
+          <Panel title="Collaboration run detail" eyebrow="Persisted execution timeline · workspace audit">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : String(selectedCollaborationRun.status).toUpperCase() === 'RUNNING' ? 'UNKNOWN' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Synthesis pending'} · {selectedCollaborationRun.synthesis_model ?? 'Model pending'}</span></div>
             {canReconcileCollaboration && (
               <div className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[.035] p-3">
