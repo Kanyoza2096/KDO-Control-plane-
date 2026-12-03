@@ -38,6 +38,15 @@ const checks = [
       'getDirectorOodaIntelligenceReport'].every((method) => panel.includes(method)),
   ],
   [
+    'OODA feeds preserve last-success timestamps and visibly distinguish stale from unavailable data',
+    panel.includes('observedAt') &&
+      panel.includes('is-stale') &&
+      panel.includes('STALE') &&
+      panel.includes('Last successful read') &&
+      panel.includes('last successful value retained') &&
+      panel.includes('observedAt: current[key].observedAt'),
+  ],
+  [
     'OODA intelligence surface does not dispatch governed operations',
     !panel.includes('runGovernedCommand') &&
       !panel.includes('dispatchGovernedCommand') &&
