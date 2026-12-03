@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { Activity, AlertTriangle, ArrowDownRight, BrainCircuit, Gauge, GitBranch, Orbit, RefreshCw, ShieldCheck, Waypoints } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 
-type Feed = { value: any | null; error: string | null };
+type Feed = { value: any | null; error: string | null; observedAt: number | null; attemptedAt: number | null };
 type FeedKey = 'state' | 'world' | 'priorities' | 'causal' | 'learner' | 'intelligence';
 type FeedMap = Record<FeedKey, Feed>;
-const EMPTY: Feed = { value: null, error: null };
+const EMPTY: Feed = { value: null, error: null, observedAt: null, attemptedAt: null };
 
 function unwrap(value: any): any { return value?.data?.data ?? value?.data ?? value; }
 function errorOf(value: any): string | null {
@@ -21,9 +21,11 @@ function num(value: any): number | null {
 }
 function metric(value: any, suffix = ''): string { const n = num(value); return n === null ? 'UNKNOWN' : n.toLocaleString() + suffix; }
 function Card({ title, subtitle, icon, feed, children }: { title: string; subtitle: string; icon: ReactNode; feed: Feed; children: ReactNode }) {
+  const feedStatus = feed.error ? (feed.value !== null ? 'STALE' : 'UNAVAILABLE') : feed.value !== null ? 'OBSERVED' : 'UNKNOWN';
+  const stateClass = feedStatus === 'STALE' ? 'is-stale' : feedStatus === 'UNAVAILABLE' ? 'is-error' : feedStatus === 'OBSERVED' ? 'is-observed' : 'is-unknown';
   return <section className="dx-ooda-card">
-    <div className="dx-ooda-card__head"><span className="dx-ooda-card__icon">{icon}</span><div><h3>{title}</h3><p>{subtitle}</p></div><span className={`dx-ooda-card__state ${feed.error ? 'is-error' : feed.value !== null ? 'is-observed' : 'is-unknown'}`}>{feed.error ? 'UNAVAILABLE' : feed.value !== null ? 'OBSERVED' : 'UNKNOWN'}</span></div>
-    {feed.error && <div className="dx-ooda-card__error"><AlertTriangle size={13}/>{feed.error}</div>}
+    <div className="dx-ooda-card__head"><span className="dx-ooda-card__icon">{icon}</span><div><h3>{title}</h3><p>{subtitle}</p><span className="dx-ooda-card__freshness">{feed.observedAt ? `Last successful read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet'}</span></div><span className={`dx-ooda-card__state ${stateClass}`}>{feedStatus}</span></div>
+    {feed.error && <div className="dx-ooda-card__error"><AlertTriangle size={13}/><span><strong>{feed.value !== null ? 'Refresh failed; last successful value retained. ' : 'Source read failed. '}</strong>{feed.error}</span></div>}
     {children}
   </section>;
 }
@@ -35,7 +37,7 @@ function objectEntries(value: any): [string, any][] { return Object.entries(obj(
 export function DirectorCognitionPanel() {
   const [feeds, setFeeds] = useState<FeedMap>({ state: EMPTY, world: EMPTY, priorities: EMPTY, causal: EMPTY, learner: EMPTY, intelligence: EMPTY });
   const [refreshing, setRefreshing] = useState(false);
-  const [fetchedAt, setFetchedAt] = useState<number | null>(null);
+  const [refreshAttemptAt, setRefreshAttemptAt] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -48,21 +50,22 @@ export function DirectorCognitionPanel() {
       ['intelligence', api.getDirectorOodaIntelligenceReport],
     ];
     const results = await Promise.all(sources.map(async ([key, load]) => {
+      const attemptedAt = Date.now();
       try {
         const response = await load();
         const error = errorOf(response);
         const value = unwrap(response);
-        return [key, { value: error ? null : value, error }] as const;
+        return [key, { value: error || value == null ? null : value, error, observedAt: error || value == null ? null : Date.now(), attemptedAt }] as const;
       } catch (error) {
-        return [key, { value: null, error: error instanceof Error ? error.message : 'OODA read failed' }] as const;
+        return [key, { value: null, error: error instanceof Error ? error.message : 'OODA read failed', observedAt: null, attemptedAt }] as const;
       }
     }));
     setFeeds((current) => {
       const next = { ...current };
-      for (const [key, result] of results) next[key] = result.value !== null ? result : { ...result, value: current[key].value };
+      for (const [key, result] of results) next[key] = result.value !== null ? result : { ...result, value: current[key].value, observedAt: current[key].observedAt };
       return next;
     });
-    setFetchedAt(Date.now());
+    setRefreshAttemptAt(Date.now());
     setRefreshing(false);
   }, []);
 
@@ -92,7 +95,7 @@ export function DirectorCognitionPanel() {
         <button type="button" onClick={() => void refresh()} disabled={refreshing} className="dx-ooda-refresh"><RefreshCw size={13} className={refreshing ? 'animate-spin' : ''}/>{refreshing ? 'Refreshing' : 'Refresh evidence'}</button>
       </div>
       <div className="dx-ooda-boundary"><ShieldCheck size={15}/><span><strong>Read-only OODA evidence.</strong> This surface reflects the existing Autonomous Loop endpoints. It is not a live readout of the newer advanced cognition engine until that engine exposes its own verified read contract.</span></div>
-      <div className="dx-ooda-statusline"><span className={loop.phase === 'running' ? 'is-running' : loop.phase === 'stopped' ? 'is-stopped' : 'is-unknown'}/><strong>{String(loop.phase ?? 'UNKNOWN').toUpperCase()}</strong><span>Loop phase</span><i/><span>Fetched by page {fetchedAt ? new Date(fetchedAt).toLocaleTimeString() : 'not yet read'}</span><span className="dx-ooda-statusline__scope">AUTHENTICATED READS</span></div>
+      <div className="dx-ooda-statusline"><span className={loop.phase === 'running' ? 'is-running' : loop.phase === 'stopped' ? 'is-stopped' : 'is-unknown'}/><strong>{String(loop.phase ?? 'UNKNOWN').toUpperCase()}</strong><span>Loop phase</span><i/><span>Last refresh attempt {refreshAttemptAt ? new Date(refreshAttemptAt).toLocaleTimeString() : 'not yet attempted'}</span><span className="dx-ooda-statusline__scope">AUTHENTICATED READS</span></div>
     </section>
 
     {unavailable && <div className="dx-ooda-unavailable"><AlertTriangle size={15}/>OODA endpoints did not return usable evidence. No healthy state, empty state or zero metrics are inferred.</div>}
