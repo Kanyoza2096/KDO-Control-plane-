@@ -64,7 +64,7 @@ function stamp(value: any): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 function feedCondition(feed: FeedState): 'STALE' | 'UNAVAILABLE' | 'OBSERVED' | 'UNKNOWN' {
-  if (feed.error) return feed.observed && feed.value !== null ? 'STALE' : 'UNAVAILABLE';
+  if (feed.error) return feed.observed ? 'STALE' : 'UNAVAILABLE';
   return feed.observed ? 'OBSERVED' : 'UNKNOWN';
 }
 function feedConditionClass(feed: FeedState): string {
@@ -72,7 +72,9 @@ function feedConditionClass(feed: FeedState): string {
   return condition === 'STALE' ? 'is-stale' : condition === 'UNAVAILABLE' ? 'is-warning' : condition === 'OBSERVED' ? 'is-observed' : 'is-unknown';
 }
 function feedFreshness(feed: FeedState): string {
-  return feed.observedAt ? `Last good read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet';
+  const lastGood = feed.observedAt ? `Last good read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet';
+  const lastAttempt = feed.attemptedAt ? `Last attempt · ${new Date(feed.attemptedAt).toLocaleString()}` : 'No read attempt yet';
+  return `${lastGood} · ${lastAttempt}`;
 }
 function FeedSource({ label: sourceLabel, route, feed }: { label: string; route: string; feed: FeedState }) {
   return <span className={`dx-situation-source ${feedConditionClass(feed)}`}><strong>{sourceLabel}</strong><small>{route}</small><small>{feedCondition(feed)} · {feedFreshness(feed)}</small>{feed.error && <small className="dx-situation-source__error">{feed.error}</small>}</span>;
@@ -350,8 +352,8 @@ export function DirectorWorkspace() {
       const nextFeeds = { ...current };
       for (const [key, nextFeed] of results) {
         // Failed refreshes must not erase the last successful evidence snapshot.
-        // Keep the previous value visible while marking this source unavailable;
-        // the source error banner makes its stale/unverified state explicit.
+        // Keep the previous value and last-success timestamp while marking this read failed;
+        // the source status distinguishes retained stale evidence from no successful read.
         nextFeeds[key] = nextFeed.observed
           ? nextFeed
           : { ...nextFeed, value: current[key].value, observed: current[key].observed, observedAt: current[key].observedAt };
