@@ -242,3 +242,6 @@
 @media(prefers-reduced-motion:reduce){
   .dx-cognition-map *,.dx-director *{animation:none!important;scroll-behavior:auto!important}
 }
+
+.dx-cognition-node--wide{grid-column:1/-1}
+@media(max-width:430px){.dx-cognition-node--wide{grid-column:auto}}
