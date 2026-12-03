@@ -737,6 +737,90 @@ export function DirectorWorkspace() {
             </div>
           </div>
         </section>
+        <section className="dx-situation-board" aria-label="Director organisational situation board">
+          <div className="dx-situation-board__heading">
+            <div>
+              <div className="dx-command-deck__eyebrow">ORGANISATIONAL SITUATION <span>·</span> EVIDENCE & OPERATIONS</div>
+              <h2>What is happening. What is known. What needs attention.</h2>
+              <p>A working picture assembled from timestamped Director records and the current decision-context response.</p>
+            </div>
+            <span className="dx-situation-board__scope">SOURCE-BOUND VIEW</span>
+          </div>
+
+          <div className="dx-situation-board__grid">
+            <article className="dx-situation-card dx-situation-card--evidence">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">01</span>
+                <div><h3>Evidence position</h3><p>Facts, inferences, unknowns and conflicts</p></div>
+                <span className={`dx-situation-card__state ${feeds.decisionContext.error ? 'is-warning' : feeds.decisionContext.observed ? 'is-observed' : 'is-unknown'}`}>
+                  {feeds.decisionContext.error ? 'READ DEGRADED' : feeds.decisionContext.observed ? 'OBSERVED' : 'UNKNOWN'}
+                </span>
+              </div>
+              <div className="dx-situation-card__evidence-grid">
+                {[
+                  ['FACTS', decisionContext && Array.isArray(decisionContext.facts) ? decisionContext.facts.length : null],
+                  ['INFERENCES', decisionContext && Array.isArray(decisionContext.inferences) ? decisionContext.inferences.length : null],
+                  ['UNKNOWNS', decisionContext && Array.isArray(decisionContext.unknowns) ? decisionContext.unknowns.length : null],
+                  ['CONFLICTS', decisionContext && Array.isArray(decisionContext.conflicts) ? decisionContext.conflicts.length : null],
+                ].map(([name, value]) => <div key={String(name)}><span>{String(name)}</span><strong>{value === null ? '—' : String(value)}</strong></div>)}
+              </div>
+              {feeds.decisionContext.error && <div className="dx-situation-card__notice">{feeds.decisionContext.error}</div>}
+              {Array.isArray(decisionContext?.conflicts) && decisionContext.conflicts.length > 0
+                ? <div className="dx-situation-card__signal is-conflict"><span>CONFLICT REQUIRES REVIEW</span><strong>{label(decisionContext.conflicts[0]?.kind ?? decisionContext.conflicts[0]?.observer, 'Conflicting evidence reported')}</strong><small>Open Evidence & recommendation to inspect the source records.</small></div>
+                : Array.isArray(decisionContext?.unknowns) && decisionContext.unknowns.length > 0
+                  ? <div className="dx-situation-card__signal is-unknown"><span>UNRESOLVED INFORMATION</span><strong>{label(decisionContext.unknowns[0]?.kind ?? decisionContext.unknowns[0]?.observer, 'Unknown evidence remains')}</strong><small>Unobserved information is not treated as a negative finding.</small></div>
+                  : decisionContext && Array.isArray(decisionContext.conflicts) && Array.isArray(decisionContext.unknowns)
+                    ? <div className="dx-situation-card__signal is-clear"><span>CONTEXT RECONCILIATION</span><strong>No conflicts or unknowns reported in this response</strong><small>This describes only the returned decision-context snapshot.</small></div>
+                    : <div className="dx-situation-card__signal is-unknown"><span>WAITING FOR SOURCE EVIDENCE</span><strong>Decision context not yet established</strong><small>Counts remain unknown until the backend supplies structured collections.</small></div>}
+              <button type="button" onClick={() => setTab('decisions')} className="dx-situation-card__link">Inspect decision evidence <span>→</span></button>
+            </article>
+
+            <article className="dx-situation-card dx-situation-card--work">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">02</span>
+                <div><h3>Mission situation</h3><p>Open work, review queue and completed outcomes</p></div>
+                <span className={`dx-situation-card__state ${feeds.tasks.error ? 'is-warning' : feeds.tasks.observed ? 'is-observed' : 'is-unknown'}`}>
+                  {feeds.tasks.error ? 'READ DEGRADED' : feeds.tasks.observed ? 'OBSERVED' : 'UNKNOWN'}
+                </span>
+              </div>
+              <div className="dx-situation-card__work-grid">
+                <div><span>ACTIVE / OPEN</span><strong>{taskRows === null ? '—' : String(activeTaskRows.length)}</strong><small>Planned, pending approval or executing</small></div>
+                <div><span>NEEDS REVIEW</span><strong>{taskRows === null ? '—' : String(reviewTaskRows.length)}</strong><small>Flagged, failed, ineffective or blocked</small></div>
+                <div><span>CLOSED RECORDS</span><strong>{taskRows === null ? '—' : String(closedTaskRows.length)}</strong><small>Completed, verified, cancelled or skipped</small></div>
+              </div>
+              <div className="dx-situation-card__queue">
+                <div><span>Explicit approval queue</span><strong>{taskRows === null ? 'UNKNOWN' : String(taskRows.filter((item) => ['approval', 'approval_required', 'awaiting_approval'].includes(String(item?.status ?? '').toLowerCase())).length)}</strong></div>
+                <div><span>Mission graph</span><strong>{missionNodes === null ? 'UNKNOWN' : String(missionNodes.length) + ' nodes'}</strong></div>
+              </div>
+              {feeds.tasks.error && <div className="dx-situation-card__notice">{feeds.tasks.error}</div>}
+              <button type="button" onClick={() => setTab('tasks')} className="dx-situation-card__link">Open mission runtime <span>→</span></button>
+            </article>
+
+            <article className="dx-situation-card dx-situation-card--activity">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">03</span>
+                <div><h3>Recent operational signals</h3><p>Latest timestamped decisions, alerts and task events</p></div>
+                <span className="dx-situation-card__count">{timeline.length} EVENTS</span>
+              </div>
+              {timeline.length > 0 ? <div className="dx-situation-timeline">
+                {timeline.slice(0, 5).map((item) => <div className="dx-situation-timeline__item" key={item.id}>
+                  <span className={`dx-situation-timeline__marker is-${item.kind.toLowerCase().replace(/[^a-z]+/g, '-')}`}/>
+                  <div><div className="dx-situation-timeline__meta"><span>{item.kind}</span><time>{item.at ? new Date(item.at).toLocaleTimeString() : 'Time unknown'}</time></div><strong>{item.title}</strong><small>{String(item.detail ?? 'No additional detail reported')}</small></div>
+                </div>)}
+              </div> : <div className="dx-situation-card__empty">
+                <span>NO TIMESTAMPED ACTIVITY</span>
+                <strong>{sourceErrors.length ? 'Some evidence sources are unavailable' : 'No timestamped records were returned'}</strong>
+                <small>Missing timestamps and unavailable feeds are not converted into fabricated activity.</small>
+              </div>}
+              <button type="button" onClick={() => setTab('decisions')} className="dx-situation-card__link">Review decision and event records <span>→</span></button>
+            </article>
+          </div>
+          <div className="dx-situation-board__foot">
+            <span><span className="dx-situation-board__foot-dot"/>EVIDENCE BOUNDARY</span>
+            <p>Counts and activity reflect the latest successfully parsed workspace responses. Stale data remains visible with its source error; unavailable, missing or un-timestamped information is never promoted into a verified fact.</p>
+          </div>
+        </section>
+
         <Panel title="Lifecycle handoff" eyebrow="Advisory collaboration → governed strategy → mission runtime">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
