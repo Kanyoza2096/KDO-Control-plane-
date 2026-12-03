@@ -175,6 +175,51 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
   </Panel>;
 }
 
+
+function CollaborationExchangeTopology({ consultations }: { consultations: any[] }) {
+  const outbound = consultations.flatMap((item) =>
+    (Array.isArray(item?.follow_up_questions) ? item.follow_up_questions : []).map((exchange: any, index: number) => ({
+      id: `out-${String(item?.engine ?? 'engine')}-${index}`,
+      from: String(item?.engine ?? 'Unknown engine'),
+      to: String(exchange?.to_engine ?? 'Peer not identified'),
+      status: String(exchange?.status ?? 'unknown'),
+      question: exchange?.question,
+      answer: exchange?.answer,
+      direction: 'Outbound follow-up',
+    })),
+  );
+  const inbound = consultations.flatMap((item) =>
+    (Array.isArray(item?.follow_up_responses) ? item.follow_up_responses : []).map((exchange: any, index: number) => ({
+      id: `in-${String(item?.engine ?? 'engine')}-${index}`,
+      from: String(exchange?.from_engine ?? 'Peer not identified'),
+      to: String(item?.engine ?? 'Unknown engine'),
+      status: String(exchange?.status ?? 'unknown'),
+      question: exchange?.question,
+      answer: exchange?.answer,
+      direction: 'Inbound peer request',
+    })),
+  );
+  const exchanges = [...outbound, ...inbound];
+  return <Panel title="Engine-to-engine exchange topology" eyebrow="Directed collaboration · persisted follow-up records">
+    <div className="mb-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+      <Metric title="Outbound follow-ups" value={String(outbound.length)} detail="Questions sent to peer engines"/>
+      <Metric title="Inbound peer requests" value={String(inbound.length)} detail="Questions received by consulting engines"/>
+    </div>
+    {exchanges.length ? <div className="space-y-2">
+      {exchanges.map((exchange) => <details key={exchange.id} className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+          <span className="min-w-0 text-xs font-semibold text-slate-100">{exchange.from.replace(/_/g, ' ')} <span className="px-1 text-cyan-300">→</span> {exchange.to.replace(/_/g, ' ')}</span>
+          <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(exchange.status.toUpperCase() === 'COMPLETED' ? 'HEALTHY' : exchange.status.toUpperCase() === 'FAILED' || exchange.status.toUpperCase() === 'UNAVAILABLE' ? 'DEGRADED' : 'UNKNOWN')}`}>{exchange.status.toUpperCase()}</span>
+        </summary>
+        <div className="mt-2 text-[9px] uppercase tracking-wider text-slate-500">{exchange.direction}</div>
+        <div className="mt-2 text-[10px] leading-relaxed text-slate-200">{label(exchange.question, 'Question text not supplied')}</div>
+        <div className="mt-2 border-l border-cyan-500/25 pl-3 text-[10px] leading-relaxed text-slate-400">{label(exchange.answer, 'No persisted peer answer supplied')}</div>
+      </details>)}
+    </div> : <Empty title="No directed follow-up records" detail="This run contains no persisted outbound questions or inbound peer responses. The absence of records is not interpreted as successful collaboration."/>}
+    <div className="mt-3 text-[9px] leading-relaxed text-slate-500">Edges are rendered only from persisted follow-up question and response records. They do not imply that every engine communicated directly, nor that an unanswered request was resolved.</div>
+  </Panel>;
+}
+
 function ComparisonEvidenceBreakdown({ comparison }: { comparison: any }) {
   const groups = [
     { key: 'agreements', label: 'Agreements', tone: 'HEALTHY' },
@@ -1251,6 +1296,7 @@ export function DirectorWorkspace() {
             </div>
             <div className="dx-collaboration-deck__boundary"><span>GOVERNANCE BOUNDARY</span> Director synthesis is advisory. Strategic-plan creation, mission admission, task approval and execution remain separate governed transitions.</div>
           </section>
+          <CollaborationExchangeTopology consultations={Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations : []}/>
           <Panel title="Collaboration run detail" eyebrow="Live execution timeline · workspace audit">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : String(selectedCollaborationRun.status).toUpperCase() === 'RUNNING' ? 'UNKNOWN' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Synthesis pending'} · {selectedCollaborationRun.synthesis_model ?? 'Model pending'}</span></div>
             {canReconcileCollaboration && (
