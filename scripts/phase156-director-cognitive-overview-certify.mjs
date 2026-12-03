@@ -105,6 +105,17 @@ const checks = [
       workspace.includes('<CollaborationExchangeTopology consultations='),
   ],
   [
+    'hero clearly separates current source-backed operations from advanced cognition design targets',
+    experience.includes('source-backed decisions and governed operations') &&
+      experience.includes('remain design targets until their backend contracts and runtime evidence are connected') &&
+      experience.includes('CAPABILITY DIRECTION · DESIGN TARGETS'),
+  ],
+  [
+    'Mission Control avoids claiming a continuously live picture when it is based on refreshed source snapshots',
+    workspace.includes('Source-backed operating picture assembled from the latest Director workspace responses') &&
+      !workspace.includes('Live operating picture assembled from the Director'),
+  ],
+  [
     'architectural cognition map is clearly marked as a design target',
     experience.includes('DESIGN TARGET') &&
       experience.includes('World model') &&
