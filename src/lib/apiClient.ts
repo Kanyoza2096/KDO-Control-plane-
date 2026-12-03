@@ -611,6 +611,21 @@ export const api = {
   getDirectorMetaLearningReport: () => request(directorUrl('/meta/learning/report')),
   getDirectorMetaEngineLearning: (engine: string) => request(directorUrl(`/meta/learning/engine/${encodeURIComponent(engine)}`)),
   getDirectorMetaEngineReport: (engine: string) => request(directorUrl(`/meta/engine/${encodeURIComponent(engine)}`)),
+  getDirectorSupervisionState: (options: {
+    transitionOffset?: number;
+    transitionLimit?: number;
+    receiptOffset?: number;
+    receiptLimit?: number;
+  } = {}) => {
+    const bounded = {
+      transition_offset: Math.min(1_000_000, Math.max(0, Math.trunc(options.transitionOffset ?? 0))),
+      transition_limit: Math.min(100, Math.max(1, Math.trunc(options.transitionLimit ?? 25))),
+      receipt_offset: Math.min(1_000_000, Math.max(0, Math.trunc(options.receiptOffset ?? 0))),
+      receipt_limit: Math.min(100, Math.max(1, Math.trunc(options.receiptLimit ?? 25))),
+    };
+    const query = new URLSearchParams(Object.entries(bounded).map(([key, value]) => [key, String(value)]));
+    return request(directorUrl(`/supervision/state?${query.toString()}`));
+  },
 
   // Workflows
   getWorkflows: () => request('/workflow/status'),
