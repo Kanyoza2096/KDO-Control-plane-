@@ -50,23 +50,27 @@ export function DirectorPage() {
         <div className="dx-director-hero__copy">
           <div className="dx-director-hero__eyebrow">
             <span className="dx-director-hero__eyebrow-mark"><Sparkles size={12} /></span>
-            DIRECTOR V2 <i /> ADVANCED COGNITION
+            DIRECTOR V2 <i /> COGNITIVE OPERATIONS
           </div>
           <h1 id="dx-director-title">
             Understand the organisation.
             <span>Direct what happens next.</span>
           </h1>
           <p className="dx-director-hero__lead">
-            A persistent executive intelligence layer for organisational awareness,
-            evidence-led decisions, adaptive planning and governed operations.
+            A persistent executive control surface for organisational awareness,
+            source-backed decisions and governed operations. Advanced cognition capabilities
+            remain design targets until their backend contracts and runtime evidence are connected.
           </p>
 
-          <div className="dx-director-hero__signals" aria-label="Director cognitive capabilities">
+          <div className="dx-director-hero__signals-block">
+            <div className="dx-director-hero__signals-label">CAPABILITY DIRECTION · DESIGN TARGETS</div>
+            <div className="dx-director-hero__signals" aria-label="Director cognitive capability design targets">
             <span><Compass size={12} /> WORLD MODEL</span>
             <span><Orbit size={12} /> FORECASTING</span>
             <span><Database size={12} /> DECISION MEMORY</span>
             <span><Gauge size={12} /> CONFIDENCE</span>
             <span><GitBranch size={12} /> CAUSAL REASONING</span>
+            </div>
           </div>
 
           <div className="dx-director-hero__governance">
