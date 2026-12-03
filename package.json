@@ -167,6 +167,7 @@
     "test:p150": "node scripts/phase150-github-connector-contract-certify.mjs",
     "test:p152": "node scripts/phase152-director-evidence-fingerprint-register-certify.mjs",
     "test:p154": "node scripts/phase154-director-collaboration-recovery-certify.mjs",
+    "test:p155": "node scripts/phase155-director-persistent-supervision-ui-certify.mjs",
     "test:director-swarm-ui": "node scripts/phase153-director-swarm-mission-control-certify.mjs && node scripts/phase146-director-worker-wave-scope-guard.mjs && node scripts/phase154-director-collaboration-recovery-certify.mjs"
   },
   "dependencies": {
