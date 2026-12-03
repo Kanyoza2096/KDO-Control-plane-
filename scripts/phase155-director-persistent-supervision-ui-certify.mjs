@@ -20,6 +20,7 @@ const checks = [
     ['aggregate.version', 'cycle?.cycle_id', 'checkpoint.checkpoint_id', 'assessmentPayload.unknowns', 'advisory'].every((token) => panel.includes(token))],
   ['panel displays transition and observation receipt history',
     panel.includes('snapshot?.transitions') && panel.includes('snapshot?.receipts') &&
+    panel.includes('formatTime(item.occurred_at ?? item.created_at)') &&
     panel.includes('transitionPage.has_more') && panel.includes('receiptPage.has_more')],
   ['panel pagination is read-only and bounded',
     panel.includes('setTransitionOffset') && panel.includes('setReceiptOffset') &&
