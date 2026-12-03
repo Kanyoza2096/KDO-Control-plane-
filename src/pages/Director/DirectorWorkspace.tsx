@@ -789,7 +789,7 @@ export function DirectorWorkspace() {
                 <div><span>CLOSED RECORDS</span><strong>{taskRows === null ? '—' : String(closedTaskRows.length)}</strong><small>Completed, verified, cancelled or skipped</small></div>
               </div>
               <div className="dx-situation-card__queue">
-                <div><span>Explicit approval queue</span><strong>{taskRows === null ? 'UNKNOWN' : String(taskRows.filter((item) => ['approval', 'approval_required', 'awaiting_approval'].includes(String(item?.status ?? '').toLowerCase())).length)}</strong></div>
+                <div><span>Explicit approval queue</span><strong>{taskRows === null ? 'UNKNOWN' : String(taskRows.filter((item) => ['approval', 'approval_required', 'awaiting_approval', 'pending_approval'].includes(String(item?.status ?? '').toLowerCase())).length)}</strong></div>
                 <div><span>Mission graph</span><strong>{missionNodes === null ? 'UNKNOWN' : String(missionNodes.length) + ' nodes'}</strong></div>
               </div>
               {feeds.tasks.error && <div className="dx-situation-card__notice">{feeds.tasks.error}</div>}
@@ -800,7 +800,7 @@ export function DirectorWorkspace() {
               <div className="dx-situation-card__title">
                 <span className="dx-situation-card__index">03</span>
                 <div><h3>Recent operational signals</h3><p>Latest timestamped decisions, alerts and task events</p></div>
-                <span className="dx-situation-card__count">{timeline.length} EVENTS</span>
+                <span className="dx-situation-card__count">SHOWING {Math.min(timeline.length, 5)} / {timeline.length}</span>
               </div>
               {timeline.length > 0 ? <div className="dx-situation-timeline">
                 {timeline.slice(0, 5).map((item) => <div className="dx-situation-timeline__item" key={item.id}>
