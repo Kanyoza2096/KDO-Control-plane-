@@ -314,13 +314,13 @@
 .dx-ooda-learning__head h3{margin:5px 0 0;color:#eeeaff;font-size:14px;font-weight:750}
 .dx-ooda-learning__tag{border:1px solid rgba(176,152,246,.17);border-radius:999px;padding:6px 8px;color:#baade2;font-size:6px;font-weight:850;letter-spacing:.1em}
 .dx-ooda-learning__metrics .dx-ooda-metric{min-height:70px;background:rgba(5,12,24,.35)}
-.dx-ooda-learning__foot{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.dx-ooda-learning__sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.dx-ooda-learning__sources span{min-width:0;border:1px solid rgba(127,159,192,.1);border-radius:8px;padding:8px;background:rgba(5,12,23,.24);color:#8096ac;font-size:7px;line-height:1.5;overflow-wrap:anywhere}.dx-ooda-learning__sources strong{color:#a8c3d7;font-weight:750}.dx-ooda-learning__foot{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .dx-ooda-learning__foot span{border:1px solid rgba(144,135,201,.14);border-radius:7px;padding:6px 8px;color:#a9a2ca;font-size:8px}
 .dx-ooda-note{display:flex;align-items:center;gap:6px;margin-top:8px;color:#d5a68f;font-size:8px}
 .dx-ooda-footer{display:flex;align-items:flex-start;gap:7px;padding:8px 2px;color:#71869c;font-size:8px;line-height:1.6}
 .dx-ooda-footer svg{flex:0 0 13px;margin-top:1px;color:#8e9bbe}
 @media(max-width:850px){.dx-ooda-grid{grid-template-columns:1fr}.dx-ooda-metrics,.dx-ooda-learning__metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.dx-ooda-hero__top{flex-direction:column}.dx-ooda-refresh{width:100%;justify-content:center}.dx-ooda-statusline__scope{margin-left:0}.dx-ooda-learning__head{align-items:flex-start;flex-direction:column}.dx-ooda-card{padding:11px}.dx-ooda-card__head{flex-wrap:wrap}.dx-ooda-card__state{margin-left:auto}.dx-ooda-loop span{font-size:6px}}
+@media(max-width:580px){.dx-ooda-learning__sources{grid-template-columns:1fr}.dx-ooda-hero__top{flex-direction:column}.dx-ooda-refresh{width:100%;justify-content:center}.dx-ooda-statusline__scope{margin-left:0}.dx-ooda-learning__head{align-items:flex-start;flex-direction:column}.dx-ooda-card{padding:11px}.dx-ooda-card__head{flex-wrap:wrap}.dx-ooda-card__state{margin-left:auto}.dx-ooda-loop span{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.dx-ooda-workspace *{animation:none!important;transition:none!important}}
 
 /* Organisational situation board — live source evidence, unresolved context and mission state */
