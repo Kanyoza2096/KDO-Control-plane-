@@ -20,11 +20,11 @@ function num(value: any): number | null {
   return Number.isFinite(n) ? n : null;
 }
 function metric(value: any, suffix = ''): string { const n = num(value); return n === null ? 'UNKNOWN' : n.toLocaleString() + suffix; }
-function Card({ title, subtitle, icon, feed, children }: { title: string; subtitle: string; icon: ReactNode; feed: Feed; children: ReactNode }) {
+function Card({ title, subtitle, source, icon, feed, children }: { title: string; subtitle: string; source: string; icon: ReactNode; feed: Feed; children: ReactNode }) {
   const feedStatus = feed.error ? (feed.value !== null ? 'STALE' : 'UNAVAILABLE') : feed.value !== null ? 'OBSERVED' : 'UNKNOWN';
   const stateClass = feedStatus === 'STALE' ? 'is-stale' : feedStatus === 'UNAVAILABLE' ? 'is-error' : feedStatus === 'OBSERVED' ? 'is-observed' : 'is-unknown';
   return <section className="dx-ooda-card">
-    <div className="dx-ooda-card__head"><span className="dx-ooda-card__icon">{icon}</span><div><h3>{title}</h3><p>{subtitle}</p><span className="dx-ooda-card__freshness">{feed.observedAt ? `Last successful read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet'}</span></div><span className={`dx-ooda-card__state ${stateClass}`}>{feedStatus}</span></div>
+    <div className="dx-ooda-card__head"><span className="dx-ooda-card__icon">{icon}</span><div><h3>{title}</h3><p>{subtitle}</p><span className="dx-ooda-card__freshness">{feed.observedAt ? `Last successful read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet'}</span><span className="dx-ooda-card__source">{source}</span></div><span className={`dx-ooda-card__state ${stateClass}`}>{feedStatus}</span></div>
     {feed.error && <div className="dx-ooda-card__error"><AlertTriangle size={13}/><span><strong>{feed.value !== null ? 'Refresh failed; last successful value retained. ' : 'Source read failed. '}</strong>{feed.error}</span></div>}
     {children}
   </section>;
@@ -108,24 +108,24 @@ export function DirectorCognitionPanel() {
     </div>
 
     <div className="dx-ooda-grid">
-      <Card title="World model" subtitle="Learned expectations · observed signal patterns" icon={<BrainCircuit size={15}/>} feed={feeds.world}>
+      <Card title="World model" subtitle="Learned expectations · observed signal patterns" source="GET /director/ooda/world-model" icon={<BrainCircuit size={15}/>} feed={feeds.world}>
         <div className="dx-ooda-statrow"><div><span>Observations</span><strong>{metric(worldStatus.total_observations)}</strong></div><div><span>Model age</span><strong>{metric(worldStatus.model_age_hours, 'h')}</strong></div><div><span>Volatility</span><strong>{num(world.current_volatility) === null ? 'UNKNOWN' : (Number(world.current_volatility) * 100).toFixed(1) + '%'}</strong></div></div>
         <div className="dx-ooda-listhead">TOP EXPECTATIONS <span>{feeds.world.value ? expectations.length + ' reported' : 'UNKNOWN'}</span></div>
         {expectations.length ? <div className="dx-ooda-rows">{expectations.map((item: any) => <div className="dx-ooda-row" key={item.key}><strong title={item.key}>{item.key}</strong><span>{item.samples == null ? 'Samples —' : metric(item.samples) + ' samples'}</span><small>{item.success == null ? 'Success rate —' : (Number(item.success) * 100).toFixed(1) + '% success'}</small></div>)}</div> : <div className="dx-ooda-empty">{feeds.world.value ? 'No expectations were reported.' : 'World model evidence not observed.'}</div>}
       </Card>
 
-      <Card title="Adaptive OODA loop" subtitle="Orientation · deviations · adaptive cadence" icon={<Activity size={15}/>} feed={feeds.state}>
+      <Card title="Adaptive OODA loop" subtitle="Orientation · deviations · adaptive cadence" source="GET /director/ooda/state" icon={<Activity size={15}/>} feed={feeds.state}>
         <div className="dx-ooda-statrow"><div><span>Model updates</span><strong>{metric(loopMetrics.world_model_updates)}</strong></div><div><span>Deviations</span><strong>{metric(loopMetrics.deviations_detected)}</strong></div><div><span>Adaptive speedups</span><strong>{metric(loopMetrics.adaptive_speedups)}</strong></div></div>
         <div className="dx-ooda-listhead">FEEDBACK SIGNALS</div>
         <div className="dx-ooda-kv"><div><span>Implicit decisions</span><strong>{metric(loopMetrics.implicit_decisions)}</strong></div><div><span>Explicit decisions</span><strong>{metric(loopMetrics.explicit_decisions)}</strong></div><div><span>Orientation reshapes</span><strong>{metric(loopMetrics.orientation_reshapes)}</strong></div></div>
         <div className="dx-ooda-loop">{['OBSERVE', 'ORIENT', 'DECIDE', 'ACT', 'LEARN'].map((step, index) => <span key={step}><b>{String(index + 1).padStart(2, '0')}</b>{step}</span>)}</div>
       </Card>
 
-      <Card title="Observation priorities" subtitle="Signals receiving higher attention" icon={<Waypoints size={15}/>} feed={feeds.priorities}>
+      <Card title="Observation priorities" subtitle="Signals receiving higher attention" source="GET /director/ooda/priorities" icon={<Waypoints size={15}/>} feed={feeds.priorities}>
         {priorities.length ? <div className="dx-ooda-priorities">{priorities.map(([name, value]) => <div key={name}><span title={name}>{name}</span><strong>{num(value) === null ? 'UNKNOWN' : Number(value).toFixed(3)}</strong></div>)}</div> : <div className="dx-ooda-empty">{feeds.priorities.value ? 'No priority signals were reported.' : 'Priority evidence not observed.'}</div>}
       </Card>
 
-      <Card title="Causal intelligence" subtitle="Observed cause-to-effect relationships" icon={<GitBranch size={15}/>} feed={feeds.causal}>
+      <Card title="Causal intelligence" subtitle="Observed cause-to-effect relationships" source="GET /director/ooda/causal-insights" icon={<GitBranch size={15}/>} feed={feeds.causal}>
         {causal.length ? <div className="dx-ooda-causal">{causal.map(([cause, item]) => <div key={cause}><strong>{cause}</strong><span>{Array.isArray(item?.effects) ? item.effects.slice(0, 4).map((effect: any) => String(effect?.effect ?? effect?.name ?? effect)).join(' · ') : 'Effects not supplied'}</span><small>{item?.total_observations == null ? 'Observation count unknown' : metric(item.total_observations) + ' observations'}</small></div>)}</div> : <div className="dx-ooda-empty">{feeds.causal.value ? 'No causal relationships were reported.' : 'Causal evidence not observed.'}</div>}
       </Card>
     </div>
