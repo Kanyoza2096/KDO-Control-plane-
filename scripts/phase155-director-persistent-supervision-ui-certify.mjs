@@ -28,11 +28,11 @@ const checks = [
     workspace.includes("id: 'supervision', label: 'Persistent supervision'") &&
     workspace.includes('<PersistentSupervisionPanel/>')],
   ['panel declares its advisory-only execution boundary',
-    panel.includes('grants execution authority') && panel.includes('no mutation controls')],
+    panel.includes('Authority: advisory') && panel.includes('Grants execution authority: no') && !panel.includes('dispatchGovernedCommand')],
 ];
 
 for (const [name, passed] of checks) {
-  console.log(\`\${passed ? 'PASS' : 'FAIL'} \${name}\`);
+  console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
 }
 assert.ok(checks.every(([, passed]) => passed), 'Persistent Director supervision UI contract failed.');
-console.log(\`PASS \${checks.length} Persistent Director supervision UI contract checks\`);
+console.log(`PASS ${checks.length} Persistent Director supervision UI contract checks`);
