@@ -49,6 +49,14 @@ const checks = [
       panel.includes('not a live readout of the newer advanced cognition engine'),
   ],
   [
+    'cross-engine comparison itemises only source-supplied agreements and conflicts',
+    workspace.includes('function ComparisonEvidenceBreakdown') &&
+      ['agreements', 'disagreements', 'conflicts', 'unknowns', 'unmatched'].every((key) =>
+        workspace.includes(`key: '${key}'`)) &&
+      workspace.includes('no category counts are inferred') &&
+      workspace.includes('Complete comparison payload · source record'),
+  ],
+  [
     'architectural cognition map is clearly marked as a design target',
     experience.includes('DESIGN TARGET') &&
       experience.includes('World model') &&
