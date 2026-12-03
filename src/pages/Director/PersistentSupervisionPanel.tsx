@@ -8,7 +8,7 @@ const DEFAULT_RECONCILIATION_EVIDENCE = [
   'render-log:2026-12-03T12:58:40Z:director_supervisor_checkpoint_evidence_digest_mismatch',
   'github-pr:507:58057c7bb587ca08cff3766d1e124da89606c26b',
   'supabase-migration:20261203130239',
-].join('\\n');
+].join('\n');
 
 function unwrap(value: any): any {
   return value?.data ?? value;
@@ -161,7 +161,7 @@ export function PersistentSupervisionPanel() {
     && cycleStatus === 'outcome_unknown'
     && Number.isInteger(aggregate?.version);
   const reconciliationEvidenceRefs = useMemo(
-    () => reconciliationEvidenceText.split(/\\r?\\n/).map((value) => value.trim()).filter(Boolean),
+    () => reconciliationEvidenceText.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
     [reconciliationEvidenceText],
   );
 
