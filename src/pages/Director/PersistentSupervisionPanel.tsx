@@ -44,7 +44,7 @@ function statusTone(value: any): string {
 }
 
 function StatusPill({ value }: { value: any }) {
-  return <span className={\`inline-flex max-w-full items-center rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${statusTone(value)}\`}>{text(String(value ?? ''), 'UNKNOWN').replaceAll('_', ' ')}</span>;
+  return <span className={`inline-flex max-w-full items-center rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${statusTone(value)}`}>{text(String(value ?? ''), 'UNKNOWN').replaceAll('_', ' ')}</span>;
 }
 
 function EmptyState({ title, detail }: { title: string; detail: string }) {
@@ -155,7 +155,7 @@ export function PersistentSupervisionPanel() {
         </div>
       </div>
       <button type="button" onClick={() => void refresh()} disabled={refreshing} className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-3 py-2 text-[11px] font-semibold text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50">
-        <RefreshCw className={\`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}\`}/>Refresh
+        <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh
       </button>
     </div>
 
@@ -219,7 +219,7 @@ export function PersistentSupervisionPanel() {
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[9px] tabular-nums text-slate-400">{text(String(item.sequence_number ?? ''), String(index + 1))}</span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2"><span className="text-[10px] text-slate-500">{text(item.from_status, 'START')}</span><span className="text-slate-600">→</span><StatusPill value={item.to_status}/><span className="text-[10px] text-slate-500">{formatTime(item.created_at)}</span></div>
-              <div className="mt-1 break-all text-[10px] text-slate-400">{text(item.actor_type, 'Actor')} · {text(item.actor_id, 'Identity not recorded')}{item.reason_code ? \` · ${String(item.reason_code)}\` : ''}</div>
+              <div className="mt-1 break-all text-[10px] text-slate-400">{text(item.actor_type, 'Actor')} · {text(item.actor_id, 'Identity not recorded')}{item.reason_code ? ` · ${String(item.reason_code)}` : ''}</div>
             </div>
           </div>)}
         </div> : <EmptyState title="No transitions in this page" detail="The selected history page contains no transition records."/>}
