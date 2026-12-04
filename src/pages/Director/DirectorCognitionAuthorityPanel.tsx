@@ -196,7 +196,8 @@ export function DirectorCognitionAuthorityPanel({ platformAuthority }: Authority
           <div className="flex flex-wrap items-center gap-2">
             <Pill tone={adaptiveConfigured ? 'success' : 'warning'}>CONFIGURED: {configuredMode.toUpperCase()}</Pill>
             <Pill tone={authoritative ? 'success' : 'warning'}>LAST TRACE EFFECTIVE: {effectiveMode.toUpperCase()}</Pill>
-            <Pill>{authoritative ? 'AUTHORITATIVE DECISION' : 'NO EXECUTION AUTHORITY'}</Pill>
+            <Pill tone={authoritative ? 'success' : 'warning'}>DECISION MODE: {authoritative ? 'AUTHORITATIVE' : 'ADVISORY'}</Pill>
+            <Pill>NO EXECUTION AUTHORITY</Pill>
           </div>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <AuthorityMetric label="Calibration" value={textValue(calibration.readiness).toUpperCase()} detail={`${textValue(calibration.sample_count)} verified samples`}/>
