@@ -184,6 +184,7 @@ function StrategicPlanContent({ plan }: { plan: any }) {
     {plan?.summary && <p className="text-xs leading-relaxed text-slate-300">{String(plan.summary)}</p>}
     {description && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Objective</div><p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-300">{String(description)}</p></div>}
     {criteria.length > 0 && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Success criteria</div><ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] text-slate-300">{criteria.map((item: any, index: number) => <li key={index}>{String(item)}</li>)}</ul></div>}
+    {Array.isArray(objective?.constraints) && objective.constraints.length > 0 && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-amber-200/70">Constraints and guardrails</div><ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] text-slate-300">{objective.constraints.map((item: any, index: number) => <li key={index}>{String(item)}</li>)}</ul></div>}
     <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Proposed steps · {steps.length}</div>{steps.length ? <div className="mt-2 space-y-2">{steps.map((step: any, index: number) => <div key={String(step?.step_id ?? index)} className="rounded-lg border border-white/10 bg-black/15 p-3"><div className="text-xs font-medium text-slate-100">{String(step?.objective ?? step?.title ?? step?.step_id ?? 'Proposed step ' + (index + 1))}</div>{step?.rationale && <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{String(step.rationale)}</p>}<div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>{String(step?.sector ?? 'Sector not supplied')}</span><span>{String(step?.capability ?? 'Capability not supplied')}</span><span>Depends on: {Array.isArray(step?.depends_on) && step.depends_on.length ? step.depends_on.join(', ') : 'None reported'}</span></div>{step?.verification_method && <p className="mt-1 text-[10px] text-slate-400">Verification: {String(step.verification_method)}</p>}</div>)}</div> : <div className="text-[11px] text-slate-500">The returned plan contains no structured steps.</div>}</div>
     {plan?.plan_id && <div className="font-mono text-[10px] text-slate-500">Plan ID: {String(plan.plan_id)}</div>}
   </div>;
@@ -366,6 +367,12 @@ export function DirectorWorkspace() {
   const [planSuccessCriteria, setPlanSuccessCriteria] = useState('');
   const [planConstraints, setPlanConstraints] = useState('');
   const [planSourceCollaborationRunId, setPlanSourceCollaborationRunId] = useState<string | null>(null);
+  const [planRevisionTarget, setPlanRevisionTarget] = useState<{
+    planId: string;
+    expectedSourceContextFingerprint: string;
+    expectedRevision: number;
+    idempotencyKey: string;
+  } | null>(null);
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
   const [createdPlanResult, setCreatedPlanResult] = useState<{ transactionId?: string; plan: any | null; message: string } | null>(null);
@@ -791,6 +798,43 @@ export function DirectorWorkspace() {
     setPlanPasteStatus(`Draft fields filled · ${parsed.successCriteria.length} success criteria · ${parsed.constraints.length} constraints/dependency/risk/governance items. Review the fields before generating the proposal.`);
   };
 
+  const beginStrategicPlanRevision = (plan: any) => {
+    const planId = String(plan?.plan_id ?? '').trim();
+    const fingerprint = String(plan?.source_context_fingerprint ?? '').trim();
+    const revisable = plan?.status === 'proposed'
+      && plan?.authority === 'none'
+      && plan?.advisory_only === true
+      && plan?.execution_started === false
+      && plan?.tasks_created === false;
+    if (!planId || !/^[a-f0-9]{64}$/.test(fingerprint) || !revisable) {
+      setPlanSubmitError('This proposal is not eligible for revision. It may have changed, been admitted, or lack a current context fingerprint.');
+      setPlanBuilderOpen(true);
+      setTab('plans');
+      return;
+    }
+    const description = String(plan?.objective?.description ?? '').trim();
+    if (!description) {
+      setPlanSubmitError('The original operator plan text is unavailable; the proposal was not modified.');
+      setPlanBuilderOpen(true);
+      setTab('plans');
+      return;
+    }
+    const nonce = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    setPlanRevisionTarget({
+      planId,
+      expectedSourceContextFingerprint: fingerprint,
+      expectedRevision: Number.isInteger(Number(plan?.revision_version)) ? Number(plan.revision_version) : 0,
+      idempotencyKey: `rev-${nonce}`,
+    });
+    setPlanPasteText(description);
+    applyPastedPlan(description);
+    setPlanPasteStatus('Existing proposal loaded for revision. Review the extracted criteria and guardrails, then rebuild this same proposal ID. This action does not stage a mission or execute tasks.');
+    setPlanSubmitError(null);
+    setTab('plans');
+  };
+
   const submitStrategicPlan = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
     const instruction = planPrompt.trim();
@@ -812,6 +856,31 @@ export function DirectorWorkspace() {
     setPlanSubmitError(null);
     setCommand(null);
     try {
+      if (planRevisionTarget) {
+        const revised = await api.reviseDirectorStrategicPlan(planRevisionTarget.planId, {
+          success_criteria,
+          constraints,
+          expected_source_context_fingerprint: planRevisionTarget.expectedSourceContextFingerprint,
+          expected_revision: planRevisionTarget.expectedRevision,
+          idempotency_key: planRevisionTarget.idempotencyKey,
+          reason: 'Correct the persisted success criteria and guardrails, then rebuild the proposal against fresh bounded Director context.',
+        });
+        setCreatedPlanResult({
+          plan: revised,
+          message: 'Existing proposal revised in place. The plan remains advisory-only and unadmitted.',
+        });
+        setPlanRevisionTarget(null);
+        setPlanSourceCollaborationRunId(null);
+        setPlanPrompt('');
+        setPlanSuccessCriteria('');
+        setPlanConstraints('');
+        setPlanPasteText('');
+        setPlanPasteStatus(null);
+        setPlanBuilderOpen(false);
+        setTab('plans');
+        await refresh();
+        return;
+      }
       const result = await runGovernedCommand('director.strategic_plan.create', {
         title,
         description: instruction,
@@ -1236,6 +1305,10 @@ export function DirectorWorkspace() {
             {planPasteStatus && <div role="status" className="mt-2 rounded-lg border border-cyan-500/15 bg-cyan-500/[.04] px-3 py-2 text-[10px] leading-relaxed text-cyan-100/80">{planPasteStatus}</div>}
             <p className="mt-2 text-[9px] leading-relaxed text-slate-500">The parser recognises a “Success Criteria” heading and sections titled “Constraints”, “Guardrails”, “Dependencies”, “Risks” or “Governance Boundary”. All pasted text is retained in the strategic objective/context field for Director review.</p>
           </div>
+          {planRevisionTarget && <div className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-[10px] leading-relaxed text-amber-100/85">
+            <div className="font-semibold">IN-PLACE PROPOSAL REVISION · {planRevisionTarget.planId}</div>
+            The existing plan ID is preserved. A fresh Director proposal will be generated only if the current fingerprint still matches and no mission admission exists. Platform Super Admin authority is required. No task admission or execution occurs here.
+          </div>}
           {planBuilderOpen ? <form onSubmit={(event) => void submitStrategicPlan(event)} className="space-y-3">
             <div className="rounded-xl border border-cyan-500/15 bg-cyan-500/[.035] p-3"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Planning contract</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">The Director receives the objective, success criteria and constraints alongside its bounded strategic context. It must return a validated proposal with known capabilities, dependency structure and verifiable outcomes. Creating a plan does not admit a mission or execute work.</p>{planSourceCollaborationRunId && <div className="mt-2 rounded-lg border border-cyan-500/20 bg-cyan-500/[.04] px-3 py-2 text-[9px] text-cyan-100/80">Collaboration run attached · <span className="font-mono">{planSourceCollaborationRunId}</span><div className="mt-1 text-slate-500">The backend rechecks run completion, workspace ownership and evidence provenance before accepting the source link.</div></div>}</div>
             <label className="block text-[10px] font-medium text-slate-300">Strategic objective and complete plan context<textarea required maxLength={4000} rows={6} value={planPrompt} onChange={(event) => setPlanPrompt(event.target.value)} aria-label="Describe the strategic objective for the Director" placeholder="Describe the outcome, current situation, operating priorities and boundaries. Explain what should be improved and what evidence would demonstrate success. Do not authorize production changes here." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50"/></label>
@@ -1244,7 +1317,7 @@ export function DirectorWorkspace() {
               <label className="block text-[10px] font-medium text-slate-300">Constraints and guardrails <span className="font-normal text-slate-500">· one per line</span><textarea maxLength={3000} rows={4} value={planConstraints} onChange={(event) => setPlanConstraints(event.target.value)} placeholder="Record budget, policy, timing, data and execution boundaries." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40"/></label>
             </div>
             {planSubmitError && <div role="alert" className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{planSubmitError}</div>}
-            <div className="flex flex-col gap-2 border-t border-white/5 pt-3 sm:flex-row sm:items-center sm:justify-between"><span className="text-[9px] text-slate-500">Authenticated operator · KCPG governed command · advisory only</span><div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setPlanBuilderOpen(false); setPlanSubmitError(null); }} disabled={planSubmitBusy} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-300 hover:bg-white/5 disabled:opacity-50">Close composer</button><button type="submit" disabled={planSubmitBusy || commandBusy || !planPrompt.trim()} className="inline-flex items-center gap-2 rounded-lg border border-violet-300/30 bg-violet-400/15 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/20 disabled:opacity-50">{planSubmitBusy && <Loader2 className="h-3 w-3 animate-spin"/>}{planSubmitBusy ? 'Generating validated proposal…' : 'Generate strategic proposal'}</button></div></div>
+            <div className="flex flex-col gap-2 border-t border-white/5 pt-3 sm:flex-row sm:items-center sm:justify-between"><span className="text-[9px] text-slate-500">Authenticated operator · KCPG governed command · advisory only</span><div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setPlanBuilderOpen(false); setPlanRevisionTarget(null); setPlanSubmitError(null); }} disabled={planSubmitBusy} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-300 hover:bg-white/5 disabled:opacity-50">Close composer</button><button type="submit" disabled={planSubmitBusy || commandBusy || !planPrompt.trim()} className="inline-flex items-center gap-2 rounded-lg border border-violet-300/30 bg-violet-400/15 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/20 disabled:opacity-50">{planSubmitBusy && <Loader2 className="h-3 w-3 animate-spin"/>}{planSubmitBusy ? (planRevisionTarget ? 'Rebuilding saved proposal…' : 'Generating validated proposal…') : (planRevisionTarget ? 'Rebuild existing proposal' : 'Generate strategic proposal')}</button></div></div>
           </form> : <div className="flex flex-col gap-3 rounded-xl border border-dashed border-white/10 bg-black/10 p-4 sm:flex-row sm:items-center sm:justify-between"><div><div className="text-xs font-semibold text-slate-100">Start with an organisational objective</div><p className="mt-1 max-w-2xl text-[10px] leading-relaxed text-slate-500">Create a proposal directly or open this composer from a completed collaboration recommendation. Submitted criteria and constraints become part of the persisted plan contract.</p></div><button type="button" onClick={() => { setPlanBuilderOpen(true); setPlanSubmitError(null); }} className="shrink-0 rounded-lg border border-violet-300/25 bg-violet-400/10 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15">Open plan composer</button></div>}
         </Panel>
 
@@ -1261,6 +1334,16 @@ export function DirectorWorkspace() {
             const provenance = objective?.source_collaboration_provenance ?? {};
             const planStatus = String(plan?.status ?? 'unknown').toUpperCase();
             const planId = String(plan?.plan_id ?? '');
+            const planFingerprint = String(plan?.source_context_fingerprint ?? '');
+            const revisable = plan?.status === 'proposed'
+              && plan?.authority === 'none'
+              && plan?.advisory_only === true
+              && plan?.execution_started === false
+              && plan?.tasks_created === false
+              && /^[a-f0-9]{64}$/.test(planFingerprint);
+            const canRequestPlanRevision = platformAuthority?.authorized === true
+              && String(platformAuthority?.principal_type ?? '').toLowerCase() === 'human'
+              && String(platformAuthority?.platform_role ?? '').toLowerCase() === 'super_admin';
             const evidenceReferenceCount = steps.reduce((count: number, step: any) => count + (Array.isArray(step?.evidence_refs) ? step.evidence_refs.length : 0), 0);
             const stageable = steps.length > 0 && steps.every((step: any) => {
               const capability = capabilityRows?.find((item) => item?.name === step?.capability);
@@ -1280,7 +1363,7 @@ export function DirectorWorkspace() {
                   <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Evidence links</div><div className="mt-1 text-sm font-semibold text-slate-100">{evidenceReferenceCount}</div></div>
                   <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Admission binding</div><div className="mt-1 text-[10px] font-semibold text-slate-100">{stageable ? 'ELIGIBLE CANDIDATE' : 'NOT ELIGIBLE'}</div></div>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-2 text-[8px] text-slate-500"><span>{plan?.schema_version ?? 'Schema not supplied'}</span><span>{planId || 'Plan ID unavailable'}</span><span>Context captured {plan?.source_context_generated_at ? new Date(plan.source_context_generated_at).toLocaleString() : 'time unknown'}</span></div>
+                <div className="mt-2 flex flex-wrap gap-2 text-[8px] text-slate-500"><span>{plan?.schema_version ?? 'Schema not supplied'}</span><span>Revision v{Number.isInteger(Number(plan?.revision_version)) ? Number(plan.revision_version) : 0}</span><span>{planId || 'Plan ID unavailable'}</span><span>Context captured {plan?.source_context_generated_at ? new Date(plan.source_context_generated_at).toLocaleString() : 'time unknown'}</span></div>
               </summary>
               <div className="space-y-4 border-t border-white/8 p-3 sm:p-4">
                 <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.15fr_.85fr]">
@@ -1334,7 +1417,11 @@ export function DirectorWorkspace() {
                 </div>
                 {Array.isArray(plan?.limitations) && plan.limitations.length > 0 && <div className="rounded-xl border border-white/10 bg-black/15 p-3"><div className="text-[8px] font-semibold uppercase tracking-wider text-slate-500">Recorded plan limitations</div><ul className="mt-2 list-disc space-y-1 pl-4 text-[9px] text-slate-400">{plan.limitations.map((item: any, i: number) => <li key={i}>{String(item)}</li>)}</ul></div>}
                 <div className="rounded-xl border border-amber-400/15 bg-amber-400/[.035] p-3 text-[9px] leading-relaxed text-amber-100/80">A strategic plan is a proposal, not an approved decision or executable task graph. Capability readiness is descriptive and grants no permission. Consequential steps require separate governance and Action Kernel admission.</div>
-                <div className="flex flex-wrap items-center gap-2"><button onClick={() => void verifyStrategicPlan(planId)} disabled={!planId || planVerification.loading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:opacity-50"><ShieldAlert className="h-3 w-3"/>{planVerification.loading && planVerification.planId === planId ? 'Verifying snapshot…' : 'Verify against fresh evidence'}</button><span className="text-[8px] text-slate-500">Independent GET verification · bounded freshness window · read-only</span></div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button onClick={() => void verifyStrategicPlan(planId)} disabled={!planId || planVerification.loading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:opacity-50"><ShieldAlert className="h-3 w-3"/>{planVerification.loading && planVerification.planId === planId ? 'Verifying snapshot…' : 'Verify against fresh evidence'}</button>
+                  {canRequestPlanRevision && <button type="button" onClick={() => beginStrategicPlanRevision(plan)} disabled={!revisable || planSubmitBusy} title="Platform Super Admin only · rebuild this proposal without admission or execution" className="inline-flex items-center gap-2 rounded-lg border border-amber-300/25 bg-amber-400/[.06] px-3 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-400/10 disabled:cursor-not-allowed disabled:opacity-40">Refine saved proposal</button>}
+                  <span className="text-[8px] text-slate-500">Independent GET verification · bounded freshness window · read-only</span>
+                </div>
                 {planVerification.planId === planId && (planVerification.error ? <FeedError name="Plan verification" error={planVerification.error}/> : planVerification.value && <div className="rounded-xl border border-white/10 bg-black/20 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/80">Independent verification receipt</div><div className="mt-1 text-[8px] text-slate-500">{planVerification.value.verified_at ? new Date(planVerification.value.verified_at).toLocaleString() : 'Verification time not returned'}</div></div><span className={'rounded-full border px-2 py-1 text-[9px] ' + tone(String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase())}>{String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase()}</span></div>
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">{Object.entries(planVerification.value.checks ?? {}).map(([name, status]) => <div key={name} className="rounded-lg border border-white/5 bg-slate-900/50 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">{name.replace(/_/g, ' ')}</div><div className="mt-1 text-[10px] text-slate-200">{String(status)}</div></div>)}</div>
