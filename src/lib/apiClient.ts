@@ -253,7 +253,11 @@ export const api = {
     ...run,
   }));
 },
-  getRecentCommandTransactions: (limit = 20) => request(`/commands/transactions/recent?limit=${Math.min(Math.max(limit, 1), 100)}`),
+  getRecentCommandTransactions: (limit = 20, workspaceId?: string) => {
+    const query = new URLSearchParams({ limit: String(Math.min(Math.max(limit, 1), 100)) });
+    if (workspaceId) query.set('workspace_id', workspaceId);
+    return request(`/commands/transactions/recent?${query.toString()}`);
+  },
   approveCommandTransaction: (commandId: string, transactionId: string, workspaceId: string) => {
     const activeWorkspaceId = requireWorkspaceContext({ authenticated: useStore.getState().credentialStatus === 'active', workspaceId: useStore.getState().workspaceId }, workspaceId);
     return request(`/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/approve`, {
