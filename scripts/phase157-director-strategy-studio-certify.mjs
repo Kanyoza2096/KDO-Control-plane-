@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const workspace = fs.readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8');
+const apiClient = fs.readFileSync('src/lib/apiClient.ts', 'utf8');
 const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 
 const checks = [
@@ -27,7 +28,7 @@ const checks = [
   ['Saved proposal refinement reuses the existing plan ID', workspace.includes('beginStrategicPlanRevision') && workspace.includes('planRevisionTarget.planId') && workspace.includes('setPlanRevisionTarget(null)')],
   ['Saved-plan refinement requires the live human platform Super Admin receipt', workspace.includes("platformAuthority?.authorized === true") && workspace.includes("platformAuthority?.principal_type ?? '').toLowerCase() === 'human'") && workspace.includes("platformAuthority?.platform_role ?? '').toLowerCase() === 'super_admin'")],
   ['Revision request includes expected fingerprint, version and idempotency key', workspace.includes('expected_source_context_fingerprint: planRevisionTarget.expectedSourceContextFingerprint') && workspace.includes('expected_revision: planRevisionTarget.expectedRevision') && workspace.includes('idempotency_key: planRevisionTarget.idempotencyKey')],
-  ['Revision uses the dedicated PATCH API, not plan creation', workspace.includes('api.reviseDirectorStrategicPlan(') && workspace.includes("method: 'PATCH'") && workspace.includes("runGovernedCommand('director.strategic_plan.create'")],
+  ['Revision uses the dedicated PATCH API, not plan creation', workspace.includes('api.reviseDirectorStrategicPlan(') && apiClient.includes("method: 'PATCH'") && workspace.includes("runGovernedCommand('director.strategic_plan.create'")],
   ['Revision UI preserves advisory-only, unadmitted and unexecuted status', workspace.includes('Existing proposal revised in place. The plan remains advisory-only and unadmitted.') && workspace.includes('does not stage a mission or execute tasks')],
   ['Structured constraints are visible in saved plan receipts', workspace.includes('Constraints and guardrails') && workspace.includes('objective.constraints.map')],
 ];
