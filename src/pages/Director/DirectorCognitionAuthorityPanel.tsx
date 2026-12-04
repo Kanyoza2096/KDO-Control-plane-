@@ -162,7 +162,7 @@ export function DirectorCognitionAuthorityPanel({ platformAuthority }: Authority
         <>
           <div className="flex flex-wrap items-center gap-2">
             <Pill tone={adaptiveConfigured ? 'success' : 'warning'}>CONFIGURED: {configuredMode.toUpperCase()}</Pill>
-            <Pill tone={authoritative ? 'success' : 'warning'}>EFFECTIVE: {effectiveMode.toUpperCase()}</Pill>
+            <Pill tone={authoritative ? 'success' : 'warning'}>LAST TRACE EFFECTIVE: {effectiveMode.toUpperCase()}</Pill>
             <Pill>{authoritative ? 'AUTHORITATIVE DECISION' : 'NO EXECUTION AUTHORITY'}</Pill>
           </div>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -174,7 +174,9 @@ export function DirectorCognitionAuthorityPanel({ platformAuthority }: Authority
           <div className="rounded-lg border border-white/10 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-400">
             <div className="font-semibold text-slate-200">Authority rationale</div>
             <p className="mt-1">{textValue(authority.rationale)}</p>
-            <p className="mt-2">Mode source: {textValue(feed.value.mode_source)} · Persistence: {textValue(feed.value.mode_persistence)} · Demotion reason: {textValue(authority.demotion_reason)}</p>
+            <p className="mt-2">Last trace: {textValue(feed.value.last_trace_at)} · Trace ID: {textValue(feed.value.last_trace_id)}</p>
+            <p className="mt-1">Mode source: {textValue(feed.value.mode_source)} · Persistence: {textValue(feed.value.mode_persistence)} · Demotion reason: {textValue(authority.demotion_reason)}</p>
+            <p className="mt-1 text-violet-100/80">The effective label above describes the latest persisted cognition trace. It is not a live prediction of the next decision after a mode change.</p>
           </div>
         </>
       )}
