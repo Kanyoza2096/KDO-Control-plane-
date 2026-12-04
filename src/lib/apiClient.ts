@@ -581,6 +581,7 @@ export const api = {
   assessDirectorSwarm: (missionId: string, body: { task_ids: string[]; idempotency_prefix: string; correlation_id: string }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/swarm/assess`), { method: 'POST', body: JSON.stringify(body) }),
   executeDirectorSwarmAgent: (missionId: string, agentId: string, body: { objective: string; inputs: Record<string, unknown>; idempotency_prefix: string; correlation_id: string; timeout_seconds: number }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/agents/${encodeURIComponent(agentId)}/execute`), { method: 'POST', body: JSON.stringify(body) }),
   getDirectorCognitionAuthority: () => request(directorUrl('/platform/cognition/authority')),
+  runDirectorCognitionAssessment: () => request(directorUrl('/platform/cognition/assessment'), { method: 'POST' }),
   setDirectorCognitionAuthorityMode: (mode: 'off' | 'shadow' | 'adaptive' | 'enforce', reason: string) =>
     request(directorUrl('/platform/cognition/authority/mode'), {
       method: 'POST',
