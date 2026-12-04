@@ -1341,7 +1341,9 @@ export function DirectorWorkspace() {
               && plan?.execution_started === false
               && plan?.tasks_created === false
               && /^[a-f0-9]{64}$/.test(planFingerprint);
-            const canRequestPlanRevision = ['owner', 'superuser', 'superadmin', 'super_admin'].includes(String(operatorRole ?? '').toLowerCase());
+            const canRequestPlanRevision = platformAuthority?.authorized === true
+              && String(platformAuthority?.principal_type ?? '').toLowerCase() === 'human'
+              && String(platformAuthority?.platform_role ?? '').toLowerCase() === 'super_admin';
             const evidenceReferenceCount = steps.reduce((count: number, step: any) => count + (Array.isArray(step?.evidence_refs) ? step.evidence_refs.length : 0), 0);
             const stageable = steps.length > 0 && steps.every((step: any) => {
               const capability = capabilityRows?.find((item) => item?.name === step?.capability);
