@@ -21,6 +21,7 @@ const checks = [
   ['terminal phase helper exists', contracts.includes('isTerminalCommandPhase')],
   ['same operator intent keeps the same idempotency key', commands.includes('getOrCreateCommandIntentIdentity')],
   ['uncertain dispatch with a transaction is reconciled, not returned early', commands.includes('if (!backendOk && uncertainDispatch && !transactionId)')],
+  ['platform command binds intent to platform scope', commands.includes("const intentWorkspaceId = def.id === 'director.strategic_plan.create'\n      ? '__platform__'")],
   ['platform command uses its transaction workspace scope', commands.includes("def.id === 'director.strategic_plan.create' ? '__platform__'")],
   ['recovered transaction is bound to the idempotency key', commands.includes('normalized.idempotencyKey !== intentId')],
 ];
