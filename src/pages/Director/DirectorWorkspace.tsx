@@ -736,6 +736,9 @@ export function DirectorWorkspace() {
         message: result.message,
       });
       setPlanSourceCollaborationRunId(null);
+      setPlanPrompt('');
+      setPlanSuccessCriteria('');
+      setPlanConstraints('');
       setPlanBuilderOpen(false);
       setTab('plans');
       await refresh();
@@ -964,7 +967,7 @@ export function DirectorWorkspace() {
           <Panel title="Director controls" eyebrow="Governed runtime commands">
             <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
               <button disabled={commandBusy} onClick={() => void run('director.observe')} className="rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 text-left text-xs text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50"><Activity className="mb-2 h-4 w-4"/>Observe now<span className="mt-1 block text-[10px] text-cyan-100/60">Request an observation cycle</span></button>
-              <button disabled={commandBusy || planSubmitBusy} onClick={() => { setTab('plans'); setPlanBuilderOpen(true); setPlanSubmitError(null); }} className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-left text-xs text-violet-100 hover:bg-violet-500/15 disabled:opacity-50"><Sparkles className="mb-2 h-4 w-4"/>{planBuilderOpen ? 'Close plan builder' : 'Open Strategy Studio'}<span className="mt-1 block text-[10px] text-violet-100/60">Build from evidence, success criteria and guardrails</span></button>
+              <button disabled={commandBusy || planSubmitBusy} onClick={() => { setTab('plans'); setPlanBuilderOpen(true); setPlanSubmitError(null); }} className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-left text-xs text-violet-100 hover:bg-violet-500/15 disabled:opacity-50"><Sparkles className="mb-2 h-4 w-4"/>Open Strategy Studio<span className="mt-1 block text-[10px] text-violet-100/60">Build from evidence, success criteria and guardrails</span></button>
               <button disabled={commandBusy} onClick={() => void run('director.start')} className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-left text-xs text-emerald-100 hover:bg-emerald-500/15 disabled:opacity-50"><Play className="mb-2 h-4 w-4"/>Start Director<span className="mt-1 block text-[10px] text-emerald-100/60">Owner-authorised command</span></button>
               <button disabled={commandBusy} onClick={() => void run('director.stop')} className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-left text-xs text-rose-100 hover:bg-rose-500/15 disabled:opacity-50"><Square className="mb-2 h-4 w-4"/>Stop Director<span className="mt-1 block text-[10px] text-rose-100/60">Owner-authorised command</span></button>
             </div>
