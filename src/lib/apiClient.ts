@@ -239,6 +239,7 @@ export const api = {
 
   getControlCommands: () => request('/commands'),
   getJob: (jobId: string) => request(`/jobs/${encodeURIComponent(jobId)}`),
+  getPublishingEvidence: (limit = 100) => request(`/workflow/publishing-evidence?limit=${Math.min(200, Math.max(1, limit))}`),
   getJobs: async () => {
   const raw = await request('/workflow/history');
   const payload = raw?.data ?? raw;
@@ -579,6 +580,12 @@ export const api = {
   getDirectorWorkerWave: (missionId: string, waveId: string) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves/${encodeURIComponent(waveId)}`)),
   assessDirectorSwarm: (missionId: string, body: { task_ids: string[]; idempotency_prefix: string; correlation_id: string }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/swarm/assess`), { method: 'POST', body: JSON.stringify(body) }),
   executeDirectorSwarmAgent: (missionId: string, agentId: string, body: { objective: string; inputs: Record<string, unknown>; idempotency_prefix: string; correlation_id: string; timeout_seconds: number }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/agents/${encodeURIComponent(agentId)}/execute`), { method: 'POST', body: JSON.stringify(body) }),
+  getDirectorCognitionAuthority: () => request(directorUrl('/platform/cognition/authority')),
+  setDirectorCognitionAuthorityMode: (mode: 'off' | 'shadow' | 'adaptive' | 'enforce', reason: string) =>
+    request(directorUrl('/platform/cognition/authority/mode'), {
+      method: 'POST',
+      body: JSON.stringify({ mode, reason }),
+    }),
   getDirectorDecisionContext: (maxAgeSeconds = 300) => request(directorUrl(`/decision-context?max_age_seconds=${maxAgeSeconds}`)),
   getDirectorSignals: (limit = 50) => request(directorUrl(`/signals?limit=${limit}`)),
   getDirectorDecisions: (limit = 50) => request(directorUrl(`/decisions?limit=${limit}`)),
