@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run test:p155
       - run: npm run test:p156
+      - run: npm run test:p157
       - run: npm run typecheck
       - run: npm run build
 
