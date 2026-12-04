@@ -369,6 +369,7 @@ export function DirectorWorkspace() {
   const [planRevisionTarget, setPlanRevisionTarget] = useState<{
     planId: string;
     expectedSourceContextFingerprint: string;
+    expectedRevision: number;
     idempotencyKey: string;
   } | null>(null);
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
@@ -823,6 +824,7 @@ export function DirectorWorkspace() {
     setPlanRevisionTarget({
       planId,
       expectedSourceContextFingerprint: fingerprint,
+      expectedRevision: Number.isInteger(Number(plan?.revision_version)) ? Number(plan.revision_version) : 0,
       idempotencyKey: `rev-${nonce}`,
     });
     setPlanPasteText(description);
@@ -858,6 +860,7 @@ export function DirectorWorkspace() {
           success_criteria,
           constraints,
           expected_source_context_fingerprint: planRevisionTarget.expectedSourceContextFingerprint,
+          expected_revision: planRevisionTarget.expectedRevision,
           idempotency_key: planRevisionTarget.idempotencyKey,
           reason: 'Correct the persisted success criteria and guardrails, then rebuild the proposal against fresh bounded Director context.',
         });
