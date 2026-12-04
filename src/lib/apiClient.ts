@@ -589,6 +589,7 @@ export const api = {
     success_criteria: string[];
     constraints: string[];
     expected_source_context_fingerprint: string;
+    expected_revision: number;
     idempotency_key: string;
     reason: string;
   }) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/revise`), {
