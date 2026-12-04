@@ -7,6 +7,11 @@ const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const checks = [
   ['Strategy Studio is a distinct lifecycle workspace', workspace.includes('DIRECTOR COGNITIVE WORKSPACE') && workspace.includes('Strategy, evidence and governed admission')],
   ['Plan composer is located in Strategy & Admission', workspace.includes('Strategic plan composer') && !workspace.includes("{planBuilderOpen && <form")],
+  ['Complete-plan paste surface is visible in the Strategy & Admission panel', workspace.includes('PASTE-AND-FILL · QUICK START') && workspace.includes('Paste a complete strategic plan') && workspace.includes('Fill planning fields')],
+  ['Example plan pre-fills the draft without submitting it', workspace.includes('SAMPLE_STRATEGIC_PLAN') && workspace.includes('Load example into fields') && workspace.includes('applyPastedPlan(SAMPLE_STRATEGIC_PLAN)')],
+  ['Pasted plan parser extracts success criteria and guardrail sections', workspace.includes('function parseStrategicPlanDraft') && workspace.includes('/success criteria/i') && workspace.includes('guardrails?') && workspace.includes('dependencies') && workspace.includes('governance boundary')],
+  ['Paste import remains a local draft operation, not a plan-creation command', workspace.includes('const applyPastedPlan = (raw: string)') && workspace.includes('setPlanBuilderOpen(true)') && !workspace.slice(workspace.indexOf('const applyPastedPlan = (raw: string)'), workspace.indexOf('const submitStrategicPlan =')).includes('runGovernedCommand')],
+
   ['Operator success criteria and constraints are submitted', workspace.includes('planSuccessCriteria.split') && workspace.includes('planConstraints.split') && workspace.includes('success_criteria,') && workspace.includes('constraints,')],
   ['AI Chat handoff opens Strategy & Admission', workspace.includes('setDirectorPlanHandoff(null)') && workspace.includes("setTab('plans')")],
   ['Collaboration recommendation carries criteria and constraints to the composer', workspace.includes('recommendation.success_criteria') && workspace.includes('recommendation.constraints')],

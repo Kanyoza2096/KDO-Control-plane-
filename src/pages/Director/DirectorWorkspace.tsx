@@ -19,6 +19,57 @@ type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedSta
 type Tab = 'overview' | 'cognition' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
+const SAMPLE_STRATEGIC_PLAN = `# Strategic Plan: Establish a Reliable Engineering Swarm
+
+## 1. Strategic Objective
+Establish a reliable, observable and governance-compliant AI Software Engineering capability within KDO. The Engineering Worker and Swarm Runtime should coordinate engineering tasks while preserving human oversight and controlled execution.
+
+## 2. Desired Outcomes
+- Engineering tasks have persistent identities and traceable lifecycle states.
+- Agent assignments, handoffs and results are observable.
+- Engineering outputs include test and validation evidence.
+- Failures, retries and resource usage are reported accurately.
+- Consequential actions remain behind KDO governance.
+
+## 3. Success Criteria
+- Submitted tasks receive persistent identities and lifecycle states.
+- Worker execution produces auditable task records.
+- Agent assignments and handoffs are traceable.
+- Completed tasks include verifiable test evidence.
+- Failed or uncertain tasks are never reported as successful.
+- Protected branches and deployments require separate authorization.
+- Runtime health and resource consumption are measurable.
+
+## 4. Workstreams
+- Engineering Worker: verify registration, capability discovery, task submission and result reporting.
+- Swarm Runtime: validate agent coordination, handoffs, timeout handling and recovery.
+- Governance: verify operator attribution, authorization checks and audit trails.
+- Observability: expose task status, failures, retries and resource consumption.
+
+## 5. Constraints and Guardrails
+- Keep Engineering Worker and Swarm Runtime disabled until separately authorized.
+- Do not enable adaptive or enforce authority modes as part of this plan.
+- Do not unpause brands or resume publishing.
+- Do not modify protected branches, deploy or execute consequential operations without authorization.
+- Treat missing evidence as unknown, not as success.
+
+## 6. Dependencies
+- Engineering Worker implementation and capability registration.
+- Swarm Runtime implementation and persistent task records.
+- KDO governance and authorization services.
+- Available AI providers and operational telemetry.
+
+## 7. Risks and Mitigations
+- Provider instability: support controlled fallback and explicit failure reporting.
+- Incomplete evidence: require verifiable evidence before completion claims.
+- Resource exhaustion: apply budgets, limits and monitoring.
+- Coordination failures: preserve traceable handoffs and recovery outcomes.
+
+## 8. Governance Boundary
+- Initial status: PROPOSED — NOT ADMITTED.
+- Fresh read-only verification is required before admission.
+- Mission admission, runtime activation and consequential execution are separate governed transitions.
+- This plan does not itself authorize execution.`;
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Mission Control', icon: Activity },
   { id: 'cognition', label: 'Cognition & OODA', icon: BrainCircuit },
@@ -82,6 +133,29 @@ function FeedSource({ label: sourceLabel, route, feed }: { label: string; route:
 function label(value: any, fallback = 'Unlabelled record'): string {
   if (typeof value === 'string' && value.trim()) return value;
   return fallback;
+}
+
+function parseStrategicPlanDraft(raw: string): { successCriteria: string[]; constraints: string[] } {
+  const sections: Array<{ heading: string; body: string[] }> = [];
+  let active: { heading: string; body: string[] } | null = null;
+  for (const line of raw.split(/\r?\n/)) {
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
+    if (heading) {
+      if (active) sections.push(active);
+      active = { heading: heading[1].replace(/^\d+[.)]\s*/, '').trim(), body: [] };
+    } else if (active) {
+      active.body.push(line);
+    }
+  }
+  if (active) sections.push(active);
+  const entries = (body: string[]) => body
+    .map((line) => line.trim().replace(/^[-*+]\s+/, '').replace(/^\d+[.)]\s+/, '').trim())
+    .filter(Boolean);
+  const criteriaSection = sections.find((section) => /success criteria/i.test(section.heading));
+  const successCriteria = criteriaSection ? entries(criteriaSection.body).slice(0, 20) : [];
+  const constraintSections = sections.filter((section) => /constraints?|guardrails?|dependencies|risks?|governance boundary/i.test(section.heading));
+  const constraints = constraintSections.flatMap((section) => entries(section.body).map((entry) => section.heading + ': ' + entry)).slice(0, 20);
+  return { successCriteria, constraints };
 }
 function extractStrategicPlan(value: any): any | null {
   const queue: any[] = [value];
@@ -286,6 +360,8 @@ export function DirectorWorkspace() {
   const [command, setCommand] = useState<CommandRunResult | null>(null);
   const [commandBusy, setCommandBusy] = useState(false);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
+  const [planPasteText, setPlanPasteText] = useState('');
+  const [planPasteStatus, setPlanPasteStatus] = useState<string | null>(null);
   const [planPrompt, setPlanPrompt] = useState('');
   const [planSuccessCriteria, setPlanSuccessCriteria] = useState('');
   const [planConstraints, setPlanConstraints] = useState('');
@@ -698,6 +774,23 @@ export function DirectorWorkspace() {
     } finally { setCommandBusy(false); }
   };
 
+  const applyPastedPlan = (raw: string) => {
+    const instruction = raw.trim();
+    if (!instruction) {
+      setPlanPasteStatus('Paste a plan first, or load the example.');
+      return;
+    }
+    const parsed = parseStrategicPlanDraft(instruction);
+    setPlanPrompt(instruction);
+    setPlanSuccessCriteria(parsed.successCriteria.join('\n'));
+    setPlanConstraints(parsed.constraints.join('\n'));
+    setPlanSourceCollaborationRunId(null);
+    setPlanSubmitError(null);
+    setPlanBuilderOpen(true);
+    setTab('plans');
+    setPlanPasteStatus(`Draft fields filled · ${parsed.successCriteria.length} success criteria · ${parsed.constraints.length} constraints/dependency/risk/governance items. Review the fields before generating the proposal.`);
+  };
+
   const submitStrategicPlan = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
     const instruction = planPrompt.trim();
@@ -708,7 +801,7 @@ export function DirectorWorkspace() {
     // Keep the familiar single-prompt experience while adapting it to the
     // existing structured planning contract. The full instruction is preserved
     // verbatim for the planner; this title is only a concise display label.
-    const firstThought = instruction.split(/[.!?\n]/).map((part) => part.trim()).find(Boolean) || instruction;
+    const firstThought = (instruction.split(/[.!?\n]/).map((part) => part.trim()).find(Boolean) || instruction).replace(/^#{1,6}\s*/, '').replace(/^strategic plan:\s*/i, '');
     const title = (firstThought.length > 120 ? `${firstThought.slice(0, 117).trimEnd()}…` : firstThought);
     const suppliedCriteria = planSuccessCriteria.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 20);
     const success_criteria = suppliedCriteria.length
@@ -739,6 +832,8 @@ export function DirectorWorkspace() {
       setPlanPrompt('');
       setPlanSuccessCriteria('');
       setPlanConstraints('');
+      setPlanPasteText('');
+      setPlanPasteStatus(null);
       setPlanBuilderOpen(false);
       setTab('plans');
       await refresh();
@@ -1127,9 +1222,23 @@ export function DirectorWorkspace() {
         </section>
 
         <Panel title="Strategic plan composer" eyebrow="Structured planning request · operator intent" action={<span className="rounded-full border border-amber-400/20 bg-amber-400/[.04] px-2 py-1 text-[9px] font-semibold text-amber-100">PROPOSAL ONLY</span>}>
+          <div className="mb-4 rounded-xl border border-violet-400/20 bg-violet-500/[.045] p-3 sm:p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div><div className="text-[10px] font-bold uppercase tracking-[.16em] text-violet-200/80">PASTE-AND-FILL · QUICK START</div><p className="mt-1 text-xs leading-relaxed text-slate-300">Paste a complete strategic plan below, then fill the structured fields. The example loads a draft into the form; it does not create a plan, admit a mission or execute work.</p></div>
+              <button type="button" onClick={() => { setPlanPasteText(SAMPLE_STRATEGIC_PLAN); applyPastedPlan(SAMPLE_STRATEGIC_PLAN); }} className="shrink-0 rounded-lg border border-violet-300/30 bg-violet-400/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/20">Load example into fields</button>
+            </div>
+            <label className="mt-3 block text-[10px] font-medium text-slate-300">Complete plan text <span className="font-normal text-slate-500">· up to 4,000 characters</span><textarea value={planPasteText} onChange={(event) => { setPlanPasteText(event.target.value); setPlanPasteStatus(null); }} maxLength={4000} rows={7} aria-label="Paste a complete strategic plan" placeholder={"# Strategic Plan: Your objective\n\n## 1. Strategic Objective\nDescribe the outcome and current situation.\n\n## 2. Success Criteria\n- Define a measurable result.\n- Define the evidence that will prove it.\n\n## 3. Constraints and Guardrails\n- Record limits and authorization boundaries."} className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-violet-400/50"/></label>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => applyPastedPlan(planPasteText)} disabled={!planPasteText.trim()} className="rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">Fill planning fields</button>
+              <button type="button" onClick={() => { setPlanPasteText(''); setPlanPasteStatus(null); }} disabled={!planPasteText} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-400 hover:bg-white/5 disabled:opacity-40">Clear pasted text</button>
+              <span className="text-[9px] text-slate-500">{planPasteText.length}/4,000 characters</span>
+            </div>
+            {planPasteStatus && <div role="status" className="mt-2 rounded-lg border border-cyan-500/15 bg-cyan-500/[.04] px-3 py-2 text-[10px] leading-relaxed text-cyan-100/80">{planPasteStatus}</div>}
+            <p className="mt-2 text-[9px] leading-relaxed text-slate-500">The parser recognises a “Success Criteria” heading and sections titled “Constraints”, “Guardrails”, “Dependencies”, “Risks” or “Governance Boundary”. All pasted text is retained in the strategic objective/context field for Director review.</p>
+          </div>
           {planBuilderOpen ? <form onSubmit={(event) => void submitStrategicPlan(event)} className="space-y-3">
             <div className="rounded-xl border border-cyan-500/15 bg-cyan-500/[.035] p-3"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Planning contract</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">The Director receives the objective, success criteria and constraints alongside its bounded strategic context. It must return a validated proposal with known capabilities, dependency structure and verifiable outcomes. Creating a plan does not admit a mission or execute work.</p>{planSourceCollaborationRunId && <div className="mt-2 rounded-lg border border-cyan-500/20 bg-cyan-500/[.04] px-3 py-2 text-[9px] text-cyan-100/80">Collaboration run attached · <span className="font-mono">{planSourceCollaborationRunId}</span><div className="mt-1 text-slate-500">The backend rechecks run completion, workspace ownership and evidence provenance before accepting the source link.</div></div>}</div>
-            <label className="block text-[10px] font-medium text-slate-300">Strategic objective<textarea required maxLength={4000} rows={6} value={planPrompt} onChange={(event) => setPlanPrompt(event.target.value)} aria-label="Describe the strategic objective for the Director" placeholder="Describe the outcome, current situation, operating priorities and boundaries. Explain what should be improved and what evidence would demonstrate success. Do not authorize production changes here." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50"/></label>
+            <label className="block text-[10px] font-medium text-slate-300">Strategic objective and complete plan context<textarea required maxLength={4000} rows={6} value={planPrompt} onChange={(event) => setPlanPrompt(event.target.value)} aria-label="Describe the strategic objective for the Director" placeholder="Describe the outcome, current situation, operating priorities and boundaries. Explain what should be improved and what evidence would demonstrate success. Do not authorize production changes here." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50"/></label>
             <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
               <label className="block text-[10px] font-medium text-slate-300">Success criteria <span className="font-normal text-slate-500">· one per line</span><textarea maxLength={3000} rows={4} value={planSuccessCriteria} onChange={(event) => setPlanSuccessCriteria(event.target.value)} placeholder="Define observable outcomes and how each will be measured." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40"/></label>
               <label className="block text-[10px] font-medium text-slate-300">Constraints and guardrails <span className="font-normal text-slate-500">· one per line</span><textarea maxLength={3000} rows={4} value={planConstraints} onChange={(event) => setPlanConstraints(event.target.value)} placeholder="Record budget, policy, timing, data and execution boundaries." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40"/></label>
