@@ -1498,7 +1498,7 @@ export function DirectorWorkspace() {
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
       </div>}
-      {tab === 'cognition' && <DirectorCognitionPanel/>}
+      {tab === 'cognition' && <DirectorCognitionPanel platformAuthority={platformAuthority}/>}
       {tab === 'engineering' && <div className="space-y-4">
         <Panel title="Engineering change intelligence" eyebrow="Source evidence · append-only history" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
           <p className="mb-3 text-[10px] leading-relaxed text-slate-400">Director discovers merged engineering changes from connected KDO repositories and correlates them with Render deployment records where the exact commit is available. A merge proves source-control integration; a live deployment is not operational acceptance.</p>
