@@ -585,6 +585,16 @@ export const api = {
   getDirectorInitiatives: () => request(directorUrl('/initiatives')),
   getDirectorStrategicPlans: (limit = 50) => request(directorUrl(`/strategic-plans?limit=${limit}`)),
   getDirectorStrategicPlanVerification: (planId: string, maxAgeSeconds = 300) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/verification?max_age_seconds=${maxAgeSeconds}`)),
+  reviseDirectorStrategicPlan: (planId: string, body: {
+    success_criteria: string[];
+    constraints: string[];
+    expected_source_context_fingerprint: string;
+    idempotency_key: string;
+    reason: string;
+  }) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/revise`), {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  }),
   getDirectorCorrelations: () => request(directorUrl('/correlations')),
   getDirectorDailyBriefing: () => request(directorUrl('/daily-briefing')),
   getDirectorLearningReport: () => request(directorUrl('/learning/report')),
