@@ -29,7 +29,7 @@ type LoadState = {
 
 const ACTIVE = new Set(['CREATED', 'QUEUED', 'RUNNING', 'GENERATING', 'VALIDATING', 'RENDERING', 'READY', 'PUBLISHING', 'IN_PROGRESS', 'PROCESSING']);
 const FAILED = new Set(['FAILED', 'ERROR', 'TIMED_OUT']);
-const COMPLETED = new Set(['COMPLETED', 'SUCCEEDED', 'SUCCESS', 'FINISHED']);
+const COMPLETED = new Set(['COMPLETED', 'SUCCEEDED', 'SUCCESS', 'FINISHED', 'PUBLISHED']);
 const CANCELLED = new Set(['CANCELLED', 'CANCELED']);
 
 function normalizedStatus(run: WorkflowRun): string {
@@ -149,15 +149,15 @@ export function PublishingOperationsPanel() {
           <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-amber-200">NO PUBLISH DISPATCH</span>
           <span>Source: authenticated workspace-scoped workflow history</span>
           <span>·</span>
-          <span>Observed: {state.observedAt ? formatTime(state.observedAt) : 'Not yet queried'}</span>
+          <span>Last successful read: {state.observedAt ? formatTime(state.observedAt) : 'Not yet observed'}</span>
         </div>
       </header>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Metric label="Workflow records" value={state.error ? '—' : state.runs.length} detail="Recent records returned by the workspace history endpoint" />
-        <Metric label="Active workflow states" value={state.error ? '—' : metrics.active} detail="Queued or in-progress states; not proof of publication" />
-        <Metric label="Failed workflow states" value={state.error ? '—' : metrics.failed} detail="Explicit failure labels in the returned history" />
-        <Metric label="Unclassified states" value={state.error ? '—' : metrics.unknown} detail="Missing or unrecognised status values stay unknown" />
+        <Metric label="Workflow records" value={state.error || (state.loading && !state.observedAt) ? '—' : state.runs.length} detail="Recent records returned by the workspace history endpoint" />
+        <Metric label="Active workflow states" value={state.error || (state.loading && !state.observedAt) ? '—' : metrics.active} detail="Queued or in-progress states; not proof of publication" />
+        <Metric label="Failed workflow states" value={state.error || (state.loading && !state.observedAt) ? '—' : metrics.failed} detail="Explicit failure labels in the returned history" />
+        <Metric label="Unclassified states" value={state.error || (state.loading && !state.observedAt) ? '—' : metrics.unknown} detail="Missing or unrecognised status values stay unknown" />
       </div>
 
       <div className="rounded-xl border border-amber-500/20 bg-amber-500/[.04] p-3">
