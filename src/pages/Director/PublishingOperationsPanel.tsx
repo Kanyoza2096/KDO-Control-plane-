@@ -168,9 +168,9 @@ export function PublishingOperationsPanel() {
       )}
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Metric label="Published scheduler jobs" value={feed.value ? jobMetric : '—'} detail="Durable automation_jobs with PUBLISHED status" />
-        <Metric label="Facebook receipts" value={feed.value ? receiptMetric : '—'} detail="post_history rows with provider ID and published timestamp" />
-        <Metric label="Receipt ↔ job links" value={feed.value ? matchedMetric : '—'} detail="Receipts correlated through provider post ID" />
+        <Metric label="Published jobs in window" value={feed.value ? jobMetric : '—'} detail={`PUBLISHED automation jobs within the latest ${display(feed.value?.query_limit)}-record query window`}/>
+        <Metric label="Facebook receipts in window" value={feed.value ? receiptMetric : '—'} detail="post_history receipt rows returned by the bounded workspace query"/>
+        <Metric label="Receipt ↔ job links" value={feed.value ? matchedMetric : '—'} detail="Returned receipts correlated to jobs by provider post ID"/>
         <Metric label="Verified engagement samples" value={feed.value ? verifiedMetric : '—'} detail="Only verified social engagement observations" />
       </div>
 
@@ -245,8 +245,8 @@ export function PublishingOperationsPanel() {
 
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             <section className="rounded-xl border border-white/10 bg-slate-950/50 p-4">
-              <div className="flex items-center gap-2"><Workflow className="h-4 w-4 text-cyan-200"/><h3 className="text-sm font-semibold text-slate-100">Published jobs without receipt match</h3></div>
-              <p className="mt-1 text-[10px] text-slate-500">Requires reconciliation; these records are not silently counted as confirmed Facebook publications.</p>
+              <div className="flex items-center gap-2"><Workflow className="h-4 w-4 text-cyan-200"/><h3 className="text-sm font-semibold text-slate-100">Jobs without a returned receipt match</h3></div>
+              <p className="mt-1 text-[10px] text-slate-500">This bounded view lists jobs with no matching receipt in the records returned for this query window; older receipts may fall outside the limit.</p>
               {sources.automation_jobs?.status === 'unavailable' ? (
                 <div className="mt-3 text-xs text-rose-200">Automation job state unavailable.</div>
               ) : sources.post_history?.status === 'unavailable' ? (
