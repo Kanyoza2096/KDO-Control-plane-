@@ -271,9 +271,12 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
     }
 
     const actorId = String(session.sub ?? session.user_id ?? session.userId ?? session.user?.id ?? '');
+    const intentWorkspaceId = def.id === 'director.strategic_plan.create'
+      ? '__platform__'
+      : String(session.workspaceId || state.workspaceId || '');
     knownIntentIdentity = await getOrCreateCommandIntentIdentity(
       def.id,
-      String(session.workspaceId || state.workspaceId || ''),
+      intentWorkspaceId,
       actorId,
       params,
     );
