@@ -9,11 +9,13 @@ type AuthorityFeed = {
   error: string | null;
   loading: boolean;
   saving: boolean;
+  assessing: boolean;
+  assessment: any | null;
   message: string | null;
 };
 
 const INITIAL: AuthorityFeed = {
-  value: null, error: null, loading: false, saving: false, message: null,
+  value: null, error: null, loading: false, saving: false, assessing: false, assessment: null, message: null,
 };
 
 function unwrap(value: any): any {
@@ -113,6 +115,32 @@ export function DirectorCognitionAuthorityPanel({ platformAuthority }: Authority
     }
   };
 
+  const runAssessment = async () => {
+    if (!isPlatformSuperAdmin || feed.assessing || feed.saving) return;
+    setFeed((current) => ({ ...current, assessing: true, error: null, message: null }));
+    try {
+      const response = await api.runDirectorCognitionAssessment();
+      const error = responseError(response);
+      const value = unwrap(response);
+      if (error || value?.assessment_only !== true || !value?.trace?.trace_id) {
+        throw new Error(error ?? 'The backend did not confirm an advisory cognition assessment');
+      }
+      setFeed((current) => ({
+        ...current,
+        assessing: false,
+        assessment: value,
+        message: `Cognition assessment recorded (${value.trace.trace_id}). No tasks were created or dispatched.`,
+      }));
+      await refresh();
+    } catch (error) {
+      setFeed((current) => ({
+        ...current,
+        assessing: false,
+        error: error instanceof Error ? error.message : 'Cognition assessment failed',
+      }));
+    }
+  };
+
   const authority = feed.value?.last_decision ?? {};
   const governor = feed.value?.governor ?? {};
   const calibration = feed.value?.calibration ?? {};
@@ -134,9 +162,14 @@ export function DirectorCognitionAuthorityPanel({ platformAuthority }: Authority
             </p>
           </div>
         </div>
-        <button type="button" onClick={() => void refresh()} disabled={!isPlatformSuperAdmin || feed.loading || feed.saving} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-[10px] text-slate-200 disabled:opacity-40">
-          <RefreshCw className={`h-3 w-3 ${feed.loading ? 'animate-spin' : ''}`}/>Refresh authority
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => void runAssessment()} disabled={!isPlatformSuperAdmin || feed.loading || feed.saving || feed.assessing} className="inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-[10px] font-semibold text-violet-100 disabled:opacity-40">
+            <BrainCircuit className={`h-3 w-3 ${feed.assessing ? 'animate-pulse' : ''}`}/>{feed.assessing ? 'Assessing…' : 'Run cognition assessment'}
+          </button>
+          <button type="button" onClick={() => void refresh()} disabled={!isPlatformSuperAdmin || feed.loading || feed.saving || feed.assessing} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-[10px] text-slate-200 disabled:opacity-40">
+            <RefreshCw className={`h-3 w-3 ${feed.loading ? 'animate-spin' : ''}`}/>Refresh authority
+          </button>
+        </div>
       </div>
 
       {!isPlatformSuperAdmin && (
@@ -163,7 +196,8 @@ export function DirectorCognitionAuthorityPanel({ platformAuthority }: Authority
           <div className="flex flex-wrap items-center gap-2">
             <Pill tone={adaptiveConfigured ? 'success' : 'warning'}>CONFIGURED: {configuredMode.toUpperCase()}</Pill>
             <Pill tone={authoritative ? 'success' : 'warning'}>LAST TRACE EFFECTIVE: {effectiveMode.toUpperCase()}</Pill>
-            <Pill>{authoritative ? 'AUTHORITATIVE DECISION' : 'NO EXECUTION AUTHORITY'}</Pill>
+            <Pill tone={authoritative ? 'success' : 'warning'}>DECISION MODE: {authoritative ? 'AUTHORITATIVE' : 'ADVISORY'}</Pill>
+            <Pill>NO EXECUTION AUTHORITY</Pill>
           </div>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <AuthorityMetric label="Calibration" value={textValue(calibration.readiness).toUpperCase()} detail={`${textValue(calibration.sample_count)} verified samples`}/>
@@ -171,6 +205,21 @@ export function DirectorCognitionAuthorityPanel({ platformAuthority }: Authority
             <AuthorityMetric label="Forecast readiness" value={textValue(authority.forecast_ready).toUpperCase()} detail={`Samples: ${textValue(authority.forecast_samples)} · confidence: ${textValue(authority.forecast_confidence)}`}/>
             <AuthorityMetric label="Decision quality" value={textValue(authority.prior_decision_confidence)} detail="Prior verified decision confidence"/>
           </div>
+          {feed.assessment && (
+            <div className="rounded-lg border border-violet-400/20 bg-violet-500/[.04] p-3 text-[10px] leading-relaxed text-slate-300">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-violet-100">Latest manual cognition assessment</span>
+                <Pill tone="success">TRACE RECORDED</Pill>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+                <AuthorityMetric label="Observation count" value={textValue(feed.assessment.trace?.evidence_summary?.observation_count)} detail="Platform observations read"/>
+                <AuthorityMetric label="Goal gaps" value={textValue(feed.assessment.goal_gap_count)} detail="Detected from the current world model"/>
+                <AuthorityMetric label="Task candidates" value={textValue(feed.assessment.task_candidate_count)} detail="Must remain zero for this action"/>
+                <AuthorityMetric label="Execution" value="NOT RUN" detail="No dispatch or Action Kernel call"/>
+              </div>
+              <p className="mt-2 break-all text-slate-500">Trace: {textValue(feed.assessment.trace?.trace_id)} · {textValue(feed.assessment.trace?.created_at)}</p>
+            </div>
+          )}
           <div className="rounded-lg border border-white/10 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-400">
             <div className="font-semibold text-slate-200">Authority rationale</div>
             <p className="mt-1">{textValue(authority.rationale)}</p>
