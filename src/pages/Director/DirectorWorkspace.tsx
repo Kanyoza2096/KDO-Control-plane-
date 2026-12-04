@@ -788,7 +788,7 @@ export function DirectorWorkspace() {
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
     setTab('plans');
-    setPlanPasteStatus(`Draft fields filled · ${parsed.successCriteria.length} success criteria · ${parsed.constraints.length} guardrails/dependency items. Review the fields before generating the proposal.`);
+    setPlanPasteStatus(`Draft fields filled · ${parsed.successCriteria.length} success criteria · ${parsed.constraints.length} constraints/dependency/risk/governance items. Review the fields before generating the proposal.`);
   };
 
   const submitStrategicPlan = async (event: { preventDefault: () => void }) => {
