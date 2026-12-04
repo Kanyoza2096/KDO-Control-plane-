@@ -249,6 +249,8 @@ export function PublishingOperationsPanel() {
               <p className="mt-1 text-[10px] text-slate-500">Requires reconciliation; these records are not silently counted as confirmed Facebook publications.</p>
               {sources.automation_jobs?.status === 'unavailable' ? (
                 <div className="mt-3 text-xs text-rose-200">Automation job state unavailable.</div>
+              ) : sources.post_history?.status === 'unavailable' ? (
+                <div className="mt-3 text-xs text-amber-100">Receipt history is unavailable, so job-to-receipt matching cannot be determined.</div>
               ) : unlinkedJobs.length ? (
                 <div className="mt-3 space-y-2">{unlinkedJobs.slice(0, 12).map((job: any, index: number) => (
                   <div key={String(job?.job_id ?? index)} className="rounded-lg border border-amber-500/15 bg-amber-500/[.03] p-2">
