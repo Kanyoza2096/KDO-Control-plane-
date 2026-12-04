@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Activity, AlertTriangle, ArrowDownRight, BrainCircuit, Gauge, GitBranch, Orbit, RefreshCw, ShieldCheck, Waypoints } from 'lucide-react';
 import { api } from '../../lib/apiClient';
+import { DirectorCognitionAuthorityPanel } from './DirectorCognitionAuthorityPanel';
 
 type Feed = { value: any | null; error: string | null; observedAt: number | null; attemptedAt: number | null };
 type FeedKey = 'state' | 'world' | 'priorities' | 'causal' | 'learner' | 'intelligence';
@@ -38,7 +39,7 @@ function feedState(feed: Feed): 'STALE' | 'UNAVAILABLE' | 'OBSERVED' | 'UNKNOWN'
 }
 function lastRead(feed: Feed): string { return feed.observedAt ? new Date(feed.observedAt).toLocaleString() : 'No successful read yet'; }
 
-export function DirectorCognitionPanel() {
+export function DirectorCognitionPanel({ platformAuthority }: { platformAuthority: any }) {
   const [feeds, setFeeds] = useState<FeedMap>({ state: EMPTY, world: EMPTY, priorities: EMPTY, causal: EMPTY, learner: EMPTY, intelligence: EMPTY });
   const [refreshing, setRefreshing] = useState(false);
   const [refreshAttemptAt, setRefreshAttemptAt] = useState<number | null>(null);
@@ -93,6 +94,7 @@ export function DirectorCognitionPanel() {
   const unavailable = Object.values(feeds).every((feed) => feed.value === null && feed.error !== null);
 
   return <div className="dx-ooda-workspace">
+    <DirectorCognitionAuthorityPanel platformAuthority={platformAuthority}/>
     <section className="dx-ooda-hero">
       <div className="dx-ooda-hero__top">
         <div><div className="dx-ooda-eyebrow"><Orbit size={13}/> AUTONOMOUS LOOP · OODA INTROSPECTION</div><h2>Situational intelligence</h2><p>Inspect the existing world model, adaptive loop state, observation priorities and causal learning signals.</p></div>
