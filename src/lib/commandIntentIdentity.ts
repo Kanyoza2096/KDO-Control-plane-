@@ -80,11 +80,11 @@ export async function getOrCreateCommandIntentIdentity(
   return { intentId, storageKey, fingerprint };
 }
 
-export function clearCommandIntentIdentity(identity: CommandIntentIdentity | null | undefined): void {
+export function clearCommandIntentIdentity(identity: CommandIntentIdentity | null | undefined, storage: CommandIntentStorage | null = getDefaultStorage()): void {
   if (!identity?.storageKey) return;
   memoryFallback.delete(identity.storageKey);
   try {
-    getDefaultStorage()?.removeItem(identity.storageKey);
+    storage?.removeItem(identity.storageKey);
   } catch {
     // A storage cleanup failure must not alter the authoritative command result.
   }
