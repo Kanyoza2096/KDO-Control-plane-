@@ -241,7 +241,8 @@ export const api = {
   getJob: (jobId: string) => request(`/jobs/${encodeURIComponent(jobId)}`),
   getJobs: async () => {
   const raw = await request('/workflow/history');
-  const runs = Array.isArray(raw) ? raw : (raw?.history ?? []);
+  const payload = raw?.data ?? raw;
+  const runs = Array.isArray(payload) ? payload : (Array.isArray(payload?.history) ? payload.history : (Array.isArray(raw?.history) ? raw.history : []));
   return runs.map((run: any) => ({
     id: run.job_id ?? run.id,
     status: run.state ?? run.status ?? 'unknown',
