@@ -103,7 +103,7 @@ export function PublishingOperationsPanel() {
         ...current,
         loading: false,
         error: error instanceof Error ? error.message : 'Workflow history could not be loaded',
-        observedAt: new Date().toISOString(),
+        observedAt: current.observedAt,
       }));
     }
   }, []);
