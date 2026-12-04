@@ -11,12 +11,13 @@ import { OperationalActivityIndicator } from '../../components/ui/OperationalAct
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
 import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
+import { PublishingOperationsPanel } from './PublishingOperationsPanel';
 import { DirectorCognitionPanel } from './DirectorCognitionPanel';
-import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
+import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean; observedAt?: number | null; attemptedAt?: number | null };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'cognition' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
+type Tab = 'overview' | 'cognition' | 'engineering' | 'publishing' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
 const SAMPLE_STRATEGIC_PLAN = `# Strategic Plan: Establish a Reliable Engineering Swarm
@@ -74,6 +75,7 @@ const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Mission Control', icon: Activity },
   { id: 'cognition', label: 'Cognition & OODA', icon: BrainCircuit },
   { id: 'engineering', label: 'Engineering awareness', icon: GitBranch },
+  { id: 'publishing', label: 'Publishing operations', icon: Megaphone },
   { id: 'collaboration', label: 'Collaboration', icon: Workflow },
   { id: 'decisions', label: 'Evidence & recommendation', icon: GitBranch },
   { id: 'plans', label: 'Strategy & admission', icon: ListChecks },
@@ -1728,6 +1730,7 @@ export function DirectorWorkspace() {
           </Panel>
         </div>}
       </div>}
+      {tab === 'publishing' && <PublishingOperationsPanel/>}
       {tab === 'supervision' && <PersistentSupervisionPanel/>}
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-[10px] text-slate-600"><span>Director workspace · KCPG-governed command boundary</span><span>Last source observation: {sourceObservedAt ? new Date(sourceObservedAt).toLocaleString() : 'UNKNOWN'} · Last query: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'not observed'}</span></footer>
     </div>
