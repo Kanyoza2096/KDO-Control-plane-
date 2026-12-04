@@ -138,23 +138,23 @@ function label(value: any, fallback = 'Unlabelled record'): string {
 function parseStrategicPlanDraft(raw: string): { successCriteria: string[]; constraints: string[] } {
   const sections: Array<{ heading: string; body: string[] }> = [];
   let active: { heading: string; body: string[] } | null = null;
-  for (const line of raw.split(/\\r?\\n/)) {
-    const heading = line.match(/^#{1,6}\\s+(.+)$/);
+  for (const line of raw.split(/\r?\n/)) {
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
     if (heading) {
       if (active) sections.push(active);
-      active = { heading: heading[1].replace(/^\\d+[.)]\\s*/, '').trim(), body: [] };
+      active = { heading: heading[1].replace(/^\d+[.)]\s*/, '').trim(), body: [] };
     } else if (active) {
       active.body.push(line);
     }
   }
   if (active) sections.push(active);
   const entries = (body: string[]) => body
-    .map((line) => line.trim().replace(/^[-*+]\\s+/, '').replace(/^\\d+[.)]\\s+/, '').trim())
+    .map((line) => line.trim().replace(/^[-*+]\s+/, '').replace(/^\d+[.)]\s+/, '').trim())
     .filter(Boolean);
   const criteriaSection = sections.find((section) => /success criteria/i.test(section.heading));
   const successCriteria = criteriaSection ? entries(criteriaSection.body).slice(0, 20) : [];
   const constraintSections = sections.filter((section) => /constraints?|guardrails?|dependencies|risks?|governance boundary/i.test(section.heading));
-  const constraints = constraintSections.flatMap((section) => entries(section.body).map((entry) => `${section.heading}: ${entry}`)).slice(0, 20);
+  const constraints = constraintSections.flatMap((section) => entries(section.body).map((entry) => section.heading + ': ' + entry)).slice(0, 20);
   return { successCriteria, constraints };
 }
 function extractStrategicPlan(value: any): any | null {
@@ -782,8 +782,8 @@ export function DirectorWorkspace() {
     }
     const parsed = parseStrategicPlanDraft(instruction);
     setPlanPrompt(instruction);
-    setPlanSuccessCriteria(parsed.successCriteria.join('\\n'));
-    setPlanConstraints(parsed.constraints.join('\\n'));
+    setPlanSuccessCriteria(parsed.successCriteria.join('\n'));
+    setPlanConstraints(parsed.constraints.join('\n'));
     setPlanSourceCollaborationRunId(null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
@@ -801,7 +801,7 @@ export function DirectorWorkspace() {
     // Keep the familiar single-prompt experience while adapting it to the
     // existing structured planning contract. The full instruction is preserved
     // verbatim for the planner; this title is only a concise display label.
-    const firstThought = instruction.split(/[.!?\n]/).map((part) => part.trim()).find(Boolean) || instruction;
+    const firstThought = (instruction.split(/[.!?\n]/).map((part) => part.trim()).find(Boolean) || instruction).replace(/^#{1,6}\s*/, '').replace(/^strategic plan:\s*/i, '');
     const title = (firstThought.length > 120 ? `${firstThought.slice(0, 117).trimEnd()}…` : firstThought);
     const suppliedCriteria = planSuccessCriteria.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 20);
     const success_criteria = suppliedCriteria.length
@@ -1227,7 +1227,7 @@ export function DirectorWorkspace() {
               <div><div className="text-[10px] font-bold uppercase tracking-[.16em] text-violet-200/80">PASTE-AND-FILL · QUICK START</div><p className="mt-1 text-xs leading-relaxed text-slate-300">Paste a complete strategic plan below, then fill the structured fields. The example loads a draft into the form; it does not create a plan, admit a mission or execute work.</p></div>
               <button type="button" onClick={() => { setPlanPasteText(SAMPLE_STRATEGIC_PLAN); applyPastedPlan(SAMPLE_STRATEGIC_PLAN); }} className="shrink-0 rounded-lg border border-violet-300/30 bg-violet-400/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/20">Load example into fields</button>
             </div>
-            <label className="mt-3 block text-[10px] font-medium text-slate-300">Complete plan text <span className="font-normal text-slate-500">· up to 4,000 characters</span><textarea value={planPasteText} onChange={(event) => { setPlanPasteText(event.target.value); setPlanPasteStatus(null); }} maxLength={4000} rows={7} aria-label="Paste a complete strategic plan" placeholder={"# Strategic Plan: Your objective\\n\\n## 1. Strategic Objective\\nDescribe the outcome and current situation.\\n\\n## 2. Success Criteria\\n- Define a measurable result.\\n- Define the evidence that will prove it.\\n\\n## 3. Constraints and Guardrails\\n- Record limits and authorization boundaries."} className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-violet-400/50"/></label>
+            <label className="mt-3 block text-[10px] font-medium text-slate-300">Complete plan text <span className="font-normal text-slate-500">· up to 4,000 characters</span><textarea value={planPasteText} onChange={(event) => { setPlanPasteText(event.target.value); setPlanPasteStatus(null); }} maxLength={4000} rows={7} aria-label="Paste a complete strategic plan" placeholder={"# Strategic Plan: Your objective\n\n## 1. Strategic Objective\nDescribe the outcome and current situation.\n\n## 2. Success Criteria\n- Define a measurable result.\n- Define the evidence that will prove it.\n\n## 3. Constraints and Guardrails\n- Record limits and authorization boundaries."} className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-violet-400/50"/></label>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button type="button" onClick={() => applyPastedPlan(planPasteText)} disabled={!planPasteText.trim()} className="rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">Fill planning fields</button>
               <button type="button" onClick={() => { setPlanPasteText(''); setPlanPasteStatus(null); }} disabled={!planPasteText} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-400 hover:bg-white/5 disabled:opacity-40">Clear pasted text</button>
