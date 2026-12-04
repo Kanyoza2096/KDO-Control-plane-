@@ -1340,7 +1340,7 @@ export function DirectorWorkspace() {
               && plan?.execution_started === false
               && plan?.tasks_created === false
               && /^[a-f0-9]{64}$/.test(planFingerprint);
-            const canRequestPlanRevision = ['owner', 'superadmin', 'super_admin'].includes(String(operatorRole ?? '').toLowerCase());
+            const canRequestPlanRevision = ['owner', 'superuser', 'superadmin', 'super_admin'].includes(String(operatorRole ?? '').toLowerCase());
             const evidenceReferenceCount = steps.reduce((count: number, step: any) => count + (Array.isArray(step?.evidence_refs) ? step.evidence_refs.length : 0), 0);
             const stageable = steps.length > 0 && steps.every((step: any) => {
               const capability = capabilityRows?.find((item) => item?.name === step?.capability);
@@ -1360,7 +1360,7 @@ export function DirectorWorkspace() {
                   <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Evidence links</div><div className="mt-1 text-sm font-semibold text-slate-100">{evidenceReferenceCount}</div></div>
                   <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Admission binding</div><div className="mt-1 text-[10px] font-semibold text-slate-100">{stageable ? 'ELIGIBLE CANDIDATE' : 'NOT ELIGIBLE'}</div></div>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-2 text-[8px] text-slate-500"><span>{plan?.schema_version ?? 'Schema not supplied'}</span><span>{planId || 'Plan ID unavailable'}</span><span>Context captured {plan?.source_context_generated_at ? new Date(plan.source_context_generated_at).toLocaleString() : 'time unknown'}</span></div>
+                <div className="mt-2 flex flex-wrap gap-2 text-[8px] text-slate-500"><span>{plan?.schema_version ?? 'Schema not supplied'}</span><span>Revision v{Number.isInteger(Number(plan?.revision_version)) ? Number(plan.revision_version) : 0}</span><span>{planId || 'Plan ID unavailable'}</span><span>Context captured {plan?.source_context_generated_at ? new Date(plan.source_context_generated_at).toLocaleString() : 'time unknown'}</span></div>
               </summary>
               <div className="space-y-4 border-t border-white/8 p-3 sm:p-4">
                 <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.15fr_.85fr]">
