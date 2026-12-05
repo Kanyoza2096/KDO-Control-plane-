@@ -4,7 +4,7 @@ import { getKCPGOrigin, getKCPGRestBase, isAllowedKCPGUrl } from '../lib/kcpgEnd
 import { INITIAL_AUTHORITY_SNAPSHOT, deriveAuthorityState, type AuthoritySnapshot } from '../lib/authorityState';
 import { INITIAL_GUARDIAN, type GuardianSnapshot } from '../lib/commandGuardian';
 import type { AutonomyLevel } from '../lib/autonomyPolicy';
-import { runGovernedCommand } from '../lib/controlPlaneCommands';
+import { runGovernedCommand, type CommandRunResult } from '../lib/controlPlaneCommands';
 
 // ─── TYPES ──────────────────────────────────────────────────────
 
@@ -506,6 +506,17 @@ export const apiClient = new APIClient(API_CONFIG.REST_BASE);
 // ─── STORE STATE INTERFACE ─────────────────────────────────────
 
 interface ControlCenterState {
+  // Ephemeral, in-memory handoff from AI Chat to the governed Director plan builder.
+  directorPlanHandoff: { instruction: string; sourceConversationId: string | null; sourceCollaborationRunId?: string | null; createdAt: string } | null;
+  setDirectorPlanHandoff: (handoff: ControlCenterState['directorPlanHandoff']) => void;
+  guardianConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setGuardianConversationHandoff: (handoff: ControlCenterState['guardianConversationHandoff']) => void;
+  contentConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setContentConversationHandoff: (handoff: ControlCenterState['contentConversationHandoff']) => void;
+  councilConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setCouncilConversationHandoff: (handoff: ControlCenterState['councilConversationHandoff']) => void;
+  aiBrainConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  setAIBrainConversationHandoff: (handoff: ControlCenterState['aiBrainConversationHandoff']) => void;
   // Frontend HTTP diagnostics (metadata only; never store response bodies or credentials)
   httpLogs: HttpLog[];
   addHttpLog: (log: HttpLog) => void;
@@ -535,7 +546,7 @@ interface ControlCenterState {
   // Workflows
   workflows: WorkflowItem[];
   setWorkflows: (workflows: WorkflowItem[]) => void;
-  toggleWorkflowStatus: (id: string) => Promise<void>;
+  toggleWorkflowStatus: (id: string) => Promise<CommandRunResult>;
 
   // Council
   activeProposal: ProposalItem | null;
@@ -641,6 +652,7 @@ interface ControlCenterState {
   lastSyncAt: string | null;
   setLastSyncAt: (ts: string | null) => void;
   workspaceId: string;
+  workspacePreferenceId: string;
   operatorRole: 'viewer' | 'operator' | 'owner' | 'admin';
 
   // Live Stats Updater
@@ -666,6 +678,16 @@ export const useStore = create<ControlCenterState>()(
     persist(
       (set, get) => ({
       // ─── HTTP Diagnostics ─────────────────────────────────
+      directorPlanHandoff: null,
+      setDirectorPlanHandoff: (handoff) => set({ directorPlanHandoff: handoff }),
+      guardianConversationHandoff: null,
+      setGuardianConversationHandoff: (handoff) => set({ guardianConversationHandoff: handoff }),
+      contentConversationHandoff: null,
+      setContentConversationHandoff: (handoff) => set({ contentConversationHandoff: handoff }),
+      councilConversationHandoff: null,
+      setCouncilConversationHandoff: (handoff) => set({ councilConversationHandoff: handoff }),
+      aiBrainConversationHandoff: null,
+      setAIBrainConversationHandoff: (handoff) => set({ aiBrainConversationHandoff: handoff }),
       httpLogs: [],
       addHttpLog: (log) => set((state) => ({ httpLogs: [log, ...state.httpLogs].slice(0, 500) })),
       updateHttpLog: (id, patch) => set((state) => ({
@@ -825,6 +847,7 @@ export const useStore = create<ControlCenterState>()(
           : '';
 
         set({
+          ...(authenticated && workspaceId ? { workspacePreferenceId: workspaceId } : {}),
           isAuthenticated: authenticated,
           credentialStatus: session.status,
           credentialScopes: authorized ? scopes : [],
@@ -924,6 +947,7 @@ export const useStore = create<ControlCenterState>()(
       setLastSyncAt: (ts) => set({ lastSyncAt: ts }),
       // Security context is session-authoritative. Never hydrate workspace/role from browser storage.
       workspaceId: '',
+      workspacePreferenceId: '',
       operatorRole: 'viewer',
 
       // ─── Live Stats Updater ──────────────────────────────
@@ -997,6 +1021,8 @@ export const useStore = create<ControlCenterState>()(
           commandCenterScope: state.commandCenterScope,
           restEndpoint: state.restEndpoint,
           wsEndpoint: state.wsEndpoint,
+          // Persist only as a hint; it never grants workspace access.
+          workspacePreferenceId: state.workspacePreferenceId,
         }),
       }
     ),

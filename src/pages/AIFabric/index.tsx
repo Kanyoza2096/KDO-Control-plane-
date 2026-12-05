@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, BrainCircuit, CircleHelp, Gauge, LockKeyhole, Network, RefreshCw, ShieldCheck, Sparkles, Workflow } from 'lucide-react';
+import { Bot, BrainCircuit, CircleHelp, Gauge, LockKeyhole, Network, RefreshCw, ShieldCheck, Sparkles, Workflow, Plus, X } from 'lucide-react';
 import { ResourceShell, type ResourceTab } from '../../components/control-plane/ResourceShell';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
 import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
+import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 
 type EvidenceState = 'healthy' | 'degraded' | 'unknown';
 
@@ -35,6 +38,7 @@ function EvidenceCard({ title, icon, value, detail }: { title: string; icon: Rea
 
 export function AIFabricPage() {
   const workspaceId = useStore((state) => state.workspaceId);
+  const showToast = useStore((state) => state.showToast);
   const requestVersion = useRef(0);
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const [lastPartialRead, setLastPartialRead] = useState<string>();
@@ -44,6 +48,13 @@ export function AIFabricPage() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [observedAt, setObservedAt] = useState<string>();
   const [tab, setTab] = useState('overview');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileName, setProfileName] = useState('');
+  const [profileRole, setProfileRole] = useState('assistant');
+  const [profileModel, setProfileModel] = useState('');
+  const [profilePrompt, setProfilePrompt] = useState('');
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileOutcome, setProfileOutcome] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const requestedWorkspace = workspaceId;
@@ -123,6 +134,36 @@ export function AIFabricPage() {
     { id: 'certification', label: 'Certification' },
   ];
 
+  const createProfile = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!workspaceId || !profileName.trim() || profileBusy) return;
+    setProfileBusy(true);
+    setProfileOutcome(null);
+    try {
+      const result = await runGovernedCommand('ai_profile.create', {
+        workspace_id: workspaceId,
+        name: profileName.trim(),
+        role: profileRole.trim() || 'assistant',
+        base_model: profileModel.trim() || undefined,
+        system_prompt: profilePrompt.trim() || undefined,
+      });
+      if (!result.ok) throw new Error(result.message);
+      setProfileOutcome(result.message);
+      showToast(result.lifecycle === 'completed' && result.verification === 'verified'
+        ? 'AI profile creation verified'
+        : 'AI profile request acknowledged; verification pending');
+      setProfileName('');
+      setProfilePrompt('');
+      await load();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'AI profile creation failed';
+      setProfileOutcome(message);
+      showToast('AI profile creation failed: ' + message);
+    } finally {
+      setProfileBusy(false);
+    }
+  };
+
   const resourceHealth: EvidenceState = runtimeState === 'degraded' ? 'degraded' : status === 'error' ? 'unknown' : runtimeState;
 
   return (
@@ -140,8 +181,19 @@ export function AIFabricPage() {
       tabs={tabs}
       activeTab={tab}
       onTabChange={setTab}
-      actions={<button type="button" onClick={() => void load()} disabled={status === 'loading'} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[.06] px-3 text-xs font-semibold text-cyan-100"><RefreshCw className={`h-3.5 w-3.5 ${status === 'loading' ? 'animate-spin' : ''}`} />Sync evidence</button>}
+      actions={<div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={!workspaceId} onClick={() => setProfileOpen((value) => !value)} leftIcon={<Plus className="h-3.5 w-3.5" />}>Create AI profile</Button><button type="button" onClick={() => void load()} disabled={status === 'loading'} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[.06] px-3 text-xs font-semibold text-cyan-100"><RefreshCw className={`h-3.5 w-3.5 ${status === 'loading' ? 'animate-spin' : ''}`} />Sync evidence</button></div>}
     >
+      {profileOpen && <Card className="mb-4 space-y-3 border border-cyan-400/15 bg-cyan-400/[0.025] p-4">
+        <div className="flex items-center justify-between gap-2"><div><h2 className="text-sm font-semibold text-slate-100">Create workspace AI profile</h2><p className="mt-1 text-[11px] text-slate-400">Creates a profile through the governed KCPG command. This does not create an autonomous agent or grant execution authority.</p></div><button type="button" onClick={() => setProfileOpen(false)} aria-label="Close profile form" className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X className="h-4 w-4" /></button></div>
+        <form onSubmit={(event) => void createProfile(event)} className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <label className="text-xs text-slate-400">Profile name *<input required value={profileName} onChange={(event) => setProfileName(event.target.value)} maxLength={120} placeholder="e.g. Customer support assistant" className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 text-sm text-slate-100" /></label>
+          <label className="text-xs text-slate-400">Role<input value={profileRole} onChange={(event) => setProfileRole(event.target.value)} maxLength={80} className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 text-sm text-slate-100" /></label>
+          <label className="text-xs text-slate-400">Base model (optional)<input value={profileModel} onChange={(event) => setProfileModel(event.target.value)} maxLength={120} placeholder="Use backend default" className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 text-sm text-slate-100" /></label>
+          <label className="text-xs text-slate-400 md:col-span-2">System prompt (optional)<textarea value={profilePrompt} onChange={(event) => setProfilePrompt(event.target.value)} maxLength={12000} rows={3} className="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100" /></label>
+          <div className="flex flex-wrap items-center gap-3 md:col-span-2"><Button type="submit" disabled={profileBusy || !workspaceId || !profileName.trim()}>{profileBusy ? 'Creating profile…' : 'Create profile'}</Button><span className="text-[10px] font-mono text-slate-500">Workspace · {workspaceId || 'NOT BOUND'}</span></div>
+        </form>
+        {profileOutcome && <p role="status" aria-live="polite" className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-300">{profileOutcome}</p>}
+      </Card>}
       {loadErrors.length > 0 && <div role="status" className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Partial AI Fabric refresh. Unavailable sources: {loadErrors.join(', ')}. Last-known workspace evidence is retained and may be stale.{lastPartialRead && <span className="block mt-1 text-[10px] text-amber-200/70">Latest partial read: {new Date(lastPartialRead).toLocaleString()}</span>}</div>}
       {tab === 'overview' && (
         <div className="space-y-4">

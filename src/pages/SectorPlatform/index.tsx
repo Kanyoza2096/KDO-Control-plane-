@@ -61,7 +61,7 @@ export function SectorPlatformPage() {
     const valid = (value: any) => value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
     const capabilityPayload = capabilityResult.status === 'fulfilled' ? capabilityResult.value : null;
     if (capabilityResult.status === 'fulfilled' && valid(capabilityPayload)) {
-      if (Array.isArray(capabilityPayload.capabilities) || Array.isArray(capabilityPayload.items) || Array.isArray(capabilityPayload.data)) {
+      if (Array.isArray(capabilityPayload.capabilities) || Array.isArray((capabilityPayload as any).items) || Array.isArray((capabilityPayload as any).data)) {
         setCapabilities(asList(capabilityPayload, ['capabilities', 'items', 'data']));
         setSourceAvailability((previous) => ({ ...previous, capabilities: true }));
       } else errors.push('capability registry');
@@ -74,7 +74,7 @@ export function SectorPlatformPage() {
 
     const providerPayload = providerResult.status === 'fulfilled' ? providerResult.value : null;
     if (providerResult.status === 'fulfilled' && valid(providerPayload)
-      && (Array.isArray(providerPayload) || Array.isArray(providerPayload.providers) || Array.isArray(providerPayload.items) || Array.isArray(providerPayload.data))) {
+      && (Array.isArray(providerPayload) || Array.isArray(providerPayload.providers) || Array.isArray((providerPayload as any).items) || Array.isArray((providerPayload as any).data))) {
       setProviders(asList(providerPayload, ['providers', 'items', 'data']));
       setSourceAvailability((previous) => ({ ...previous, providers: true }));
     } else errors.push('provider catalog');

@@ -4,6 +4,7 @@ import { Badge } from '../../components/ui/Badge';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
+import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 
 function eventTitle(event: any, fallback: string) {
   return String(event?.title ?? event?.summary ?? event?.event_name ?? event?.event_type ?? event?.name ?? fallback);
@@ -18,18 +19,18 @@ function eventTime(event: any) {
 
 export function NeuralNetworkViz() {
   const query = useBackendQuery(['getOrganismMind'], () => api.getOrganismMind());
-  const payload: any = query.data ?? {};
+  const payload: any = query.data?.data ?? query.data ?? {};
   const groups = [
     { key: 'recent_decisions', label: 'Recent decisions', icon: GitBranch, tone: 'text-violet-300' },
     { key: 'recent_proposals', label: 'Director proposals', icon: Lightbulb, tone: 'text-amber-300' },
     { key: 'recent_conditions', label: 'Condition changes', icon: HeartPulse, tone: 'text-emerald-300' },
   ];
   const total = groups.reduce((sum, group) => sum + (Array.isArray(payload?.[group.key]) ? payload[group.key].length : 0), 0);
-  const observedAt = payload?.at ?? null;
+  const observedAt = payload?.at ?? payload?.observed_at ?? payload?.observedAt ?? null;
   return <Card className="h-full space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2"><Cpu className="h-4 w-4 text-violet-300"/><h2 className="text-sm font-bold font-mono text-white uppercase">Mind Activity & Evidence</h2></div>
-      <div className="flex items-center gap-2"><Badge variant={query.isError ? (total ? 'warning' : 'danger') : query.isLoading ? 'warning' : total ? 'success' : 'secondary'}>{query.isError ? (total ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : query.isLoading ? 'LOADING' : total + ' EVENTS'}</Badge><span className="text-[10px] text-slate-500">Workspace-scoped</span></div>
+      <div className="flex flex-wrap items-center gap-2"><OperationalActivityIndicator active={query.isFetching} available={!query.isError} label="AI Brain evidence feed" activeLabel="SYNCING" idleLabel="OBSERVED"/><Badge variant={query.isError ? (total ? 'warning' : 'danger') : query.isLoading ? 'warning' : total ? 'success' : 'secondary'}>{query.isError ? (total ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : query.isLoading ? 'LOADING' : total + ' EVENTS'}</Badge><span className="text-[10px] text-slate-500">Workspace-scoped</span></div>
     </div>
     <p className="text-[11px] leading-5 text-slate-400">The backend mind endpoint reports decision, proposal and condition events. It does not expose neural topology or model-layer telemetry, so this view presents the records actually returned.</p>
     {query.isLoading && total === 0 ? <AwaitingTelemetry label="Loading workspace mind activity"/> : query.isError && total === 0 ? <AwaitingTelemetry error={query.error?.message || 'Mind activity endpoint unavailable'}/> : total === 0 ? <AwaitingTelemetry label="No mind activity records observed" detail="The backend returned no recent decision, proposal or condition events."/> : <><div className="text-[10px] text-amber-300">{query.isError ? 'Refresh failed · displaying retained mind activity.' : ''}</div><div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">

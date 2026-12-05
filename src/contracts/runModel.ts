@@ -37,6 +37,8 @@ export interface RunEvidenceSummary {
 export interface CanonicalRunRecord {
   schema: 'kdo.run/v1';
   id: string;
+  /** Present only when the source explicitly identifies a durable AutomationJob. */
+  jobId?: string;
   workflowId?: string;
   workflowName?: string;
   parentRunId?: string;
@@ -63,7 +65,7 @@ export interface RunCollectionSnapshot {
 }
 
 const STATUS_MAP: Record<string, RunStatus> = {
-  QUEUED: 'QUEUED', PENDING: 'QUEUED', SCHEDULED: 'QUEUED',
+  CREATED: 'QUEUED', QUEUED: 'QUEUED', PENDING: 'QUEUED', RETRY_PENDING: 'QUEUED', SCHEDULED: 'QUEUED',
   RUNNING: 'RUNNING', ACTIVE: 'RUNNING', IN_PROGRESS: 'RUNNING',
   PAUSED: 'PAUSED',
   COMPLETED: 'SUCCEEDED', SUCCESS: 'SUCCEEDED', SUCCEEDED: 'SUCCEEDED', DONE: 'SUCCEEDED',
@@ -108,6 +110,7 @@ export function normalizeRunRecord(raw: any, index = 0, observedAt?: string): Ca
   return {
     schema: 'kdo.run/v1',
     id,
+    jobId: text(raw?.job_id),
     workflowId: text(raw?.workflow_id) || text(raw?.workflowId),
     workflowName: text(raw?.workflow_name) || text(raw?.workflowName) || text(raw?.workflow) || text(raw?.name),
     parentRunId: text(raw?.parent_run_id) || text(raw?.parentRunId),

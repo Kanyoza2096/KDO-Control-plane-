@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { Card } from '../../components/ui/Card';
@@ -16,15 +16,15 @@ import { Button } from '../../components/ui/Button';
 import { Shield } from 'lucide-react';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 
-function asList(data: any, keys: string[]): any[] {
-  if (!data) return [];
+function asList(data: any, keys: string[]): any[] | null {
+  if (!data) return null;
   if (Array.isArray(data)) return data;
   for (const k of keys) {
     if (Array.isArray(data[k])) return data[k];
     if (data.data && Array.isArray(data.data[k])) return data.data[k];
   }
   if (Array.isArray(data.data)) return data.data;
-  return [];
+  return null;
 }
 
 export function PostsPage() {
@@ -37,12 +37,25 @@ export function PostsPage() {
   const [unidentifiedPosts, setUnidentifiedPosts] = useState(0);
   const [brands, setBrands] = useState<any[]>([]);
   const [brandId, setBrandId] = useState('');
+  const [brandsError, setBrandsError] = useState<string | null>(null);
+  const workspaceEpoch = useRef(0);
+  const postsRequestId = useRef(0);
+  const brandsRequestId = useRef(0);
 
   const fetchPosts = async () => {
+    const epoch = workspaceEpoch.current;
+    const requestId = ++postsRequestId.current;
+    const requestedWorkspace = workspaceId;
+    const isCurrent = () => epoch === workspaceEpoch.current && requestId === postsRequestId.current && requestedWorkspace === useStore.getState().workspaceId;
+    if (!requestedWorkspace) {
+      setPosts([]); setPostsError(null); setPostsLive(false); setPostsObservedAt(null); setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setPostsError(null);
       const res = await api.getPosts();
+      if (!isCurrent()) return;
       const payload = res?.data ?? res;
       const list = Array.isArray(payload) ? payload
         : Array.isArray(payload?.posts) ? payload.posts
@@ -56,6 +69,7 @@ export function PostsPage() {
       setPostsObservedAt(new Date().toISOString());
       setPostsLive(true);
     } catch (err: any) {
+      if (!isCurrent()) return;
       const message = String(err?.message || 'request failed');
       setPostsError(message);
       setPostsLive(false);
@@ -63,31 +77,53 @@ export function PostsPage() {
       // marks them stale; a failed refresh is not evidence that records vanished.
       showToast(`Posts refresh failed; last successful snapshot retained: ${message}`);
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   };
 
   const fetchBrands = async () => {
-    if (!workspaceId) {
+    const epoch = workspaceEpoch.current;
+    const requestId = ++brandsRequestId.current;
+    const requestedWorkspace = workspaceId;
+    const isCurrent = () => epoch === workspaceEpoch.current && requestId === brandsRequestId.current && requestedWorkspace === useStore.getState().workspaceId;
+    if (!requestedWorkspace) {
       setBrands([]);
       setBrandId('');
+      setBrandsError(null);
       return;
     }
     try {
       const res = await api.getBrands();
+      if (!isCurrent()) return;
       const list = asList(res, ['brands', 'items', 'data']);
+      if (list === null) throw new Error('Brands endpoint returned an unrecognized collection shape');
       setBrands(list);
+      setBrandsError(null);
       setBrandId((current) => current && list.some((b) => String(b.id || b.brand_id || '') === current)
         ? current
         : String(list[0]?.id || list[0]?.brand_id || ''));
-    } catch {
+    } catch (err: any) {
+      if (!isCurrent()) return;
       // Do not silently turn a failed brand read into a selectable empty inventory.
       setBrands([]);
       setBrandId('');
+      setBrandsError(String(err?.message || 'Brand inventory could not be loaded'));
     }
   };
 
   useEffect(() => {
+    workspaceEpoch.current += 1;
+    postsRequestId.current += 1;
+    brandsRequestId.current += 1;
+    setPosts([]);
+    setPostsError(null);
+    setPostsLive(false);
+    setPostsObservedAt(null);
+    setUnidentifiedPosts(0);
+    setBrands([]);
+    setBrandId('');
+    setBrandsError(null);
+    setLoading(Boolean(workspaceId));
     void fetchPosts();
     void fetchBrands();
   }, [workspaceId]);
@@ -190,6 +226,7 @@ export function PostsPage() {
                 return <option key={id} value={id}>{b.name || id}</option>;
               })}
             </select>
+            {brandsError && <span role="status" className="mt-1 block max-w-xs text-[10px] leading-4 text-amber-300">Brand inventory unavailable: {brandsError}. Draft creation remains available without a brand.</span>}
           </label>
           <div className="text-[10px] text-slate-600">
             Workspace: <span className="text-cyan-300">{workspaceId || '—'}</span>
