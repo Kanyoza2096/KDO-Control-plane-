@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, BrainCircuit, LockKeyhole, RefreshCw, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 
@@ -38,7 +38,7 @@ function textValue(value: unknown): string {
   return String(value);
 }
 
-function Pill({ children, tone = 'neutral' }: { children: string; tone?: 'neutral' | 'success' | 'warning' }) {
+function Pill({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'success' | 'warning' }) {
   const styles = tone === 'success'
     ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-200'
     : tone === 'warning'

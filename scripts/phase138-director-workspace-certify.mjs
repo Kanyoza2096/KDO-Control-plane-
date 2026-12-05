@@ -9,7 +9,7 @@ const commands = fs.readFileSync('src/lib/controlPlaneCommands.ts', 'utf8');
 const api = fs.readFileSync('src/lib/apiClient.ts', 'utf8');
 
 const checks = [
-  ['registered Director entry uses unified workspace', entry.includes("import { DirectorWorkspace } from './DirectorWorkspace'") && entry.includes('<DirectorWorkspace />')],
+  ['registered Director entry uses unified workspace', entry.includes("from './DirectorExperience'") && compatibilityRoot.includes('<DirectorWorkspace />')],
   ['legacy entry points resolve to the same workspace without placeholders', compatibilityRoot.includes('<DirectorWorkspace />') && compatibilityRoutes.includes('<DirectorWorkspace />') && !compatibilityRoutes.includes('Placeholder')],
   ['six operator workspaces are present', ['overview', 'decisions', 'plans', 'capabilities', 'learning', 'diagnostics'].every((tab) => workspace.includes("id: '" + tab + "'"))],
   ['overview consumes dedicated meta status', workspace.includes('api.getDirectorMetaStatus')],
@@ -25,7 +25,7 @@ const checks = [
   ['engine reconciliation overview shows concise aggregate counts', workspace.includes('Director cross-check') && workspace.includes('counts.agreements') && workspace.includes('counts.disagreements') && workspace.includes('counts.unmatched')],
   ['per-engine comparisons are kept in a collapsed evidence disclosure', workspace.includes('<details className="mt-3 rounded-xl border border-white/10 bg-slate-950/35">') && workspace.includes('Engine-level evidence')],
   ['engine observations and timestamps remain available inside details', workspace.includes('Meta Engine observations') && workspace.includes('item.observed_at ? new Date(item.observed_at).toLocaleString()')],
-  ['timeline requires source timestamps', workspace.includes('.filter((item) => item.at !== null)') && workspace.includes('Recent signals, decisions and alerts')],
+  ['timeline requires source timestamps', workspace.includes('.filter((item) => item.at !== null)') && workspace.includes('Recent operational evidence')],
   ['commands dispatch through governed command service', workspace.includes('runGovernedCommand(commandId)') && commands.includes('export async function runGovernedCommand')],
   ['command lifecycle and verification are shown separately', workspace.includes('command.lifecycle') && workspace.includes('command.verification')],
   ['no synthetic cycle feed or fabricated readiness ratio', !workspace.includes('18/20') && !workspace.includes('mockCycle') && !workspace.includes('fakeCycle')],
