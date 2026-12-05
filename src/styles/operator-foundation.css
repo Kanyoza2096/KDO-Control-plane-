@@ -148,3 +148,151 @@
   padding-top: 0.5rem;
   border-top: 1px solid var(--operator-border);
 }
+
+.kdo-priority-band {
+  padding: 1rem;
+  border: 1px solid var(--operator-border);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(ellipse at top right, rgba(34, 211, 238, 0.07), transparent 45%),
+    var(--operator-surface);
+}
+
+.kdo-priority-band__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.kdo-priority-band__eyebrow {
+  color: var(--operator-text-subtle);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.kdo-priority-band__head h2 {
+  margin: 0.2rem 0 0;
+  color: var(--operator-text);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.kdo-priority-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.kdo-priority-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--operator-border);
+  border-radius: 0.9rem;
+  background: rgba(2, 6, 23, 0.42);
+  color: var(--operator-text);
+  text-align: left;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.kdo-priority-card:hover {
+  border-color: var(--operator-border-strong);
+  background: rgba(15, 23, 42, 0.62);
+  transform: translateY(-1px);
+}
+
+.kdo-priority-card:focus-visible {
+  outline: 2px solid rgba(34, 211, 238, 0.55);
+  outline-offset: 2px;
+}
+
+.kdo-priority-card__icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--operator-border);
+  border-radius: 0.65rem;
+  color: var(--operator-text-muted);
+}
+
+.kdo-priority-card__icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.kdo-priority-card__body {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.kdo-priority-card__label {
+  color: var(--operator-text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kdo-priority-card__value {
+  color: var(--operator-text);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kdo-priority-card__detail {
+  color: var(--operator-text-subtle);
+  font-size: 0.64rem;
+  line-height: 1.45;
+}
+
+.kdo-priority-card__arrow {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+  color: var(--operator-text-subtle);
+}
+
+.kdo-priority-card.is-attention {
+  border-color: color-mix(in srgb, var(--operator-degraded) 26%, transparent);
+  background: color-mix(in srgb, var(--operator-degraded) 5%, rgba(2, 6, 23, 0.42));
+}
+
+.kdo-priority-card.is-attention .kdo-priority-card__icon,
+.kdo-priority-card.is-attention .kdo-priority-card__value {
+  color: var(--operator-degraded);
+}
+
+.kdo-priority-card.is-clear .kdo-priority-card__icon {
+  color: var(--operator-live);
+}
+
+.kdo-priority-card.is-unknown .kdo-priority-card__icon {
+  color: var(--operator-unknown);
+}
+
+@media (max-width: 900px) {
+  .kdo-priority-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .kdo-priority-grid {
+    grid-template-columns: 1fr;
+  }
+}

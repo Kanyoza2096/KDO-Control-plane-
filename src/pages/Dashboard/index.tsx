@@ -18,6 +18,7 @@ import { formatAge } from '../../lib/observability';
 import { GovernedActionDesk } from '../../components/system/GovernedActionDesk';
 import { BackendContractCoverage } from '../../components/system/BackendContractCoverage';
 import { GovernanceCockpit } from '../../components/system/GovernanceCockpit';
+import { OperatorPriorityBand } from './OperatorPriorityBand';
 
 const CRITICAL = new Set(['systemHealth', 'deepHealth', 'status', 'topology', 'organismVitals']);
 
@@ -132,6 +133,7 @@ function ObservedEvents({ item, onEventClick }: { item: CommandCenterSource | nu
 export function DashboardPage() {
   const isAuthenticated = useStore(s => s.isAuthenticated);
   const setCommandPaletteOpen = useStore(s => s.setCommandPaletteOpen);
+  const setCurrentPage = useStore(s => s.setCurrentPage);
   const authority = useStore(s => s.authorityState);
   const openInvestigation = useInvestigationWorkspaceStore(s => s.openInvestigation);
   const query = useBackendQuery<CommandCenterSituation>(
@@ -219,6 +221,7 @@ export function DashboardPage() {
         </div>
       </header>
 
+      <OperatorPriorityBand situation={situation} onNavigate={setCurrentPage} />
       <GovernedActionDesk />
       <GovernanceCockpit />
       <BackendContractCoverage />
