@@ -166,6 +166,7 @@ export const PAGE_REGISTRY: PageDef[] = [
 
   // ─── Experimental shells ───
   { id: 'switch', label: 'Universal Switch', tier: 'critical', level: 'governance', component: L(() => import('./UniversalSwitch'), 'UniversalSwitchPage') , contractStatus: getPageContractAlignment('switch').status },
+  { id: 'email-triage', label: 'Personal Email Triage', tier: 'critical', level: 'operations', component: L(() => import('./EmailTriage'), 'EmailTriagePage'), contractStatus: 'backend-bound' },
   { id: 'email', label: 'Email Service', tier: 'secondary', level: 'organism', component: L(() => import('./EmailService'), 'EmailServicePage') , contractStatus: getPageContractAlignment('email').status },
   { id: 'pdf', label: 'PDF Tools', tier: 'secondary', level: 'organism', component: L(() => import('./PDFMerger'), 'PDFMergerPage') , contractStatus: getPageContractAlignment('pdf').status },
   { id: 'payload', label: 'Payload Inspector', tier: 'experimental', level: 'operations', component: L(() => import('./PayloadInspector'), 'PayloadInspectorPage') , contractStatus: 'local-tool' },
