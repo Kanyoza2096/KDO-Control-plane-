@@ -239,9 +239,11 @@ export const api = {
 
   getControlCommands: () => request('/commands'),
   getJob: (jobId: string) => request(`/jobs/${encodeURIComponent(jobId)}`),
+  getPublishingEvidence: (limit = 100) => request(`/workflow/publishing-evidence?limit=${Math.min(200, Math.max(1, limit))}`),
   getJobs: async () => {
   const raw = await request('/workflow/history');
-  const runs = Array.isArray(raw) ? raw : (raw?.history ?? []);
+  const payload = raw?.data ?? raw;
+  const runs = Array.isArray(payload) ? payload : (Array.isArray(payload?.history) ? payload.history : (Array.isArray(raw?.history) ? raw.history : []));
   return runs.map((run: any) => ({
     id: run.job_id ?? run.id,
     status: run.state ?? run.status ?? 'unknown',
@@ -253,7 +255,11 @@ export const api = {
     ...run,
   }));
 },
-  getRecentCommandTransactions: (limit = 20) => request(`/commands/transactions/recent?limit=${Math.min(Math.max(limit, 1), 100)}`),
+  getRecentCommandTransactions: (limit = 20, workspaceId?: string) => {
+    const query = new URLSearchParams({ limit: String(Math.min(Math.max(limit, 1), 100)) });
+    if (workspaceId) query.set('workspace_id', workspaceId);
+    return request(`/commands/transactions/recent?${query.toString()}`);
+  },
   approveCommandTransaction: (commandId: string, transactionId: string, workspaceId: string) => {
     const activeWorkspaceId = requireWorkspaceContext({ authenticated: useStore.getState().credentialStatus === 'active', workspaceId: useStore.getState().workspaceId }, workspaceId);
     return request(`/commands/${encodeURIComponent(commandId)}/transactions/${encodeURIComponent(transactionId)}/approve`, {
@@ -311,6 +317,7 @@ export const api = {
     // Knowledge coverage is one business-intelligence signal, not proof that
     // the workspace runtime has passed its activation gate or is already active.
     return {
+      workspace_id: workspaceId,
       activation: { status: 'unknown' },
       activation_ready: false,
       readiness_contract_available: false,
@@ -347,6 +354,7 @@ export const api = {
   planBusiness: (description: string) => dispatchGovernedCommand('onboarding.plan', { description }),
   provisionBusiness: (plan: Record<string, unknown>) => dispatchGovernedCommand('onboarding.provision', { plan }),
 
+  getOperatorEvidenceRecords: (limit = 100) => request(`/operator-evidence/work-items?limit=${Math.min(Math.max(limit, 1), 1000)}`),
   getCausalInvestigation: (correlationId: string, limit = 100) => request(`/command-center/investigations/correlation/${encodeURIComponent(correlationId)}?limit=${Math.min(Math.max(limit, 1), 500)}`),
   getWorkforceExecutionStatus: () => request('/runtime/workforce-execution'),
   getAutonomousWorkforceBridgeStatus: () => request('/runtime/autonomous-workforce-bridge'),
@@ -569,11 +577,19 @@ export const api = {
   getDirectorRecoveryPlans: () => request(directorUrl('/diagnostics/recovery-plans')),
   getDirectorMissions: (limit = 100, offset = 0) => request(directorUrl(`/missions?limit=${Math.min(100, Math.max(1, limit))}&offset=${Math.max(0, offset)}`)),
   getDirectorMissionGraph: (missionId?: string) => request(directorUrl(`/missions/graph${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ''}`)),
+  getDirectorMissionControl: (missionId: string, limit = 100, staleAfterSeconds = 300) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/control?limit=${Math.min(Math.max(limit, 1), 200)}&stale_after_seconds=${Math.min(Math.max(staleAfterSeconds, 1), 86400)}`)),
   getDirectorMissionTimeline: (missionId: string, limit = 100) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/timeline?limit=${limit}`)),
   getDirectorWorkerWaves: (missionId: string, limit = 50) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves?limit=${Math.min(Math.max(limit, 1), 100)}`)),
   getDirectorWorkerWave: (missionId: string, waveId: string) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves/${encodeURIComponent(waveId)}`)),
   assessDirectorSwarm: (missionId: string, body: { task_ids: string[]; idempotency_prefix: string; correlation_id: string }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/swarm/assess`), { method: 'POST', body: JSON.stringify(body) }),
   executeDirectorSwarmAgent: (missionId: string, agentId: string, body: { objective: string; inputs: Record<string, unknown>; idempotency_prefix: string; correlation_id: string; timeout_seconds: number }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/agents/${encodeURIComponent(agentId)}/execute`), { method: 'POST', body: JSON.stringify(body) }),
+  getDirectorCognitionAuthority: () => request(directorUrl('/platform/cognition/authority')),
+  runDirectorCognitionAssessment: () => request(directorUrl('/platform/cognition/assessment'), { method: 'POST' }),
+  setDirectorCognitionAuthorityMode: (mode: 'off' | 'shadow' | 'adaptive' | 'enforce', reason: string) =>
+    request(directorUrl('/platform/cognition/authority/mode'), {
+      method: 'POST',
+      body: JSON.stringify({ mode, reason }),
+    }),
   getDirectorDecisionContext: (maxAgeSeconds = 300) => request(directorUrl(`/decision-context?max_age_seconds=${maxAgeSeconds}`)),
   getDirectorSignals: (limit = 50) => request(directorUrl(`/signals?limit=${limit}`)),
   getDirectorDecisions: (limit = 50) => request(directorUrl(`/decisions?limit=${limit}`)),
@@ -585,6 +601,17 @@ export const api = {
   getDirectorInitiatives: () => request(directorUrl('/initiatives')),
   getDirectorStrategicPlans: (limit = 50) => request(directorUrl(`/strategic-plans?limit=${limit}`)),
   getDirectorStrategicPlanVerification: (planId: string, maxAgeSeconds = 300) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/verification?max_age_seconds=${maxAgeSeconds}`)),
+  reviseDirectorStrategicPlan: (planId: string, body: {
+    success_criteria: string[];
+    constraints: string[];
+    expected_source_context_fingerprint: string;
+    expected_revision: number;
+    idempotency_key: string;
+    reason: string;
+  }) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/revise`), {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  }),
   getDirectorCorrelations: () => request(directorUrl('/correlations')),
   getDirectorDailyBriefing: () => request(directorUrl('/daily-briefing')),
   getDirectorLearningReport: () => request(directorUrl('/learning/report')),
@@ -611,6 +638,31 @@ export const api = {
   getDirectorMetaLearningReport: () => request(directorUrl('/meta/learning/report')),
   getDirectorMetaEngineLearning: (engine: string) => request(directorUrl(`/meta/learning/engine/${encodeURIComponent(engine)}`)),
   getDirectorMetaEngineReport: (engine: string) => request(directorUrl(`/meta/engine/${encodeURIComponent(engine)}`)),
+  getDirectorSupervisionState: (options: {
+    transitionOffset?: number;
+    transitionLimit?: number;
+    receiptOffset?: number;
+    receiptLimit?: number;
+  } = {}) => {
+    const bounded = {
+      transition_offset: Math.min(1_000_000, Math.max(0, Math.trunc(options.transitionOffset ?? 0))),
+      transition_limit: Math.min(100, Math.max(1, Math.trunc(options.transitionLimit ?? 25))),
+      receipt_offset: Math.min(1_000_000, Math.max(0, Math.trunc(options.receiptOffset ?? 0))),
+      receipt_limit: Math.min(100, Math.max(1, Math.trunc(options.receiptLimit ?? 25))),
+    };
+    const query = new URLSearchParams(Object.entries(bounded).map(([key, value]) => [key, String(value)]));
+    return request(directorUrl(`/supervision/state?${query.toString()}`));
+  },
+  reconcileDirectorSupervisionCycle: (cycleId: string, body: {
+    expected_version: number;
+    idempotency_key: string;
+    evidence_refs: string[];
+    reason_code: string;
+  }) => request(directorUrl(`/supervision/cycles/${encodeURIComponent(cycleId)}/reconcile`), {
+    method: 'POST',
+    headers: { 'Idempotency-Key': body.idempotency_key },
+    body: JSON.stringify(body),
+  }),
 
   // Workflows
   getWorkflows: () => request('/workflow/status'),

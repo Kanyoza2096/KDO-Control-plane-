@@ -37,15 +37,38 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
   async function refresh() {
     if (!missionId) return;
     setLoading(true); setError('');
+    setWaves([]); setObservedAt(null); setSelectedWaveId(null); setWaveDetail(null);
+    let workspaceScopeVerified = false;
     try {
-      // Read-only endpoint contract; backend implementation is tracked separately.
+      // The workspace mission index is authoritative for this read-only endpoint.
+      // A platform task's mission_id must never be sent to a workspace-scoped API.
+      const missionResponse: any = await api.getDirectorMissions(100, 0);
+      const missionFailure = missionResponse?.message ?? missionResponse?.error;
+      if (missionResponse?.ok === false || Number(missionResponse?.status) >= 400 || missionFailure) {
+        throw new Error(String(missionFailure ?? 'Workspace mission index unavailable'));
+      }
+      const missionPayload = missionResponse?.data ?? missionResponse;
+      if (!Array.isArray(missionPayload?.missions)) {
+        throw new Error('Workspace mission index response did not contain a missions list');
+      }
+      const workspaceMission = missionPayload.missions.find(
+        (item: any) => String(item?.mission_id ?? '') === missionId,
+      );
+      if (!workspaceMission) {
+        setError('This mission is not present in the authenticated workspace mission index. Worker-wave observations are workspace-scoped, so no wave request was made.');
+        return;
+      }
+      workspaceScopeVerified = true;
       const raw: Payload = await api.getDirectorWorkerWaves(missionId, 50);
       const payload = (raw as any)?.data ?? raw;
       const rows = Array.isArray(payload?.waves) ? payload.waves : Array.isArray(payload?.data?.waves) ? payload.data.waves : [];
       if (payload?.read_only !== true || payload?.automatic_retry_permitted !== false) throw new Error('Observability response did not confirm the read-only/no-retry contract.');
       setWaves(rows); setObservedAt(new Date().toISOString());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Mission Control observations unavailable');
+      const message = e instanceof Error ? e.message : 'Mission Control observations unavailable';
+      setError(workspaceScopeVerified
+        ? message
+        : `Workspace scope could not be confirmed; no worker-wave request was made. ${message}`);
     } finally { setLoading(false); }
   }
   useEffect(() => { void refresh(); }, [missionId]);

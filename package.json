@@ -28,6 +28,7 @@
     "test:phase70": "node scripts/phase70-authority-posture-certify.mjs",
     "test:capabilities": "node scripts/capability-certify.mjs",
     "test:transaction-reconciliation": "node scripts/transaction-reconciliation-certify.mjs",
+    "test:command-intent-identity": "node --import tsx scripts/command-intent-identity-certify.mjs",
     "test:dispatch-uncertainty": "node --import tsx scripts/dispatch-uncertainty-certify.mjs",
     "test:event-reconciliation": "node scripts/event-reconciliation-certify.mjs",
     "test:governed-mutations": "node scripts/governed-mutation-certify.mjs",
@@ -166,7 +167,12 @@
     "test:p149": "node scripts/phase149-knowledge-base-evidence-integrity-certify.mjs",
     "test:p150": "node scripts/phase150-github-connector-contract-certify.mjs",
     "test:p152": "node scripts/phase152-director-evidence-fingerprint-register-certify.mjs",
-    "test:director-swarm-ui": "node scripts/phase153-director-swarm-mission-control-certify.mjs"
+    "test:p154": "node scripts/phase154-director-collaboration-recovery-certify.mjs",
+    "test:p155": "node scripts/phase155-director-persistent-supervision-ui-certify.mjs",
+    "test:p156": "node scripts/phase156-director-cognitive-overview-certify.mjs",
+    "test:director-swarm-ui": "node scripts/phase153-director-swarm-mission-control-certify.mjs && node scripts/phase146-director-worker-wave-scope-guard.mjs && node scripts/phase154-director-collaboration-recovery-certify.mjs",
+    "test:p157": "node scripts/phase157-director-strategy-studio-certify.mjs",
+    "test:p158": "node scripts/phase158-director-mission-control-projection-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

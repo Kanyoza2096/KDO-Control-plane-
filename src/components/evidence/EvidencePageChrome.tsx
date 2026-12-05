@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Badge } from '../ui/Badge';
 import { Activity, Database, ShieldCheck } from 'lucide-react';
+import { OperatorStatus, type OperatorStateTone } from '../ui/OperatorState';
 
-type EvidenceState = 'LIVE' | 'DEGRADED' | 'UNKNOWN' | 'ERROR';
+type EvidenceState = 'LIVE' | 'STALE' | 'DEGRADED' | 'UNKNOWN' | 'ERROR';
 
 export function EvidencePageChrome({
   eyebrow,
@@ -19,7 +19,7 @@ export function EvidencePageChrome({
   state?: EvidenceState;
   children?: ReactNode;
 }) {
-  const variant: 'success' | 'warning' | 'error' | 'default' = state === 'LIVE' ? 'success' : state === 'DEGRADED' ? 'warning' : state === 'ERROR' ? 'error' : 'default';
+  const tone: OperatorStateTone = state === 'LIVE' ? 'live' : state === 'STALE' ? 'stale' : state === 'DEGRADED' ? 'degraded' : state === 'ERROR' ? 'blocked' : 'unknown';
   return (
     <div className="mb-4 rounded-2xl border border-slate-800/80 bg-slate-950/50 overflow-hidden">
       <div className="px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -27,7 +27,7 @@ export function EvidencePageChrome({
           <div className="text-[9px] font-mono tracking-[0.24em] text-cyan-400 uppercase">{eyebrow}</div>
           <div className="mt-1 flex items-center gap-2 flex-wrap">
             <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-100 font-mono">{title}</h1>
-            <Badge variant={variant} size="sm" liveDot={state === 'LIVE'}>{state}</Badge>
+            <OperatorStatus state={tone} label={state} />
           </div>
           <p className="mt-1 text-[11px] leading-relaxed text-slate-500 font-mono">{description}</p>
         </div>

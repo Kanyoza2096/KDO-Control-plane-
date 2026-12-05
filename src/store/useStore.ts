@@ -4,7 +4,7 @@ import { getKCPGOrigin, getKCPGRestBase, isAllowedKCPGUrl } from '../lib/kcpgEnd
 import { INITIAL_AUTHORITY_SNAPSHOT, deriveAuthorityState, type AuthoritySnapshot } from '../lib/authorityState';
 import { INITIAL_GUARDIAN, type GuardianSnapshot } from '../lib/commandGuardian';
 import type { AutonomyLevel } from '../lib/autonomyPolicy';
-import { runGovernedCommand } from '../lib/controlPlaneCommands';
+import { runGovernedCommand, type CommandRunResult } from '../lib/controlPlaneCommands';
 
 // ─── TYPES ──────────────────────────────────────────────────────
 
@@ -507,7 +507,7 @@ export const apiClient = new APIClient(API_CONFIG.REST_BASE);
 
 interface ControlCenterState {
   // Ephemeral, in-memory handoff from AI Chat to the governed Director plan builder.
-  directorPlanHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
+  directorPlanHandoff: { instruction: string; sourceConversationId: string | null; sourceCollaborationRunId?: string | null; createdAt: string } | null;
   setDirectorPlanHandoff: (handoff: ControlCenterState['directorPlanHandoff']) => void;
   guardianConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
   setGuardianConversationHandoff: (handoff: ControlCenterState['guardianConversationHandoff']) => void;
@@ -546,7 +546,7 @@ interface ControlCenterState {
   // Workflows
   workflows: WorkflowItem[];
   setWorkflows: (workflows: WorkflowItem[]) => void;
-  toggleWorkflowStatus: (id: string) => Promise<void>;
+  toggleWorkflowStatus: (id: string) => Promise<CommandRunResult>;
 
   // Council
   activeProposal: ProposalItem | null;
@@ -947,6 +947,7 @@ export const useStore = create<ControlCenterState>()(
       setLastSyncAt: (ts) => set({ lastSyncAt: ts }),
       // Security context is session-authoritative. Never hydrate workspace/role from browser storage.
       workspaceId: '',
+      workspacePreferenceId: '',
       operatorRole: 'viewer',
 
       // ─── Live Stats Updater ──────────────────────────────

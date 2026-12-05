@@ -46,7 +46,7 @@ const CAPABILITY_BY_OPERATION: Record<CustomerCapabilityOperation, CustomerCapab
  * Safe default adapter. It explicitly reports unsupported until a verified
  * endpoint contract is registered. It never performs network I/O by guessing.
  */
-export function customerCapabilityOperation<T = unknown>(operation: CustomerCapabilityOperation): CapabilityBoundaryResult<T> {
+export function customerCapabilityOperation(operation: CustomerCapabilityOperation): UnsupportedEndpointResult {
   const capability = CAPABILITY_BY_OPERATION[operation];
   return unsupportedEndpoint(
     `customer-capability://${capability}/${operation}`,

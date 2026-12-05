@@ -4,7 +4,7 @@ import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlan
 import { DynamicSwarmPanel } from './DynamicSwarmPanel';
 import { useStore } from '../../store/useStore';
 
-type Props = { tasks: any[] | null; tasksObserved: boolean; tasksError?: string | null; onRefresh: () => void; operatorRole?: string };
+type Props = { tasks: any[] | null; tasksObserved: boolean; tasksError?: string | null; onRefresh: () => void; operatorRole?: string; onMissionChange?: (missionId: string) => void };
 type TimelinePayload = {
   mission_id?: string;
   workspace_id?: string;
@@ -24,7 +24,7 @@ type TimelinePayload = {
 function unwrap(value: any): any { return value?.data ?? value; }
 function idempotency(): string { return window.crypto.randomUUID(); }
 
-export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = null, onRefresh, operatorRole = 'viewer' }: Props) {
+export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = null, onRefresh, operatorRole = 'viewer', onMissionChange }: Props) {
   const workspaceId = useStore((state) => state.workspaceId);
   const credentialStatus = useStore((state) => state.credentialStatus);
   const setCurrentPage = useStore((state) => state.setCurrentPage);
@@ -35,6 +35,8 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const missionRows = useMemo(() => missionIndex ?? [], [missionIndex]);
   const selectedMission = missionRows.find((mission) => String(mission?.mission_id) === selectedMissionId) ?? missionRows[0] ?? null;
   const missionId = String(selectedMission?.mission_id ?? '');
+
+  useEffect(() => { onMissionChange?.(missionId); }, [missionId, onMissionChange]);
   const missionTasks = useMemo(
     () => (tasks ?? []).filter((task) => typeof task?.mission_id === 'string' && task.mission_id === missionId),
     [tasks, missionId],

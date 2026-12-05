@@ -118,6 +118,10 @@ export function IntegrationsPage() {
   const websiteQ = useBackendQuery(['website-integrations'], () => api.getWebsiteIntegrations(), {
     refetchInterval: 20_000,
   });
+  const websiteRows = useMemo(
+    () => asList(websiteQ.data, ['integrations', 'items', 'data', 'websites']),
+    [websiteQ.data],
+  );
 
   const organs = useMemo(() => {
     const fromApi = [

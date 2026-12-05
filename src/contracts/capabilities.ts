@@ -40,6 +40,7 @@ export const CAPABILITY_REGISTRY: CapabilityDef[] = [
   { id: 'keys.revoke', label: 'Revoke API key', kind: 'mutation', authority: 'direct_kcpg_route', apiMethod: 'revokeKey', route: '/keys/:id', workspaceRequired: true, authoritative: true, description: 'Revokes an API key through the backend.' },
   { id: 'posts.create', label: 'Create post', kind: 'mutation', authority: 'direct_kcpg_route', apiMethod: 'createPost', route: '/posts', workspaceRequired: true, authoritative: true, description: 'Creates a backend post record.' },
   { id: 'posts.delete', label: 'Delete post', kind: 'mutation', authority: 'direct_kcpg_route', apiMethod: 'deletePost', route: '/posts/:id', workspaceRequired: true, authoritative: true, description: 'Deletes a backend post record.' },
+  { id: 'director.supervision.reconcile', label: 'Reconcile persistent Director cycle', kind: 'mutation', authority: 'direct_kcpg_route', apiMethod: 'reconcileDirectorSupervisionCycle', route: '/director/supervision/cycles/:cycleId/reconcile', workspaceRequired: true, authoritative: true, description: 'Records a signed platform Super Admin decision to close one outcome-unknown supervisory cycle as failed without replaying providers or granting execution authority.' },
   { id: 'local.ui', label: 'Local UI operation', kind: 'local', authority: 'none', workspaceRequired: false, authoritative: false, description: 'Purely local presentation/tooling action; must not claim backend state changed.' },
 ];
 

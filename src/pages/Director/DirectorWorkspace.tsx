@@ -9,17 +9,74 @@ import { DirectorStructuredData } from './DirectorStructuredData';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
+import { MissionControlProjectionPanel } from './MissionControlProjectionPanel';
 import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
-import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
+import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
+import { PublishingOperationsPanel } from './PublishingOperationsPanel';
+import { DirectorCognitionPanel } from './DirectorCognitionPanel';
+import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
-type FeedState = { value: any; error: string | null; observed: boolean };
+type FeedState = { value: any; error: string | null; observed: boolean; observedAt?: number | null; attemptedAt?: number | null };
 type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'engineering' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics';
+type Tab = 'overview' | 'cognition' | 'engineering' | 'publishing' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
 const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
+const SAMPLE_STRATEGIC_PLAN = `# Strategic Plan: Establish a Reliable Engineering Swarm
+
+## 1. Strategic Objective
+Establish a reliable, observable and governance-compliant AI Software Engineering capability within KDO. The Engineering Worker and Swarm Runtime should coordinate engineering tasks while preserving human oversight and controlled execution.
+
+## 2. Desired Outcomes
+- Engineering tasks have persistent identities and traceable lifecycle states.
+- Agent assignments, handoffs and results are observable.
+- Engineering outputs include test and validation evidence.
+- Failures, retries and resource usage are reported accurately.
+- Consequential actions remain behind KDO governance.
+
+## 3. Success Criteria
+- Submitted tasks receive persistent identities and lifecycle states.
+- Worker execution produces auditable task records.
+- Agent assignments and handoffs are traceable.
+- Completed tasks include verifiable test evidence.
+- Failed or uncertain tasks are never reported as successful.
+- Protected branches and deployments require separate authorization.
+- Runtime health and resource consumption are measurable.
+
+## 4. Workstreams
+- Engineering Worker: verify registration, capability discovery, task submission and result reporting.
+- Swarm Runtime: validate agent coordination, handoffs, timeout handling and recovery.
+- Governance: verify operator attribution, authorization checks and audit trails.
+- Observability: expose task status, failures, retries and resource consumption.
+
+## 5. Constraints and Guardrails
+- Keep Engineering Worker and Swarm Runtime disabled until separately authorized.
+- Do not enable adaptive or enforce authority modes as part of this plan.
+- Do not unpause brands or resume publishing.
+- Do not modify protected branches, deploy or execute consequential operations without authorization.
+- Treat missing evidence as unknown, not as success.
+
+## 6. Dependencies
+- Engineering Worker implementation and capability registration.
+- Swarm Runtime implementation and persistent task records.
+- KDO governance and authorization services.
+- Available AI providers and operational telemetry.
+
+## 7. Risks and Mitigations
+- Provider instability: support controlled fallback and explicit failure reporting.
+- Incomplete evidence: require verifiable evidence before completion claims.
+- Resource exhaustion: apply budgets, limits and monitoring.
+- Coordination failures: preserve traceable handoffs and recovery outcomes.
+
+## 8. Governance Boundary
+- Initial status: PROPOSED — NOT ADMITTED.
+- Fresh read-only verification is required before admission.
+- Mission admission, runtime activation and consequential execution are separate governed transitions.
+- This plan does not itself authorize execution.`;
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Mission Control', icon: Activity },
-  { id: 'engineering', label: 'Intelligence', icon: BrainCircuit },
+  { id: 'cognition', label: 'Cognition & OODA', icon: BrainCircuit },
+  { id: 'engineering', label: 'Engineering awareness', icon: GitBranch },
+  { id: 'publishing', label: 'Publishing operations', icon: Megaphone },
   { id: 'collaboration', label: 'Collaboration', icon: Workflow },
   { id: 'decisions', label: 'Evidence & recommendation', icon: GitBranch },
   { id: 'plans', label: 'Strategy & admission', icon: ListChecks },
@@ -30,6 +87,7 @@ const SUPPORT_TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'capabilities', label: 'Capabilities', icon: ListChecks },
   { id: 'learning', label: 'Learning', icon: BrainCircuit },
   { id: 'diagnostics', label: 'Diagnostics', icon: ShieldAlert },
+  { id: 'supervision', label: 'Persistent supervision', icon: Activity },
 ];
 
 function unwrap(value: any): any { return value?.data ?? value; }
@@ -59,9 +117,48 @@ function stamp(value: any): number | null {
   const parsed = typeof raw === 'number' ? (raw < 100000000000 ? raw * 1000 : raw) : Date.parse(raw);
   return Number.isFinite(parsed) ? parsed : null;
 }
+function feedCondition(feed: FeedState): 'STALE' | 'UNAVAILABLE' | 'OBSERVED' | 'UNKNOWN' {
+  if (feed.error) return feed.observed ? 'STALE' : 'UNAVAILABLE';
+  return feed.observed ? 'OBSERVED' : 'UNKNOWN';
+}
+function feedConditionClass(feed: FeedState): string {
+  const condition = feedCondition(feed);
+  return condition === 'STALE' ? 'is-stale' : condition === 'UNAVAILABLE' ? 'is-warning' : condition === 'OBSERVED' ? 'is-observed' : 'is-unknown';
+}
+function feedFreshness(feed: FeedState): string {
+  const lastGood = feed.observedAt ? `Last good read · ${new Date(feed.observedAt).toLocaleString()}` : 'No successful read yet';
+  const lastAttempt = feed.attemptedAt ? `Last attempt · ${new Date(feed.attemptedAt).toLocaleString()}` : 'No read attempt yet';
+  return `${lastGood} · ${lastAttempt}`;
+}
+function FeedSource({ label: sourceLabel, route, feed }: { label: string; route: string; feed: FeedState }) {
+  return <span className={`dx-situation-source ${feedConditionClass(feed)}`}><strong>{sourceLabel}</strong><small>{route}</small><small>{feedCondition(feed)} · {feedFreshness(feed)}</small>{feed.error && <small className="dx-situation-source__error">{feed.error}</small>}</span>;
+}
 function label(value: any, fallback = 'Unlabelled record'): string {
   if (typeof value === 'string' && value.trim()) return value;
   return fallback;
+}
+
+function parseStrategicPlanDraft(raw: string): { successCriteria: string[]; constraints: string[] } {
+  const sections: Array<{ heading: string; body: string[] }> = [];
+  let active: { heading: string; body: string[] } | null = null;
+  for (const line of raw.split(/\r?\n/)) {
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
+    if (heading) {
+      if (active) sections.push(active);
+      active = { heading: heading[1].replace(/^\d+[.)]\s*/, '').trim(), body: [] };
+    } else if (active) {
+      active.body.push(line);
+    }
+  }
+  if (active) sections.push(active);
+  const entries = (body: string[]) => body
+    .map((line) => line.trim().replace(/^[-*+]\s+/, '').replace(/^\d+[.)]\s+/, '').trim())
+    .filter(Boolean);
+  const criteriaSection = sections.find((section) => /success criteria/i.test(section.heading));
+  const successCriteria = criteriaSection ? entries(criteriaSection.body).slice(0, 20) : [];
+  const constraintSections = sections.filter((section) => /constraints?|guardrails?|dependencies|risks?|governance boundary/i.test(section.heading));
+  const constraints = constraintSections.flatMap((section) => entries(section.body).map((entry) => section.heading + ': ' + entry)).slice(0, 20);
+  return { successCriteria, constraints };
 }
 function extractStrategicPlan(value: any): any | null {
   const queue: any[] = [value];
@@ -90,6 +187,7 @@ function StrategicPlanContent({ plan }: { plan: any }) {
     {plan?.summary && <p className="text-xs leading-relaxed text-slate-300">{String(plan.summary)}</p>}
     {description && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Objective</div><p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-300">{String(description)}</p></div>}
     {criteria.length > 0 && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Success criteria</div><ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] text-slate-300">{criteria.map((item: any, index: number) => <li key={index}>{String(item)}</li>)}</ul></div>}
+    {Array.isArray(objective?.constraints) && objective.constraints.length > 0 && <div><div className="text-[9px] font-semibold uppercase tracking-wider text-amber-200/70">Constraints and guardrails</div><ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] text-slate-300">{objective.constraints.map((item: any, index: number) => <li key={index}>{String(item)}</li>)}</ul></div>}
     <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Proposed steps · {steps.length}</div>{steps.length ? <div className="mt-2 space-y-2">{steps.map((step: any, index: number) => <div key={String(step?.step_id ?? index)} className="rounded-lg border border-white/10 bg-black/15 p-3"><div className="text-xs font-medium text-slate-100">{String(step?.objective ?? step?.title ?? step?.step_id ?? 'Proposed step ' + (index + 1))}</div>{step?.rationale && <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{String(step.rationale)}</p>}<div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>{String(step?.sector ?? 'Sector not supplied')}</span><span>{String(step?.capability ?? 'Capability not supplied')}</span><span>Depends on: {Array.isArray(step?.depends_on) && step.depends_on.length ? step.depends_on.join(', ') : 'None reported'}</span></div>{step?.verification_method && <p className="mt-1 text-[10px] text-slate-400">Verification: {String(step.verification_method)}</p>}</div>)}</div> : <div className="text-[11px] text-slate-500">The returned plan contains no structured steps.</div>}</div>
     {plan?.plan_id && <div className="font-mono text-[10px] text-slate-500">Plan ID: {String(plan.plan_id)}</div>}
   </div>;
@@ -144,31 +242,119 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
       <span className="rounded-full border border-cyan-500/20 px-2 py-1 text-cyan-200">SUPERVISOR REPORTED</span>
     </div>
     <div className="mt-3 rounded-xl border border-white/10 bg-slate-900/45 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Director cross-check</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(reconciliationTone)}`}>{reconciliationStatus}</span></div>
-      <div className="mt-2 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-        <Metric title="Compared" value={String(counts.compared ?? 'UNKNOWN')} detail="Exact identities"/>
-        <Metric title="Agreement" value={String(counts.agreements ?? 'UNKNOWN')} detail="Same status class"/>
-        <Metric title="Disagreement" value={String(counts.disagreements ?? 'UNKNOWN')} detail="Conflicting reports"/>
-        <Metric title="Unmatched" value={String(counts.unmatched ?? 'UNKNOWN')} detail="No fresh counterpart"/>
-        <Metric title="Unknown" value={String(counts.unknown ?? 'UNKNOWN')} detail="Not comparable"/>
-        <Metric title="Ambiguous" value={String(counts.ambiguous ?? 'UNKNOWN')} detail="Multiple exact matches"/>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Director cross-check</div>
+        <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(reconciliationTone)}`}>{reconciliationStatus}</span>
       </div>
-      {comparisons.length > 0 && <div className="mt-3 space-y-1">{comparisons.slice(0, 12).map((item: any, index: number) => {
-        const result = String(item.result ?? 'unknown').toUpperCase();
-        const resultTone = result === 'AGREEMENT' ? 'HEALTHY' : result === 'DISAGREEMENT' ? 'CRITICAL' : 'UNKNOWN';
-        return <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/15 px-3 py-2 text-[10px]"><span className="text-slate-200">{String(item.service_id ?? 'Unknown source')}</span><span className="text-slate-500">Meta: {String(item.supervisor_status ?? 'unknown')} · Director: {String(item.director_status ?? 'unmatched')}</span><span className={`rounded-full border px-2 py-1 ${tone(resultTone)}`}>{result}</span></div>;
-      })}</div>}
-      <div className="mt-2 text-[9px] text-slate-500">Identity matching is exact. Agreement does not establish independent verification; disagreement is preserved rather than resolved automatically.</div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
+        <span className="text-slate-300"><strong className="text-white">{String(counts.compared ?? '—')}</strong> compared</span>
+        <span className="text-emerald-300"><strong>{String(counts.agreements ?? '—')}</strong> agreements</span>
+        <span className="text-rose-300"><strong>{String(counts.disagreements ?? '—')}</strong> disagreements</span>
+        <span className="text-amber-200"><strong>{String(counts.unmatched ?? '—')}</strong> unmatched</span>
+        <span className="text-slate-400"><strong>{String(counts.unknown ?? '—')}</strong> unknown</span>
+        {Number(counts.ambiguous ?? 0) > 0 && <span className="text-amber-200"><strong>{String(counts.ambiguous)}</strong> ambiguous</span>}
+      </div>
+      <div className="mt-2 text-[9px] leading-relaxed text-slate-500">Exact identity matching. Agreement is not independent verification; disagreements remain unresolved until evidence supports a conclusion.</div>
     </div>
-    {observations.length ? <div className="mt-3 space-y-2">
-      {observations.map((item: any, index: number) => <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-slate-900/55 px-3 py-2">
-        <div className="min-w-0"><div className="text-xs font-medium text-slate-100">{String(item.service_id ?? 'Unknown service')}</div><div className="mt-1 text-[9px] text-slate-500">Observed {item.observed_at ? new Date(item.observed_at).toLocaleString() : 'time unavailable'} · age {typeof item.age_seconds === 'number' ? `${Math.round(item.age_seconds)}s` : 'unknown'} · version {String(item.source_version ?? 'not supplied')}</div></div>
-        <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(item.status))}`}>{String(item.status ?? 'unknown').toUpperCase()}</span>
-      </div>)}
-    </div> : <Empty title="No accepted observations" detail="The contract did not supply accepted engine observations. Missing evidence is not interpreted as healthy."/>}
-    {rejected.length > 0 && <div className="mt-3 rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3"><div className="text-[10px] font-semibold text-amber-100">Rejected evidence · {rejected.length}</div><div className="mt-2 space-y-1">{rejected.slice(0, 8).map((item: any, index: number) => <div key={index} className="text-[9px] text-amber-100/70">{String(item.service_id ?? 'Unidentified source')} · {String(item.reason ?? 'rejected')}</div>)}</div></div>}
+    <details className="mt-3 rounded-xl border border-white/10 bg-slate-950/35">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-semibold text-cyan-100">
+        <span>Engine-level evidence</span>
+        <span className="text-[9px] font-normal text-slate-500">{observations.length} observations · {comparisons.length} comparisons{rejected.length ? ` · ${rejected.length} rejected` : ''}</span>
+      </summary>
+      <div className="space-y-3 border-t border-white/5 p-3">
+        {comparisons.length > 0 && <div className="space-y-1">
+          <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Per-engine reconciliation</div>
+          {comparisons.map((item: any, index: number) => {
+            const result = String(item.result ?? 'unknown').toUpperCase();
+            const resultTone = result === 'AGREEMENT' ? 'HEALTHY' : result === 'DISAGREEMENT' ? 'CRITICAL' : 'UNKNOWN';
+            return <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/15 px-3 py-2 text-[10px]">
+              <span className="text-slate-200">{String(item.service_id ?? 'Unknown source')}</span>
+              <span className="text-slate-500">Meta: {String(item.supervisor_status ?? 'unknown')} · Director: {String(item.director_status ?? 'unmatched')}</span>
+              <span className={`rounded-full border px-2 py-1 ${tone(resultTone)}`}>{result}</span>
+            </div>;
+          })}
+        </div>}
+        {observations.length ? <div className="space-y-2">
+          <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Meta Engine observations</div>
+          {observations.map((item: any, index: number) => <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-slate-900/55 px-3 py-2">
+            <div className="min-w-0"><div className="text-xs font-medium text-slate-100">{String(item.service_id ?? 'Unknown service')}</div><div className="mt-1 text-[9px] text-slate-500">Observed {item.observed_at ? new Date(item.observed_at).toLocaleString() : 'time unavailable'} · age {typeof item.age_seconds === 'number' ? `${Math.round(item.age_seconds)}s` : 'unknown'} · version {String(item.source_version ?? 'not supplied')}</div></div>
+            <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(item.status))}`}>{String(item.status ?? 'unknown').toUpperCase()}</span>
+          </div>)}
+        </div> : <Empty title="No accepted observations" detail="The contract did not supply accepted engine observations. Missing evidence is not interpreted as healthy."/>}
+        {rejected.length > 0 && <div className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3">
+          <div className="text-[10px] font-semibold text-amber-100">Rejected evidence · {rejected.length}</div>
+          <div className="mt-2 space-y-1">{rejected.map((item: any, index: number) => <div key={index} className="text-[9px] text-amber-100/70">{String(item.service_id ?? 'Unidentified source')} · {String(item.reason ?? 'rejected')}</div>)}</div>
+        </div>}
+      </div>
+    </details>
     <div className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">{String(evidence?.policy?.interpretation ?? 'Supervisor-reported evidence is unavailable or has not been verified.')} This evidence grants no execution authority.</div>
   </Panel>;
+}
+
+
+function CollaborationExchangeTopology({ consultations }: { consultations: any[] }) {
+  const outbound = consultations.flatMap((item) =>
+    (Array.isArray(item?.follow_up_questions) ? item.follow_up_questions : []).map((exchange: any, index: number) => ({
+      id: `out-${String(item?.engine ?? 'engine')}-${index}`,
+      from: String(item?.engine ?? 'Unknown engine'),
+      to: String(exchange?.to_engine ?? 'Peer not identified'),
+      status: String(exchange?.status ?? 'unknown'),
+      question: exchange?.question,
+      answer: exchange?.answer,
+      direction: 'Outbound follow-up',
+    })),
+  );
+  const inbound = consultations.flatMap((item) =>
+    (Array.isArray(item?.follow_up_responses) ? item.follow_up_responses : []).map((exchange: any, index: number) => ({
+      id: `in-${String(item?.engine ?? 'engine')}-${index}`,
+      from: String(exchange?.from_engine ?? 'Peer not identified'),
+      to: String(item?.engine ?? 'Unknown engine'),
+      status: String(exchange?.status ?? 'unknown'),
+      question: exchange?.question,
+      answer: exchange?.answer,
+      direction: 'Inbound peer request',
+    })),
+  );
+  const exchanges = [...outbound, ...inbound];
+  return <Panel title="Engine-to-engine exchange topology" eyebrow="Directed collaboration · persisted follow-up records">
+    <div className="mb-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+      <Metric title="Outbound follow-ups" value={String(outbound.length)} detail="Questions sent to peer engines"/>
+      <Metric title="Inbound peer requests" value={String(inbound.length)} detail="Questions received by consulting engines"/>
+    </div>
+    {exchanges.length ? <div className="space-y-2">
+      {exchanges.map((exchange) => <details key={exchange.id} className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+          <span className="min-w-0 text-xs font-semibold text-slate-100">{exchange.from.replace(/_/g, ' ')} <span className="px-1 text-cyan-300">→</span> {exchange.to.replace(/_/g, ' ')}</span>
+          <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(exchange.status.toUpperCase() === 'COMPLETED' ? 'HEALTHY' : exchange.status.toUpperCase() === 'FAILED' || exchange.status.toUpperCase() === 'UNAVAILABLE' ? 'DEGRADED' : 'UNKNOWN')}`}>{exchange.status.toUpperCase()}</span>
+        </summary>
+        <div className="mt-2 text-[9px] uppercase tracking-wider text-slate-500">{exchange.direction}</div>
+        <div className="mt-2 text-[10px] leading-relaxed text-slate-200">{label(exchange.question, 'Question text not supplied')}</div>
+        <div className="mt-2 border-l border-cyan-500/25 pl-3 text-[10px] leading-relaxed text-slate-400">{label(exchange.answer, 'No persisted peer answer supplied')}</div>
+      </details>)}
+    </div> : <Empty title="No directed follow-up records" detail="This run contains no persisted outbound questions or inbound peer responses. The absence of records is not interpreted as successful collaboration."/>}
+    <div className="mt-3 text-[9px] leading-relaxed text-slate-500">Edges are rendered only from persisted follow-up question and response records. They do not imply that every engine communicated directly, nor that an unanswered request was resolved.</div>
+  </Panel>;
+}
+
+function ComparisonEvidenceBreakdown({ comparison }: { comparison: any }) {
+  const groups = [
+    { key: 'agreements', label: 'Agreements', tone: 'HEALTHY' },
+    { key: 'disagreements', label: 'Disagreements', tone: 'CRITICAL' },
+    { key: 'conflicts', label: 'Conflicts', tone: 'CRITICAL' },
+    { key: 'unknowns', label: 'Unknowns', tone: 'UNKNOWN' },
+    { key: 'unmatched', label: 'Unmatched evidence', tone: 'DEGRADED' },
+  ];
+  const observed = groups.filter(({ key }) => Array.isArray(comparison?.[key]));
+  if (!observed.length) return <div className="mt-3 rounded-lg border border-white/5 bg-black/15 p-3 text-[10px] leading-relaxed text-slate-500">The comparison response does not expose itemised agreement, disagreement, conflict, unknown or unmatched collections. Its complete source payload is retained below; no category counts are inferred.</div>;
+  return <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+    {observed.map(({ key, label: title, tone: status }) => (
+      <div key={key} className="rounded-lg border border-white/10 bg-slate-950/45 p-3">
+        <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">{title}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(status)}`}>{comparison[key].length} reported</span></div>
+        {comparison[key].length ? <div className="mt-2 space-y-2">{comparison[key].slice(0, 6).map((item: any, index: number) => <details key={String(item?.id ?? item?.claim_id ?? item?.engine ?? index)} className="rounded-md border border-white/5 bg-black/15 p-2"><summary className="cursor-pointer text-[10px] text-slate-200">{label(item?.claim ?? item?.statement ?? item?.finding ?? item?.title ?? item?.engine ?? item?.id, `${title} item ${index + 1}`)}</summary><div className="mt-2 break-words text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>)}</div> : <div className="mt-2 text-[10px] text-slate-500">No items in this reported collection.</div>}
+        {comparison[key].length > 6 && <div className="mt-2 text-[9px] text-slate-500">Showing 6 of {comparison[key].length}; full payload remains available below.</div>}
+      </div>
+    ))}
+  </div>;
 }
 
 function Metric({ title, value, detail, status }: { title: string; value: string; detail: string; status?: string }) {
@@ -196,15 +382,27 @@ export function DirectorWorkspace() {
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<number | null>(null);
   const [selectedCapability, setSelectedCapability] = useState<string | null>(null);
+  const [selectedWorkspaceMissionId, setSelectedWorkspaceMissionId] = useState('');
   const [command, setCommand] = useState<CommandRunResult | null>(null);
   const [commandBusy, setCommandBusy] = useState(false);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
+  const [planPasteText, setPlanPasteText] = useState('');
+  const [planPasteStatus, setPlanPasteStatus] = useState<string | null>(null);
   const [planPrompt, setPlanPrompt] = useState('');
+  const [planSuccessCriteria, setPlanSuccessCriteria] = useState('');
+  const [planConstraints, setPlanConstraints] = useState('');
   const [planSourceCollaborationRunId, setPlanSourceCollaborationRunId] = useState<string | null>(null);
+  const [planRevisionTarget, setPlanRevisionTarget] = useState<{
+    planId: string;
+    expectedSourceContextFingerprint: string;
+    expectedRevision: number;
+    idempotencyKey: string;
+  } | null>(null);
   const [planSubmitBusy, setPlanSubmitBusy] = useState(false);
   const [planSubmitError, setPlanSubmitError] = useState<string | null>(null);
   const [createdPlanResult, setCreatedPlanResult] = useState<{ transactionId?: string; plan: any | null; message: string } | null>(null);
   const operatorRole = useStore((state) => state.operatorRole);
+  const canReconcileCollaboration = ["owner", "admin", "operator", "superuser"].includes(String(operatorRole ?? "").toLowerCase());
   const directorPlanHandoff = useStore((state) => state.directorPlanHandoff);
   const setDirectorPlanHandoff = useStore((state) => state.setDirectorPlanHandoff);
   const [guardianConfirm, setGuardianConfirm] = useState<'lock' | 'unlock' | null>(null);
@@ -220,6 +418,8 @@ export function DirectorWorkspace() {
   const [collaborationRunsError, setCollaborationRunsError] = useState<string | null>(null);
   const [selectedCollaborationRun, setSelectedCollaborationRun] = useState<any | null>(null);
   const [selectedCollaborationLoading, setSelectedCollaborationLoading] = useState(false);
+  const [collaborationRecoveryAssessment, setCollaborationRecoveryAssessment] = useState<{ runId: string | null; value: any; error: string | null; loading: boolean }>({ runId: null, value: null, error: null, loading: false });
+  const [collaborationReconciliationState, setCollaborationReconciliationState] = useState<{ runId: string | null; busy: boolean; message: string | null; error: string | null }>({ runId: null, busy: false, message: null, error: null });
   const [engineeringAwareness, setEngineeringAwareness] = useState<any | null>(null);
   const [engineeringAwarenessLoading, setEngineeringAwarenessLoading] = useState(false);
   const [engineeringAwarenessError, setEngineeringAwarenessError] = useState<string | null>(null);
@@ -247,25 +447,26 @@ export function DirectorWorkspace() {
       ['platformAuthority', api.getPlatformAuthorityCheck],
     ];
     const results = await Promise.all(requests.map(async ([key, load]) => {
+      const attemptedAt = Date.now();
       try {
         const value = await load();
         const responseFailure = responseError(value);
         return [key, responseFailure
-          ? { value: null, error: responseFailure, observed: false }
-          : { value, error: null, observed: true }] as const;
+          ? { value: null, error: responseFailure, observed: false, attemptedAt, observedAt: null }
+          : { value, error: null, observed: true, attemptedAt, observedAt: Date.now() }] as const;
       } catch (error) {
-        return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false }] as const;
+        return [key, { value: null, error: error instanceof Error ? error.message : 'Request failed', observed: false, attemptedAt, observedAt: null }] as const;
       }
     }));
     setFeeds((current) => {
       const nextFeeds = { ...current };
       for (const [key, nextFeed] of results) {
         // Failed refreshes must not erase the last successful evidence snapshot.
-        // Keep the previous value visible while marking this source unavailable;
-        // the source error banner makes its stale/unverified state explicit.
+        // Keep the previous value and last-success timestamp while marking this read failed;
+        // the source status distinguishes retained stale evidence from no successful read.
         nextFeeds[key] = nextFeed.observed
           ? nextFeed
-          : { ...nextFeed, value: current[key].value, observed: current[key].observed };
+          : { ...nextFeed, value: current[key].value, observed: current[key].observed, observedAt: current[key].observedAt };
       }
       return nextFeeds;
     });
@@ -331,6 +532,85 @@ export function DirectorWorkspace() {
     }
   };
 
+  const assessCollaborationRecovery = useCallback(async (runId: string) => {
+    if (!runId) return;
+    setCollaborationRecoveryAssessment({ runId, value: null, error: null, loading: true });
+    try {
+      const result = await runGovernedCommand('ai.chat', {
+        message: 'Assess persisted Director collaboration recovery. Do not dispatch or replay provider work.',
+        context: { operation: 'collaboration_assess', engine: 'director', collaboration_id: runId },
+      });
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      const payload = unwrap(result);
+      const assessment = payload?.recovery_assessment ?? payload?.data?.recovery_assessment ?? null;
+      if (!assessment) throw new Error('The backend did not return an authoritative recovery assessment.');
+      setCollaborationRecoveryAssessment({ runId, value: assessment, error: null, loading: false });
+    } catch (error) {
+      setCollaborationRecoveryAssessment({
+        runId,
+        value: null,
+        error: error instanceof Error ? error.message : 'Recovery assessment unavailable',
+        loading: false,
+      });
+    }
+  }, []);
+
+  const reconcileSelectedCollaboration = async () => {
+    const runId = String(selectedCollaborationRun?.id ?? '').trim();
+    if (!runId || !canReconcileCollaboration) return;
+    setCollaborationReconciliationState({ runId, busy: true, message: null, error: null });
+    try {
+      const result = await runGovernedCommand('ai.chat', {
+        message: 'Finalize only the already-persisted Director collaboration result. Never replay provider requests.',
+        context: { operation: 'collaboration_reconcile', engine: 'director', collaboration_id: runId },
+      });
+      const failure = responseError(result);
+      if (failure) throw new Error(failure);
+      const payload = unwrap(result);
+      const outcome = payload?.reconciliation ?? payload?.data?.reconciliation ?? null;
+      if (!outcome) throw new Error('The backend did not return a reconciliation receipt.');
+      const message = outcome.reconciled
+        ? 'Persisted result finalized as ' + String(outcome.status ?? 'terminal') + '. No provider request was replayed.'
+        : outcome.idempotent
+          ? 'This run was already finalized as ' + String(outcome.status ?? 'terminal') + '.'
+          : 'Recovery held: ' + String(outcome.recovery_assessment?.classification ?? 'outcome unknown') + '. No provider request was replayed.';
+      setCollaborationReconciliationState({ runId, busy: false, message, error: null });
+      const terminalAssessment = outcome.reconciled || outcome.idempotent
+        ? {
+            classification: outcome.status === 'completed' ? 'terminal_completed' : 'terminal_partial',
+            recovery_action: 'none',
+            reason_code: 'authoritative_terminal_receipt',
+          }
+        : outcome.recovery_assessment ?? null;
+      if (terminalAssessment) {
+        setCollaborationRecoveryAssessment({ runId, value: terminalAssessment, error: null, loading: false });
+      }
+      await refreshCollaborationRuns();
+    } catch (error) {
+      setCollaborationReconciliationState({
+        runId,
+        busy: false,
+        message: null,
+        error: error instanceof Error ? error.message : 'Collaboration reconciliation failed',
+      });
+    }
+  };
+
+  useEffect(() => {
+    const runId = String(selectedCollaborationRun?.id ?? '').trim();
+    if (!runId || !canReconcileCollaboration) {
+      setCollaborationRecoveryAssessment({ runId: null, value: null, error: null, loading: false });
+      return;
+    }
+    void assessCollaborationRecovery(runId);
+  }, [
+    selectedCollaborationRun?.id,
+    selectedCollaborationRun?.status,
+    canReconcileCollaboration,
+    assessCollaborationRecovery,
+  ]);
+
   useEffect(() => {
     if (tab === 'collaboration' || tab === 'overview') void refreshCollaborationRuns();
   }, [tab, refreshCollaborationRuns]);
@@ -345,10 +625,10 @@ export function DirectorWorkspace() {
   useEffect(() => {
     if (!directorPlanHandoff?.instruction) return;
     setPlanPrompt(directorPlanHandoff.instruction);
-    setPlanSourceCollaborationRunId(null);
+    setPlanSourceCollaborationRunId(directorPlanHandoff.sourceCollaborationRunId ?? null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
-    setTab('overview');
+    setTab('plans');
     setDirectorPlanHandoff(null);
   }, [directorPlanHandoff, setDirectorPlanHandoff]);
 
@@ -388,7 +668,7 @@ export function DirectorWorkspace() {
   const decisionRows = useMemo(() => rows(feeds.decisions.value, ['decisions', 'items', 'results']), [feeds.decisions.value]);
   const alertRows = useMemo(() => rows(feeds.alerts.value, ['alerts', 'items']), [feeds.alerts.value]);
   const taskRows = useMemo(() => rows(feeds.tasks.value, ['tasks', 'items', 'results']), [feeds.tasks.value]);
-  const activeTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['planned', 'approval_required', 'approved', 'approved_pending_execution', 'executing'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
+  const activeTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['planned', 'approval', 'approval_required', 'awaiting_approval', 'pending_approval', 'approved', 'approved_pending_execution', 'executing'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const reviewTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['flagged', 'failed', 'ineffective', 'blocked'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const closedTaskRows = useMemo(() => (taskRows ?? []).filter((item) => ['completed', 'verified', 'cancelled', 'skipped'].includes(String(item?.status ?? '').toLowerCase())), [taskRows]);
   const initiativeRows = useMemo(() => rows(feeds.initiatives.value, ['initiatives', 'plans', 'items']), [feeds.initiatives.value]);
@@ -526,6 +806,60 @@ export function DirectorWorkspace() {
     } finally { setCommandBusy(false); }
   };
 
+  const applyPastedPlan = (raw: string) => {
+    const instruction = raw.trim();
+    if (!instruction) {
+      setPlanPasteStatus('Paste a plan first, or load the example.');
+      return;
+    }
+    const parsed = parseStrategicPlanDraft(instruction);
+    setPlanPrompt(instruction);
+    setPlanSuccessCriteria(parsed.successCriteria.join('\n'));
+    setPlanConstraints(parsed.constraints.join('\n'));
+    setPlanSourceCollaborationRunId(null);
+    setPlanSubmitError(null);
+    setPlanBuilderOpen(true);
+    setTab('plans');
+    setPlanPasteStatus(`Draft fields filled · ${parsed.successCriteria.length} success criteria · ${parsed.constraints.length} constraints/dependency/risk/governance items. Review the fields before generating the proposal.`);
+  };
+
+  const beginStrategicPlanRevision = (plan: any) => {
+    const planId = String(plan?.plan_id ?? '').trim();
+    const fingerprint = String(plan?.source_context_fingerprint ?? '').trim();
+    const revisable = plan?.status === 'proposed'
+      && plan?.authority === 'none'
+      && plan?.advisory_only === true
+      && plan?.execution_started === false
+      && plan?.tasks_created === false;
+    if (!planId || !/^[a-f0-9]{64}$/.test(fingerprint) || !revisable) {
+      setPlanSubmitError('This proposal is not eligible for revision. It may have changed, been admitted, or lack a current context fingerprint.');
+      setPlanBuilderOpen(true);
+      setTab('plans');
+      return;
+    }
+    const description = String(plan?.objective?.description ?? '').trim();
+    if (!description) {
+      setPlanSubmitError('The original operator plan text is unavailable; the proposal was not modified.');
+      setPlanBuilderOpen(true);
+      setTab('plans');
+      return;
+    }
+    const nonce = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    setPlanRevisionTarget({
+      planId,
+      expectedSourceContextFingerprint: fingerprint,
+      expectedRevision: Number.isInteger(Number(plan?.revision_version)) ? Number(plan.revision_version) : 0,
+      idempotencyKey: `rev-${nonce}`,
+    });
+    setPlanPasteText(description);
+    applyPastedPlan(description);
+    setPlanPasteStatus('Existing proposal loaded for revision. Review the extracted criteria and guardrails, then rebuild this same proposal ID. This action does not stage a mission or execute tasks.');
+    setPlanSubmitError(null);
+    setTab('plans');
+  };
+
   const submitStrategicPlan = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
     const instruction = planPrompt.trim();
@@ -536,16 +870,42 @@ export function DirectorWorkspace() {
     // Keep the familiar single-prompt experience while adapting it to the
     // existing structured planning contract. The full instruction is preserved
     // verbatim for the planner; this title is only a concise display label.
-    const firstThought = instruction.split(/[.!?\n]/).map((part) => part.trim()).find(Boolean) || instruction;
+    const firstThought = (instruction.split(/[.!?\n]/).map((part) => part.trim()).find(Boolean) || instruction).replace(/^#{1,6}\s*/, '').replace(/^strategic plan:\s*/i, '');
     const title = (firstThought.length > 120 ? `${firstThought.slice(0, 117).trimEnd()}…` : firstThought);
-    const success_criteria = [
-      'The proposal must address the complete operator instruction with evidence-grounded steps and verifiable outcomes.',
-    ];
-    const constraints: string[] = [];
+    const suppliedCriteria = planSuccessCriteria.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 20);
+    const success_criteria = suppliedCriteria.length
+      ? suppliedCriteria
+      : ['Address the complete operator objective with evidence-grounded steps and verifiable outcomes.'];
+    const constraints = planConstraints.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 20);
     setPlanSubmitBusy(true);
     setPlanSubmitError(null);
     setCommand(null);
     try {
+      if (planRevisionTarget) {
+        const revised = await api.reviseDirectorStrategicPlan(planRevisionTarget.planId, {
+          success_criteria,
+          constraints,
+          expected_source_context_fingerprint: planRevisionTarget.expectedSourceContextFingerprint,
+          expected_revision: planRevisionTarget.expectedRevision,
+          idempotency_key: planRevisionTarget.idempotencyKey,
+          reason: 'Correct the persisted success criteria and guardrails, then rebuild the proposal against fresh bounded Director context.',
+        });
+        setCreatedPlanResult({
+          plan: revised,
+          message: 'Existing proposal revised in place. The plan remains advisory-only and unadmitted.',
+        });
+        setPlanRevisionTarget(null);
+        setPlanSourceCollaborationRunId(null);
+        setPlanPrompt('');
+        setPlanSuccessCriteria('');
+        setPlanConstraints('');
+        setPlanPasteText('');
+        setPlanPasteStatus(null);
+        setPlanBuilderOpen(false);
+        setTab('plans');
+        await refresh();
+        return;
+      }
       const result = await runGovernedCommand('director.strategic_plan.create', {
         title,
         description: instruction,
@@ -563,6 +923,11 @@ export function DirectorWorkspace() {
         message: result.message,
       });
       setPlanSourceCollaborationRunId(null);
+      setPlanPrompt('');
+      setPlanSuccessCriteria('');
+      setPlanConstraints('');
+      setPlanPasteText('');
+      setPlanPasteStatus(null);
       setPlanBuilderOpen(false);
       setTab('plans');
       await refresh();
@@ -590,10 +955,12 @@ export function DirectorWorkspace() {
       'Governance boundary: create an advisory strategic plan only. Do not execute actions or stage a mission automatically. Require fresh plan verification and a separate operator-governed mission admission.'
     ].join('\n');
     setPlanPrompt(instruction);
+    setPlanSuccessCriteria((Array.isArray(recommendation.success_criteria) ? recommendation.success_criteria : []).join('\n'));
+    setPlanConstraints((Array.isArray(recommendation.constraints) ? recommendation.constraints : []).join('\n'));
     setPlanSourceCollaborationRunId(String(run.id ?? '') || null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
-    setTab('overview');
+    setTab('plans');
   };
 
   const sourceErrors = Object.entries(feeds).filter(([, feed]) => feed.error);
@@ -604,7 +971,7 @@ export function DirectorWorkspace() {
       <DirectorHeader posture={systemStatus.toLowerCase() as any} version={metaStatus?.version ?? null} uptimeHours={typeof metaStatus?.uptime_hours === 'number' ? metaStatus.uptime_hours : null} observedAt={sourceObservedAt} />
       <ModuleTruthBar source="Director backend evidence" detail="Executive posture, decisions, alerts, plans, capabilities and learning are read from dedicated Director endpoints. Missing or malformed collections remain unknown." />
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 px-3 py-3 sm:px-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence sources unavailable` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400"><span className={`h-2 w-2 rounded-full ${sourceErrors.length ? 'bg-amber-400' : loading ? 'bg-slate-500' : 'bg-emerald-400'}`}/>{sourceErrors.length ? `${sourceErrors.length} evidence source reads degraded` : loading ? 'Collecting authoritative evidence' : 'Evidence collection complete'}<span className="text-slate-600">·</span>Last queried {observedTime}</div>
         <OperationalActivityIndicator active={refreshing} available={sourceErrors.length === 0} label="Director evidence collection" activeLabel="COLLECTING" idleLabel="OBSERVED"/><button onClick={() => void refresh()} disabled={refreshing} className="inline-flex w-full items-center justify-center gap-2 rounded-lg sm:w-auto border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh evidence</button>
       </div>
       <div className="space-y-2">
@@ -623,7 +990,7 @@ export function DirectorWorkspace() {
             <div>
               <div className="dx-command-deck__eyebrow">EXECUTIVE SNAPSHOT <span>·</span> WORKSPACE SCOPE</div>
               <h2>Command overview</h2>
-              <p>Live operating picture assembled from the Director's authoritative workspace feeds.</p>
+              <p>Source-backed operating picture assembled from the latest Director workspace responses. Each feed reports its own freshness state.</p>
             </div>
             <div className="dx-command-deck__status"><i className={sourceErrors.length ? 'is-warning' : loading ? 'is-pending' : 'is-ready'}/><span>{sourceErrors.length ? 'PARTIAL EVIDENCE' : loading ? 'OBSERVING' : 'FEEDS RESPONDED'}</span></div>
           </div>
@@ -642,7 +1009,7 @@ export function DirectorWorkspace() {
             </button>
           </div>
           <div className="dx-command-deck__footer">
-            <div><span className="dx-command-deck__attention-dot"/><strong>{attention.length}</strong> attention items <span className="dx-command-deck__muted">· {sourceErrors.length} feeds unavailable · queried {observedTime}</span></div>
+            <div><span className="dx-command-deck__attention-dot"/><strong>{attention.length}</strong> attention items <span className="dx-command-deck__muted">· {sourceErrors.length} source reads degraded · queried {observedTime}</span></div>
             <div className="dx-command-deck__actions">
               <button type="button" onClick={() => setTab('collaboration')}>Open collaboration <span>↗</span></button>
               <button type="button" onClick={() => setTab('plans')}>Review strategy <span>↗</span></button>
@@ -650,6 +1017,100 @@ export function DirectorWorkspace() {
             </div>
           </div>
         </section>
+        <MissionControlProjectionPanel />
+        <section className="dx-situation-board" aria-label="Director organisational situation board">
+          <div className="dx-situation-board__heading">
+            <div>
+              <div className="dx-command-deck__eyebrow">ORGANISATIONAL SITUATION <span>·</span> EVIDENCE & OPERATIONS</div>
+              <h2>What is happening. What is known. What needs attention.</h2>
+              <p>A working picture assembled from timestamped Director records and the current decision-context response.</p>
+            </div>
+            <span className="dx-situation-board__scope">SOURCE-BOUND VIEW</span>
+          </div>
+
+          <div className="dx-situation-board__grid">
+            <article className="dx-situation-card dx-situation-card--evidence">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">01</span>
+                <div><h3>Evidence position</h3><p>Facts, inferences, unknowns and conflicts</p></div>
+                <span className={`dx-situation-card__state ${feedConditionClass(feeds.decisionContext)}`}>
+                  {feedCondition(feeds.decisionContext)}
+                </span>
+              </div>
+              <div className="dx-situation-card__sources"><FeedSource label="Decision context" route="GET /director/decision-context?max_age_seconds=300" feed={feeds.decisionContext}/></div>
+              <div className="dx-situation-card__evidence-grid">
+                {[
+                  ['FACTS', decisionContext && Array.isArray(decisionContext.facts) ? decisionContext.facts.length : null],
+                  ['INFERENCES', decisionContext && Array.isArray(decisionContext.inferences) ? decisionContext.inferences.length : null],
+                  ['UNKNOWNS', decisionContext && Array.isArray(decisionContext.unknowns) ? decisionContext.unknowns.length : null],
+                  ['CONFLICTS', decisionContext && Array.isArray(decisionContext.conflicts) ? decisionContext.conflicts.length : null],
+                ].map(([name, value]) => <div key={String(name)}><span>{String(name)}</span><strong>{value === null ? '—' : String(value)}</strong></div>)}
+              </div>
+              {feeds.decisionContext.error && <div className="dx-situation-card__notice">{feeds.decisionContext.error}</div>}
+              {Array.isArray(decisionContext?.conflicts) && decisionContext.conflicts.length > 0
+                ? <div className="dx-situation-card__signal is-conflict"><span>CONFLICT REQUIRES REVIEW</span><strong>{label(decisionContext.conflicts[0]?.kind ?? decisionContext.conflicts[0]?.observer, 'Conflicting evidence reported')}</strong><small>Open Evidence & recommendation to inspect the source records.</small></div>
+                : Array.isArray(decisionContext?.unknowns) && decisionContext.unknowns.length > 0
+                  ? <div className="dx-situation-card__signal is-unknown"><span>UNRESOLVED INFORMATION</span><strong>{label(decisionContext.unknowns[0]?.kind ?? decisionContext.unknowns[0]?.observer, 'Unknown evidence remains')}</strong><small>Unobserved information is not treated as a negative finding.</small></div>
+                  : decisionContext && Array.isArray(decisionContext.conflicts) && Array.isArray(decisionContext.unknowns)
+                    ? <div className="dx-situation-card__signal is-clear"><span>CONTEXT RECONCILIATION</span><strong>No conflicts or unknowns reported in this response</strong><small>This describes only the returned decision-context snapshot.</small></div>
+                    : <div className="dx-situation-card__signal is-unknown"><span>WAITING FOR SOURCE EVIDENCE</span><strong>Decision context not yet established</strong><small>Counts remain unknown until the backend supplies structured collections.</small></div>}
+              <button type="button" onClick={() => setTab('decisions')} className="dx-situation-card__link">Inspect decision evidence <span>→</span></button>
+            </article>
+
+            <article className="dx-situation-card dx-situation-card--work">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">02</span>
+                <div><h3>Mission situation</h3><p>Open work, review queue and completed outcomes</p></div>
+                <span className={`dx-situation-card__state ${feedConditionClass(feeds.tasks)}`}>
+                  {feedCondition(feeds.tasks)}
+                </span>
+              </div>
+              <div className="dx-situation-card__sources"><FeedSource label="Director tasks" route="api.getDirectorTasks · gateway /director/tasks · BFF fallback /director/tasks" feed={feeds.tasks}/><FeedSource label="Mission graph" route="GET /director/missions/graph" feed={feeds.missionGraph}/></div>
+              <div className="dx-situation-card__work-grid">
+                <div><span>ACTIVE / OPEN</span><strong>{taskRows === null ? '—' : String(activeTaskRows.length)}</strong><small>Planned, pending approval or executing</small></div>
+                <div><span>NEEDS REVIEW</span><strong>{taskRows === null ? '—' : String(reviewTaskRows.length)}</strong><small>Flagged, failed, ineffective or blocked</small></div>
+                <div><span>CLOSED RECORDS</span><strong>{taskRows === null ? '—' : String(closedTaskRows.length)}</strong><small>Completed, verified, cancelled or skipped</small></div>
+              </div>
+              <div className="dx-situation-card__queue">
+                <div><span>Explicit approval queue</span><strong>{taskRows === null ? 'UNKNOWN' : String(taskRows.filter((item) => ['approval', 'approval_required', 'awaiting_approval', 'pending_approval'].includes(String(item?.status ?? '').toLowerCase())).length)}</strong></div>
+                <div><span>Mission graph</span><strong>{missionNodes === null ? 'UNKNOWN' : String(missionNodes.length) + ' nodes'}</strong></div>
+              </div>
+              {feeds.tasks.error && <div className="dx-situation-card__notice">{feeds.tasks.error}</div>}
+              <button type="button" onClick={() => setTab('tasks')} className="dx-situation-card__link">Open mission runtime <span>→</span></button>
+            </article>
+
+            <article className="dx-situation-card dx-situation-card--activity">
+              <div className="dx-situation-card__title">
+                <span className="dx-situation-card__index">03</span>
+                <div><h3>Recent operational signals</h3><p>Latest timestamped decisions, alerts and task events</p></div>
+                <span className="dx-situation-card__count">SHOWING {Math.min(timeline.length, 5)} / {timeline.length}</span>
+              </div>
+              <div className="dx-situation-card__sources dx-situation-card__sources--activity">
+                <FeedSource label="Decisions" route="GET /director/decisions?limit=50" feed={feeds.decisions}/>
+                <FeedSource label="Alerts" route="GET /director/alerts?limit=50" feed={feeds.alerts}/>
+                <FeedSource label="Tasks" route="api.getDirectorTasks · gateway /director/tasks · BFF fallback /director/tasks" feed={feeds.tasks}/>
+                <FeedSource label="Signals" route="GET /director/signals?limit=50" feed={feeds.signals}/>
+                <FeedSource label="Command transactions" route="GET /commands/transactions/recent?limit=50" feed={feeds.commandTransactions}/>
+              </div>
+              {timeline.length > 0 ? <div className="dx-situation-timeline">
+                {timeline.slice(0, 5).map((item) => <div className="dx-situation-timeline__item" key={item.id}>
+                  <span className={`dx-situation-timeline__marker is-${item.kind.toLowerCase().replace(/[^a-z]+/g, '-')}`}/>
+                  <div><div className="dx-situation-timeline__meta"><span>{item.kind}</span><time>{item.at ? new Date(item.at).toLocaleTimeString() : 'Time unknown'}</time></div><strong>{item.title}</strong><small>{String(item.detail ?? 'No additional detail reported')}</small></div>
+                </div>)}
+              </div> : <div className="dx-situation-card__empty">
+                <span>NO TIMESTAMPED ACTIVITY</span>
+                <strong>{sourceErrors.length ? 'Some source reads are degraded' : 'No timestamped records were returned'}</strong>
+                <small>Missing timestamps and unavailable feeds are not converted into fabricated activity.</small>
+              </div>}
+              <button type="button" onClick={() => setTab('decisions')} className="dx-situation-card__link">Review decision and event records <span>→</span></button>
+            </article>
+          </div>
+          <div className="dx-situation-board__foot">
+            <span><span className="dx-situation-board__foot-dot"/>EVIDENCE BOUNDARY</span>
+            <p>Each source reports its own last successful browser-observed read. A failed refresh retains the last good value as STALE and shows the error; unavailable, missing or un-timestamped information is never promoted into a verified fact.</p>
+          </div>
+        </section>
+
         <Panel title="Lifecycle handoff" eyebrow="Advisory collaboration → governed strategy → mission runtime">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
@@ -696,19 +1157,12 @@ export function DirectorWorkspace() {
           <Panel title="Director controls" eyebrow="Governed runtime commands">
             <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
               <button disabled={commandBusy} onClick={() => void run('director.observe')} className="rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 text-left text-xs text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50"><Activity className="mb-2 h-4 w-4"/>Observe now<span className="mt-1 block text-[10px] text-cyan-100/60">Request an observation cycle</span></button>
-              <button disabled={commandBusy || planSubmitBusy} onClick={() => { setPlanBuilderOpen((open) => !open); setPlanSubmitError(null); }} className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-left text-xs text-violet-100 hover:bg-violet-500/15 disabled:opacity-50"><Sparkles className="mb-2 h-4 w-4"/>{planBuilderOpen ? 'Close plan builder' : 'Build custom plan'}<span className="mt-1 block text-[10px] text-violet-100/60">Describe your objective in one instruction</span></button>
+              <button disabled={commandBusy || planSubmitBusy} onClick={() => { setTab('plans'); setPlanBuilderOpen(true); setPlanSubmitError(null); }} className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-left text-xs text-violet-100 hover:bg-violet-500/15 disabled:opacity-50"><Sparkles className="mb-2 h-4 w-4"/>Open Strategy Studio<span className="mt-1 block text-[10px] text-violet-100/60">Build from evidence, success criteria and guardrails</span></button>
               <button disabled={commandBusy} onClick={() => void run('director.start')} className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-left text-xs text-emerald-100 hover:bg-emerald-500/15 disabled:opacity-50"><Play className="mb-2 h-4 w-4"/>Start Director<span className="mt-1 block text-[10px] text-emerald-100/60">Owner-authorised command</span></button>
               <button disabled={commandBusy} onClick={() => void run('director.stop')} className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-left text-xs text-rose-100 hover:bg-rose-500/15 disabled:opacity-50"><Square className="mb-2 h-4 w-4"/>Stop Director<span className="mt-1 block text-[10px] text-rose-100/60">Owner-authorised command</span></button>
             </div>
             {commandBusy && <div className="mt-3 flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Command lifecycle in progress…</div>}
             {command && <div role="status" className={`mt-3 rounded-xl border p-3 text-xs ${tone(command.lifecycle === 'completed' && command.verification === 'verified' ? 'VERIFIED' : command.lifecycle.toUpperCase())}`}><div className="font-semibold uppercase">{command.lifecycle} · verification {command.verification ?? 'not reported'}</div><div className="mt-1 break-words">{command.message}</div>{command.transactionId && <div className="mt-1 font-mono text-[10px] opacity-70">Transaction {command.transactionId}</div>}</div>}
-            {planBuilderOpen && <form onSubmit={(event) => void submitStrategicPlan(event)} className="mt-4 space-y-3 rounded-xl border border-violet-500/20 bg-violet-500/[.04] p-3">
-              <div><div className="text-[10px] font-semibold uppercase tracking-[.16em] text-violet-200/80">Custom strategic plan</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">Write naturally, just as you would brief a colleague. Include the outcome you want, what matters, and anything the Director must avoid. The proposal remains advisory only; it does not authorize execution or create tasks.</p></div>
-              <label className="block text-[10px] font-medium text-slate-300">What would you like the Director to accomplish?
-                <textarea required maxLength={4000} rows={7} value={planPrompt} onChange={(event) => setPlanPrompt(event.target.value)} aria-label="Describe the strategic objective for the Director" placeholder="Describe your objective, the outcome you expect, the current situation, and any constraints or boundaries. For example: Investigate degraded integrations, identify backend communication failures, prioritize reliability improvements, and recommend verifiable actions. Do not make production changes without approval." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50"/></label>
-              {planSubmitError && <div role="alert" className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-2 text-[10px] text-rose-200">{planSubmitError}</div>}
-              <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[9px] text-slate-500">Operator authorization · KCPG governed · advisory only</span><button type="submit" disabled={planSubmitBusy || commandBusy} className="inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-500/20 disabled:opacity-50">{planSubmitBusy && <Loader2 className="h-3 w-3 animate-spin"/>}{planSubmitBusy ? 'Building proposal…' : 'Generate strategic proposal'}</button></div>
-            </form>}
             <div className="mt-3 text-[10px] leading-relaxed text-slate-500">Commands require a live KCPG registration, active workspace session, matching role and scopes, and confirmation for consequential actions. Acknowledgement is not completion.</div>
           </Panel>
         </div>
@@ -758,7 +1212,7 @@ export function DirectorWorkspace() {
         </div>
       </>}
 
-      {tab === 'swarm' && <div className="space-y-4"><div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.08] via-slate-950 to-cyan-500/[.06] p-4"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-200/70">Director · specialist orchestration</div><h2 className="mt-2 text-xl font-semibold text-white">Swarm operations</h2><p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">Inspect persisted specialist agents, lifecycle events, advisory findings and resource usage. Agent activity is shown only when recorded by the mission runtime.</p></div><NativeMissionRuntimePanel tasks={taskRows} tasksObserved={feeds.tasks.observed} tasksError={feeds.tasks.error} onRefresh={refresh} operatorRole={operatorRole} />{Array.isArray(taskRows) && taskRows.find((task: any) => typeof task?.mission_id === 'string')?.mission_id && <SwarmMissionControlPanel missionId={String(taskRows.find((task: any) => typeof task?.mission_id === 'string')?.mission_id)} />}</div>}
+      {tab === 'swarm' && <div className="space-y-4"><div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.08] via-slate-950 to-cyan-500/[.06] p-4"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-200/70">Director · specialist orchestration</div><h2 className="mt-2 text-xl font-semibold text-white">Swarm operations</h2><p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">Inspect persisted specialist agents, lifecycle events, advisory findings and resource usage. Agent activity is shown only when recorded by the mission runtime.</p></div><NativeMissionRuntimePanel tasks={taskRows} tasksObserved={feeds.tasks.observed} tasksError={feeds.tasks.error} onRefresh={refresh} operatorRole={operatorRole} onMissionChange={setSelectedWorkspaceMissionId} />{selectedWorkspaceMissionId && <SwarmMissionControlPanel missionId={selectedWorkspaceMissionId} />}</div>}
 
       {tab === 'tasks' && <div className="space-y-4">
       <section className="dx-runtime-deck" aria-label="Mission operations overview">
@@ -771,7 +1225,7 @@ export function DirectorWorkspace() {
         </div>
         <div className="dx-runtime-deck__footer"><span><i/> Assignment, approval and execution remain separate lifecycle states.</span><span>{feeds.tasks.error ? 'TASK FEED UNAVAILABLE' : feeds.tasks.observed ? 'TASK FEED OBSERVED' : 'TASK FEED NOT YET OBSERVED'}</span></div>
       </section>
-      <Panel title="Mission dependency graph" eyebrow="Live Director task graph">
+      <Panel title="Mission dependency graph" eyebrow="Director task graph · current source snapshot">
         {feeds.missionGraph.error ? <FeedError name="Mission graph" error={feeds.missionGraph.error}/> : missionNodes === null || missionEdges === null ? <Empty title="Mission graph unavailable" detail="The backend has not returned recognised nodes and edges. No dependency structure is inferred."/> : <div className="space-y-3">
           <div className="flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Graph version: {missionGraph?.version ?? 'UNKNOWN'}</span><span>Storage scope: {missionGraph?.storage_scope ?? 'UNKNOWN'}</span><span>{missionNodes.length} tasks · {missionEdges.length} dependencies</span></div>
           {missionNodes.length ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{missionNodes.map((node: any, index: number) => {
@@ -822,78 +1276,206 @@ export function DirectorWorkspace() {
         </div>}
       </Panel>}
 
-      {tab === 'plans' && <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Panel title="Strategic initiatives" eyebrow="Director initiatives">
-          {feeds.initiatives.error ? <FeedError name="Initiatives" error={feeds.initiatives.error}/> : <RecordList items={initiativeRows} empty="No initiatives were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, `Initiative ${index + 1}`)}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.objective ?? item?.description ?? 'Objective not supplied'}</div>{dependencies(item).length > 0 && <div className="mt-2 flex flex-wrap gap-1">{dependencies(item).map((dependency) => <span key={dependency} className="rounded-md border border-violet-500/20 bg-violet-500/5 px-2 py-1 text-[9px] text-violet-200">Depends on · {dependency}</span>)}</div>}</summary><div className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>}/>}
-        </Panel>
-        <Panel title="Recovery plans" eyebrow="Diagnostics recovery plan feed">
-          {feeds.recovery.error ? <FeedError name="Recovery plans" error={feeds.recovery.error}/> : <RecordList items={recoveryRows} empty="No recovery plans were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, `Recovery plan ${index + 1}`)}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.reason ?? item?.description ?? 'Plan rationale not supplied'}</div>{dependencies(item).length > 0 && <div className="mt-2 flex flex-wrap gap-1">{dependencies(item).map((dependency) => <span key={dependency} className="rounded-md border border-violet-500/20 bg-violet-500/5 px-2 py-1 text-[9px] text-violet-200">Depends on · {dependency}</span>)}</div>}</summary><div className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>}/>}
-        </Panel>
-      </div>}
-
       {tab === 'plans' && <>
-        <section className="dx-governance-rail" aria-label="Governed strategy lifecycle">
-          <div className="dx-governance-rail__intro"><div><div className="dx-command-deck__eyebrow">GOVERNED STRATEGY LIFECYCLE <span>·</span> DISTINCT AUTHORITY GATES</div><h3>From recommendation to mission — deliberately.</h3><p>Each transition has its own evidence, permission and authoritative outcome. Progress in one stage never silently authorizes the next.</p></div><span>NO IMPLICIT AUTHORITY</span></div>
-          <div className="dx-governance-rail__steps">
-            <div><i>01</i><span>ADVISORY</span><strong>Director recommendation</strong><small>Collaboration synthesis and evidence remain non-binding.</small></div>
-            <b aria-hidden="true">→</b>
-            <div><i>02</i><span>VERIFICATION</span><strong>Strategic plan review</strong><small>Check the persisted proposal against current evidence.</small></div>
-            <b aria-hidden="true">→</b>
-            <div><i>03</i><span>ADMISSION</span><strong>Governed mission staging</strong><small>Separate operator-authorized admission for eligible read-only tasks.</small></div>
-            <b aria-hidden="true">→</b>
-            <div><i>04</i><span>EXECUTION GATE</span><strong>Approval before action</strong><small>Assignment is not approval; approval is not execution.</small></div>
-          </div>
-          <div className="dx-governance-rail__foot"><span>STRATEGY ≠ ADMISSION</span><span>ADMISSION ≠ APPROVAL</span><span>APPROVAL ≠ EXECUTION</span></div>
-        </section>
-        {createdPlanResult && <Panel title="Latest strategic-plan creation" eyebrow="Authoritative command result · advisory only">
-          {createdPlanResult.plan
-            ? <StrategicPlanContent plan={createdPlanResult.plan}/>
-            : <div className="space-y-2"><div className="text-xs leading-relaxed text-slate-300">The strategic-plan command was accepted and its transaction was verified, but the gateway response did not include the proposal body. The persisted plans feed below is the authoritative place to retrieve the complete plan.</div><div className="text-[10px] text-slate-500">{createdPlanResult.message}</div>{createdPlanResult.transactionId && <div className="font-mono text-[10px] text-slate-500">Transaction: {createdPlanResult.transactionId}</div>}</div>}
-        </Panel>}
-        <Panel title="Strategic mission proposals" eyebrow="Persisted advisory plans · no execution authority">
-        {feeds.strategicPlans.error ? <FeedError name="Strategic plans" error={feeds.strategicPlans.error}/> : <RecordList items={strategicPlanRows} empty="No persisted strategic plans were returned. Use the governed Build plan command to request an advisory proposal." render={(plan, index) => {
-          const objective = plan?.objective ?? {};
-          const steps = Array.isArray(plan?.steps) ? plan.steps : [];
-          const criteria = Array.isArray(objective?.success_criteria) ? objective.success_criteria : [];
-          const planStatus = String(plan?.status ?? 'unknown').toUpperCase();
-          return <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
-            <summary className="cursor-pointer list-none">
-              <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-100">{label(objective?.title ?? plan?.summary ?? plan?.plan_id, 'Strategic plan ' + (index + 1))}</span><span className={'rounded-full border px-2 py-1 text-[9px] ' + tone(planStatus)}>{planStatus}</span></div>
-              <div className="mt-1 text-[10px] text-slate-400">{label(plan?.summary, 'Plan summary not supplied')}</div>
-              <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>{steps.length} planned steps</span><span>{Number(plan?.dependency_edge_count ?? 0)} dependencies</span><span>{criteria.length} objective criteria</span><span>{plan?.plan_id ?? 'Plan ID unavailable'}</span></div>
-            </summary>
-            <div className="mt-3 space-y-3 border-t border-white/5 pt-3">
-              <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Objective</div><div className="mt-1 text-[11px] text-slate-300">{objective?.description ?? 'Objective description not supplied'}</div></div>
-              <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Success criteria</div>{criteria.length ? <ul className="mt-1 list-disc space-y-1 pl-4 text-[10px] text-slate-400">{criteria.map((criterion: any, i: number) => <li key={i}>{String(criterion)}</li>)}</ul> : <div className="mt-1 text-[10px] text-slate-500">No objective criteria supplied</div>}</div>
-              <div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Mission sequence</div>{steps.length ? <div className="mt-2 space-y-2">{steps.map((step: any, i: number) => <div key={String(step?.step_id ?? i)} className="rounded-lg border border-white/5 bg-black/15 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] font-medium text-slate-200">{step?.objective ?? step?.step_id ?? 'Mission step ' + (i + 1)}</span><span className="text-[9px] text-slate-500">{step?.sector ?? 'Sector unknown'} · {step?.capability ?? 'Capability unknown'}</span></div><div className="mt-1 text-[10px] text-slate-400">{step?.rationale ?? 'Rationale not supplied'}</div><div className="mt-2 text-[9px] text-slate-500">Depends on: {Array.isArray(step?.depends_on) && step.depends_on.length ? step.depends_on.join(', ') : 'None reported'} · Capability disposition: {step?.capability_readiness?.disposition ?? 'UNKNOWN'}</div><div className="mt-1 text-[9px] text-slate-500">Verification: {step?.verification_method ?? 'Not supplied'} · Acceptance: {Array.isArray(step?.acceptance_criteria) ? step.acceptance_criteria.join('; ') : 'Not supplied'}</div></div>)}</div> : <Empty title="No steps supplied" detail="The stored plan contains no recognised mission steps."/>}</div>
-              <div className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3 text-[10px] leading-relaxed text-amber-100/75">The strategic plan remains advisory and grants no authority. A separate governed admission can stage eligible read-only review steps as workspace-owned tasks; every staged task waits for explicit approval before execution.</div>
-              <div className="flex flex-wrap items-center gap-2"><button onClick={() => void verifyStrategicPlan(String(plan?.plan_id ?? ''))} disabled={!plan?.plan_id || planVerification.loading} className="rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-500/15 disabled:opacity-50">{planVerification.loading && planVerification.planId === plan?.plan_id ? 'Verifying…' : 'Verify against current evidence'}</button><span className="text-[9px] text-slate-500">Read-only deterministic checks · no execution</span></div>
-              {planVerification.planId === plan?.plan_id && (planVerification.error ? <FeedError name="Plan verification" error={planVerification.error}/> : planVerification.value && <div className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Independent verification</div><span className={'rounded-full border px-2 py-1 text-[9px] ' + tone(String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase())}>{String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase()}</span></div><div className="mt-2 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-3">{Object.entries(planVerification.value.checks ?? {}).map(([name, status]) => <div key={name} className="rounded-lg border border-white/5 bg-slate-900/50 p-2"><div className="text-[9px] text-slate-500">{name.replace(/_/g, ' ')}</div><div className="mt-1 text-[10px] text-slate-200">{String(status)}</div></div>)}</div>{Array.isArray(planVerification.value.errors) && planVerification.value.errors.length > 0 && <div className="mt-2 text-[10px] text-rose-200">Errors: {planVerification.value.errors.join(' · ')}</div>}{Array.isArray(planVerification.value.warnings) && planVerification.value.warnings.length > 0 && <div className="mt-2 text-[10px] text-amber-200">Warnings: {planVerification.value.warnings.join(' · ')}</div>}{Array.isArray(planVerification.value.capabilities_not_ready) && planVerification.value.capabilities_not_ready.length > 0 && <div className="mt-2 text-[10px] text-amber-200">Capabilities not ready: {planVerification.value.capabilities_not_ready.join(', ')}</div>}<div className="mt-2 text-[9px] text-slate-500">Execution permitted: {String(planVerification.value.execution_permitted ?? false)} · Task creation permitted: {String(planVerification.value.task_creation_permitted ?? false)} · Governance required: {String(planVerification.value.governance_required ?? true)}</div></div>)}
-              {(() => {
-                const stageable = steps.length > 0 && steps.every((step: any) => {
-                  const capability = capabilityRows?.find((item) => item?.name === step?.capability);
-                  return capability?.mission_staging_ready === true && capability?.mission_staging_mode === 'read_only_review' && capability?.target_param === 'brand_id';
-                });
-                const planId = String(plan?.plan_id ?? '');
-                const inputs = missionBrandIds[planId] ?? {};
-                const stageState = missionStageStates[planId];
-                const verified = planVerification.planId === planId && planVerification.value?.verdict === 'verified_for_governance_review';
-                const hasInputs = steps.every((step: any) => Boolean(String(inputs[String(step?.step_id ?? '')] ?? '').trim()));
-                return <div className="space-y-3 rounded-xl border border-cyan-500/15 bg-cyan-500/[.035] p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Governed mission admission</div><div className="mt-1 text-[10px] text-slate-400">Read-only review tasks only · workspace ownership checked · approval required</div></div><span className="rounded-full border border-slate-700 bg-slate-900/70 px-2 py-1 text-[9px] text-slate-300">{stageable ? 'ELIGIBLE CONTRACTS' : 'NOT ELIGIBLE'}</span></div>
-                  {stageable ? <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{steps.map((step: any) => <label key={String(step.step_id)} className="block rounded-lg border border-white/5 bg-black/15 p-2"><span className="text-[9px] text-slate-400">{step.objective ?? step.step_id} · Workspace brand ID</span><input value={String(inputs[String(step.step_id)] ?? '')} onChange={(event) => setMissionBrandIds((current) => ({ ...current, [planId]: { ...(current[planId] ?? {}), [String(step.step_id)]: event.target.value } }))} placeholder="Enter an existing brand ID" className="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/50" /></label>)}</div> : <div className="text-[10px] text-slate-500">This plan contains steps without a bound, low-risk, workspace-targeted read-only staging contract. No tasks can be staged from it yet.</div>}
-                  <div className="flex flex-wrap items-center gap-2"><button onClick={() => void stageStrategicMission(plan, steps)} disabled={!stageable || !verified || !hasInputs || stageState?.busy || !['operator', 'admin', 'owner'].includes(String(operatorRole ?? '').toLowerCase())} className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{stageState?.busy ? 'Staging mission…' : 'Stage read-only tasks for approval'}</button><span className="text-[9px] text-slate-500">Requires a fresh successful verification and operator authority</span></div>
-                  {stageState?.error && <div role="alert" className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-2 text-[10px] text-rose-200">{stageState.error}</div>}
-                  {stageState?.message && <div role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-[10px] text-emerald-200">{stageState.message}</div>}
-                </div>;
-              })()}
+        <section className="relative overflow-hidden rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.10] via-slate-950 to-cyan-500/[.07] p-4 sm:p-5" aria-label="Director strategic planning studio">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+            <div className="max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2 text-[9px] font-bold uppercase tracking-[.2em] text-violet-200/75"><span>DIRECTOR COGNITIVE WORKSPACE</span><span className="text-slate-600">/</span><span>STRATEGY STUDIO</span><span className="rounded-full border border-amber-400/25 bg-amber-400/[.06] px-2 py-1 text-amber-100">ADVISORY ONLY</span></div>
+              <h2 className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">Strategy, evidence and governed admission</h2>
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-300">Convert an operator objective or a completed Director recommendation into a validated strategic proposal. Inspect its source snapshot, evidence lineage, capability readiness and dependency structure before requesting independent verification. Admission remains a separate operator-governed transition.</p>
             </div>
-          </details>;
-        }}/>}
-      </Panel>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setPlanBuilderOpen(true); setPlanSubmitError(null); }} className="inline-flex items-center gap-2 rounded-xl border border-violet-300/30 bg-violet-400/15 px-4 py-2.5 text-xs font-semibold text-violet-100 hover:bg-violet-400/20"><Sparkles className="h-3.5 w-3.5"/>Create strategic plan</button>
+              <button type="button" onClick={() => void refresh()} disabled={refreshing} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}/>Refresh records</button>
+            </div>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-2 xl:grid-cols-4">
+            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Persisted proposals</div><div className="mt-1 text-2xl font-semibold tabular-nums text-white">{strategicPlanRows === null ? '—' : strategicPlanRows.length}</div><div className="mt-1 text-[9px] text-slate-500">Strategic-plan records returned</div></div>
+            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Proposed steps</div><div className="mt-1 text-2xl font-semibold tabular-nums text-white">{strategicPlanRows === null ? '—' : strategicPlanRows.reduce((count, plan) => count + (Array.isArray(plan?.steps) ? plan.steps.length : 0), 0)}</div><div className="mt-1 text-[9px] text-slate-500">From returned plan structures</div></div>
+            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Evidence references</div><div className="mt-1 text-2xl font-semibold tabular-nums text-white">{strategicPlanRows === null ? '—' : strategicPlanRows.reduce((count, plan) => count + (Array.isArray(plan?.steps) ? plan.steps.reduce((stepCount: number, step: any) => stepCount + (Array.isArray(step?.evidence_refs) ? step.evidence_refs.length : 0), 0) : 0), 0)}</div><div className="mt-1 text-[9px] text-slate-500">Step-level source references</div></div>
+            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Plan feed</div><div className="mt-1 text-xl font-semibold text-white">{feedCondition(feeds.strategicPlans)}</div><div className="mt-1 text-[9px] text-slate-500">{feeds.strategicPlans.observedAt ? new Date(feeds.strategicPlans.observedAt).toLocaleString() : 'No successful read yet'}</div></div>
+          </div>
+          <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3 sm:flex-row sm:flex-wrap">
+            <FeedSource label="Strategic plans" route="GET /director/strategic-plans?limit=50" feed={feeds.strategicPlans}/>
+            <FeedSource label="Decision context" route="GET /director/decision-context?max_age_seconds=300" feed={feeds.decisionContext}/>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-slate-950/55 p-3 sm:p-4" aria-label="Governed planning lifecycle">
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[9px] font-bold uppercase tracking-[.18em] text-cyan-200/70">LIFECYCLE CONTROL</div><h3 className="mt-1 text-sm font-semibold text-white">Each transition has its own evidence and authority boundary</h3></div><span className="rounded-full border border-amber-400/20 px-2 py-1 text-[9px] text-amber-100">NO IMPLICIT AUTHORITY</span></div>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-6">
+            {[
+              ['01','COLLABORATE','Engine consultation','Advisory findings and dissent'],
+              ['02','SYNTHESIZE','Recommendation','Evidence-linked priority actions'],
+              ['03','PROPOSE','Strategic plan','Structured objective and task sequence'],
+              ['04','VERIFY','Fresh evidence review','Deterministic checks; no execution'],
+              ['05','ADMIT','Governed mission','Separate operator command and receipt'],
+              ['06','AUTHORIZE','Approve then execute','Distinct approval and runtime gates'],
+            ].map(([number, stage, title, detail], index) => <div key={stage} className={`rounded-xl border p-3 ${index === 2 ? 'border-violet-300/25 bg-violet-400/[.07]' : 'border-white/10 bg-black/15'}`}><div className="flex items-center justify-between"><span className="font-mono text-[9px] text-slate-500">{number}</span>{index === 2 && <span className="text-[8px] font-bold text-violet-200">THIS WORKSPACE</span>}</div><div className="mt-2 text-[8px] font-bold tracking-[.16em] text-cyan-200/65">{stage}</div><div className="mt-1 text-[11px] font-semibold text-slate-100">{title}</div><div className="mt-1 text-[9px] leading-relaxed text-slate-500">{detail}</div></div>)}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/5 pt-3 text-[9px] font-semibold tracking-wide text-slate-500"><span>PLAN ≠ ADMISSION</span><span>ADMISSION ≠ APPROVAL</span><span>APPROVAL ≠ EXECUTION</span></div>
+        </section>
+
+        <Panel title="Strategic plan composer" eyebrow="Structured planning request · operator intent" action={<span className="rounded-full border border-amber-400/20 bg-amber-400/[.04] px-2 py-1 text-[9px] font-semibold text-amber-100">PROPOSAL ONLY</span>}>
+          <div className="mb-4 rounded-xl border border-violet-400/20 bg-violet-500/[.045] p-3 sm:p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div><div className="text-[10px] font-bold uppercase tracking-[.16em] text-violet-200/80">PASTE-AND-FILL · QUICK START</div><p className="mt-1 text-xs leading-relaxed text-slate-300">Paste a complete strategic plan below, then fill the structured fields. The example loads a draft into the form; it does not create a plan, admit a mission or execute work.</p></div>
+              <button type="button" onClick={() => { setPlanPasteText(SAMPLE_STRATEGIC_PLAN); applyPastedPlan(SAMPLE_STRATEGIC_PLAN); }} className="shrink-0 rounded-lg border border-violet-300/30 bg-violet-400/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/20">Load example into fields</button>
+            </div>
+            <label className="mt-3 block text-[10px] font-medium text-slate-300">Complete plan text <span className="font-normal text-slate-500">· up to 4,000 characters</span><textarea value={planPasteText} onChange={(event) => { setPlanPasteText(event.target.value); setPlanPasteStatus(null); }} maxLength={4000} rows={7} aria-label="Paste a complete strategic plan" placeholder={"# Strategic Plan: Your objective\n\n## 1. Strategic Objective\nDescribe the outcome and current situation.\n\n## 2. Success Criteria\n- Define a measurable result.\n- Define the evidence that will prove it.\n\n## 3. Constraints and Guardrails\n- Record limits and authorization boundaries."} className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-violet-400/50"/></label>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => applyPastedPlan(planPasteText)} disabled={!planPasteText.trim()} className="rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">Fill planning fields</button>
+              <button type="button" onClick={() => { setPlanPasteText(''); setPlanPasteStatus(null); }} disabled={!planPasteText} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-400 hover:bg-white/5 disabled:opacity-40">Clear pasted text</button>
+              <span className="text-[9px] text-slate-500">{planPasteText.length}/4,000 characters</span>
+            </div>
+            {planPasteStatus && <div role="status" className="mt-2 rounded-lg border border-cyan-500/15 bg-cyan-500/[.04] px-3 py-2 text-[10px] leading-relaxed text-cyan-100/80">{planPasteStatus}</div>}
+            <p className="mt-2 text-[9px] leading-relaxed text-slate-500">The parser recognises a “Success Criteria” heading and sections titled “Constraints”, “Guardrails”, “Dependencies”, “Risks” or “Governance Boundary”. All pasted text is retained in the strategic objective/context field for Director review.</p>
+          </div>
+          {planRevisionTarget && <div className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-[10px] leading-relaxed text-amber-100/85">
+            <div className="font-semibold">IN-PLACE PROPOSAL REVISION · {planRevisionTarget.planId}</div>
+            The existing plan ID is preserved. A fresh Director proposal will be generated only if the current fingerprint still matches and no mission admission exists. Platform Super Admin authority is required. No task admission or execution occurs here.
+          </div>}
+          {planBuilderOpen ? <form onSubmit={(event) => void submitStrategicPlan(event)} className="space-y-3">
+            <div className="rounded-xl border border-cyan-500/15 bg-cyan-500/[.035] p-3"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Planning contract</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">The Director receives the objective, success criteria and constraints alongside its bounded strategic context. It must return a validated proposal with known capabilities, dependency structure and verifiable outcomes. Creating a plan does not admit a mission or execute work.</p>{planSourceCollaborationRunId && <div className="mt-2 rounded-lg border border-cyan-500/20 bg-cyan-500/[.04] px-3 py-2 text-[9px] text-cyan-100/80">Collaboration run attached · <span className="font-mono">{planSourceCollaborationRunId}</span><div className="mt-1 text-slate-500">The backend rechecks run completion, workspace ownership and evidence provenance before accepting the source link.</div></div>}</div>
+            <label className="block text-[10px] font-medium text-slate-300">Strategic objective and complete plan context<textarea required maxLength={4000} rows={6} value={planPrompt} onChange={(event) => setPlanPrompt(event.target.value)} aria-label="Describe the strategic objective for the Director" placeholder="Describe the outcome, current situation, operating priorities and boundaries. Explain what should be improved and what evidence would demonstrate success. Do not authorize production changes here." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50"/></label>
+            <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+              <label className="block text-[10px] font-medium text-slate-300">Success criteria <span className="font-normal text-slate-500">· one per line</span><textarea maxLength={3000} rows={4} value={planSuccessCriteria} onChange={(event) => setPlanSuccessCriteria(event.target.value)} placeholder="Define observable outcomes and how each will be measured." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40"/></label>
+              <label className="block text-[10px] font-medium text-slate-300">Constraints and guardrails <span className="font-normal text-slate-500">· one per line</span><textarea maxLength={3000} rows={4} value={planConstraints} onChange={(event) => setPlanConstraints(event.target.value)} placeholder="Record budget, policy, timing, data and execution boundaries." className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/40"/></label>
+            </div>
+            {planSubmitError && <div role="alert" className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{planSubmitError}</div>}
+            <div className="flex flex-col gap-2 border-t border-white/5 pt-3 sm:flex-row sm:items-center sm:justify-between"><span className="text-[9px] text-slate-500">Authenticated operator · KCPG governed command · advisory only</span><div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setPlanBuilderOpen(false); setPlanRevisionTarget(null); setPlanSubmitError(null); }} disabled={planSubmitBusy} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-300 hover:bg-white/5 disabled:opacity-50">Close composer</button><button type="submit" disabled={planSubmitBusy || commandBusy || !planPrompt.trim()} className="inline-flex items-center gap-2 rounded-lg border border-violet-300/30 bg-violet-400/15 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/20 disabled:opacity-50">{planSubmitBusy && <Loader2 className="h-3 w-3 animate-spin"/>}{planSubmitBusy ? (planRevisionTarget ? 'Rebuilding saved proposal…' : 'Generating validated proposal…') : (planRevisionTarget ? 'Rebuild existing proposal' : 'Generate strategic proposal')}</button></div></div>
+          </form> : <div className="flex flex-col gap-3 rounded-xl border border-dashed border-white/10 bg-black/10 p-4 sm:flex-row sm:items-center sm:justify-between"><div><div className="text-xs font-semibold text-slate-100">Start with an organisational objective</div><p className="mt-1 max-w-2xl text-[10px] leading-relaxed text-slate-500">Create a proposal directly or open this composer from a completed collaboration recommendation. Submitted criteria and constraints become part of the persisted plan contract.</p></div><button type="button" onClick={() => { setPlanBuilderOpen(true); setPlanSubmitError(null); }} className="shrink-0 rounded-lg border border-violet-300/25 bg-violet-400/10 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15">Open plan composer</button></div>}
+        </Panel>
+
+        {createdPlanResult && <Panel title="Latest plan-generation receipt" eyebrow="Governed command result · advisory output">
+          {createdPlanResult.plan ? <StrategicPlanContent plan={createdPlanResult.plan}/> : <div className="space-y-2"><div className="text-xs leading-relaxed text-slate-300">The command response was accepted, but did not include the proposal body. The persisted plan feed remains the authoritative retrieval source; this receipt is not treated as proof that a complete plan body was returned.</div><div className="text-[10px] text-slate-500">{createdPlanResult.message}</div>{createdPlanResult.transactionId && <div className="font-mono text-[10px] text-slate-500">Transaction · {createdPlanResult.transactionId}</div>}</div>}
+        </Panel>}
+
+        <Panel title="Persisted strategic proposals" eyebrow="Validated plan records · bounded context and provenance">
+          {feeds.strategicPlans.error ? <FeedError name="Strategic plans" error={feeds.strategicPlans.error}/> : <RecordList items={strategicPlanRows} empty="No persisted strategic plans were returned. Create a proposal above; missing or unavailable plan data is not interpreted as evidence of no organisational objectives." render={(plan, index) => {
+            const objective = plan?.objective ?? {};
+            const steps = Array.isArray(plan?.steps) ? plan.steps : [];
+            const criteria = Array.isArray(objective?.success_criteria) ? objective.success_criteria : [];
+            const constraints = Array.isArray(objective?.constraints) ? objective.constraints : [];
+            const provenance = objective?.source_collaboration_provenance ?? {};
+            const planStatus = String(plan?.status ?? 'unknown').toUpperCase();
+            const planId = String(plan?.plan_id ?? '');
+            const planFingerprint = String(plan?.source_context_fingerprint ?? '');
+            const revisable = plan?.status === 'proposed'
+              && plan?.authority === 'none'
+              && plan?.advisory_only === true
+              && plan?.execution_started === false
+              && plan?.tasks_created === false
+              && /^[a-f0-9]{64}$/.test(planFingerprint);
+            const canRequestPlanRevision = platformAuthority?.authorized === true
+              && String(platformAuthority?.principal_type ?? '').toLowerCase() === 'human'
+              && String(platformAuthority?.platform_role ?? '').toLowerCase() === 'super_admin';
+            const evidenceReferenceCount = steps.reduce((count: number, step: any) => count + (Array.isArray(step?.evidence_refs) ? step.evidence_refs.length : 0), 0);
+            const stageable = steps.length > 0 && steps.every((step: any) => {
+              const capability = capabilityRows?.find((item) => item?.name === step?.capability);
+              return capability?.mission_staging_ready === true && capability?.mission_staging_mode === 'read_only_review' && capability?.target_param === 'brand_id';
+            });
+            const inputs = missionBrandIds[planId] ?? {};
+            const stageState = missionStageStates[planId];
+            const verified = planVerification.planId === planId && planVerification.value?.verdict === 'verified_for_governance_review';
+            const hasInputs = steps.every((step: any) => Boolean(String(inputs[String(step?.step_id ?? '')] ?? '').trim()));
+            return <details className="overflow-hidden rounded-xl border border-white/10 bg-slate-900/45">
+              <summary className="cursor-pointer list-none p-3 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="min-w-0 text-xs font-semibold text-slate-100">{label(objective?.title ?? plan?.summary ?? planId, 'Strategic plan ' + (index + 1))}</span><span className={'rounded-full border px-2 py-1 text-[9px] ' + tone(planStatus)}>{planStatus}</span></div>
+                <div className="mt-2 text-[10px] leading-relaxed text-slate-400">{label(plan?.summary, 'Plan summary not supplied')}</div>
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Steps</div><div className="mt-1 text-sm font-semibold text-slate-100">{steps.length}</div></div>
+                  <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Dependencies</div><div className="mt-1 text-sm font-semibold text-slate-100">{Number.isFinite(Number(plan?.dependency_edge_count)) ? Number(plan.dependency_edge_count) : 'UNKNOWN'}</div></div>
+                  <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Evidence links</div><div className="mt-1 text-sm font-semibold text-slate-100">{evidenceReferenceCount}</div></div>
+                  <div className="rounded-lg border border-white/5 bg-black/15 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">Admission binding</div><div className="mt-1 text-[10px] font-semibold text-slate-100">{stageable ? 'ELIGIBLE CANDIDATE' : 'NOT ELIGIBLE'}</div></div>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2 text-[8px] text-slate-500"><span>{plan?.schema_version ?? 'Schema not supplied'}</span><span>Revision v{Number.isInteger(Number(plan?.revision_version)) ? Number(plan.revision_version) : 0}</span><span>{planId || 'Plan ID unavailable'}</span><span>Context captured {plan?.source_context_generated_at ? new Date(plan.source_context_generated_at).toLocaleString() : 'time unknown'}</span></div>
+              </summary>
+              <div className="space-y-4 border-t border-white/8 p-3 sm:p-4">
+                <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.15fr_.85fr]">
+                  <div className="rounded-xl border border-white/10 bg-black/15 p-3">
+                    <div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Objective and outcome contract</div>
+                    <div className="mt-2 text-xs font-semibold text-slate-100">{label(objective?.title, 'Objective title not supplied')}</div>
+                    <p className="mt-1 whitespace-pre-wrap text-[10px] leading-relaxed text-slate-400">{label(objective?.description, 'Objective description not supplied')}</p>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div><div className="text-[8px] font-semibold uppercase tracking-wider text-slate-500">Success criteria · {criteria.length}</div>{criteria.length ? <ul className="mt-1 list-disc space-y-1 pl-4 text-[9px] text-slate-300">{criteria.map((criterion: any, i: number) => <li key={i}>{String(criterion)}</li>)}</ul> : <div className="mt-1 text-[9px] text-slate-500">No criteria returned</div>}</div>
+                      <div><div className="text-[8px] font-semibold uppercase tracking-wider text-slate-500">Constraints · {constraints.length}</div>{constraints.length ? <ul className="mt-1 list-disc space-y-1 pl-4 text-[9px] text-slate-300">{constraints.map((constraint: any, i: number) => <li key={i}>{String(constraint)}</li>)}</ul> : <div className="mt-1 text-[9px] text-slate-500">No constraints returned</div>}</div>
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-black/15 p-3">
+                    <div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Bounded cognition context snapshot</div>
+                    <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <div><div className="text-[8px] text-slate-500">Context schema</div><div className="mt-1 break-all text-[10px] text-slate-200">{plan?.source_context_schema_version ?? 'UNKNOWN'}</div></div>
+                      <div><div className="text-[8px] text-slate-500">Captured at</div><div className="mt-1 text-[10px] text-slate-200">{plan?.source_context_generated_at ? new Date(plan.source_context_generated_at).toLocaleString() : 'UNKNOWN'}</div></div>
+                      <div className="sm:col-span-2"><div className="text-[8px] text-slate-500">Context fingerprint</div><div className="mt-1 break-all font-mono text-[9px] text-slate-400">{plan?.source_context_fingerprint ?? 'Not supplied'}</div></div>
+                    </div>
+                    <div className="mt-3 border-t border-white/5 pt-3 text-[9px] leading-relaxed text-slate-500">This is the bounded input snapshot used for the proposal. It is not a live cognition-authority readout and does not prove the source state remains current. Use fresh verification below before considering admission.</div>
+                    <div className="mt-3 text-[8px] font-semibold uppercase tracking-wider text-cyan-200/70">Authority and side effects</div>
+                    <div className="mt-1 flex flex-wrap gap-1"><span className="rounded-md border border-amber-400/20 px-2 py-1 text-[8px] text-amber-100">Authority · {String(plan?.authority ?? 'none').toUpperCase()}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Execution started · {String(plan?.execution_started ?? 'UNKNOWN')}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Tasks created · {String(plan?.tasks_created ?? 'UNKNOWN')}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Governance required · {String(plan?.governance_required_before_execution ?? 'UNKNOWN')}</span></div>
+                  </div>
+                </div>
+                {(objective?.source_collaboration_run_id || provenance?.run_id) && <div className="rounded-xl border border-cyan-400/15 bg-cyan-400/[.035] p-3">
+                  <div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-100/80">Collaboration provenance</div>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div><div className="text-[8px] text-slate-500">Run identity</div><div className="mt-1 break-all font-mono text-[9px] text-slate-200">{objective?.source_collaboration_run_id ?? provenance?.run_id ?? 'UNKNOWN'}</div></div>
+                    <div><div className="text-[8px] text-slate-500">Workspace identity</div><div className="mt-1 break-all font-mono text-[9px] text-slate-200">{provenance?.workspace_id ?? 'Not supplied'}</div></div>
+                    <div><div className="text-[8px] text-slate-500">Evidence digest</div><div className="mt-1 break-all font-mono text-[9px] text-slate-200">{provenance?.sha256 ?? 'Not supplied'}</div></div>
+                  </div>
+                  <div className="mt-2 text-[8px] text-slate-500">Provenance is shown as persisted; the backend validates the source against the active workspace.</div>
+                </div>}
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/70">Proposed sequence · {steps.length} structured steps</div><span className="text-[8px] text-slate-500">Plan schema · {plan?.schema_version ?? 'unknown'}</span></div>
+                  {steps.length ? <div className="mt-2 space-y-2">{steps.map((step: any, stepIndex: number) => <article key={String(step?.step_id ?? stepIndex)} className="rounded-xl border border-white/10 bg-slate-950/45 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-400/[.07] font-mono text-[9px] text-violet-100">{String(stepIndex + 1).padStart(2, '0')}</span><div className="min-w-0"><div className="text-xs font-semibold text-slate-100">{label(step?.objective, 'Step objective not supplied')}</div><div className="mt-0.5 text-[8px] text-slate-500">{step?.step_id ?? 'Step ID unavailable'} · {step?.sector ?? 'Sector unknown'} · {step?.capability ?? 'Capability unknown'}</div></div></div><span className="rounded-full border border-white/10 px-2 py-1 text-[8px] text-slate-400">{step?.capability_readiness?.disposition ?? 'READINESS UNKNOWN'}</span></div>
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <div><div className="text-[8px] uppercase tracking-wider text-slate-500">Target</div><div className="mt-1 text-[10px] text-slate-300">{step?.target ?? 'Not supplied'}</div></div>
+                      <div><div className="text-[8px] uppercase tracking-wider text-slate-500">Verification method</div><div className="mt-1 text-[10px] text-slate-300">{step?.verification_method ?? 'Not supplied'}</div></div>
+                      <div><div className="text-[8px] uppercase tracking-wider text-slate-500">Rationale</div><div className="mt-1 text-[10px] leading-relaxed text-slate-400">{step?.rationale ?? 'Not supplied'}</div></div>
+                      <div><div className="text-[8px] uppercase tracking-wider text-slate-500">Dependencies</div><div className="mt-1 text-[10px] text-slate-300">{Array.isArray(step?.depends_on) && step.depends_on.length ? step.depends_on.join(', ') : 'None reported'}</div></div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      <div><div className="text-[8px] uppercase tracking-wider text-slate-500">Acceptance criteria</div><div className="mt-1 text-[9px] text-slate-300">{Array.isArray(step?.acceptance_criteria) && step.acceptance_criteria.length ? step.acceptance_criteria.join(' · ') : 'Not supplied'}</div></div>
+                      <div><div className="text-[8px] uppercase tracking-wider text-slate-500">Deliverables</div><div className="mt-1 text-[9px] text-slate-300">{Array.isArray(step?.deliverables) && step.deliverables.length ? step.deliverables.join(' · ') : 'Not supplied'}</div></div>
+                      <div><div className="text-[8px] uppercase tracking-wider text-slate-500">Evidence and criteria references</div><div className="mt-1 break-words text-[9px] text-slate-300">{[...(Array.isArray(step?.evidence_refs) ? step.evidence_refs : []), ...(Array.isArray(step?.criterion_refs) ? step.criterion_refs : [])].length ? [...(Array.isArray(step?.evidence_refs) ? step.evidence_refs : []), ...(Array.isArray(step?.criterion_refs) ? step.criterion_refs : [])].join(' · ') : 'No references returned'}</div></div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2 border-t border-white/5 pt-2 text-[8px] text-slate-500"><span>Authority · {String(step?.authority ?? 'none').toUpperCase()}</span><span>Capability enabled · {String(step?.capability_readiness?.enabled ?? 'UNKNOWN')}</span><span>Handler bound · {String(step?.capability_readiness?.handler_bound ?? 'UNKNOWN')}</span></div>
+                  </article>)}</div> : <Empty title="No structured steps returned" detail="This stored proposal has no recognized step sequence and cannot be staged from this record."/>}
+                </div>
+                {Array.isArray(plan?.limitations) && plan.limitations.length > 0 && <div className="rounded-xl border border-white/10 bg-black/15 p-3"><div className="text-[8px] font-semibold uppercase tracking-wider text-slate-500">Recorded plan limitations</div><ul className="mt-2 list-disc space-y-1 pl-4 text-[9px] text-slate-400">{plan.limitations.map((item: any, i: number) => <li key={i}>{String(item)}</li>)}</ul></div>}
+                <div className="rounded-xl border border-amber-400/15 bg-amber-400/[.035] p-3 text-[9px] leading-relaxed text-amber-100/80">A strategic plan is a proposal, not an approved decision or executable task graph. Capability readiness is descriptive and grants no permission. Consequential steps require separate governance and Action Kernel admission.</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button onClick={() => void verifyStrategicPlan(planId)} disabled={!planId || planVerification.loading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:opacity-50"><ShieldAlert className="h-3 w-3"/>{planVerification.loading && planVerification.planId === planId ? 'Verifying snapshot…' : 'Verify against fresh evidence'}</button>
+                  {canRequestPlanRevision && <button type="button" onClick={() => beginStrategicPlanRevision(plan)} disabled={!revisable || planSubmitBusy} title="Platform Super Admin only · rebuild this proposal without admission or execution" className="inline-flex items-center gap-2 rounded-lg border border-amber-300/25 bg-amber-400/[.06] px-3 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-400/10 disabled:cursor-not-allowed disabled:opacity-40">Refine saved proposal</button>}
+                  <span className="text-[8px] text-slate-500">Independent GET verification · bounded freshness window · read-only</span>
+                </div>
+                {planVerification.planId === planId && (planVerification.error ? <FeedError name="Plan verification" error={planVerification.error}/> : planVerification.value && <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/80">Independent verification receipt</div><div className="mt-1 text-[8px] text-slate-500">{planVerification.value.verified_at ? new Date(planVerification.value.verified_at).toLocaleString() : 'Verification time not returned'}</div></div><span className={'rounded-full border px-2 py-1 text-[9px] ' + tone(String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase())}>{String(planVerification.value.verdict ?? 'UNKNOWN').toUpperCase()}</span></div>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">{Object.entries(planVerification.value.checks ?? {}).map(([name, status]) => <div key={name} className="rounded-lg border border-white/5 bg-slate-900/50 p-2"><div className="text-[8px] uppercase tracking-wider text-slate-500">{name.replace(/_/g, ' ')}</div><div className="mt-1 text-[10px] text-slate-200">{String(status)}</div></div>)}</div>
+                  {Array.isArray(planVerification.value.errors) && planVerification.value.errors.length > 0 && <div className="mt-2 text-[9px] text-rose-200">Errors · {planVerification.value.errors.join(' · ')}</div>}
+                  {Array.isArray(planVerification.value.warnings) && planVerification.value.warnings.length > 0 && <div className="mt-2 text-[9px] text-amber-200">Warnings · {planVerification.value.warnings.join(' · ')}</div>}
+                  {Array.isArray(planVerification.value.capabilities_not_ready) && planVerification.value.capabilities_not_ready.length > 0 && <div className="mt-2 text-[9px] text-amber-200">Capabilities not ready · {planVerification.value.capabilities_not_ready.join(', ')}</div>}
+                  <div className="mt-3 border-t border-white/5 pt-2 text-[8px] text-slate-500">Execution permitted · {String(planVerification.value.execution_permitted ?? false)} <span className="px-1">·</span> Task creation permitted · {String(planVerification.value.task_creation_permitted ?? false)} <span className="px-1">·</span> Governance required · {String(planVerification.value.governance_required ?? true)}</div>
+                </div>)}
+                <div className="space-y-3 rounded-xl border border-cyan-400/15 bg-cyan-400/[.035] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-100/80">Governed mission admission</div><div className="mt-1 text-[9px] text-slate-400">The current frontend admission contract accepts only confirmed read-only review bindings. Every admitted task still requires explicit approval.</div></div><span className="rounded-full border border-slate-700 bg-slate-900/70 px-2 py-1 text-[8px] text-slate-300">{stageable ? 'ELIGIBLE CONTRACTS' : 'NOT ELIGIBLE'}</span></div>
+                  {stageable ? <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{steps.map((step: any) => <label key={String(step.step_id)} className="block rounded-lg border border-white/5 bg-black/15 p-2"><span className="text-[8px] text-slate-400">{step.objective ?? step.step_id} · Existing workspace brand ID</span><input value={String(inputs[String(step.step_id)] ?? '')} onChange={(event) => setMissionBrandIds((current) => ({ ...current, [planId]: { ...(current[planId] ?? {}), [String(step.step_id)]: event.target.value } }))} placeholder="Enter an existing brand ID" className="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/50"/></label>)}</div> : <div className="text-[9px] text-slate-500">At least one step lacks a confirmed read-only-review mission-staging binding with the required workspace parameter. No binding is inferred or substituted.</div>}
+                  <div className="flex flex-wrap items-center gap-2"><button onClick={() => void stageStrategicMission(plan, steps)} disabled={!stageable || !verified || !hasInputs || stageState?.busy || !['operator', 'admin', 'owner'].includes(String(operatorRole ?? '').toLowerCase())} className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40"><ListChecks className="h-3 w-3"/>{stageState?.busy ? 'Requesting admission…' : 'Request governed mission admission'}</button><span className="text-[8px] text-slate-500">Fresh verification + operator role + required workspace values</span></div>
+                  {stageState?.error && <div role="alert" className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-2 text-[9px] text-rose-200">{stageState.error}</div>}
+                  {stageState?.message && <div role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-[9px] text-emerald-200">{stageState.message}</div>}
+                </div>
+              </div>
+            </details>;
+          }}/> }
+        </Panel>
+
+        <details className="rounded-2xl border border-white/10 bg-slate-950/45">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3"><div><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Supporting intelligence</div><div className="mt-1 text-xs font-semibold text-slate-200">Initiatives and recovery plans</div></div><span className="text-[9px] text-slate-500">SECONDARY RECORDS</span></summary>
+          <div className="grid grid-cols-1 gap-3 border-t border-white/5 p-3 xl:grid-cols-2">
+            <Panel title="Strategic initiatives" eyebrow="Director initiatives">{feeds.initiatives.error ? <FeedError name="Initiatives" error={feeds.initiatives.error}/> : <RecordList items={initiativeRows} empty="No initiatives were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, 'Initiative ' + (index + 1))}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.objective ?? item?.description ?? 'Objective not supplied'}</div></summary><div className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>}/> }</Panel>
+            <Panel title="Recovery plans" eyebrow="Diagnostics recovery feed">{feeds.recovery.error ? <FeedError name="Recovery plans" error={feeds.recovery.error}/> : <RecordList items={recoveryRows} empty="No recovery plans were returned." render={(item, index) => <details className="rounded-xl border border-white/10 bg-slate-900/55 p-3"><summary className="cursor-pointer list-none"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-100">{label(item?.title ?? item?.name ?? item?.id, 'Recovery plan ' + (index + 1))}</span><span className="text-[10px] text-slate-400">{posture(item?.status ?? item?.state)}</span></div><div className="mt-1 text-[10px] text-slate-500">{item?.reason ?? item?.description ?? 'Recovery rationale not supplied'}</div></summary><div className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-[10px] text-slate-400"><DirectorStructuredData value={item}/></div></details>}/> }</Panel>
+          </div>
+        </details>
       </>}
-
-
 
       {tab === 'capabilities' && <Panel title="Capability registry" eyebrow="Readiness and authority">
         {capabilitySummary && <div className="mb-4 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 md:grid-cols-4">{[["Catalogued", capabilitySummary.total], ["Ready", capabilitySummary.ready], ["Runtime bound", capabilitySummary.runtime_bound], ["Dependencies verified", capabilitySummary.runtime_dependencies_verified]].map(([name, value]) => <div key={String(name)} className="rounded-lg border border-white/5 bg-slate-900/60 p-3"><div className="text-[9px] uppercase tracking-wider text-slate-500">{name}</div><div className="mt-1 text-lg font-semibold text-white">{typeof value === "number" ? value : "UNKNOWN"}</div></div>)}</div>}
@@ -936,10 +1518,11 @@ export function DirectorWorkspace() {
           {feeds.diagnostics.error ? <FeedError name="Diagnostics" error={feeds.diagnostics.error}/> : <div className="max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-black/25 p-3 text-[10px] text-slate-300"><DirectorStructuredData value={unwrap(feeds.diagnostics.value)}/></div>}
         </Panel>
         <Panel title="Diagnostic coverage" eyebrow="Evidence availability">
-          <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(feed.error ? 'DEGRADED' : feed.observed ? 'HEALTHY' : 'UNKNOWN')}`}>{feed.error ? 'UNAVAILABLE' : feed.observed ? 'OBSERVED' : 'UNKNOWN'}</span></div>)}</div>
+          <div className="space-y-2">{Object.entries(feeds).map(([key, feed]) => { const condition = feedCondition(feed); const statusTone = condition === 'OBSERVED' ? 'HEALTHY' : condition === 'STALE' ? 'DEGRADED' : condition === 'UNAVAILABLE' ? 'CRITICAL' : 'UNKNOWN'; return <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-slate-900/50 px-3 py-2"><span className="text-xs text-slate-300">{key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}</span><span className={`rounded-full border px-2 py-0.5 text-[9px] ${tone(statusTone)}`}>{condition}</span></div>; })}</div>
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
       </div>}
+      {tab === 'cognition' && <DirectorCognitionPanel platformAuthority={platformAuthority}/>}
       {tab === 'engineering' && <div className="space-y-4">
         <Panel title="Engineering change intelligence" eyebrow="Source evidence · append-only history" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
           <p className="mb-3 text-[10px] leading-relaxed text-slate-400">Director discovers merged engineering changes from connected KDO repositories and correlates them with Render deployment records where the exact commit is available. A merge proves source-control integration; a live deployment is not operational acceptance.</p>
@@ -1058,8 +1641,45 @@ export function DirectorWorkspace() {
             </div>
             <div className="dx-collaboration-deck__boundary"><span>GOVERNANCE BOUNDARY</span> Director synthesis is advisory. Strategic-plan creation, mission admission, task approval and execution remain separate governed transitions.</div>
           </section>
-          <Panel title="Collaboration run detail" eyebrow="Live execution timeline · workspace audit">
+          <CollaborationExchangeTopology consultations={Array.isArray(selectedCollaborationRun.consultations) ? selectedCollaborationRun.consultations : []}/>
+          <Panel title="Collaboration run detail" eyebrow="Persisted execution timeline · workspace audit">
             <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(selectedCollaborationRun.status).toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(selectedCollaborationRun.status).toUpperCase() === 'PARTIAL' ? 'DEGRADED' : String(selectedCollaborationRun.status).toUpperCase() === 'RUNNING' ? 'UNKNOWN' : 'CRITICAL')}`}>{String(selectedCollaborationRun.status ?? 'UNKNOWN').toUpperCase()}</span><span className="font-mono text-[9px] text-slate-500">{selectedCollaborationRun.id}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.synthesis_provider ?? 'Synthesis pending'} · {selectedCollaborationRun.synthesis_model ?? 'Model pending'}</span></div>
+            {canReconcileCollaboration && (
+              <div className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[.035] p-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-amber-200/80">Restart recovery assessment</div>
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.loading && <p className="mt-1 text-[10px] text-slate-400">Checking persisted attempt receipts…</p>}
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.error && <p className="mt-1 text-[10px] text-rose-300">{collaborationRecoveryAssessment.error}</p>}
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.value && (
+                      <>
+                        <p className="mt-1 text-[10px] font-semibold text-slate-100">{String(collaborationRecoveryAssessment.value.classification ?? 'unknown').replace(/_/g, ' ').toUpperCase()}</p>
+                        <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
+                          {collaborationRecoveryAssessment.value.recovery_action === 'finalize_persisted_result'
+                            ? 'All required results are already persisted. This run can be finalized without another provider call.'
+                            : collaborationRecoveryAssessment.value.classification === 'outcome_unknown'
+                              ? 'An attempt is incomplete or ambiguous. The run remains held; provider replay is prohibited.'
+                              : collaborationRecoveryAssessment.value.reason_code ?? 'No recovery action is currently available.'}
+                        </p>
+                      </>
+                    )}
+                    {collaborationReconciliationState.runId === String(selectedCollaborationRun.id) && collaborationReconciliationState.message && <p className="mt-2 text-[10px] text-emerald-200">{collaborationReconciliationState.message}</p>}
+                    {collaborationReconciliationState.runId === String(selectedCollaborationRun.id) && collaborationReconciliationState.error && <p className="mt-2 text-[10px] text-rose-300">{collaborationReconciliationState.error}</p>}
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <button type="button" onClick={() => void assessCollaborationRecovery(String(selectedCollaborationRun.id))} disabled={collaborationRecoveryAssessment.loading || collaborationReconciliationState.busy} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-slate-300 hover:bg-white/[.05] disabled:cursor-not-allowed disabled:opacity-50">
+                      Recheck
+                    </button>
+                    {collaborationRecoveryAssessment.runId === String(selectedCollaborationRun.id) && collaborationRecoveryAssessment.value?.recovery_action === 'finalize_persisted_result' && (
+                      <button type="button" onClick={() => void reconcileSelectedCollaboration()} disabled={collaborationReconciliationState.busy} className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-50">
+                        {collaborationReconciliationState.busy ? 'Finalizing…' : 'Finalize persisted result'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <p className="mt-2 text-[9px] text-slate-500">Operator-gated, workspace-scoped and idempotent. This transition never replays provider work and grants no mission or execution authority.</p>
+              </div>
+            )}
             <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-3">
               <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/75">Execution sequence</span><span className="text-[9px] text-slate-500">Auto-refresh while running</span></div>
               <ol className="relative ml-2 space-y-3 border-l border-cyan-500/20 pl-4">
@@ -1083,7 +1703,7 @@ export function DirectorWorkspace() {
           </Panel>
           <Panel title="Evidence comparison & disagreement detection" eyebrow="Director structured cross-engine analysis">
             <div className="mb-2 text-[10px] leading-relaxed text-slate-500">Agreements and conflicts are compared across completed engine consultations. A source reference means the named workspace query returned evidence; it does not independently prove every claim.</div>
-            {selectedCollaborationRun.evidence_summary?.comparison ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.comparison.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.comparison.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.comparison.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.comparison.model ?? 'Model unknown'}</span></div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.comparison}/></> : <Empty title="Comparison not available" detail="This run has no persisted structured evidence comparison."/>}
+            {selectedCollaborationRun.evidence_summary?.comparison ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.comparison.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.comparison.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.comparison.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.comparison.model ?? 'Model unknown'}</span></div><ComparisonEvidenceBreakdown comparison={selectedCollaborationRun.evidence_summary.comparison}/><div className="mt-3 border-t border-white/5 pt-3"><div className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Complete comparison payload · source record</div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.comparison}/></div></> : <Empty title="Comparison not available" detail="This run has no persisted structured evidence comparison."/>}
           </Panel>
           <Panel title="Director consolidated recommendation" eyebrow="Structured advisory outcome">
             {selectedCollaborationRun.evidence_summary?.recommendation ? <><div className="mb-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(selectedCollaborationRun.evidence_summary.recommendation.status === 'available' ? 'HEALTHY' : 'DEGRADED')}`}>{String(selectedCollaborationRun.evidence_summary.recommendation.status ?? 'UNKNOWN').replace('_', ' ').toUpperCase()}</span><span className="text-[9px] text-slate-500">{selectedCollaborationRun.evidence_summary.recommendation.provider ?? 'Provider unknown'} · {selectedCollaborationRun.evidence_summary.recommendation.model ?? 'Model unknown'}</span></div><div className="mb-3 text-sm font-semibold text-slate-100">{selectedCollaborationRun.evidence_summary.recommendation.headline ?? 'Recommendation'}</div><DirectorStructuredData value={selectedCollaborationRun.evidence_summary.recommendation}/>{selectedCollaborationRun.evidence_summary.recommendation.status === 'available' && <div className="mt-3 flex flex-wrap items-center gap-3"><button disabled={!['operator', 'admin', 'owner'].includes(String(operatorRole ?? '').toLowerCase())} onClick={() => draftPlanFromCollaboration(selectedCollaborationRun)} className="rounded-lg border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-500/20 disabled:opacity-40">Use recommendation to draft strategic plan</button><span className="text-[9px] text-slate-500">Operator review required · no plan or mission is created by this handoff</span></div>}</> : <Empty title="Recommendation not available" detail="This run has no structured Director recommendation."/>}
@@ -1116,7 +1736,7 @@ export function DirectorWorkspace() {
                   {manifestProvided && manifest.length === 0 && <div className="mt-3 text-[10px] text-slate-400">Manifest supplied with zero workspace database rows.</div>}
                   {manifestProvided && manifest.length > 0 && <div className="mt-3">
                     <div className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-400">Rows by source table</div>
-                    <div className="flex flex-wrap gap-2">{Object.entries(sourceCounts).map(([source, count]) => <span key={source} className="rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-slate-300">{source}: {count}</span>)}</div>
+                    <div className="flex flex-wrap gap-2">{Object.entries(sourceCounts).map(([source, count]) => <span key={source} className="rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-slate-300">{source}: {String(count)}</span>)}</div>
                     <details className="mt-3 rounded-lg border border-white/10 bg-black/15 p-2">
                       <summary className="cursor-pointer text-[10px] font-semibold text-cyan-100">Inspect per-record fingerprints ({manifest.length})</summary>
                       <div className="mt-2 max-h-80 space-y-2 overflow-y-auto">{manifest.map((entry: any, index: number) => <div key={`${entry?.source_table ?? 'source'}-${entry?.record_id ?? index}-${index}`} className="rounded-md border border-white/5 bg-slate-950/50 p-2">
@@ -1134,6 +1754,8 @@ export function DirectorWorkspace() {
           </Panel>
         </div>}
       </div>}
+      {tab === 'publishing' && <PublishingOperationsPanel/>}
+      {tab === 'supervision' && <PersistentSupervisionPanel/>}
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-[10px] text-slate-600"><span>Director workspace · KCPG-governed command boundary</span><span>Last source observation: {sourceObservedAt ? new Date(sourceObservedAt).toLocaleString() : 'UNKNOWN'} · Last query: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'not observed'}</span></footer>
     </div>
   </PageContainer>;
