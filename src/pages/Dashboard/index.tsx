@@ -5,9 +5,9 @@ import {
   TriangleAlert, Workflow, XCircle, Zap, Radio, Clock3, Layers3,
 } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
-import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { OperatorStatePanel, OperatorStatus, type OperatorStateTone } from '../../components/ui/OperatorState';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import type { CommandCenterSituation, CommandCenterSource } from '../../lib/commandCenter';
@@ -18,6 +18,7 @@ import { formatAge } from '../../lib/observability';
 import { GovernedActionDesk } from '../../components/system/GovernedActionDesk';
 import { BackendContractCoverage } from '../../components/system/BackendContractCoverage';
 import { GovernanceCockpit } from '../../components/system/GovernanceCockpit';
+import { OperatorPriorityBand } from './OperatorPriorityBand';
 
 const CRITICAL = new Set(['systemHealth', 'deepHealth', 'status', 'topology', 'organismVitals']);
 
@@ -132,6 +133,7 @@ function ObservedEvents({ item, onEventClick }: { item: CommandCenterSource | nu
 export function DashboardPage() {
   const isAuthenticated = useStore(s => s.isAuthenticated);
   const setCommandPaletteOpen = useStore(s => s.setCommandPaletteOpen);
+  const setCurrentPage = useStore(s => s.setCurrentPage);
   const authority = useStore(s => s.authorityState);
   const openInvestigation = useInvestigationWorkspaceStore(s => s.openInvestigation);
   const query = useBackendQuery<CommandCenterSituation>(
@@ -163,6 +165,16 @@ export function DashboardPage() {
   const snapshotFreshness = snapshotAgeSeconds === null || !Number.isFinite(snapshotAgeSeconds)
     ? 'UNKNOWN'
     : snapshotAgeSeconds <= 20 ? 'FRESH' : snapshotAgeSeconds <= 60 ? 'AGING' : 'STALE';
+  const situationState = String(situation?.state ?? 'UNKNOWN').toUpperCase();
+  const situationTone: OperatorStateTone = situationState === 'LIVE'
+    ? 'live'
+    : situationState === 'HEALTHY'
+      ? 'healthy'
+      : situationState === 'STALE'
+        ? 'stale'
+        : situationState === 'DEGRADED'
+          ? 'degraded'
+          : 'unknown';
 
   useEffect(() => {
     if (!situation?.generatedAt) return;
@@ -189,7 +201,7 @@ export function DashboardPage() {
   };
   const refresh = () => query.refetch();
 
-  if (!isAuthenticated) return <PageContainer><AwaitingTelemetry label="Authentication required" detail="Command Center telemetry is unavailable until an authenticated owner/operator session is established." /></PageContainer>;
+  if (!isAuthenticated) return <PageContainer><OperatorStatePanel state="blocked" title="Authentication required" detail="Command Center telemetry is unavailable until an authenticated owner/operator session is established." /></PageContainer>;
 
   return <PageContainer>
     <div className="mc-page">
@@ -198,7 +210,7 @@ export function DashboardPage() {
           <div className="mc-eyebrow">KDO / MISSION CONTROL / AUTHORITATIVE SITUATION</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <h1 className="mc-title">Command Center</h1>
-            <Badge variant={situation?.state === 'LIVE' ? 'success' : situation?.state === 'DEGRADED' ? 'warning' : 'default'} liveDot={situation?.state === 'LIVE'}>{situation?.state ?? 'UNKNOWN'}</Badge>
+            <OperatorStatus state={situationTone} label={situationState} />
             <span className="mc-chip">{situation?.schema ?? 'CommandCenterSituation/v2'}</span>
           </div>
           <p className="mc-subtitle">One operational picture. Real backend evidence only. Authority and organism posture are deliberately independent.</p>
@@ -209,6 +221,7 @@ export function DashboardPage() {
         </div>
       </header>
 
+      <OperatorPriorityBand situation={situation} onNavigate={setCurrentPage} />
       <GovernedActionDesk />
       <GovernanceCockpit />
       <BackendContractCoverage />

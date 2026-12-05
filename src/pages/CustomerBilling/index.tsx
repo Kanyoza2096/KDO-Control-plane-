@@ -41,8 +41,6 @@ export function CustomerBillingPage() {
     setInvoices([]);
     setErrors([]);
     setAsOf('');
-    setLastCompleteRead(undefined);
-    setLastPartialRead(undefined);
     void load();
   }, [load]);
 

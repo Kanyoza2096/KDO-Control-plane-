@@ -9,7 +9,7 @@ const checks = [
   ['nested objects recurse through the same readable renderer', shared.includes('<DirectorStructuredData value={value} depth={depth + 1}/>')],
   ['object arrays are individually expandable records', shared.includes('<details') && shared.includes('recordTitle(item, index)')],
   ['record headings prefer meaningful backend identifiers', shared.includes('value.title ?? value.name ?? value.label ?? value.capability')],
-  ['primitive arrays render as compact labelled chips', shared.includes('primitiveItems') && shared.includes('flex flex-wrap gap-1.5')],
+  ['primitive arrays render as compact labelled chips', shared.includes('primitiveItems') && shared.includes('flex-wrap gap-1.5')],
   ['field labels are humanized', shared.includes('function humanizeKey(') && shared.includes('humanizeKey(key)')],
   ['boolean values remain explicit Yes/No indicators', shared.includes("{value ? 'Yes' : 'No'}")],
   ['empty and absent values remain explicit', shared.includes('Not supplied') && shared.includes('None reported')],

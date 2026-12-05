@@ -1,4 +1,5 @@
 import { DirectorWorkspace } from './DirectorWorkspace';
+import { DirectorLivePulse } from './DirectorLivePulse';
 import {
   Activity,
   ArrowRight,
@@ -46,7 +47,9 @@ export function DirectorPage() {
         </div>
       </header>
 
-      <section className="dx-director-hero" aria-labelledby="dx-director-title">
+      <DirectorLivePulse />
+
+      <section className="dx-director-hero dx-director-hero--compact" aria-labelledby="dx-director-title">
         <div className="dx-director-hero__copy">
           <div className="dx-director-hero__eyebrow">
             <span className="dx-director-hero__eyebrow-mark"><Sparkles size={12} /></span>
@@ -83,6 +86,27 @@ export function DirectorPage() {
           </div>
         </div>
 
+      </section>
+
+      <div className="dx-director-workspace-label">
+        <div>
+          <span className="dx-director-workspace-label__eyebrow">EXECUTIVE OPERATIONS</span>
+          <strong>Director workspace</strong>
+        </div>
+        <span className="dx-director-workspace-label__source">
+          <span /> SOURCE-DRIVEN · GOVERNED
+        </span>
+      </div>
+
+      <DirectorWorkspace />
+      <details className="dx-cognition-disclosure">
+        <summary>
+          <span>
+            <span className="dx-cognition-disclosure__eyebrow">COGNITIVE ARCHITECTURE</span>
+            <strong>Director intelligence model</strong>
+          </span>
+          <span className="dx-cognition-disclosure__meta">DESIGN TARGET · REFERENCE</span>
+        </summary>
         <aside className="dx-cognition-map" aria-label="Director advanced cognition architecture map">
           <div className="dx-cognition-map__header">
             <div>
@@ -150,19 +174,7 @@ export function DirectorPage() {
             <span>Architecture reference · operational readiness is shown by source-backed workspace evidence below.</span>
           </div>
         </aside>
-      </section>
-
-      <div className="dx-director-workspace-label">
-        <div>
-          <span className="dx-director-workspace-label__eyebrow">EXECUTIVE OPERATIONS</span>
-          <strong>Director workspace</strong>
-        </div>
-        <span className="dx-director-workspace-label__source">
-          <span /> SOURCE-DRIVEN · GOVERNED
-        </span>
-      </div>
-
-      <DirectorWorkspace />
+      </details>
     </div>
   );
 }
