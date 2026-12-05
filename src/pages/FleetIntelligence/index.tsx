@@ -173,7 +173,7 @@ export function FleetIntelligencePage() {
     } else errors.push('AI runtime configuration');
 
     const capabilityPayload = results[2].status === 'fulfilled' ? results[2].value : null;
-    const capabilityRows = Array.isArray(capabilityPayload) ? capabilityPayload : capabilityPayload?.capabilities ?? capabilityPayload?.items ?? capabilityPayload?.data ?? null;
+    const capabilityRows = Array.isArray(capabilityPayload) ? capabilityPayload : (capabilityPayload as any)?.capabilities ?? (capabilityPayload as any)?.items ?? (capabilityPayload as any)?.data ?? null;
     if (results[2].status === 'fulfilled' && valid(capabilityPayload) && Array.isArray(capabilityRows)) {
       setCapabilities(capabilityRows);
       setSourceAvailability((previous) => ({ ...previous, capabilities: true }));

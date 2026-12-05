@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Badge } from '../ui/Badge';
 import { Activity, Database, ShieldCheck } from 'lucide-react';
 
-type EvidenceState = 'LIVE' | 'DEGRADED' | 'UNKNOWN' | 'ERROR';
+type EvidenceState = 'LIVE' | 'STALE' | 'DEGRADED' | 'UNKNOWN' | 'ERROR';
 
 export function EvidencePageChrome({
   eyebrow,
@@ -19,7 +19,7 @@ export function EvidencePageChrome({
   state?: EvidenceState;
   children?: ReactNode;
 }) {
-  const variant: 'success' | 'warning' | 'error' | 'default' = state === 'LIVE' ? 'success' : state === 'DEGRADED' ? 'warning' : state === 'ERROR' ? 'error' : 'default';
+  const variant: 'success' | 'warning' | 'error' | 'default' = state === 'LIVE' ? 'success' : state === 'STALE' || state === 'DEGRADED' ? 'warning' : state === 'ERROR' ? 'error' : 'default';
   return (
     <div className="mb-4 rounded-2xl border border-slate-800/80 bg-slate-950/50 overflow-hidden">
       <div className="px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">

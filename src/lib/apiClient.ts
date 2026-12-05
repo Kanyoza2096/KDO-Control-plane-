@@ -317,6 +317,7 @@ export const api = {
     // Knowledge coverage is one business-intelligence signal, not proof that
     // the workspace runtime has passed its activation gate or is already active.
     return {
+      workspace_id: workspaceId,
       activation: { status: 'unknown' },
       activation_ready: false,
       readiness_contract_available: false,
@@ -353,6 +354,7 @@ export const api = {
   planBusiness: (description: string) => dispatchGovernedCommand('onboarding.plan', { description }),
   provisionBusiness: (plan: Record<string, unknown>) => dispatchGovernedCommand('onboarding.provision', { plan }),
 
+  getOperatorEvidenceRecords: (limit = 100) => request(`/operator-evidence/work-items?limit=${Math.min(Math.max(limit, 1), 1000)}`),
   getCausalInvestigation: (correlationId: string, limit = 100) => request(`/command-center/investigations/correlation/${encodeURIComponent(correlationId)}?limit=${Math.min(Math.max(limit, 1), 500)}`),
   getWorkforceExecutionStatus: () => request('/runtime/workforce-execution'),
   getAutonomousWorkforceBridgeStatus: () => request('/runtime/autonomous-workforce-bridge'),

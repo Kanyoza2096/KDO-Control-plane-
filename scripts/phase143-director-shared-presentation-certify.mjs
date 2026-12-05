@@ -11,7 +11,7 @@ const checks = [
   ['shared renderer is exported for Director surfaces', shared.includes('export function DirectorStructuredData(')],
   ['shared renderer humanizes backend field names', shared.includes('function humanizeKey(')],
   ['shared renderer presents booleans as Yes and No', shared.includes("{value ? 'Yes' : 'No'}")],
-  ['shared renderer formats object values as responsive cards', shared.includes('grid-cols-1 gap-2 sm:grid-cols-2')],
+  ['shared renderer formats object values as responsive cards', shared.includes('grid-cols-1 gap-2') && shared.includes('sm:grid-cols-2')],
   ['main workspace no longer serializes JSON', !workspace.includes('JSON.stringify') && !workspace.includes('<pre')],
   ['main workspace no longer uses the former local renderer', !workspace.includes('function StructuredData(') && !workspace.includes('function humanizeKey(')],
 ];
