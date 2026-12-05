@@ -575,6 +575,7 @@ export const api = {
   getDirectorRecoveryPlans: () => request(directorUrl('/diagnostics/recovery-plans')),
   getDirectorMissions: (limit = 100, offset = 0) => request(directorUrl(`/missions?limit=${Math.min(100, Math.max(1, limit))}&offset=${Math.max(0, offset)}`)),
   getDirectorMissionGraph: (missionId?: string) => request(directorUrl(`/missions/graph${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ''}`)),
+  getDirectorMissionControl: (missionId: string, limit = 100, staleAfterSeconds = 300) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/control?limit=${Math.min(Math.max(limit, 1), 200)}&stale_after_seconds=${Math.min(Math.max(staleAfterSeconds, 1), 86400)}`)),
   getDirectorMissionTimeline: (missionId: string, limit = 100) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/timeline?limit=${limit}`)),
   getDirectorWorkerWaves: (missionId: string, limit = 50) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves?limit=${Math.min(Math.max(limit, 1), 100)}`)),
   getDirectorWorkerWave: (missionId: string, waveId: string) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves/${encodeURIComponent(waveId)}`)),

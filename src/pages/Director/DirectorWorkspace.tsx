@@ -9,6 +9,7 @@ import { DirectorStructuredData } from './DirectorStructuredData';
 import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
+import { MissionControlProjectionPanel } from './MissionControlProjectionPanel';
 import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
 import { PublishingOperationsPanel } from './PublishingOperationsPanel';
@@ -1016,6 +1017,7 @@ export function DirectorWorkspace() {
             </div>
           </div>
         </section>
+        <MissionControlProjectionPanel />
         <section className="dx-situation-board" aria-label="Director organisational situation board">
           <div className="dx-situation-board__heading">
             <div>
