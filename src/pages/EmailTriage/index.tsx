@@ -24,7 +24,7 @@ type TriageEntry = {
   processed_at: string;
 };
 
-const endpoint = '/proxy/api/v1/email-triage';
+const endpoint = '/email-triage';
 
 function readableDate(value?: string | null) {
   if (!value) return 'Not yet';
