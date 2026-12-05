@@ -3,8 +3,9 @@ import { confirmAction } from '../store/useConfirmStore';
 import { evaluateAutonomy } from './autonomyPolicy';
 import { reconcileAuthoritativeTransaction, reconcileCommand } from './commandReconciliation';
 import { awaitCommandResult } from './commandEventReconciliation';
-import { normalizeCommandDispatch, normalizeCommandTransaction, normalizeCommandDescriptor } from './kcpgDomainContracts';
+import { isUncertainCommandDispatch, normalizeCommandDispatch, normalizeCommandTransaction, normalizeCommandDescriptor } from './kcpgDomainContracts';
 import { classifyFreshness } from './frontendResilience';
+import { clearCommandIntentIdentity, getOrCreateCommandIntentIdentity } from './commandIntentIdentity';
 export type ControlCommandRisk = 'safe' | 'caution' | 'dangerous';
 export type ControlCommandLifecycle = 'authorizing' | 'dispatching' | 'acknowledged' | 'verifying' | 'completed' | 'failed' | 'uncertain' | 'cancelled';
 
@@ -38,11 +39,25 @@ const LEGACY_TRANSPORT_COMMANDS: ControlCommandDefinition[] = [
   { id: 'onboarding.plan', label: 'Business Plan', description: 'Create a governed operating plan from the business understanding', risk: 'caution', requiredRole: 'operator', scopes: ['control.write'], workspaceRequired: true, expectedEvent: 'command.result' },
   { id: 'onboarding.provision', label: 'Business Provision', description: 'Provision the approved operating plan into the workspace', risk: 'dangerous', requiredRole: 'admin', scopes: ['control.write'], workspaceRequired: true, expectedEvent: 'command.result' },
   { id: 'outbox.item.reconcile', label: 'Outbox Reconcile', description: 'Reconcile an uncertain external execution through the canonical reconciliation boundary', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'diagnostics.execute'], workspaceRequired: true, expectedEvent: 'command.result' },
-  { id: 'ai.chat', label: 'AI Chat', description: 'Request an AI response through the governed AI command path', risk: 'safe', requiredRole: 'viewer', scopes: ['control.read'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'ai.chat', label: 'AI Chat', description: 'Request an AI response through the governed AI command path', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'ai.write'], workspaceRequired: true, expectedEvent: 'command.result' },
 ];
 
 const WORKFLOW_CONTROL_COMMANDS: ControlCommandDefinition[] = [
+  { id: 'director.collaboration.read', label: 'Read Director Collaboration History', description: 'Read workspace-scoped Director collaboration audit records', risk: 'safe', requiredRole: 'viewer', scopes: ['control.read', 'director.read'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.engineering_awareness.read', label: 'Read Director Engineering Awareness', description: 'Read recent evidence-backed engineering changes and verification states from KDO repositories', risk: 'safe', requiredRole: 'owner', scopes: ['control.read', 'director.read'], workspaceRequired: false, expectedEvent: 'command.result' },
   { id: 'workflow.job.cancel', label: 'Cancel Pending Workflow Job', description: 'Cancel a pending durable workflow job owned by the active workspace. Jobs already claimed by a worker cannot be cancelled.', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'posts.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.strategic_plan.create', label: 'Create Custom Director Strategic Plan', description: 'Create an advisory strategic plan from an operator-authored objective', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.mission.stage', label: 'Stage Director Mission', description: 'Stage a freshly verified strategic plan as workspace-owned read-only review tasks awaiting explicit approval', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.task.approve', label: 'Approve Director Mission Task', description: 'Record an explicit operator approval for a workspace-owned Director task', risk: 'dangerous', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.task.reject', label: 'Reject Director Mission Task', description: 'Reject a workspace-owned Director task through the governed command path', risk: 'dangerous', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.mission.runtime.task.assign', label: 'Assign Native Mission Task', description: 'Assign an admitted Director mission task to a registered read-only native engine adapter', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.mission.runtime.task.execute', label: 'Execute Approved Native Mission Task', description: 'Execute a durably approved and dependency-ready Director mission task through its native adapter', risk: 'dangerous', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.mission.runtime.task.recovery.review', label: 'Review Uncertain Mission Attempt', description: 'Record a workspace operator hold or reconciliation request without changing task execution authority', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.mission.runtime.task.reconcile', label: 'Inspect Native Mission Attempt', description: 'Inspect and journal the exact native engine attempt outcome without replaying execution', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.mission.runtime.engine.message', label: 'Ask Mission Peer Engine', description: 'Record a bounded engine-to-engine evidence challenge or clarification within an admitted mission', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.mission.runtime.engine.message.answer', label: 'Request Mission Peer Response', description: 'Invoke the registered recipient adapter to answer a pending mission collaboration question', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.task.verify_outcome', label: 'Verify Director Task Outcome', description: 'Reconcile a completed Director task against fresh authoritative observer evidence', risk: 'caution', requiredRole: 'operator', scopes: ['control.write', 'director.write'], workspaceRequired: true, expectedEvent: 'command.result' },
+  { id: 'director.platform.task.verify_outcome', label: 'Verify Platform Director Task Outcome', description: 'Verify a platform-scoped Director task under platform super-admin authority', risk: 'caution', requiredRole: 'owner', scopes: ['control.write', 'director.write'], workspaceRequired: false, expectedEvent: 'command.result' },
 ];
 
 const ALL_CONTROL_COMMANDS = [...CONTROL_COMMANDS, ...RESILIENCE_CONTROL_COMMANDS, ...LEGACY_TRANSPORT_COMMANDS, ...WORKFLOW_CONTROL_COMMANDS];
@@ -119,6 +134,7 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
   let activeFlightKey = provisionalKey;
   let knownTransactionId: string | undefined;
   let knownCorrelationId: string | undefined;
+  let knownIntentIdentity: Awaited<ReturnType<typeof getOrCreateCommandIntentIdentity>> | null = null;
   try {
   const storeModule = await import('../store/useStore');
   let state = storeModule.useStore.getState();
@@ -254,22 +270,109 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
       return { ok: false, message: `${def.id}: lifecycle claims ${liveDefinition.lifecycle} without evidence; dispatch blocked`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
     }
 
-    const intentId = `intent-${crypto.randomUUID()}`;
+    const actorId = String(session.sub ?? session.user_id ?? session.userId ?? session.user?.id ?? '');
+    const intentWorkspaceId = def.id === 'director.strategic_plan.create'
+      ? '__platform__'
+      : String(session.workspaceId || state.workspaceId || '');
+    knownIntentIdentity = await getOrCreateCommandIntentIdentity(
+      def.id,
+      intentWorkspaceId,
+      actorId,
+      params,
+    );
+    const intentId = knownIntentIdentity.intentId;
     const payload = { ...params, autonomy_level: autonomyLevel, intent_id: intentId };
     const response = await dispatchGovernedCommand(def.id, payload, intentId);
     const dispatch = normalizeCommandDispatch(response);
     const raw = response && typeof response === 'object' ? response as Record<string, unknown> : {};
-    const transaction = dispatch?.transaction || normalizeCommandTransaction(raw.transaction);
-    const transactionId = transaction?.transactionId || (typeof raw.transaction_id === 'string' ? raw.transaction_id : undefined) || (typeof raw.transactionId === 'string' ? raw.transactionId : undefined);
-    const correlationId = transaction?.correlationId || (typeof raw.correlation_id === 'string' ? raw.correlation_id : undefined) || (typeof raw.correlationId === 'string' ? raw.correlationId : undefined);
+    let transaction = dispatch?.transaction || normalizeCommandTransaction(raw.transaction);
+    let transactionId = transaction?.transactionId || (typeof raw.transaction_id === 'string' ? raw.transaction_id : undefined) || (typeof raw.transactionId === 'string' ? raw.transactionId : undefined);
+    let correlationId = transaction?.correlationId || (typeof raw.correlation_id === 'string' ? raw.correlation_id : undefined) || (typeof raw.correlationId === 'string' ? raw.correlationId : undefined);
     knownTransactionId = transactionId;
     knownCorrelationId = correlationId;
     const backendOk = dispatch?.ok !== false && raw.ok !== false;
     const immediateVerified = dispatch?.verification?.status === 'verified' || raw.verification === 'verified' || raw.verified === true;
 
-    if (!backendOk) {
-      return { ok: false, message: `${def.id}: backend rejected the command`, lifecycle: 'failed', commandId: def.id, correlationId, transactionId, verification: 'not_supported' };
+    const uncertainDispatch = isUncertainCommandDispatch({ ...raw, status: dispatch?.status ?? raw.status, transaction });
+    if (!backendOk && uncertainDispatch && !transactionId) {
+      // A timeout envelope can omit its transaction. Search the authenticated,
+      // read-only recent ledger using the same idempotency key before returning.
+      // The strategic-plan command is stored under the platform transaction scope.
+      const transactionWorkspace = def.id === 'director.strategic_plan.create'
+        ? '__platform__'
+        : String(state.workspaceId || '');
+      try {
+        const recent = await api.getRecentCommandTransactions(100, transactionWorkspace);
+        const recentEnvelope = recent && typeof recent === 'object' ? recent as Record<string, unknown> : {};
+        const recentData = recentEnvelope.data && typeof recentEnvelope.data === 'object'
+          ? recentEnvelope.data as Record<string, unknown>
+          : {};
+        const recentRows = Array.isArray(recentEnvelope.transactions)
+          ? recentEnvelope.transactions
+          : Array.isArray(recentData.transactions) ? recentData.transactions as unknown[] : [];
+        const recovered = recentRows.map(normalizeCommandTransaction).find((candidate) =>
+          candidate?.commandId === def.id
+          && candidate.idempotencyKey === intentId
+          && candidate.workspaceId === transactionWorkspace
+          && (!actorId || candidate.actorId === actorId)
+        );
+        if (recovered) {
+          transaction = recovered;
+          transactionId = recovered.transactionId;
+          correlationId = recovered.correlationId || correlationId;
+          knownTransactionId = transactionId;
+          knownCorrelationId = correlationId;
+        }
+      } catch {
+        // A failed recovery read must not turn an uncertain write into failure.
+      }
     }
+
+    if (!backendOk && uncertainDispatch && !transactionId) {
+      return {
+        ok: false,
+        message: `${def.id}: dispatch outcome is uncertain; no transaction could be recovered yet. Do not submit a new intent; refresh the transaction feed and reconcile before retrying.`,
+        lifecycle: 'uncertain',
+        commandId: def.id,
+        correlationId: transaction?.correlationId || correlationId,
+        transactionId,
+        verification: 'pending',
+        data: raw,
+      };
+    }
+
+    if (!backendOk && !uncertainDispatch) {
+      // KCPG normally returns the reconciled result at the top level. Some
+      // transport adapters wrap the response body in `data`; inspect both
+      // shapes without discarding the durable transaction envelope.
+      const nested = raw.data && typeof raw.data === 'object'
+        ? raw.data as Record<string, unknown>
+        : {};
+      const outcome = { ...nested, ...raw };
+      const errorPayload = outcome.error && typeof outcome.error === 'object'
+        ? outcome.error as Record<string, unknown>
+        : {};
+      const errorMessage = typeof errorPayload.message === 'string'
+        ? errorPayload.message
+        : typeof outcome.message === 'string' ? outcome.message : 'backend rejected the command';
+      const retrySafe = outcome.retryable === true && outcome.sideEffects === false;
+      const outcomeTransaction = transaction || normalizeCommandTransaction(outcome.transaction);
+      return {
+        ok: false,
+        message: retrySafe
+          ? def.id + ': ' + errorMessage + '. No side effects occurred; retry is safe after the provider recovers.'
+          : def.id + ': ' + errorMessage,
+        lifecycle: 'failed',
+        commandId: def.id,
+        correlationId: outcomeTransaction?.correlationId || correlationId,
+        transactionId: outcomeTransaction?.transactionId || transactionId,
+        verification: 'not_supported',
+        data: outcome,
+      };
+    }
+
+    const transactionWorkspaceId = transaction?.workspaceId
+      || (def.id === 'director.strategic_plan.create' ? '__platform__' : state.workspaceId || undefined);
 
     // A durable transaction ID gives the browser a safe reconciliation handle.
     // Poll KCPG's authoritative transaction state rather than treating 2xx as success.
@@ -282,10 +385,11 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
         commandId: def.id,
         transactionId,
         correlationId,
-        workspaceId: state.workspaceId || undefined,
+        workspaceId: transactionWorkspaceId,
         timeoutMs: 2_500,
       });
       if (realtime.state === 'VERIFIED' || realtime.state === 'FAILED') {
+        if (realtime.state === 'VERIFIED') clearCommandIntentIdentity(knownIntentIdentity);
         return {
           ok: realtime.state === 'VERIFIED',
           message: realtime.detail,
@@ -300,7 +404,7 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
 
       const reconciliation = await reconcileAuthoritativeTransaction(
         async () => {
-          const current = await api.getCommandTransaction(def.id, transactionId, state.workspaceId || undefined);
+          const current = await api.getCommandTransaction(def.id, transactionId, transactionWorkspaceId);
           const normalized = normalizeCommandTransaction(
             current && typeof current === 'object' && 'transaction' in (current as Record<string, unknown>)
               ? (current as Record<string, unknown>).transaction
@@ -308,13 +412,16 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
           );
           if (!normalized) throw new Error('KCPG returned an invalid command transaction contract');
           if (normalized.commandId !== def.id) throw new Error('KCPG transaction command identity mismatch');
-          if (state.workspaceId && normalized.workspaceId !== state.workspaceId) throw new Error('KCPG transaction workspace identity missing or mismatched');
+          if (!transactionWorkspaceId || normalized.workspaceId !== transactionWorkspaceId) throw new Error('KCPG transaction workspace identity missing or mismatched');
+          if (normalized.idempotencyKey && normalized.idempotencyKey !== intentId) throw new Error('KCPG transaction idempotency identity mismatch');
+          if (actorId && normalized.actorId && normalized.actorId !== actorId) throw new Error('KCPG transaction actor identity mismatch');
           if (correlationId && normalized.correlationId !== correlationId) throw new Error('KCPG transaction correlation identity missing or mismatched');
           return normalized;
         },
         { timeoutMs: 12_000, intervalMs: 750 },
       );
       const tx = reconciliation.transaction;
+      if (reconciliation.state === 'VERIFIED') clearCommandIntentIdentity(knownIntentIdentity);
       const finalCorrelationId = tx?.correlationId || correlationId;
       return {
         ok: reconciliation.state !== 'FAILED',
@@ -342,6 +449,7 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
       correlationId,
       detail: typeof raw.message === 'string' ? raw.message : undefined,
     });
+    if (fallback.state === 'VERIFIED') clearCommandIntentIdentity(knownIntentIdentity);
     return {
       ok: true,
       message: fallback.state === 'VERIFIED' ? `${def.id}: verified by backend` : `${def.id}: acknowledged — no durable transaction was returned; verification remains unresolved`,

@@ -36,26 +36,26 @@ export function DirectorStructuredData({ value, depth = 0 }: { value: any; depth
     if (!value.length) return <span className="text-slate-500 italic">None reported</span>;
     const primitiveItems = value.every((item) => item == null || typeof item !== 'object');
     if (primitiveItems) {
-      return <div className="flex flex-wrap gap-1.5">{value.map((item, index) => <span key={index} className="max-w-full rounded-md border border-white/10 bg-slate-900/70 px-2 py-1 text-[11px]"><Scalar value={item}/></span>)}</div>;
+      return <div className="flex min-w-0 flex-wrap gap-1.5">{value.map((item, index) => <span key={index} className="max-w-full min-w-0 break-words rounded-md border border-white/10 bg-slate-900/70 px-2 py-1 text-[11px]"><Scalar value={item}/></span>)}</div>;
     }
     return <div className={`space-y-2 ${depth > 0 ? 'mt-1' : ''}`}>{value.map((item, index) => (
-      <details key={String(item?.id ?? item?.name ?? item?.task_id ?? index)} className="group/record overflow-hidden rounded-xl border border-white/10 bg-slate-950/45">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
-          <span className="min-w-0 truncate text-[11px] font-medium text-slate-100">{recordTitle(item, index)}</span>
+      <details key={String(item?.id ?? item?.name ?? item?.task_id ?? index)} className="group/record min-w-0 max-w-full overflow-hidden rounded-xl border border-white/10 bg-slate-950/45">
+        <summary className="flex min-w-0 cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3 py-2.5 hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+          <span className="min-w-0 flex-1 break-words text-[11px] font-medium text-slate-100">{recordTitle(item, index)}</span>
           <span className="shrink-0 text-[9px] uppercase tracking-wider text-slate-500">Record {index + 1}</span>
         </summary>
-        <div className="border-t border-white/5 p-3"><FieldValue value={item} depth={depth}/></div>
+        <div className="min-w-0 max-w-full border-t border-white/5 p-3"><FieldValue value={item} depth={depth}/></div>
       </details>
     ))}</div>;
   }
 
   const entries = Object.entries(value).filter(([key]) => !['raw', 'raw_payload', 'debug', 'stack'].includes(key.toLowerCase()));
   if (!entries.length) return <span className="text-slate-500 italic">No displayable fields</span>;
-  return <dl className={`grid grid-cols-1 gap-2 ${depth === 0 ? 'md:grid-cols-2' : 'sm:grid-cols-2'}`}>
+  return <dl className={`grid min-w-0 grid-cols-1 gap-2 ${depth === 0 ? 'md:grid-cols-2' : 'sm:grid-cols-2'}`}>
     {entries.map(([key, item]) => (
-      <div key={key} className="min-w-0 rounded-lg border border-white/[0.07] bg-slate-900/55 px-3 py-2.5">
+      <div key={key} className="min-w-0 max-w-full rounded-lg border border-white/[0.07] bg-slate-900/55 px-3 py-2.5">
         <dt className="mb-1.5 text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">{humanizeKey(key)}</dt>
-        <dd className="min-w-0 text-[11px] leading-relaxed"><FieldValue value={item} depth={depth}/></dd>
+        <dd className="min-w-0 break-words text-[11px] leading-relaxed"><FieldValue value={item} depth={depth}/></dd>
       </div>
     ))}
   </dl>;

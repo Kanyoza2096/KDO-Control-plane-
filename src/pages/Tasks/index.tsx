@@ -93,6 +93,49 @@ export function TasksPage() {
   };
 
   const visibleTasks = filteredTasks.slice(0, MAX_VISIBLE_TASKS);
+  const verifyTaskOutcome = async (task: DirectorTask) => {
+    const id = String(task.task_id || task.id || '').trim();
+    const status = String(task.status || task.state || '').toLowerCase();
+    const criteria = Array.isArray(task.success_criteria) ? task.success_criteria : [];
+    const hasStructuredCriteria = criteria.some((criterion: any) =>
+      criterion && typeof criterion === 'object'
+      && typeof criterion.observer === 'string'
+      && typeof criterion.metric_path === 'string'
+      && typeof criterion.operator === 'string'
+    );
+    if (!id) { setActionError('This task has no authoritative identifier. No verification was sent.'); return; }
+    if (!['completed', 'verified', 'ineffective'].includes(status) || !hasStructuredCriteria) {
+      setActionError('Only completed tasks with structured success criteria can be verified.');
+      return;
+    }
+    if (query.isFetching || query.isError) {
+      setActionError('Refresh the task queue successfully before verifying an outcome.');
+      return;
+    }
+    const label = String(task.title || task.name || id);
+    if (!window.confirm(`Verify “${label}” (${id}) against fresh observer evidence? This does not execute or retry the task.`)) return;
+    setActionBusy(id);
+    setActionError('');
+    setActionNotice('');
+    try {
+      const isPlatformTask = !String((task as any).workspace_id || '').trim() && String((task as any).scope_type || 'platform') === 'platform';
+      const response = await api.verifyDirectorTaskOutcome(id, isPlatformTask);
+      if (response?.ok === false) throw new Error(response?.message || 'Director outcome verification was rejected by KCPG.');
+      const refreshed = await query.refetch();
+      if (refreshed.isError) {
+        setActionNotice('The governed verification command returned a response, but the task queue refresh failed. The latest outcome remains unverified in this view.');
+      } else {
+        const outcome = response?.data?.outcome ?? response?.outcome ?? response?.data?.result?.outcome;
+        setActionNotice(`Outcome verification request returned${outcome ? ` · reported outcome: ${String(outcome).toUpperCase()}` : ''}. The task queue was refreshed; inspect the task status and evidence before treating it as verified.`);
+      }
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : 'Director outcome verification failed.');
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+
   const totalTasks = tasks.length;
   const activeTasks = tasks.filter((t) => {
     const s = (t.status || t.state || '').toLowerCase();
@@ -223,9 +266,18 @@ export function TasksPage() {
                       <MetricTile icon={<Activity className="h-3.5 w-3.5 text-slate-400" />} label="Status" value={status.replace('_', ' ').toUpperCase()} />
                       <MetricTile icon={<Clock className="h-3.5 w-3.5 text-slate-400" />} label="Created" value={task.created_at ? new Date(task.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'} />
                       <MetricTile icon={<AlertTriangle className="h-3.5 w-3.5 text-slate-400" />} label="Priority" value={(task.priority || 'normal').toUpperCase()} warn={task.priority === 'high'} />
+                      <MetricTile icon={<CheckCircle2 className="h-3.5 w-3.5 text-slate-400" />} label="Outcome verification" value={task.result?.outcome_verification?.outcome ? String(task.result.outcome_verification.outcome).toUpperCase() : (Array.isArray(task.success_criteria) && task.success_criteria.length ? 'READY TO CHECK' : 'NOT CONFIGURED')} />
                     </>
                   }
                 />
+                {['completed', 'verified', 'ineffective'].includes(status) && Array.isArray(task.success_criteria) && task.success_criteria.some((criterion: any) => criterion && typeof criterion === 'object' && typeof criterion.observer === 'string' && typeof criterion.metric_path === 'string') && (
+                  <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-cyan-400/15 bg-cyan-400/[.025] px-3 py-2">
+                    <span className="mr-auto text-[10px] text-cyan-100/70">Fresh evidence available for outcome reconciliation</span>
+                    <button type="button" onClick={() => void verifyTaskOutcome(task)} disabled={!task.task_id && !task.id || !!actionBusy || query.isFetching || query.isError} className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-2 text-[11px] text-cyan-100 disabled:opacity-40">
+                      <CheckCircle2 className="h-3.5 w-3.5" />{actionBusy === String(task.task_id || task.id || '') ? 'Verifying…' : 'Verify outcome'}
+                    </button>
+                  </div>
+                )}
                 {isPending && (
                   <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-amber-400/15 bg-amber-400/[.025] px-3 py-2">
                     <span className="mr-auto text-[10px] text-amber-100/70">Pending Director decision</span>

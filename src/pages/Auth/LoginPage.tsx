@@ -54,10 +54,10 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
             <Shield className="w-8 h-8 text-cyan-400" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-white font-mono">
-            KANYOZA <span className="text-cyan-400 font-light">CORE</span>
+            K.D.O <span className="text-cyan-400 font-light">CORE</span>
           </h1>
           <p className="text-sm text-slate-400 font-mono">
-            Autonomous Multi-Agent Infrastructure & Cloud Telemetry
+            The Organisational Intelligence Operating System
           </p>
         </div>
 

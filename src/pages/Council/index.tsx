@@ -10,6 +10,29 @@ import { DissentPanel } from './DissentPanel';
 import { CouncilDecisionHistory } from './CouncilDecisionHistory';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
+import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { ArrowRight, MessageSquareText } from 'lucide-react';
+
+function CouncilConversationContext() {
+  const handoff = useStore((state) => state.councilConversationHandoff);
+  const clearHandoff = useStore((state) => state.setCouncilConversationHandoff);
+  const [instruction, setInstruction] = useState('');
+  useEffect(() => {
+    if (!handoff?.instruction) return;
+    setInstruction(handoff.instruction);
+    clearHandoff(null);
+  }, [handoff, clearHandoff]);
+  if (!instruction) return null;
+  return (
+    <Card variant="glass" className="mb-4 border border-cyan-500/20 p-4 space-y-3">
+      <div className="flex items-center gap-2 text-cyan-200 font-semibold"><MessageSquareText className="h-4 w-4" /> AI Chat deliberation context</div>
+      <p className="text-xs text-slate-400">Context only. Assistant discussion is not a Council vote, decision, verified evidence or authorization. Review the live workspace records below. No proposal state has been changed.</p>
+      <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-950/70 p-3 text-xs text-slate-300 font-sans">{instruction}</pre>
+      <Button onClick={() => setInstruction('')} variant="outline" size="sm" leftIcon={<ArrowRight className="h-3.5 w-3.5" />}>Dismiss context</Button>
+    </Card>
+  );
+}
 
 /**
  * Council — auto-loads members + open proposal on mount.
@@ -107,6 +130,7 @@ export function CouncilDecisionCenterPage() {
 
   return (
     <PageContainer className="elite-council-page">
+      <CouncilConversationContext />
       <CouncilHeader />
       {loadErrors.length > 0 && <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-200">Some Council sources could not be refreshed ({loadErrors.join(', ')}). The last successful workspace snapshot is retained where available.</div>}
 

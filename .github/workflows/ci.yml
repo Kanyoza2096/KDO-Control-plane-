@@ -24,6 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run test:p155
+      - run: npm run test:p156
+      - run: npm run test:p157
+      - run: npm run test:p158
       - run: npm run typecheck
       - run: npm run build
 
@@ -49,6 +53,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:auth
+      - run: npm run test:transaction-reconciliation
+      - run: npm run test:command-intent-identity
       - run: npm run test:p127
       - run: npm run test:p128
       - run: npm run test:p129
@@ -73,6 +79,7 @@ jobs:
       - run: npm run test:p148
       - run: npm run test:p149
       - run: npm run test:p150
+      - run: npm run test:p155
       - run: npm run test:transport
       - run: npm run test:contracts
       - run: npm run test:kcpg-domain

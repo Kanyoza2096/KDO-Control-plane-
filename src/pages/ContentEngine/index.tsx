@@ -28,7 +28,8 @@ function textOrEmpty(value: unknown): string {
 }
 
 export function ContentEnginePage() {
-  const { showToast, workspaceId } = useStore();
+  const { showToast, workspaceId, contentConversationHandoff, setContentConversationHandoff } = useStore();
+  const [conversationBrief, setConversationBrief] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [draftingCandidateId, setDraftingCandidateId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -87,6 +88,12 @@ export function ContentEnginePage() {
 
   useEffect(() => { void loadData(); }, [loadData]);
 
+  useEffect(() => {
+    if (!contentConversationHandoff?.instruction) return;
+    setConversationBrief(contentConversationHandoff.instruction);
+    setContentConversationHandoff(null);
+  }, [contentConversationHandoff, setContentConversationHandoff]);
+
   const handleGenerateTopic = async (prompt: string) => {
     setIsGenerating(true);
     try {
@@ -143,7 +150,7 @@ export function ContentEnginePage() {
           <TopicCandidatesList candidates={candidates} onCreateDraft={handleCreateDraft} busyCandidateId={draftingCandidateId} />
           <PublishingQueueTable queue={queue} />
         </div>
-        <div><AITopicGeneratorCard onGenerate={handleGenerateTopic} isGenerating={isGenerating} /></div>
+        <div><AITopicGeneratorCard onGenerate={handleGenerateTopic} isGenerating={isGenerating} initialPrompt={conversationBrief} /></div>
       </div>
     </PageContainer>
   );

@@ -141,9 +141,9 @@ export function DirectorHeader({
   };
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
-      <div>
-        <div className="flex items-center gap-2.5 flex-wrap">
+    <div className="flex min-w-0 w-full flex-col gap-3 border-b border-slate-800/80 pb-3 md:flex-row md:items-center md:justify-between md:gap-4">
+      <div className="min-w-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white font-mono flex items-center gap-2">
             <Radio className="w-6 h-6 text-cyan-400" />
             DIRECTOR
@@ -156,12 +156,12 @@ export function DirectorHeader({
             {subsystems.length ? `${subsystems.length} subsystems` : '— subsystems'}
           </Badge>
         </div>
-        <p className="text-xs text-slate-400 font-mono mt-0.5">
+        <p className="mt-1 break-words text-[11px] leading-relaxed text-slate-400 font-mono sm:text-xs">
           Executive brain — status, tasks, briefing from backend{version ? ` · ${version}` : ''}{typeof uptimeHours === 'number' ? ` · ${uptimeHours.toFixed(1)}h uptime` : ''}
         </p>
       </div>
-      <div className="flex items-center gap-2.5">
-        <Button variant="cyber" size="sm" onClick={handleRefresh} leftIcon={<RefreshCw className="w-3.5 h-3.5" />} className="text-xs font-mono">
+      <div className="flex w-full items-center gap-2.5 md:w-auto">
+        <Button variant="cyber" size="sm" onClick={handleRefresh} leftIcon={<RefreshCw className="w-3.5 h-3.5" />} className="w-full text-xs font-mono md:w-auto">
           Refresh Director
         </Button>
       </div>

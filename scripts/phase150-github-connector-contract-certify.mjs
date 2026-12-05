@@ -12,7 +12,7 @@ const checks = [
   ['repository visibility is validated before public/private classification', contract.includes("typeof repo.private === 'boolean'")],
   ['repository links are restricted to canonical HTTPS GitHub URLs', contract.includes("url.hostname === 'github.com'") && contract.includes("url.protocol === 'https:'")],
   ['legacy repos envelope remains supported', contract.includes('Array.isArray(payload.repos) ? payload.repos')],
-  ['mock response is explicitly identified', contract.includes('const mock = payload.mock === true') && repos.includes('SAMPLE REPOSITORY PREVIEW')],
+  ['mock response is explicitly identified', contract.includes('const mock = payload.mock === true') && repos.includes('SYNTHETIC DATA BLOCKED')],
   ['mock repositories are not described as authoritative live data', repos.includes('not live GitHub inventory') && repos.includes('LIVE REPOSITORY INVENTORY')],
   ['unknown repository response shape is not rendered as empty', repos.includes('Repository response shape unavailable') && repos.includes('responseUnavailable')],
   ['failed repository payloads cannot be shown as live inventory', repos.includes('normalized.recordsAvailable && !normalized.responseFailed') && repos.includes('hasAuthoritativeCollection')],

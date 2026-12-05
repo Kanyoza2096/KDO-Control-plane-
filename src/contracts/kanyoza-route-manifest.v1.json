@@ -183,13 +183,13 @@
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "GET",
-      "path": "/commands/transactions/recent",
+      "method": "POST",
+      "path": "/commands/{commandId}",
       "source": "src/lib/apiClient.ts"
     },
     {
-      "method": "POST",
-      "path": "/commands/{commandId}",
+      "method": "GET",
+      "path": "/commands/{commandId}/transactions/{transactionId}{param}",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -204,7 +204,7 @@
     },
     {
       "method": "GET",
-      "path": "/commands/{commandId}/transactions/{transactionId}{param}",
+      "path": "/commands/transactions/recent",
       "source": "src/lib/apiClient.ts"
     },
     {
@@ -310,6 +310,11 @@
     {
       "method": "GET",
       "path": "/director/briefing",
+      "source": "src/lib/apiClient.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/director/collaborations",
       "source": "src/lib/apiClient.ts"
     },
     {

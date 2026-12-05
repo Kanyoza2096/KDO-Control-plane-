@@ -11,6 +11,7 @@ import { normalizeRunCollection, type CanonicalRunRecord, type RunStatus } from 
 import { RefreshCw, GitBranch, ShieldCheck, ReceiptText, Ban } from 'lucide-react';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
 import { useStore } from '../../store/useStore';
+import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 
 const STATUS_FILTERS: Array<'ALL' | RunStatus> = ['ALL', 'RUNNING', 'QUEUED', 'SUCCEEDED', 'FAILED', 'DEGRADED', 'UNKNOWN'];
 
@@ -52,6 +53,7 @@ export function WorkflowRunsPage() {
   const query = useBackendQuery(['workflow', 'history', 'canonical-runs'], () => api.getWorkflowHistory(), { refetchInterval: 10_000 });
   const snapshot = useMemo(() => normalizeRunCollection(query.data), [query.data]);
   const runs = useMemo(() => filter === 'ALL' ? snapshot.records : snapshot.records.filter((r) => r.status === filter), [filter, snapshot.records]);
+  const runningCount = snapshot.records.filter((run) => run.status === 'RUNNING').length;
 
   const handleCancelPendingJob = async (run: CanonicalRunRecord) => {
     if (!run.jobId || run.status !== 'QUEUED' || cancellingJobId) return;
@@ -86,7 +88,7 @@ export function WorkflowRunsPage() {
         <h1 className="mt-1 text-2xl font-bold font-mono text-slate-100">RUN CONTROL</h1>
         <p className="mt-1 text-xs font-mono text-slate-500">One operator run identity across workflow, transaction, steps and evidence. This surface observes execution and can cancel only explicitly identified durable jobs while they remain pending.</p>
       </div>
-      <div className="flex items-center gap-2"><Badge variant={query.isError ? (runs.length ? 'warning' : 'danger') : query.data ? 'success' : 'secondary'} size="md">{query.isError ? (runs.length ? 'STALE SNAPSHOT' : 'BACKEND ERROR') : query.data ? 'LIVE SOURCE' : 'UNKNOWN'}</Badge><Button size="sm" variant="outline" onClick={() => query.refetch()} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>Refresh</Button></div>
+      <div className="flex flex-wrap items-center gap-2"><OperationalActivityIndicator active={runningCount > 0} available={!query.isError && Boolean(query.data)} label="Workflow execution" activeLabel="EXECUTING" idleLabel="OBSERVED"/><Badge variant={query.isError ? (runs.length ? 'warning' : 'danger') : query.data ? 'success' : 'secondary'} size="md">{query.isError ? (runs.length ? 'STALE SNAPSHOT' : 'BACKEND ERROR') : query.data ? 'LIVE SOURCE' : 'UNKNOWN'}</Badge><Button size="sm" variant="outline" onClick={() => query.refetch()} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>Refresh</Button></div>
     </div>
 
     <EvidenceMetricGrid metrics={metrics} />

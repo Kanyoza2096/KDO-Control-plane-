@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Sparkles, Wand2 } from 'lucide-react';
@@ -6,10 +6,12 @@ import { Sparkles, Wand2 } from 'lucide-react';
 interface AITopicGeneratorCardProps {
   onGenerate: (prompt: string) => void;
   isGenerating: boolean;
+  initialPrompt?: string;
 }
 
-export function AITopicGeneratorCard({ onGenerate, isGenerating }: AITopicGeneratorCardProps) {
-  const [prompt, setPrompt] = useState('');
+export function AITopicGeneratorCard({ onGenerate, isGenerating, initialPrompt = '' }: AITopicGeneratorCardProps) {
+  const [prompt, setPrompt] = useState(initialPrompt);
+  useEffect(() => { if (initialPrompt) setPrompt(initialPrompt); }, [initialPrompt]);
 
   return (
     <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">

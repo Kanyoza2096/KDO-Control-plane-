@@ -3,7 +3,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { LiveStatusDot } from '../../components/ui/LiveStatusDot';
+import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { CalendarClock, Plus, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
@@ -84,7 +84,7 @@ export function SchedulerPage() {
       <div className="elite-scheduler-page">
         <div className="elite-page-heading">
           <div>
-            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK <LiveStatusDot active={!query.isLoading && !query.isError && !scheduleUnavailable} label="Scheduler backend responded successfully" /></h1>
+            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK <OperationalActivityIndicator active={runningCount > 0 || triggeringBrandId !== null} available={!query.isLoading && !query.isError && !scheduleUnavailable} label="Scheduler operations" activeLabel="RUNNING" idleLabel="READY" /></h1>
             <p className="mt-1 text-xs text-slate-400">Live brand schedules and worker state, with governed per-brand manual post triggers.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

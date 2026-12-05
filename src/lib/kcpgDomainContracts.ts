@@ -6,7 +6,7 @@
 
 export type KCPGRole = 'viewer' | 'operator' | 'owner' | 'admin';
 export type KCPGCommandRisk = 'low' | 'medium' | 'high' | 'safe' | 'caution' | 'dangerous';
-export type KCPGCommandPhase = 'queued' | 'executing' | 'verifying' | 'completed' | 'failed' | 'cancelled' | 'retry_pending' | 'stale';
+export type KCPGCommandPhase = 'queued' | 'executing' | 'verifying' | 'completed' | 'failed' | 'cancelled' | 'uncertain' | 'retry_pending' | 'stale';
 
 export interface KCPGCommandDescriptor {
   id: string;
@@ -44,6 +44,16 @@ export interface KCPGCommandTransaction {
 
 export function isTerminalCommandPhase(phase: KCPGCommandPhase | string | undefined): boolean {
   return Boolean(phase && TERMINAL_COMMAND_PHASES.includes(phase as KCPGCommandPhase));
+}
+
+/** Preserve transport uncertainty instead of presenting it as a backend rejection. */
+export function isUncertainCommandDispatch(value: unknown): boolean {
+  const root = record(value);
+  if (!root) return false;
+  const data = record(root.data);
+  const transaction = record(root.transaction) || record(data?.transaction);
+  const phase = text(transaction?.phase) || text(transaction?.status) || text(transaction?.lifecycle);
+  return root.uncertain === true || String(phase || '').toLowerCase() === 'uncertain' || Number(root.status) === 202;
 }
 
 export function normalizeCommandTransaction(value: unknown): KCPGCommandTransaction | null {
