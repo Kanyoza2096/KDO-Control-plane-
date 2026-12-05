@@ -148,9 +148,10 @@ export function EmailTriagePage() {
           <ShieldCheck className="h-4 w-4" /> Read-only safety boundary
         </div>
         <p className="mt-2 text-sm leading-6 text-slate-300">
-          KDO reads messages and stores classifications only. It does not send, draft, archive,
-          delete, mark messages as read, change labels or run automatically. Email content is treated
-          as untrusted input.
+          KDO reads messages and stores classifications only. Message text is sent to the configured
+          KDO LLM provider for classification, subject to that provider's own data-handling terms; KDO
+          does not retain message bodies in triage history. It does not send, draft, archive, delete,
+          mark messages as read, change labels or run automatically. Email content is untrusted input.
         </p>
       </section>
 
