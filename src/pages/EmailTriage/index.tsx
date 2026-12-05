@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Mail, RefreshCw, ShieldCheck, AlertTriangle, Link2 } from 'lucide-react';
+import { Mail, RefreshCw, ShieldCheck, AlertTriangle, Link2, Trash2, RotateCcw } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
 
@@ -9,6 +9,9 @@ type EmailAccount = {
   display_name?: string;
   status: string;
   last_triaged_at?: string | null;
+  last_cleanup_at?: string | null;
+  auto_cleanup_enabled?: boolean;
+  cleanup_min_age_days?: number;
 };
 
 type TriageEntry = {
@@ -22,6 +25,21 @@ type TriageEntry = {
   reason: string;
   classification_status: string;
   processed_at: string;
+};
+
+type CleanupAction = {
+  id: string;
+  account_id: string;
+  gmail_message_id: string;
+  sender: string;
+  subject: string;
+  category: string;
+  confidence: number;
+  reason: string;
+  status: string;
+  processed_at: string;
+  trashed_at?: string | null;
+  restored_at?: string | null;
 };
 
 const endpoint = '/email-triage';
@@ -45,25 +63,42 @@ function accountStatusClass(status: string) {
     : 'border-amber-400/30 text-amber-200';
 }
 
+function cleanupStatusClass(status: string) {
+  if (status === 'trashed') return 'border-amber-400/40 text-amber-200';
+  if (status === 'reconciliation_required') return 'border-red-400/40 text-red-200';
+  if (status === 'restored') return 'border-emerald-400/40 text-emerald-200';
+  return 'border-slate-500/40 text-slate-300';
+}
+
 export function EmailTriagePage() {
   const [accounts, setAccounts] = useState<EmailAccount[]>([]);
   const [entries, setEntries] = useState<TriageEntry[]>([]);
+  const [cleanupActions, setCleanupActions] = useState<CleanupAction[]>([]);
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
   const [running, setRunning] = useState<string | null>(null);
+  const [cleanupUpdating, setCleanupUpdating] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     setError('');
-    const results = await Promise.all([
+    const results = await Promise.allSettled([
       api.request(endpoint + '/accounts'),
       api.request(endpoint + '/entries?limit=50'),
+      api.request(endpoint + '/cleanup-history?limit=50'),
     ]);
-    const accountResult: any = results[0];
-    const entryResult: any = results[1];
-    setAccounts(Array.isArray(accountResult?.accounts) ? accountResult.accounts : []);
-    setEntries(Array.isArray(entryResult?.entries) ? entryResult.entries : []);
+    const accountResult: any = results[0].status === 'fulfilled' ? results[0].value : null;
+    const entryResult: any = results[1].status === 'fulfilled' ? results[1].value : null;
+    const cleanupResult: any = results[2].status === 'fulfilled' ? results[2].value : null;
+    if (accountResult) setAccounts(Array.isArray(accountResult?.accounts) ? accountResult.accounts : []);
+    if (entryResult) setEntries(Array.isArray(entryResult?.entries) ? entryResult.entries : []);
+    if (cleanupResult) setCleanupActions(Array.isArray(cleanupResult?.actions) ? cleanupResult.actions : []);
+    const failed = results.find((result) => result.status === 'rejected');
+    if (failed && failed.status === 'rejected') {
+      setError(failed.reason instanceof Error ? failed.reason.message : 'Some Email Triage data could not be loaded.');
+    }
   }, []);
 
   useEffect(() => {
@@ -120,17 +155,58 @@ export function EmailTriagePage() {
     }
   };
 
+  const setAutoCleanup = async (account: EmailAccount, enabled: boolean) => {
+    setCleanupUpdating(account.id);
+    setError('');
+    setNotice('');
+    try {
+      await api.request(
+        endpoint + '/accounts/' + encodeURIComponent(account.id) + '/cleanup-policy?enabled=' + String(enabled),
+        { method: 'POST', body: JSON.stringify({}) }
+      );
+      setNotice(
+        enabled
+          ? 'Automatic cleanup enabled for ' + account.email + '. KDO will only move high-confidence old Promotions mail to Trash.'
+          : 'Automatic cleanup paused for ' + account.email + '.'
+      );
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The cleanup policy could not be changed.');
+    } finally {
+      setCleanupUpdating(null);
+    }
+  };
+
+  const restoreMessage = async (action: CleanupAction) => {
+    setRestoring(action.gmail_message_id);
+    setError('');
+    setNotice('');
+    try {
+      await api.request(
+        endpoint + '/accounts/' + encodeURIComponent(action.account_id) +
+          '/cleanup/' + encodeURIComponent(action.gmail_message_id) + '/restore',
+        { method: 'POST', body: JSON.stringify({}) }
+      );
+      setNotice('Message restored from Gmail Trash.');
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'KDO could not restore this message.');
+    } finally {
+      setRestoring(null);
+    }
+  };
+
   return (
     <PageContainer>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <Mail className="h-5 w-5 text-cyan-300" />
-            <h1 className="text-xl font-semibold text-slate-100">Personal Email Triage</h1>
+            <h1 className="text-xl font-semibold text-slate-100">Personal Email Triage & Cleanup</h1>
           </div>
           <p className="mt-1 max-w-3xl text-sm text-slate-400">
-            Connect multiple personal Gmail accounts and classify unread inbox messages with KDO.
-            This initial release is manual and read-only.
+            Connect your Gmail accounts. KDO can continuously identify unnecessary older promotional mail
+            and move only high-confidence matches to Trash under your per-account policy.
           </p>
         </div>
         <button
@@ -143,15 +219,21 @@ export function EmailTriagePage() {
         </button>
       </div>
 
-      <section className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.04] p-4">
-        <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200">
-          <ShieldCheck className="h-4 w-4" /> Read-only safety boundary
+      <section className="rounded-xl border border-amber-400/20 bg-amber-400/[.04] p-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-amber-100">
+          <ShieldCheck className="h-4 w-4" /> Automatic cleanup safety
         </div>
         <p className="mt-2 text-sm leading-6 text-slate-300">
-          KDO reads messages and stores classifications only. Message text is sent to the configured
-          KDO LLM provider for classification, subject to that provider's own data-handling terms; KDO
-          does not retain message bodies in triage history. It does not send, draft, archive, delete,
-          mark messages as read, change labels or run automatically. Email content is untrusted input.
+          Google will ask for Gmail modify permission so KDO can move and restore messages. KDO only
+          uses this access for reading, classifying and reversible Trash/Untrash operations. It does not
+          send, draft, permanently delete, empty Trash or edit labels. Cleanup is off for each account
+          until you enable it. Only Promotions mail at least 30 days old is considered; starred,
+          important and messages with financial, security, transactional, health, legal or similar
+          signals are protected. Ambiguous messages are left untouched.
+        </p>
+        <p className="mt-2 text-xs text-slate-400">
+          Message text is sent to the configured KDO LLM provider when semantic classification is needed;
+          the provider's own data-handling terms apply. KDO does not store message bodies in its history.
         </p>
       </section>
 
@@ -166,7 +248,7 @@ export function EmailTriagePage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-slate-100">Connected Gmail accounts</h2>
-            <p className="text-xs text-slate-400">Each account has separate credentials and triage history.</p>
+            <p className="text-xs text-slate-400">Each account has separate credentials, cleanup settings and history.</p>
           </div>
           <button
             type="button"
@@ -197,17 +279,105 @@ export function EmailTriagePage() {
                     {account.status}
                   </span>
                 </div>
-                <p className="mt-3 text-xs text-slate-500">Last triaged: {readableDate(account.last_triaged_at)}</p>
-                <button
-                  type="button"
-                  onClick={() => runTriage(account)}
-                  disabled={running !== null || account.status !== 'connected'}
-                  className="mt-3 w-full rounded-lg border border-cyan-400/30 px-3 py-2 text-sm text-cyan-100 disabled:opacity-40"
-                >
-                  {running === account.id ? 'Reading and classifying…' : 'Run read-only triage'}
-                </button>
+                <div className="mt-3 space-y-1 text-xs text-slate-500">
+                  <p>Last triaged: {readableDate(account.last_triaged_at)}</p>
+                  <p>Last cleanup: {readableDate(account.last_cleanup_at)}</p>
+                  <p>Minimum age: {Math.max(30, Number(account.cleanup_min_age_days) || 30)} days</p>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => runTriage(account)}
+                    disabled={running !== null || account.status !== 'connected'}
+                    className="flex-1 rounded-lg border border-cyan-400/30 px-3 py-2 text-sm text-cyan-100 disabled:opacity-40"
+                  >
+                    {running === account.id ? 'Classifying…' : 'Run read-only triage'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAutoCleanup(account, account.auto_cleanup_enabled !== true)}
+                    disabled={cleanupUpdating !== null || account.status !== 'connected'}
+                    className={
+                      'inline-flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm disabled:opacity-40 ' +
+                      (account.auto_cleanup_enabled
+                        ? 'border-amber-400/40 text-amber-100'
+                        : 'border-emerald-400/40 text-emerald-100')
+                    }
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {cleanupUpdating === account.id
+                      ? 'Saving…'
+                      : account.auto_cleanup_enabled
+                        ? 'Pause auto cleanup'
+                        : 'Enable auto cleanup'}
+                  </button>
+                </div>
+                <p className="mt-2 text-[11px] text-slate-500">
+                  Automatic cleanup: {account.auto_cleanup_enabled ? 'Enabled — high-confidence messages go to Trash' : 'Off'}
+                </p>
               </article>
             ))}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-semibold text-slate-100">Cleanup history</h2>
+            <p className="text-xs text-slate-400">Restore any message KDO moved to Trash, while it remains there.</p>
+          </div>
+          <span className="text-xs text-slate-500">{cleanupActions.length} records</span>
+        </div>
+        {cleanupActions.length === 0 ? (
+          <p className="py-5 text-center text-sm text-slate-400">No cleanup actions recorded yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="border-b border-slate-800 text-xs text-slate-500">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">Email</th>
+                  <th className="py-2 pr-3 font-medium">Decision</th>
+                  <th className="py-2 pr-3 font-medium">Status</th>
+                  <th className="py-2 pr-3 font-medium">Processed</th>
+                  <th className="py-2 font-medium">Recovery</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {cleanupActions.map((action) => (
+                  <tr key={action.id} className="align-top">
+                    <td className="py-3 pr-3">
+                      <p className="max-w-[340px] truncate font-medium text-slate-200">{action.subject || '(no subject)'}</p>
+                      <p className="mt-1 max-w-[340px] truncate text-xs text-slate-500">{action.sender}</p>
+                      <p className="mt-1 max-w-[340px] truncate text-xs text-slate-600">{action.reason}</p>
+                    </td>
+                    <td className="py-3 pr-3">
+                      <span className={'rounded-full border px-2 py-1 text-[11px] ' + categoryClass(action.category)}>{action.category}</span>
+                      <p className="mt-1 text-xs text-slate-500">{Math.round((Number(action.confidence) || 0) * 100)}%</p>
+                    </td>
+                    <td className="py-3 pr-3">
+                      <span className={'rounded-full border px-2 py-1 text-[11px] ' + cleanupStatusClass(action.status)}>{action.status}</span>
+                    </td>
+                    <td className="py-3 pr-3 text-xs text-slate-500">{readableDate(action.processed_at)}</td>
+                    <td className="py-3">
+                      {action.status === 'trashed' ? (
+                        <button
+                          type="button"
+                          onClick={() => restoreMessage(action)}
+                          disabled={restoring !== null}
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 px-2 py-1 text-xs text-emerald-100 disabled:opacity-40"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          {restoring === action.gmail_message_id ? 'Restoring…' : 'Restore'}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-slate-600">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>
