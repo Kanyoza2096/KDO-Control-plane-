@@ -226,7 +226,8 @@ export function EmailTriagePage() {
         <p className="mt-2 text-sm leading-6 text-slate-300">
           Google will ask for Gmail modify permission so KDO can move and restore messages. KDO only
           uses this access for reading, classifying and reversible Trash/Untrash operations. It does not
-          send, draft, permanently delete, empty Trash or edit labels. Cleanup is off for each account
+          send, draft, permanently delete, empty Trash or edit labels. Moving mail to Trash may not immediately
+          reduce Google-reported storage; this release does not permanently delete or empty Trash. Cleanup is off for each account
           until you enable it. Only Promotions mail at least 30 days old is considered; starred,
           important and messages with financial, security, transactional, health, legal or similar
           signals are protected. Ambiguous messages are left untouched.
