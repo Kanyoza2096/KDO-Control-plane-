@@ -142,8 +142,6 @@ export function DashboardPage() {
 
   const situation = query.data;
   const [observedHistory, setObservedHistory] = useState<Array<{ at: string; cpu: number | null; memory: number | null }>>([]);
-  const [governanceExpanded, setGovernanceExpanded] = useState(false);
-  const [diagnosticsExpanded, setDiagnosticsExpanded] = useState(false);
   const system = objectData(source(situation, 'systemHealth'));
   const vitals = objectData(source(situation, 'organismVitals'));
   const resources = objectData(source(situation, 'metricsResources'));
@@ -194,19 +192,16 @@ export function DashboardPage() {
   if (!isAuthenticated) return <PageContainer><AwaitingTelemetry label="Authentication required" detail="Command Center telemetry is unavailable until an authenticated owner/operator session is established." /></PageContainer>;
 
   return <PageContainer>
-    <div className="mc-page mc-page-compact">
+    <div className="mc-page">
       <header className="mc-hero">
         <div>
           <div className="mc-eyebrow">KDO / MISSION CONTROL / AUTHORITATIVE SITUATION</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="mc-title">Mission Overview</h1>
+            <h1 className="mc-title">Command Center</h1>
             <Badge variant={situation?.state === 'LIVE' ? 'success' : situation?.state === 'DEGRADED' ? 'warning' : 'default'} liveDot={situation?.state === 'LIVE'}>{situation?.state ?? 'UNKNOWN'}</Badge>
+            <span className="mc-chip">{situation?.schema ?? 'CommandCenterSituation/v2'}</span>
           </div>
-          <p className="mc-subtitle">A focused view of system condition, authority and current evidence.</p>
-          <div className="mc-overview-meta">
-            <span>Evidence freshness: <strong>{snapshotFreshness}</strong></span>
-            <span>{situation?.generatedAt ? `Updated ${formatAge(situation.generatedAt)}` : 'Update time unavailable'}</span>
-          </div>
+          <p className="mc-subtitle">One operational picture. Real backend evidence only. Authority and organism posture are deliberately independent.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={refresh} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>Refresh</Button>
@@ -214,81 +209,64 @@ export function DashboardPage() {
         </div>
       </header>
 
-      <section className="mc-authority mc-overview-summary" aria-label="Mission overview summary">
-        <div><span className="mc-label">SYSTEM STATE</span><strong>{systemState}</strong><small>{source(situation, 'systemHealth')?.ok ? 'Observed by backend' : 'Not confirmed by current evidence'}</small></div>
-        <div><span className="mc-label">OPERATIONAL POSTURE</span><strong>{posture}</strong><small>Organism condition; separate from authority</small></div>
-        <div><span className="mc-label">COMMAND AUTHORITY</span><strong>{commandAuthority}</strong><small>Current owner/workspace permission state</small></div>
-        <div><span className="mc-label">EVIDENCE SOURCES</span><strong>{total ? `${successful}/${total}` : 'UNKNOWN'}</strong><small>{failureCount ? `${failureCount} reporting failures` : total ? 'No source failures reported' : 'No source count reported'}</small></div>
+      <GovernedActionDesk />
+      <GovernanceCockpit />
+      <BackendContractCoverage />
+
+      <section className="mc-authority">
+        <div><span className="mc-label">COMMAND AUTHORITY</span><strong>{commandAuthority}</strong><small>Owner/workspace authorization — not health verification</small></div>
+        <div><span className="mc-label">OPERATIONAL POSTURE</span><strong>{posture}</strong><small>Current organism condition, independently observed</small></div>
+        <div><span className="mc-label">EVIDENCE</span><strong>{total ? `${successful}/${total}` : '—'}</strong><small>{failureCount ? `${failureCount} sources failed` : 'authoritative sources reported'}</small></div>
+        <div className={`mc-snapshot-freshness mc-freshness-${snapshotFreshness.toLowerCase()}`}><span className="mc-label">SNAPSHOT FRESHNESS</span><strong>{snapshotFreshness}</strong><small>{situation?.generatedAt ? `${formatAge(situation.generatedAt)} · ${snapshotAgeSeconds !== null && Number.isFinite(snapshotAgeSeconds) ? `${snapshotAgeSeconds}s old` : 'timestamp unparseable'}` : 'generation timestamp unavailable'}</small></div>
       </section>
 
-      {query.isError && <div className="mc-alert" role="status"><TriangleAlert className="h-4 w-4" /><div><b>Latest refresh failed</b><span>The current snapshot may be stale or incomplete. Refresh before relying on it.</span></div></div>}
-      {criticalFailures.length > 0 && <div className="mc-alert" role="status"><TriangleAlert className="h-4 w-4" /><div><b>Critical evidence gap</b><span>{criticalFailures.join(', ')}</span></div></div>}
-      {failureCount > 0 && criticalFailures.length === 0 && <div className="mc-alert" role="status"><TriangleAlert className="h-4 w-4" /><div><b>Some sources need attention</b><span>{failureCount} backend sources reported failures. Open technical diagnostics for the source-level details.</span></div></div>}
+      {criticalFailures.length > 0 && <div className="mc-alert"><TriangleAlert className="h-4 w-4" /><div><b>Critical evidence gap</b><span>{criticalFailures.join(', ')}</span></div></div>}
 
-      <details className="mc-disclosure" onToggle={(event) => setGovernanceExpanded(event.currentTarget.open)}>
-        <summary className="mc-disclosure-summary">
-          <span><strong>Governance &amp; governed controls</strong><small>Action desk, authority boundaries and backend contract coverage</small></span>
-          <span className="mc-disclosure-affordance">Advanced</span>
-        </summary>
-        {governanceExpanded && <div className="mc-disclosure-content">
-          <GovernedActionDesk />
-          <GovernanceCockpit />
-          <BackendContractCoverage />
-        </div>}
-      </details>
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <EvidenceCard label="SYSTEM STATE" value={systemState} detail={source(situation, 'systemHealth')?.ok ? 'backend observed · click to inspect' : 'not confirmed'} icon={Activity} tone={systemState === 'HEALTHY' || systemState === 'OPERATIONAL' ? 'good' : systemState === 'UNKNOWN' ? 'neutral' : 'warn'} onClick={() => investigateSource('systemHealth', source(situation, 'systemHealth'))} />
+        <EvidenceCard label="CPU" value={cpu === null ? '—' : `${cpu.toFixed(1)}%`} detail={cpu === null ? 'backend telemetry required' : 'observed resource telemetry · click to inspect'} icon={Zap} tone={cpu === null ? 'neutral' : 'good'} onClick={() => investigateSource('metricsResources', source(situation, 'metricsResources'))} />
+        <EvidenceCard label="MEMORY" value={memory === null ? '—' : `${memory.toFixed(1)}%`} detail={memory === null ? 'backend telemetry required' : 'observed resource telemetry · click to inspect'} icon={Database} tone={memory === null ? 'neutral' : 'good'} onClick={() => investigateSource('metricsResources', source(situation, 'metricsResources'))} />
+        <EvidenceCard label="ACTIVE WORKFLOWS" value={workflowCount === null ? '—' : workflowCount.toLocaleString()} detail={workflowCount === null ? 'backend workflow evidence required' : 'backend-reported activity · click to inspect'} icon={Workflow} tone={workflowCount === null ? 'neutral' : 'good'} onClick={() => investigateSource('workflow', source(situation, 'workflow'))} />
+        <EvidenceCard label="BUSINESS AUTOMATIONS" value={source(situation, 'businessAutomation')?.ok ? String(((source(situation, 'businessAutomation')?.data as Record<string, unknown> | null)?.rules as unknown[] | undefined)?.length ?? 0) : '—'} detail={source(situation, 'businessAutomation')?.ok ? 'workspace rules observed · click to inspect' : 'business automation evidence unavailable'} icon={Workflow} tone={source(situation, 'businessAutomation')?.ok ? 'good' : 'neutral'} onClick={() => investigateSource('businessAutomation', source(situation, 'businessAutomation'))} />
+      </section>
 
-      <details className="mc-disclosure" onToggle={(event) => setDiagnosticsExpanded(event.currentTarget.open)}>
-        <summary className="mc-disclosure-summary">
-          <span><strong>Technical diagnostics</strong><small>Resource metrics, topology, events and source-by-source evidence</small></span>
-          <span className="mc-disclosure-affordance">Details</span>
-        </summary>
-        {diagnosticsExpanded && <div className="mc-disclosure-content">
-          <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" aria-label="Resource and activity metrics">
-            <EvidenceCard label="CPU" value={cpu === null ? '—' : `${cpu.toFixed(1)}%`} detail={cpu === null ? 'backend telemetry required' : 'observed resource telemetry · click to inspect'} icon={Zap} tone={cpu === null ? 'neutral' : 'good'} onClick={() => investigateSource('metricsResources', source(situation, 'metricsResources'))} />
-            <EvidenceCard label="MEMORY" value={memory === null ? '—' : `${memory.toFixed(1)}%`} detail={memory === null ? 'backend telemetry required' : 'observed resource telemetry · click to inspect'} icon={Database} tone={memory === null ? 'neutral' : 'good'} onClick={() => investigateSource('metricsResources', source(situation, 'metricsResources'))} />
-            <EvidenceCard label="ACTIVE WORKFLOWS" value={workflowCount === null ? '—' : workflowCount.toLocaleString()} detail={workflowCount === null ? 'backend workflow evidence required' : 'backend-reported activity · click to inspect'} icon={Workflow} tone={workflowCount === null ? 'neutral' : 'good'} onClick={() => investigateSource('workflow', source(situation, 'workflow'))} />
-            <EvidenceCard label="BUSINESS AUTOMATIONS" value={source(situation, 'businessAutomation')?.ok ? String(((source(situation, 'businessAutomation')?.data as Record<string, unknown> | null)?.rules as unknown[] | undefined)?.length ?? 0) : '—'} detail={source(situation, 'businessAutomation')?.ok ? 'workspace rules observed · click to inspect' : 'business automation evidence unavailable'} icon={Workflow} tone={source(situation, 'businessAutomation')?.ok ? 'good' : 'neutral'} onClick={() => investigateSource('businessAutomation', source(situation, 'businessAutomation'))} />
-          </section>
+      <div className="grid grid-cols-1 xl:grid-cols-[1.25fr_.75fr] gap-4">
+        <section className="mc-panel">
+          <div className="mc-panel-head"><div><span className="mc-label">SYSTEM GRAPH</span><h2>Operational topology</h2><span className="mc-evidence-key">AUTHORITATIVE GRAPH</span></div><Network className="h-5 w-5 text-cyan-300" /></div>
+          {source(situation, 'topology')?.ok ? <DynamicTopology item={source(situation, 'topology')} onNodeClick={(node) => openInvestigation({ kind: 'subsystem', id: node.id, label: node.label, evidence: { source: source(situation, 'topology')?.path, state: node.state, status: source(situation, 'topology')?.status, latencyMs: source(situation, 'topology')?.latencyMs, observedAt: situation?.generatedAt, summary: 'Topology node observed in the authoritative backend graph.', facts: [{ label: 'node id', value: node.id }, { label: 'node state', value: node.state }] } })} /> : <AwaitingTelemetry label="Topology evidence unavailable" detail={source(situation, 'topology')?.error ?? 'The backend did not provide an authoritative topology snapshot.'} />}
+        </section>
 
-          <div className="grid grid-cols-1 xl:grid-cols-[1.25fr_.75fr] gap-4">
-            <section className="mc-panel">
-              <div className="mc-panel-head"><div><span className="mc-label">SYSTEM GRAPH</span><h2>Operational topology</h2><span className="mc-evidence-key">AUTHORITATIVE GRAPH</span></div><Network className="h-5 w-5 text-cyan-300" /></div>
-              {source(situation, 'topology')?.ok ? <DynamicTopology item={source(situation, 'topology')} onNodeClick={(node) => openInvestigation({ kind: 'subsystem', id: node.id, label: node.label, evidence: { source: source(situation, 'topology')?.path, state: node.state, status: source(situation, 'topology')?.status, latencyMs: source(situation, 'topology')?.latencyMs, observedAt: situation?.generatedAt, summary: 'Topology node observed in the authoritative backend graph.', facts: [{ label: 'node id', value: node.id }, { label: 'node state', value: node.state }] } })} /> : <AwaitingTelemetry label="Topology evidence unavailable" detail={source(situation, 'topology')?.error ?? 'The backend did not provide an authoritative topology snapshot.'} />}
-            </section>
-
-            <section className="mc-panel">
-              <div className="mc-panel-head"><div><span className="mc-label">INTEGRATION SURFACE</span><h2>External connectivity</h2><span className="mc-evidence-key">OBSERVED ONLY</span></div><ArrowUpRight className="h-5 w-5 text-cyan-300" /></div>
-              <div className="space-y-3">
-                <EvidenceCard label="CONNECTED" value={integrationCount === null ? '—' : integrationCount.toLocaleString()} detail={integrationCount === null ? 'backend evidence required' : 'reported by integrations service'} icon={Network} tone={integrationCount === null ? 'neutral' : 'good'} />
-                <div className="mc-mini-note"><ShieldCheck className="h-4 w-4" /><span>External side effects remain governed by KCPG authority, policy, leases and verification.</span></div>
-              </div>
-            </section>
+        <section className="mc-panel">
+          <div className="mc-panel-head"><div><span className="mc-label">INTEGRATION SURFACE</span><h2>External connectivity</h2><span className="mc-evidence-key">OBSERVED ONLY</span></div><ArrowUpRight className="h-5 w-5 text-cyan-300" /></div>
+          <div className="space-y-3">
+            <EvidenceCard label="CONNECTED" value={integrationCount === null ? '—' : integrationCount.toLocaleString()} detail={integrationCount === null ? 'backend evidence required' : 'reported by integrations service'} icon={Network} tone={integrationCount === null ? 'neutral' : 'good'} />
+            <div className="mc-mini-note"><ShieldCheck className="h-4 w-4" /><span>External side effects remain governed by KCPG authority, policy, leases and verification.</span></div>
           </div>
+        </section>
+      </div>
 
-          <section className="grid grid-cols-1 xl:grid-cols-[1.15fr_.85fr] gap-4">
-            <section className="mc-panel">
-              <div className="mc-panel-head"><div><span className="mc-label">OBSERVED HISTORY</span><h2>Capacity signal</h2></div><Activity className="h-5 w-5 text-cyan-300" /></div>
-              <div className="mc-history-grid">
-                <div className="mc-history-card"><div><span>CPU</span><b>{cpu === null ? '—' : `${cpu.toFixed(1)}%`}</b></div><Sparkline values={cpuHistory} /><small>{cpuHistory.length} observed samples · session-local history</small></div>
-                <div className="mc-history-card"><div><span>MEMORY</span><b>{memory === null ? '—' : `${memory.toFixed(1)}%`}</b></div><Sparkline values={memoryHistory} /><small>{memoryHistory.length} observed samples · session-local history</small></div>
-              </div>
-              <div className="mc-mini-note"><Clock3 className="h-4 w-4" /><span>This history is session-local and derived only from successful authoritative situation snapshots. It is not backfilled or simulated.</span></div>
-            </section>
-            <section className="mc-panel">
-              <div className="mc-panel-head"><div><span className="mc-label">RECENT EVENTS</span><h2>Observed execution signals</h2></div><Radio className="h-5 w-5 text-cyan-300" /></div>
-              <ObservedEvents item={source(situation, 'events')} onEventClick={(event) => { const id = String(event.id ?? event.event_id ?? event.type ?? 'event'); const kind = text(event, 'type', 'event_type', 'name', 'kind') ?? 'EVENT'; openInvestigation({ kind: 'subsystem', id, label: kind, eventId: text(event, 'id', 'event_id') ?? undefined, decisionId: text(event, 'decisionId', 'decision_id') ?? undefined, commandId: text(event, 'commandId', 'command_id') ?? undefined, transactionId: text(event, 'transactionId', 'transaction_id') ?? undefined, correlationId: text(event, 'correlationId', 'correlation_id') ?? undefined, evidence: { source: source(situation, 'events')?.path, state: source(situation, 'events')?.state, status: source(situation, 'events')?.status, latencyMs: source(situation, 'events')?.latencyMs, observedAt: text(event, 'timestamp', 'created_at', 'observedAt', 'occurredAt') ?? situation?.generatedAt, summary: text(event, 'message', 'description', 'summary') ?? 'Observed event payload supplied by the backend.', facts: Object.entries(event).filter(([, value]) => ['string','number','boolean'].includes(typeof value)).slice(0, 8).map(([label, value]) => ({ label, value: String(value) })) } }); }} />
-            </section>
-          </section>
+      <section className="grid grid-cols-1 xl:grid-cols-[1.15fr_.85fr] gap-4">
+        <section className="mc-panel">
+          <div className="mc-panel-head"><div><span className="mc-label">OBSERVED HISTORY</span><h2>Capacity signal</h2></div><Activity className="h-5 w-5 text-cyan-300" /></div>
+          <div className="mc-history-grid">
+            <div className="mc-history-card"><div><span>CPU</span><b>{cpu === null ? '—' : `${cpu.toFixed(1)}%`}</b></div><Sparkline values={cpuHistory} /><small>{cpuHistory.length} observed samples · session-local history</small></div>
+            <div className="mc-history-card"><div><span>MEMORY</span><b>{memory === null ? '—' : `${memory.toFixed(1)}%`}</b></div><Sparkline values={memoryHistory} /><small>{memoryHistory.length} observed samples · session-local history</small></div>
+          </div>
+          <div className="mc-mini-note"><Clock3 className="h-4 w-4" /><span>This history is session-local and derived only from successful authoritative situation snapshots. It is not backfilled or simulated.</span></div>
+        </section>
+        <section className="mc-panel">
+          <div className="mc-panel-head"><div><span className="mc-label">RECENT EVENTS</span><h2>Observed execution signals</h2></div><Radio className="h-5 w-5 text-cyan-300" /></div>
+          <ObservedEvents item={source(situation, 'events')} onEventClick={(event) => { const id = String(event.id ?? event.event_id ?? event.type ?? 'event'); const kind = text(event, 'type', 'event_type', 'name', 'kind') ?? 'EVENT'; openInvestigation({ kind: 'subsystem', id, label: kind, eventId: text(event, 'id', 'event_id') ?? undefined, decisionId: text(event, 'decisionId', 'decision_id') ?? undefined, commandId: text(event, 'commandId', 'command_id') ?? undefined, transactionId: text(event, 'transactionId', 'transaction_id') ?? undefined, correlationId: text(event, 'correlationId', 'correlation_id') ?? undefined, evidence: { source: source(situation, 'events')?.path, state: source(situation, 'events')?.state, status: source(situation, 'events')?.status, latencyMs: source(situation, 'events')?.latencyMs, observedAt: text(event, 'timestamp', 'created_at', 'observedAt', 'occurredAt') ?? situation?.generatedAt, summary: text(event, 'message', 'description', 'summary') ?? 'Observed event payload supplied by the backend.', facts: Object.entries(event).filter(([, value]) => ['string','number','boolean'].includes(typeof value)).slice(0, 8).map(([label, value]) => ({ label, value: String(value) })) } }); }} />
+        </section>
+      </section>
 
-          <section className="mc-panel">
-            <div className="mc-panel-head"><div><span className="mc-label">EVIDENCE MATRIX</span><h2>Backend source details</h2></div><AlertTriangle className="h-5 w-5 text-amber-300" /></div>
-            <div className="mc-source-grid">{sourceRows.map(([name, item]) => <div key={name} onClick={() => investigateSource(name, item)} role={item ? 'button' : undefined} tabIndex={item ? 0 : undefined} onKeyDown={item ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); investigateSource(name, item); } } : undefined} className={item ? 'cursor-pointer' : undefined}><SourceRow name={name} item={item} /></div>)}</div>
-            {query.isFetching && <div className="mc-fetching"><RefreshCw className="h-3.5 w-3.5 animate-spin" /> refreshing authoritative situation…</div>}
-          </section>
+      <section className="mc-panel">
+        <div className="mc-panel-head"><div><span className="mc-label">EVIDENCE MATRIX</span><h2>What the backend actually told us</h2></div><AlertTriangle className="h-5 w-5 text-amber-300" /></div>
+        <div className="mc-source-grid">{sourceRows.map(([name, item]) => <div key={name} onClick={() => investigateSource(name, item)} role={item ? 'button' : undefined} tabIndex={item ? 0 : undefined} onKeyDown={item ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); investigateSource(name, item); } } : undefined} className={item ? 'cursor-pointer' : undefined}><SourceRow name={name} item={item} /></div>)}</div>
+        {query.isFetching && <div className="mc-fetching"><RefreshCw className="h-3.5 w-3.5 animate-spin" /> refreshing authoritative situation…</div>}
+      </section>
 
-          <footer className="mc-footer"><span><CircleDashed className="h-3.5 w-3.5" /> Unknown is a valid state.</span><span><CheckCircle2 className="h-3.5 w-3.5" /> HTTP success is not execution verification.</span><span><ShieldCheck className="h-3.5 w-3.5" /> Authority is independent of organism health.</span></footer>
-        </div>}
-      </details>
+      <footer className="mc-footer"><span><CircleDashed className="h-3.5 w-3.5" /> Unknown is a valid state.</span><span><CheckCircle2 className="h-3.5 w-3.5" /> HTTP success is not execution verification.</span><span><ShieldCheck className="h-3.5 w-3.5" /> Authority is independent of organism health.</span></footer>
     </div>
   </PageContainer>;
 }
