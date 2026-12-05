@@ -60,6 +60,8 @@ export function recordBackendPayload(input: {
   const endpoint = safeEndpoint(input.endpoint);
   // Session/auth responses are intentionally not retained in this diagnostic surface.
   if (/\/(auth|session|login|logout)(\/|$)/i.test(endpoint)) return;
+  // OAuth start responses carry a one-time state inside Google's authorization URL.
+  if (/\/email-triage\/oauth\/start$/i.test(endpoint)) return;
   let payload = sanitizeBackendPayload(input.payload);
   let serialized = '';
   try { serialized = JSON.stringify(payload); } catch { serialized = '"[unserializable payload]"'; }
