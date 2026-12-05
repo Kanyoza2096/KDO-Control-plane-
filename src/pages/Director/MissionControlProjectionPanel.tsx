@@ -51,7 +51,7 @@ function statusTone(status: any): 'success' | 'warning' | 'error' | 'cyan' | 'de
   const value = String(status ?? '').toLowerCase();
   if (['completed', 'verified', 'healthy', 'available', 'observed', 'complete'].includes(value)) return 'success';
   if (['failed', 'blocked', 'unavailable', 'critical', 'attention', 'ineffective'].includes(value)) return 'error';
-  if (['executing', 'running', 'started', 'waiting', 'approval_required', 'assigned', 'approved'].includes(value)) return 'warning';
+  if (['executing', 'running', 'started', 'waiting', 'approval_required', 'assigned', 'approved', 'degraded', 'recovering'].includes(value)) return 'warning';
   if (['unknown', 'unestablished', 'none', ''].includes(value)) return 'default';
   return 'cyan';
 }
