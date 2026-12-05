@@ -142,6 +142,8 @@ export function DashboardPage() {
 
   const situation = query.data;
   const [observedHistory, setObservedHistory] = useState<Array<{ at: string; cpu: number | null; memory: number | null }>>([]);
+  const [governanceExpanded, setGovernanceExpanded] = useState(false);
+  const [diagnosticsExpanded, setDiagnosticsExpanded] = useState(false);
   const system = objectData(source(situation, 'systemHealth'));
   const vitals = objectData(source(situation, 'organismVitals'));
   const resources = objectData(source(situation, 'metricsResources'));
@@ -223,24 +225,24 @@ export function DashboardPage() {
       {criticalFailures.length > 0 && <div className="mc-alert" role="status"><TriangleAlert className="h-4 w-4" /><div><b>Critical evidence gap</b><span>{criticalFailures.join(', ')}</span></div></div>}
       {failureCount > 0 && criticalFailures.length === 0 && <div className="mc-alert" role="status"><TriangleAlert className="h-4 w-4" /><div><b>Some sources need attention</b><span>{failureCount} backend sources reported failures. Open technical diagnostics for the source-level details.</span></div></div>}
 
-      <details className="mc-disclosure">
+      <details className="mc-disclosure" onToggle={(event) => setGovernanceExpanded(event.currentTarget.open)}>
         <summary className="mc-disclosure-summary">
           <span><strong>Governance &amp; governed controls</strong><small>Action desk, authority boundaries and backend contract coverage</small></span>
           <span className="mc-disclosure-affordance">Advanced</span>
         </summary>
-        <div className="mc-disclosure-content">
+        {governanceExpanded && <div className="mc-disclosure-content">
           <GovernedActionDesk />
           <GovernanceCockpit />
           <BackendContractCoverage />
-        </div>
+        </div>}
       </details>
 
-      <details className="mc-disclosure">
+      <details className="mc-disclosure" onToggle={(event) => setDiagnosticsExpanded(event.currentTarget.open)}>
         <summary className="mc-disclosure-summary">
           <span><strong>Technical diagnostics</strong><small>Resource metrics, topology, events and source-by-source evidence</small></span>
           <span className="mc-disclosure-affordance">Details</span>
         </summary>
-        <div className="mc-disclosure-content">
+        {diagnosticsExpanded && <div className="mc-disclosure-content">
           <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" aria-label="Resource and activity metrics">
             <EvidenceCard label="CPU" value={cpu === null ? '—' : `${cpu.toFixed(1)}%`} detail={cpu === null ? 'backend telemetry required' : 'observed resource telemetry · click to inspect'} icon={Zap} tone={cpu === null ? 'neutral' : 'good'} onClick={() => investigateSource('metricsResources', source(situation, 'metricsResources'))} />
             <EvidenceCard label="MEMORY" value={memory === null ? '—' : `${memory.toFixed(1)}%`} detail={memory === null ? 'backend telemetry required' : 'observed resource telemetry · click to inspect'} icon={Database} tone={memory === null ? 'neutral' : 'good'} onClick={() => investigateSource('metricsResources', source(situation, 'metricsResources'))} />
@@ -285,7 +287,7 @@ export function DashboardPage() {
           </section>
 
           <footer className="mc-footer"><span><CircleDashed className="h-3.5 w-3.5" /> Unknown is a valid state.</span><span><CheckCircle2 className="h-3.5 w-3.5" /> HTTP success is not execution verification.</span><span><ShieldCheck className="h-3.5 w-3.5" /> Authority is independent of organism health.</span></footer>
-        </div>
+        </div>}
       </details>
     </div>
   </PageContainer>;
