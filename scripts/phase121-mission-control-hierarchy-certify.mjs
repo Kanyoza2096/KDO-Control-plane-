@@ -13,4 +13,6 @@ assert.ok(dashboard.includes('mc-overview-summary'),'first screen is a concise s
 assert.ok(dashboard.includes('<details className="mc-disclosure">'),'advanced content uses native disclosure sections');
 assert.ok(dashboard.indexOf('<GovernedActionDesk />') > dashboard.indexOf('<details className="mc-disclosure">'),'governed controls are not mounted in the initial overview block');
 assert.ok(dashboard.includes('Technical diagnostics'),'technical detail is clearly labelled');
+assert.ok(dashboard.includes('governanceExpanded && <div className="mc-disclosure-content">'),'governance panels mount only when expanded');
+assert.ok(dashboard.includes('diagnosticsExpanded && <div className="mc-disclosure-content">'),'technical panels mount only when expanded');
 console.log('P121 COMPACT OVERVIEW PASS — summary-first layout and collapsed advanced details are present');
