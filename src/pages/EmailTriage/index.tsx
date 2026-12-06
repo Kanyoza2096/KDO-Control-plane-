@@ -27,6 +27,16 @@ type TriageEntry = {
   processed_at: string;
 };
 
+type ReviewMessage = {
+  entryId: string;
+  accountId: string;
+  sender: string;
+  subject: string;
+  date: string;
+  body: string;
+  bodyTruncated: boolean;
+};
+
 type CleanupAction = {
   id: string;
   account_id: string;
@@ -79,6 +89,8 @@ export function EmailTriagePage() {
   const [running, setRunning] = useState<string | null>(null);
   const [cleanupUpdating, setCleanupUpdating] = useState<string | null>(null);
   const [restoring, setRestoring] = useState<string | null>(null);
+  const [reviewLoading, setReviewLoading] = useState<string | null>(null);
+  const [reviewMessage, setReviewMessage] = useState<ReviewMessage | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -174,6 +186,34 @@ export function EmailTriagePage() {
       setError(cause instanceof Error ? cause.message : 'The cleanup policy could not be changed.');
     } finally {
       setCleanupUpdating(null);
+    }
+  };
+
+  const inspectMessage = async (entry: TriageEntry) => {
+    setReviewLoading(entry.id);
+    setReviewMessage(null);
+    setError('');
+    try {
+      const result: any = await api.request(
+        endpoint + '/entries/' + encodeURIComponent(entry.id) + '/message'
+      );
+      const message = result?.message;
+      if (!message || typeof message.body !== 'string') {
+        throw new Error('KDO did not return readable message content.');
+      }
+      setReviewMessage({
+        entryId: entry.id,
+        accountId: String(result.account_id || entry.account_id),
+        sender: String(message.sender || entry.sender || ''),
+        subject: String(message.subject || entry.subject || '(no subject)'),
+        date: String(message.date || ''),
+        body: message.body,
+        bodyTruncated: message.body_truncated === true,
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'KDO could not load this review message.');
+    } finally {
+      setReviewLoading(null);
     }
   };
 
@@ -387,7 +427,7 @@ export function EmailTriagePage() {
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold text-slate-100">Recent classifications</h2>
-            <p className="text-xs text-slate-400">Message bodies are not retained in this history.</p>
+            <p className="text-xs text-slate-400">Review candidates can be opened on demand; message bodies are never saved in the history table.</p>
           </div>
           <span className="text-xs text-slate-500">{entries.length} records</span>
         </div>
@@ -411,6 +451,16 @@ export function EmailTriagePage() {
                       <p className="max-w-[360px] truncate font-medium text-slate-200">{entry.subject || '(no subject)'}</p>
                       <p className="mt-1 max-w-[360px] truncate text-xs text-slate-500">{entry.sender}</p>
                       <p className="mt-1 max-w-[360px] truncate text-xs text-slate-600">{entry.reason}</p>
+                      {(entry.classification_status === 'needs_review' || entry.category === 'NEEDS_REVIEW') && (
+                        <button
+                          type="button"
+                          onClick={() => inspectMessage(entry)}
+                          disabled={reviewLoading !== null}
+                          className="mt-2 rounded-lg border border-amber-400/30 px-2 py-1 text-xs text-amber-100 disabled:opacity-40"
+                        >
+                          {reviewLoading === entry.id ? 'Loading message…' : 'View message'}
+                        </button>
+                      )}
                     </td>
                     <td className="py-3 pr-3">
                       <span className={'rounded-full border px-2 py-1 text-[11px] ' + categoryClass(entry.category)}>{entry.category}</span>
@@ -421,6 +471,36 @@ export function EmailTriagePage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {reviewMessage && (
+          <div className="mt-4 rounded-lg border border-amber-400/30 bg-slate-950/70 p-4" aria-live="polite">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-slate-100">Review message</p>
+                <p className="mt-1 text-sm text-slate-200">{reviewMessage.subject}</p>
+                <p className="mt-1 text-xs text-slate-500">{reviewMessage.sender}</p>
+                {reviewMessage.date && <p className="mt-1 text-xs text-slate-500">{reviewMessage.date}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewMessage(null)}
+                className="rounded-lg border border-slate-700 px-2 py-1 text-xs text-slate-300"
+              >
+                Close
+              </button>
+            </div>
+            <div className="mt-3 max-h-[420px] overflow-y-auto rounded-lg border border-slate-800 bg-slate-900/60 p-3">
+              <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6 text-slate-200">
+                {reviewMessage.body || 'No readable text body was returned for this message.'}
+              </pre>
+            </div>
+            {reviewMessage.bodyTruncated && (
+              <p className="mt-2 text-xs text-amber-200">The displayed text is truncated to 12,000 characters.</p>
+            )}
+            <p className="mt-2 text-xs text-slate-500">
+              Fetched live from Gmail for this review only. KDO does not save this body or change the message.
+            </p>
           </div>
         )}
       </section>
