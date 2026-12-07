@@ -41,6 +41,7 @@ jobs:
           node-version: 22
       - run: node scripts/governed-mutation-certify.mjs
       - run: node scripts/phase126-authority-fail-closed-certify.mjs
+      - run: npm run test:engineering-worker-credential-ui
 
   contracts:
     runs-on: ubuntu-latest
