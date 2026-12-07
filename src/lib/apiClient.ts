@@ -815,6 +815,8 @@ export const api = {
     request(`/website-integrations/${encodeURIComponent(integrationId)}/credentials/${encodeURIComponent(credentialId)}`, { method: 'DELETE' }),
   getRules: () => request('/rules'),
   getKeys: () => request('/keys'),
+  issueEngineeringWorkerCredential: (payload: { tenant_id: string; expires_in_days: number }) =>
+    request('/keys/engineering-worker', { method: 'POST', body: JSON.stringify(payload) }),
   createKey: (name: string, scopes: string[] = ['read'], expiresInDays = 30) =>
     dispatchGovernedCommand('api_key.generate', { label: name, scopes, expires_in_days: expiresInDays }),
   revokeKey: (keyId: string) => dispatchGovernedCommand('api_key.revoke', { key_id: keyId }),
