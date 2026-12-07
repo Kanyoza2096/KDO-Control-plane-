@@ -105,6 +105,7 @@
     "test:p88": "node scripts/phase88-truth-integration-certify.mjs",
     "test:p89": "node scripts/phase89-backend-contract-runtime-certify.mjs",
     "test:engineering-repository-binding": "node --import tsx scripts/engineering-repository-binding-certify.mjs",
+    "test:engineering-workspace-ux": "node --import tsx scripts/engineering-workspace-ux-certify.mjs",
     "test:p90": "node scripts/phase90-module-integrity-certify.mjs",
     "test:p91": "node scripts/phase91-director-truth-certify.mjs",
     "test:p92": "node scripts/phase92-workflow-freshness-certify.mjs",
