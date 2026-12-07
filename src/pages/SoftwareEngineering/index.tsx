@@ -6,8 +6,9 @@ import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { useStore } from '../../store/useStore';
 import { normalizeGitHubRepoResponse, type GitHubRepoPayload } from '../GitHubConnector/repoContract';
-import { DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, buildRepositoryBindingPayload, extractRepositoryBinding, validateBaseRef, validateRepositoryFullName } from './repositoryBinding';
-import { normalizeActivityEvents, outcomeFacts, repositoryPinLabel, shortSha, type WorkspaceTone } from './workspaceModel';
+import { DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, extractRepositoryBinding } from './repositoryBinding';
+import { ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE, ENGINEERING_REPOSITORY_BINDING_DEPENDENCY, ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY } from '../../lib/engineeringGatewayContract';
+import { normalizeActivityEvents, outcomeFacts, repositoryPinLabel, type WorkspaceTone } from './workspaceModel';
 
 type AnyRecord = Record<string, any>;
 type Task = AnyRecord & { task_id?: string; id?: string; objective?: string; status?: string; state?: string; revision?: number };
@@ -64,7 +65,6 @@ export function SoftwareEngineeringPage() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [repositoryFullName, setRepositoryFullName] = useState(DEFAULT_REPOSITORY_FULL_NAME);
   const [baseRef, setBaseRef] = useState(DEFAULT_BASE_REF);
-  const [bindingRepository, setBindingRepository] = useState(false);
   const [bindValidationError, setBindValidationError] = useState<string | null>(null);
   const initializedBindingFor = useRef('');
   const repositoryQuery = useBackendQuery<GitHubRepoPayload>(['engineering', 'repositories'], () => api.getRepos(), { refetchInterval: 60_000 });
@@ -121,6 +121,7 @@ export function SoftwareEngineeringPage() {
   const agentCount = capabilities?.active_agents ?? capabilities?.agent_count ?? detail?.active_agents ?? 'Not reported';
   const canReview = /admin|owner|operator|engineer/i.test(String(role ?? ''));
   const canBind = /admin|owner|operator/i.test(String(role ?? ''));
+  const repositoryBindingReady = ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY;
   const taskEvents = useMemo(() => [...events].sort((a,b) => Number(a.sequence ?? a.sequence_no ?? 0) - Number(b.sequence ?? b.sequence_no ?? 0)), [events]);
   const providerConfigured = Boolean(capabilities && (capabilities.provider_configured ?? capabilities.runtime_connected ?? capabilities.available));
   const repositoryBinding = useMemo(() => extractRepositoryBinding(detail), [detail]);
@@ -147,13 +148,9 @@ export function SoftwareEngineeringPage() {
   const startEngineering = async () => {
     const cleanObjective = objective.trim();
     if (!cleanObjective) { setStartError('Describe what KDO should engineer before starting.'); return; }
-    if (!canBind) { setStartError('The current session role is not identified as a workspace operator. The backend remains the final authority.'); return; }
-    const selectionError = validateRepositoryFullName(repositoryFullName) ?? validateBaseRef(baseRef);
-    if (selectionError) { setStartError(selectionError); return; }
 
     setSubmitting(true); setError(null); setNotice(null); setStartError(null); setBindValidationError(null);
     let createdId = '';
-    let bindingAccepted = false;
     try {
       const acceptance_criteria = criteriaText.split('\n').map(x => x.trim()).filter(Boolean);
       const result = await api.submitEngineeringTask({ objective: cleanObjective, acceptance_criteria, idempotency_key: `kdo-ui-${Date.now()}-${Math.random().toString(36).slice(2, 10)}` }) as AnyRecord;
@@ -163,28 +160,16 @@ export function SoftwareEngineeringPage() {
       setSelectedId(createdId);
       await load(false);
       setSelectedId(createdId);
-      const createdDetail = await api.getEngineeringTask(createdId) as AnyRecord;
-      setDetail(createdDetail);
-      const revision = Number(createdDetail?.revision ?? createdDetail?.task?.revision ?? createdDetail?.summary?.revision);
-      if (!Number.isInteger(revision) || revision < 1) throw new Error('Task created, but its current revision is unavailable. Repository binding was not attempted.');
-
-      const built = buildRepositoryBindingPayload({ repository_full_name: repositoryFullName, base_ref: baseRef, expected_revision: revision });
-      if (built.ok === false) throw new Error(built.error);
-      const bindResult = await api.bindEngineeringTaskRepository(createdId, built.payload) as AnyRecord;
-      bindingAccepted = true;
-      const pinned = extractRepositoryBinding(bindResult).base_sha;
       setObjective(''); setCriteriaText('');
-      setNotice(pinned
-        ? `Task created and repository pinned at ${shortSha(pinned) ?? pinned}. Awaiting backend admission and governed approval.`
-        : 'Task created and repository binding accepted. The response did not include a pinned base SHA; review Advanced / Governance.');
+      setNotice(repositoryBindingReady
+        ? `Task ${createdId} created. Repository binding is available through the Control Plane gateway.`
+        : `Task ${createdId} created. Repository binding is paused until the Control Plane gateway exposes the route; this task cannot be admitted yet.`);
       await load(true);
       await loadSelected(createdId);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Engineering task could not be started.');
       if (createdId) {
-        setNotice(bindingAccepted
-          ? `Task ${createdId} was created and its repository binding was accepted, but the latest detail could not be refreshed. Use Refresh evidence.`
-          : `Task ${createdId} was created, but repository binding did not complete. Bind it before admission.`);
+        setNotice(`Task ${createdId} was created, but the latest detail could not be refreshed. Use Refresh evidence.`);
         await load(true);
         await loadSelected(createdId);
       }
@@ -234,20 +219,8 @@ export function SoftwareEngineeringPage() {
 
   const bindRepository = async () => {
     if (!id) { setBindValidationError('Select a persisted task before binding a repository.'); return; }
-    const built = buildRepositoryBindingPayload({ repository_full_name: repositoryFullName, base_ref: baseRef, expected_revision: taskRevision });
-    if (built.ok === false) { setBindValidationError(built.error); return; }
-    setBindingRepository(true); setBindValidationError(null); setError(null); setNotice(null);
-    try {
-      const result = await api.bindEngineeringTaskRepository(id, built.payload) as AnyRecord;
-      const pinnedSha = extractRepositoryBinding(result).base_sha;
-      setNotice(pinnedSha
-        ? `Repository bound. Pinned immutable base SHA: ${pinnedSha}`
-        : 'Repository binding accepted. The response did not include a pinned base SHA; refresh authoritative task evidence before relying on this binding.');
-      await load(true);
-      await loadSelected(id);
-    } catch (e) {
-      setBindValidationError(e instanceof Error ? e.message : 'Repository binding was not accepted.');
-    } finally { setBindingRepository(false); }
+    if (!repositoryBindingReady) { setBindValidationError(ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE); return; }
+    setBindValidationError(ENGINEERING_REPOSITORY_BINDING_DEPENDENCY);
   };
 
   const focusProjectSelection = () => {
@@ -262,16 +235,19 @@ export function SoftwareEngineeringPage() {
       <div className="font-mono text-[10px] uppercase tracking-[.2em] text-cyan-200/70">KDO / Engineering Workspace / Conversational</div>
       <div className="mt-3 max-w-4xl">
         <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Describe the outcome. KDO runs the engineering workflow.</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Start with a natural-language objective. KDO creates the task, pins the selected repository to an immutable revision, and waits for backend admission and governed approval before any execution.</p>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Start with a natural-language objective. KDO creates the task. Repository binding is paused until the Control Plane gateway exposes the governed route; no execution starts without binding, admission, and approval.</p>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Metric label="Workspace" value={workspaceId || 'Not resolved'} />
         <Metric label="Engineering backend" value={capabilities ? (providerConfigured ? 'Connected' : 'Degraded') : 'Unavailable'} />
         <Metric label="Repositories" value={repositoryInventory.recordsAvailable ? `${liveRepositories.length} live` : 'Unavailable'} />
+        <Metric label="Binding route" value={repositoryBindingReady ? 'Available' : 'Gateway pending'} />
         <Metric label="Tracked tasks" value={tasks.length} />
       </div>
       <button type="button" onClick={() => { void load(true); if (selectedId) void loadSelected(selectedId); }} disabled={loading} className="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[.04] px-3 text-xs text-slate-200 hover:bg-white/[.07] disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />Refresh evidence</button>
     </header>
+
+    {!repositoryBindingReady && <div role="status" className="flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[.05] p-4 text-sm text-amber-100"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /><div className="min-w-0"><div className="font-semibold">Repository binding gateway dependency</div><p className="mt-1 break-words text-xs leading-5 text-amber-100/80">{ENGINEERING_REPOSITORY_BINDING_DEPENDENCY}</p><p className="mt-2 text-[10px] leading-5 text-slate-400">This frontend will not call the backend directly or bypass KCPG. The binding controls are visible but disabled until the gateway route contract is implemented. Existing tasks remain readable.</p></div></div>}
 
     {error && <div role="alert" className="flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[.05] p-4 text-sm text-amber-100"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><div className="min-w-0"><div className="font-semibold">Engineering backend response</div><p className="mt-1 break-words text-xs leading-5 text-amber-100/80">{error}</p>{/engineering_runtime_not_connected|503|gateway|not found|404/i.test(error) && <p className="mt-2 text-xs leading-5 text-slate-400">The frontend uses the Control Plane gateway. The gateway must expose <code className="text-cyan-200">/engineering/console/*</code> and the backend must have its engineering provider wired. This view will not create demo tasks if either is missing.</p>}</div></div>}
     {notice && <div role="status" className="flex items-start gap-2 rounded-xl border border-emerald-300/15 bg-emerald-300/[.04] p-3 text-xs text-emerald-100"><CheckCircle2 className="h-4 w-4 shrink-0" />{notice}</div>}
@@ -282,18 +258,18 @@ export function SoftwareEngineeringPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div>
           <label htmlFor="kdo-engineering-repository-select" className="block text-xs font-medium text-slate-300">Project / repository <span className="font-normal text-slate-500">(live inventory only)</span></label>
-          <select id="kdo-engineering-repository-select" value={liveRepositories.some(repo => repo.full_name === repositoryFullName) ? repositoryFullName : ''} onChange={event => { const selected = liveRepositories.find(repo => repo.full_name === event.target.value); if (selected) { setRepositoryFullName(selected.full_name); if (selected.default_branch) setBaseRef(selected.default_branch); setStartError(null); } }} disabled={submitting || !liveRepositories.length} className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 text-xs text-slate-200 outline-none focus:border-cyan-300/40 disabled:opacity-50">
+          <select id="kdo-engineering-repository-select" value={liveRepositories.some(repo => repo.full_name === repositoryFullName) ? repositoryFullName : ''} onChange={event => { const selected = liveRepositories.find(repo => repo.full_name === event.target.value); if (selected) { setRepositoryFullName(selected.full_name); if (selected.default_branch) setBaseRef(selected.default_branch); setStartError(null); } }} disabled={submitting || !repositoryBindingReady || !liveRepositories.length} className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 text-xs text-slate-200 outline-none focus:border-cyan-300/40 disabled:opacity-50">
             <option value="">{repositoryQuery.isLoading ? 'Loading connected repositories…' : liveRepositories.length ? 'Select a connected repository…' : 'No live repository inventory available'}</option>
             {liveRepositories.map(repo => <option key={repo.id} value={repo.full_name}>{repo.full_name}{repo.private ? ' (private)' : ''}</option>)}
           </select>
           <label htmlFor="kdo-engineering-repository" className="mt-3 block text-[10px] font-medium text-slate-400">Repository full name</label>
-          <input id="kdo-engineering-repository" value={repositoryFullName} onChange={event => { setRepositoryFullName(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting} maxLength={200} autoComplete="off" spellCheck={false} placeholder="owner/name" className="mt-1.5 h-9 w-full rounded-lg border border-white/10 bg-black/20 px-2.5 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-          <p className="mt-1 text-[9px] leading-4 text-slate-500">{repositoryInventory.recordsAvailable ? `${liveRepositories.length} live repositories available. Selecting one only fills these fields.` : 'Repository inventory is unavailable or unverified. Enter the repository explicitly or open the GitHub connector.'}</p>
+          <input id="kdo-engineering-repository" value={repositoryFullName} onChange={event => { setRepositoryFullName(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting || !repositoryBindingReady} maxLength={200} autoComplete="off" spellCheck={false} placeholder="owner/name" className="mt-1.5 h-9 w-full rounded-lg border border-white/10 bg-black/20 px-2.5 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
+          <p className="mt-1 text-[9px] leading-4 text-slate-500">{!repositoryBindingReady ? 'Repository binding is paused until the Control Plane gateway route exists. ' : ''}{repositoryInventory.recordsAvailable ? `${liveRepositories.length} live repositories available. Selecting one only fills these fields.` : 'Repository inventory is unavailable or unverified. Enter the repository explicitly or open the GitHub connector.'}</p>
         </div>
         <div>
           <label htmlFor="kdo-engineering-base-ref" className="block text-xs font-medium text-slate-300">Base branch or commit <span className="font-normal text-slate-500">(optional)</span></label>
-          <input id="kdo-engineering-base-ref" value={baseRef} onChange={event => { setBaseRef(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting} maxLength={255} autoComplete="off" spellCheck={false} placeholder="main" className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-          <p className="mt-1 text-[9px] leading-4 text-slate-500">KDO pins the resolved commit to an immutable SHA before the task can be admitted.</p>
+          <input id="kdo-engineering-base-ref" value={baseRef} onChange={event => { setBaseRef(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting || !repositoryBindingReady} maxLength={255} autoComplete="off" spellCheck={false} placeholder="main" className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
+          <p className="mt-1 text-[9px] leading-4 text-slate-500">{repositoryBindingReady ? 'KDO pins the resolved commit to an immutable SHA before the task can be admitted.' : 'The base ref is captured here for the future gateway binding contract. No binding request is sent while the route is missing.'}</p>
           <button type="button" onClick={() => setCurrentPage('github')} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[.03] px-3 py-2 text-[10px] text-slate-300 hover:bg-white/[.06]"><GitBranch className="h-3.5 w-3.5" />Open GitHub connector</button>
         </div>
       </div>
@@ -303,10 +279,10 @@ export function SoftwareEngineeringPage() {
       </details>
       {startError && <div role="alert" className="mt-4 rounded-xl border border-rose-300/20 bg-rose-300/[.05] p-3 text-xs leading-5 text-rose-100">{startError}</div>}
       <div className="mt-4 flex flex-col gap-3 border-t border-white/[.06] pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-[10px] leading-5 text-slate-500">Start Engineering creates the task and pins the repository. It does not execute code, admit a job, generate or approve a plan, merge, or deploy. Those actions remain behind their own backend gates.</p>
-        <button type="button" onClick={() => void startEngineering()} disabled={submitting || !objective.trim() || !repositoryFullName.trim() || !canBind} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-cyan-200/25 bg-cyan-300/[.12] px-5 text-sm font-semibold text-cyan-100 hover:bg-cyan-300/[.18] disabled:cursor-not-allowed disabled:opacity-45">{submitting ? <><Loader2 className="h-4 w-4 animate-spin" />Starting…</> : <><Play className="h-4 w-4" />Start Engineering</>}</button>
+        <p className="max-w-2xl text-[10px] leading-5 text-slate-500">Start Engineering creates the task only. Repository binding is paused until the Control Plane gateway exposes the route; no task can be admitted until binding, admission, and approval are satisfied. This action does not execute code, generate or approve a plan, merge, or deploy.</p>
+        <button type="button" onClick={() => void startEngineering()} disabled={submitting || !objective.trim()} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-cyan-200/25 bg-cyan-300/[.12] px-5 text-sm font-semibold text-cyan-100 hover:bg-cyan-300/[.18] disabled:cursor-not-allowed disabled:opacity-45">{submitting ? <><Loader2 className="h-4 w-4 animate-spin" />Starting…</> : <><Play className="h-4 w-4" />Start Engineering</>}</button>
       </div>
-      {!canBind && <p className="mt-2 text-[10px] text-slate-500">The current session role is not identified as a workspace operator. The backend remains the final authority.</p>}
+      {!canBind && <p className="mt-2 text-[10px] text-slate-500">Repository binding is operator-only once the gateway route exists. The backend remains the final authority.</p>}
     </Panel>
 
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(340px,.6fr)]">
@@ -326,9 +302,10 @@ export function SoftwareEngineeringPage() {
             {!repositoryBound && <div className="rounded-xl border border-amber-300/20 bg-amber-300/[.04] p-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-amber-100"><ShieldCheck className="h-4 w-4" />Repository binding required</div>
               <p className="mt-1 text-[10px] leading-5 text-slate-400">This task cannot be admitted until a repository is pinned. Current selection: <span className="font-mono text-slate-300">{repositoryFullName || 'none'}</span>{baseRef ? <> on <span className="font-mono text-slate-300">{baseRef}</span></> : null}.</p>
+              {!repositoryBindingReady && <p className="mt-2 rounded-lg border border-amber-200/15 bg-black/15 p-2 text-[10px] leading-5 text-amber-100/80">Binding is paused until KCPG-Gateway exposes the Control Plane route. No direct backend call is made and this task remains unbound.</p>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => void bindRepository()} disabled={bindingRepository || !canBind || !repositoryFullName.trim()} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-amber-200/20 bg-amber-300/[.08] px-3 text-xs text-amber-100 disabled:opacity-40">{bindingRepository ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Binding…</> : <><GitBranch className="h-3.5 w-3.5" />Bind selected repository</>}</button>
-                <button type="button" onClick={focusProjectSelection} className="inline-flex h-9 items-center justify-center rounded-lg border border-white/10 bg-white/[.03] px-3 text-xs text-slate-300 hover:bg-white/[.06]">Change project</button>
+                <button type="button" onClick={() => void bindRepository()} disabled={!repositoryBindingReady || !canBind || !repositoryFullName.trim()} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-amber-200/20 bg-amber-300/[.08] px-3 text-xs text-amber-100 disabled:opacity-40"><GitBranch className="h-3.5 w-3.5" />Bind selected repository</button>
+                {repositoryBindingReady && <button type="button" onClick={focusProjectSelection} className="inline-flex h-9 items-center justify-center rounded-lg border border-white/10 bg-white/[.03] px-3 text-xs text-slate-300 hover:bg-white/[.06]">Change project</button>}
               </div>
               {bindValidationError && <div role="alert" className="mt-2 rounded-lg border border-rose-300/20 bg-rose-300/[.05] p-2.5 text-[10px] leading-5 text-rose-100">{bindValidationError}</div>}
               <p className="mt-2 text-[9px] leading-4 text-slate-500">Expected task revision: <span className="font-mono text-slate-400">{Number.isInteger(taskRevision) ? taskRevision : 'unavailable'}</span>. The backend checks workspace operator authority and task revision.</p>
@@ -364,6 +341,7 @@ export function SoftwareEngineeringPage() {
                     <div className="flex items-center justify-between gap-2"><span>Dynamic agent planning</span><Badge value={capabilities?.dynamic_agent_planning ? 'connected' : 'not wired'} /></div>
                     <div className="flex items-center justify-between gap-2"><span>Sandbox execution</span><Badge value={capabilities?.sandbox_execution ? 'enabled' : 'disabled'} /></div>
                     <div className="flex items-center justify-between gap-2"><span>Active agents</span><span className="font-mono text-slate-300">{asText(agentCount)}</span></div>
+                    <div className="flex items-center justify-between gap-2"><span>Repository binding gateway</span><Badge value={repositoryBindingReady ? 'available' : 'not exposed'} /></div>
                     <div className="flex items-center justify-between gap-2"><span>Event transport</span><span className="text-slate-300">HTTP polling, 5 seconds</span></div>
                   </div>
                 </div>
@@ -387,7 +365,7 @@ export function SoftwareEngineeringPage() {
         <Panel title="What is wired here" eyebrow="CONNECTION TRUTH">
           <div className="space-y-2 text-[10px]">
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Task creation</span><Badge value={capabilities ? 'API wired' : 'unavailable'} /></div>
-            <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Repository pinning</span><Badge value={canBind ? 'operator action' : 'requires operator'} /></div>
+            <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Repository pinning</span><Badge value={repositoryBindingReady ? (canBind ? 'operator action' : 'requires operator') : 'blocked: gateway route missing'} /></div>
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Live task activity</span><span className="text-right text-slate-300">HTTP polling, 5 seconds</span></div>
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Admission / execution</span><span className="max-w-[60%] text-right text-slate-400">Not exposed by this view; backend policy remains authoritative</span></div>
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Merge / deploy</span><span className="max-w-[60%] text-right text-slate-400">Not exposed by this view; separate governed action required</span></div>
