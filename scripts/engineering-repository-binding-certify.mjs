@@ -11,6 +11,14 @@ import {
   validateBaseRef,
   validateRepositoryFullName,
 } from '../src/pages/SoftwareEngineering/repositoryBinding.ts';
+import {
+  ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE,
+  ENGINEERING_REPOSITORY_BINDING_CONTRACT,
+  ENGINEERING_REPOSITORY_BINDING_DEPENDENCY,
+  ENGINEERING_REPOSITORY_BINDING_GATEWAY_PATH_TEMPLATE,
+  ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY,
+  ENGINEERING_REPOSITORY_BINDING_ROUTE_TEMPLATE,
+} from '../src/lib/engineeringGatewayContract.ts';
 
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -93,16 +101,18 @@ assert.deepEqual(extractRepositoryBinding({ repository: { full_name: 'owner/repo
 });
 assert.equal(extractRepositoryBinding({ repository_ref: 'https://github.com/owner/repo' }).repository_full_name, 'https://github.com/owner/repo');
 
-const bindMethodStart = api.indexOf('bindEngineeringTaskRepository:');
-const bindMethodEnd = api.indexOf('\n', bindMethodStart);
-const bindMethod = api.slice(bindMethodStart, bindMethodEnd);
-assert.ok(bindMethodStart >= 0, 'API client exposes bindEngineeringTaskRepository');
-assert.ok(bindMethod.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/repository'), 'binding method uses the governed task repository endpoint');
-assert.ok(bindMethod.includes("method: 'POST'"), 'binding method uses POST');
-assert.ok(bindMethod.includes('JSON.stringify(payload)'), 'binding method sends the validated payload as JSON');
+const contract = read('src/lib/engineeringGatewayContract.ts');
+assert.equal(ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY, false, 'binding gateway route is explicitly unavailable');
+assert.equal(ENGINEERING_REPOSITORY_BINDING_ROUTE_TEMPLATE, '/engineering/console/tasks/{task_id}/repository');
+assert.equal(ENGINEERING_REPOSITORY_BINDING_GATEWAY_PATH_TEMPLATE, '/api/v1/engineering/console/tasks/{task_id}/repository');
+assert.equal(ENGINEERING_REPOSITORY_BINDING_CONTRACT.method, 'POST');
+assert.deepEqual([...ENGINEERING_REPOSITORY_BINDING_CONTRACT.requiredHeaders], ['Cookie session', 'X-Workspace-ID', 'X-Correlation-ID']);
+assert.deepEqual([...ENGINEERING_REPOSITORY_BINDING_CONTRACT.bodyFields], ['repository_full_name', 'base_ref?', 'expected_revision']);
+assert.ok(ENGINEERING_REPOSITORY_BINDING_DEPENDENCY.includes('KCPG-Gateway/Control Plane BFF'));
+assert.ok(contract.includes('gateway-only; no direct backend origin; no browser-side bypass'));
 
-assert.ok(page.includes('api.bindEngineeringTaskRepository(id, built.payload)'), 'inspector calls the binding API with the validated payload');
-assert.ok(page.includes('buildRepositoryBindingPayload({ repository_full_name: repositoryFullName, base_ref: baseRef, expected_revision: taskRevision })'), 'inspector uses current task revision for optimistic concurrency');
+assert.ok(!api.includes('bindEngineeringTaskRepository'), 'API client exposes no binding method before the gateway route exists');
+assert.ok(!api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/repository'), 'API client contains no binding URL');
 assert.ok(page.includes('id="kdo-engineering-repository-select"'), 'inspector renders a connected-repository selector');
 assert.ok(page.includes('id="kdo-engineering-repository"'), 'inspector renders an explicit repository full-name input');
 assert.ok(page.includes('id="kdo-engineering-base-ref"'), 'inspector renders an editable base-ref input');
@@ -112,13 +122,28 @@ assert.ok(page.includes('api.getRepos()'), 'inspector uses the existing reposito
 assert.ok(page.includes('normalizeGitHubRepoResponse'), 'inspector rejects unverified repository inventory');
 assert.ok(page.includes('recordsAvailable'), 'inspector only offers live repository records');
 assert.ok(page.includes('Not supplied by the binding response'), 'inspector does not invent a missing pinned SHA');
+assert.ok(page.includes('ENGINEERING_REPOSITORY_BINDING_DEPENDENCY'), 'inspector renders the missing gateway dependency');
+assert.ok(page.includes('ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE'), 'binding action reports the paused gateway state');
+assert.ok(page.includes('if (!repositoryBindingReady)'), 'binding action checks gateway readiness before doing anything');
+assert.ok(page.includes('disabled={!repositoryBindingReady || !canBind || !repositoryFullName.trim()}'), 'binding action is disabled until the gateway route exists');
+assert.ok(page.includes('Repository binding is paused'), 'primary UI explains that binding is paused');
 
 const bindFunctionStart = page.indexOf('const bindRepository = async () => {');
-const bindFunctionEnd = page.indexOf('return <div className="mx-auto', bindFunctionStart);
+const bindFunctionEnd = page.indexOf('const focusProjectSelection = () => {', bindFunctionStart);
 assert.ok(bindFunctionStart >= 0 && bindFunctionEnd > bindFunctionStart, 'binding handler is present');
 const bindFunction = page.slice(bindFunctionStart, bindFunctionEnd);
+assert.ok(bindFunction.includes('ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE'), 'binding handler reports the gateway dependency');
+assert.ok(!bindFunction.includes('api.'), 'binding handler makes no API call while the gateway route is missing');
 assert.ok(!/generateEngineeringPlan|submitEngineeringPlan|decideEngineeringTask|dispatchGovernedCommand/.test(bindFunction), 'binding handler does not generate/submit/approve plans or dispatch commands');
 assert.ok(!/\b(admit|build|merge|deploy)\b/i.test(bindFunction), 'binding handler does not admit jobs, execute builds, merge, or deploy');
+
+const startStart = page.indexOf('const startEngineering = async () => {');
+const startEnd = page.indexOf('const generatePlan = async () => {', startStart);
+assert.ok(startStart >= 0 && startEnd > startStart, 'start handler is present');
+const startFunction = page.slice(startStart, startEnd);
+assert.ok(!startFunction.includes('bindEngineeringTaskRepository'), 'Start Engineering does not call an unexposed binding route');
+assert.ok(!startFunction.includes('buildRepositoryBindingPayload'), 'Start Engineering does not prepare a binding payload before the gateway exists');
+assert.ok(startFunction.includes('api.submitEngineeringTask'), 'Start Engineering still uses the existing task-creation API');
 
 assert.ok(helper.includes('expected_revision: revision'), 'payload builder includes expected_revision');
 assert.ok(helper.includes("...(baseRef ? { base_ref: baseRef } : {})"), 'payload builder omits an empty base_ref');
@@ -128,7 +153,8 @@ console.log('PASS repository full-name validation');
 console.log('PASS base-ref validation');
 console.log('PASS revision-bound payload construction');
 console.log('PASS pinned SHA extraction and rejection of unverified hashes');
-console.log('PASS binding API endpoint and POST usage');
+console.log('PASS Control Plane gateway route contract and missing dependency');
+console.log('PASS no browser binding call or direct backend URL');
 console.log('PASS inspector selector, explicit input, base-ref, and pinned SHA wiring');
-console.log('PASS binding handler authority boundary');
+console.log('PASS paused binding handler authority boundary');
 console.log('ENGINEERING REPOSITORY BINDING CERTIFICATION: PASS');
