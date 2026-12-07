@@ -234,6 +234,7 @@ export const api = {
   getEngineeringTask: (taskId: string) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}`),
   getEngineeringTaskEvents: (taskId: string, afterSequence = 0, limit = 200) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/events?after_sequence=${Math.max(0, afterSequence)}&limit=${Math.min(Math.max(limit, 1), 500)}`),
   decideEngineeringTask: (taskId: string, decision: 'approve' | 'reject', expectedRevision: number) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/decision`, { method: 'POST', body: JSON.stringify({ decision, expected_revision: expectedRevision }) }),
+  bindEngineeringTaskRepository: (taskId: string, payload: { repository_full_name: string; base_ref?: string; expected_revision: number }) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/repository`, { method: 'POST', body: JSON.stringify(payload) }),
   submitEngineeringPlan: (taskId: string, steps: string[]) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/plan`, { method: 'POST', body: JSON.stringify({ steps }) }),
   generateEngineeringPlan: (taskId: string) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/plan/generate`, { method: 'POST' }),
 

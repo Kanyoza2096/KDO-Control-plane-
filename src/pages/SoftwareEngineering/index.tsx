@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, Clock3, Code2, GitBranch, Loader2, Play, RefreshCw, ShieldCheck, TerminalSquare, XCircle } from 'lucide-react';
 import { api } from '../../lib/apiClient';
+import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { useStore } from '../../store/useStore';
+import { normalizeGitHubRepoResponse, type GitHubRepoPayload } from '../GitHubConnector/repoContract';
+import { DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, buildRepositoryBindingPayload, extractRepositoryBinding } from './repositoryBinding';
 
 type AnyRecord = Record<string, any>;
 type Task = AnyRecord & { task_id?: string; id?: string; objective?: string; status?: string; state?: string; revision?: number };
@@ -48,6 +51,14 @@ export function SoftwareEngineeringPage() {
   const [decisionBusy, setDecisionBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [repositoryFullName, setRepositoryFullName] = useState(DEFAULT_REPOSITORY_FULL_NAME);
+  const [baseRef, setBaseRef] = useState(DEFAULT_BASE_REF);
+  const [bindingRepository, setBindingRepository] = useState(false);
+  const [bindValidationError, setBindValidationError] = useState<string | null>(null);
+  const initializedBindingFor = useRef('');
+  const repositoryQuery = useBackendQuery<GitHubRepoPayload>(['engineering', 'repositories'], () => api.getRepos(), { refetchInterval: 60_000 });
+  const repositoryInventory = useMemo(() => normalizeGitHubRepoResponse(repositoryQuery.data), [repositoryQuery.data]);
+  const liveRepositories = repositoryInventory.recordsAvailable && !repositoryInventory.responseFailed ? repositoryInventory.repositories : [];
 
   const load = useCallback(async (preserveSelection = true) => {
     setLoading(true); setError(null);
@@ -157,6 +168,40 @@ export function SoftwareEngineeringPage() {
   const canReview = /admin|owner|operator|engineer/i.test(String(role ?? ''));
   const taskEvents = useMemo(() => [...events].sort((a,b) => Number(a.sequence ?? a.sequence_no ?? 0) - Number(b.sequence ?? b.sequence_no ?? 0)), [events]);
   const providerConfigured = Boolean(capabilities && (capabilities.provider_configured ?? capabilities.runtime_connected ?? capabilities.available));
+  const repositoryBinding = useMemo(() => extractRepositoryBinding(detail), [detail]);
+  const repositoryBound = Boolean(repositoryBinding.repository_full_name || repositoryBinding.base_sha);
+  const taskRevision = Number(detail?.revision ?? detail?.task?.revision ?? detail?.summary?.revision ?? selectedTask?.revision);
+  const canBind = /admin|owner|operator/i.test(String(role ?? ''));
+
+  useEffect(() => {
+    if (!id || !detail) return;
+    const detailId = taskId((detail?.task ?? detail) as Task || {});
+    if (detailId && detailId !== id) return;
+    if (initializedBindingFor.current === id) return;
+    initializedBindingFor.current = id;
+    const current = extractRepositoryBinding(detail);
+    setRepositoryFullName(current.repository_full_name || DEFAULT_REPOSITORY_FULL_NAME);
+    setBaseRef(current.base_ref || DEFAULT_BASE_REF);
+    setBindValidationError(null);
+  }, [id, detail]);
+
+  const bindRepository = async () => {
+    if (!id) { setBindValidationError('Select a persisted task before binding a repository.'); return; }
+    const built = buildRepositoryBindingPayload({ repository_full_name: repositoryFullName, base_ref: baseRef, expected_revision: taskRevision });
+    if (built.ok === false) { setBindValidationError(built.error); return; }
+    setBindingRepository(true); setBindValidationError(null); setError(null); setNotice(null);
+    try {
+      const result = await api.bindEngineeringTaskRepository(id, built.payload) as AnyRecord;
+      const pinnedSha = extractRepositoryBinding(result).base_sha;
+      setNotice(pinnedSha
+        ? `Repository bound. Pinned immutable base SHA: ${pinnedSha}`
+        : 'Repository binding accepted. The response did not include a pinned base SHA; refresh authoritative task evidence before relying on this binding.');
+      await load(true);
+      await loadSelected(id);
+    } catch (e) {
+      setBindValidationError(e instanceof Error ? e.message : 'Repository binding was not accepted.');
+    } finally { setBindingRepository(false); }
+  };
 
   return <div className="mx-auto w-full max-w-[1600px] space-y-5 p-3 sm:p-5 lg:p-7">
     <header className="relative overflow-hidden rounded-3xl border border-cyan-300/15 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,.12),transparent_48%),linear-gradient(135deg,rgba(15,23,42,.98),rgba(5,10,19,.98))] p-5 sm:p-7">
@@ -185,6 +230,51 @@ export function SoftwareEngineeringPage() {
       <div className="space-y-5">
         <Panel title="Task inspector" eyebrow="AUTHORITATIVE DETAIL" action={id ? <Badge value={taskState} /> : undefined}>
           {detail ? <div className="space-y-4"><div><div className="font-mono text-[9px] uppercase tracking-[.15em] text-slate-500">Task identifier</div><div className="mt-1 break-all font-mono text-xs text-cyan-100">{asText(id)}</div></div><div className="rounded-xl border border-white/[.07] bg-black/15 p-3"><div className="font-mono text-[9px] uppercase tracking-[.15em] text-slate-500">Objective</div><p className="mt-2 whitespace-pre-wrap break-words text-xs leading-6 text-slate-200">{asText(selectedTask.objective ?? detail.objective ?? detail.summary?.objective)}</p></div><div className="grid grid-cols-2 gap-3"><Metric label="Revision" value={selectedTask.revision ?? detail.revision ?? detail.task?.revision} /><Metric label="Updated" value={selectedTask.updated_at ?? detail.updated_at ?? detail.updatedAt} /><Metric label="Verification" value={detail.verification?.status ?? detail.verification_status ?? selectedTask.verification_status} /><Metric label="Build / test" value={detail.test_status ?? detail.quality_gate?.status ?? selectedTask.test_status} /></div>
+          <div className="rounded-xl border border-white/[.08] bg-black/15 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-semibold text-slate-100">Repository binding</div>
+                <p className="mt-1 text-[10px] leading-5 text-slate-400">Pin this task to a repository and optional base ref. Binding records immutable task evidence; it does not start a build, admit a job, or grant release authority.</p>
+              </div>
+              <Badge value={repositoryBound ? 'bound' : 'not bound'} />
+            </div>
+            {repositoryBound ? <div className="mt-3 space-y-2 rounded-xl border border-emerald-300/15 bg-emerald-300/[.03] p-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <Metric label="Repository ref" value={repositoryBinding.repository_full_name ?? 'Not supplied'} />
+                <Metric label="Base revision" value={repositoryBinding.base_revision ?? 'Not supplied'} />
+                <Metric label="Base ref" value={repositoryBinding.base_ref ?? 'Not supplied'} />
+              </div>
+              <div className="rounded-lg border border-white/[.07] bg-black/20 p-2.5">
+                <div className="font-mono text-[9px] uppercase tracking-[.15em] text-slate-500">Pinned immutable base SHA</div>
+                <div className="mt-1 break-all font-mono text-[11px] leading-5 text-emerald-200">{repositoryBinding.base_sha || 'Not supplied by the binding response'}</div>
+              </div>
+              {!repositoryBinding.base_sha && <p className="text-[10px] leading-5 text-amber-100/80">The backend reported a bound repository without a recognized pinned base SHA. Refresh authoritative task evidence before relying on this binding.</p>}
+            </div> : <p className="mt-3 rounded-lg border border-dashed border-white/10 bg-black/10 p-2.5 text-[10px] leading-5 text-slate-400">No repository is bound to this task. Select a connected repository or enter an explicit owner/name, then bind with the current task revision.</p>}
+            <div className="mt-3 space-y-2">
+              <div>
+                <label htmlFor="kdo-engineering-repository-select" className="block text-[10px] font-medium text-slate-300">Connected repository inventory <span className="font-normal text-slate-500">(live records only)</span></label>
+                <select id="kdo-engineering-repository-select" value={liveRepositories.some(repo => repo.full_name === repositoryFullName) ? repositoryFullName : ''} onChange={event => { const selected = liveRepositories.find(repo => repo.full_name === event.target.value); if (selected) { setRepositoryFullName(selected.full_name); if (selected.default_branch) setBaseRef(selected.default_branch); setBindValidationError(null); } }} disabled={bindingRepository || !liveRepositories.length} className="mt-1.5 h-9 w-full rounded-lg border border-white/10 bg-slate-950/70 px-2.5 text-xs text-slate-200 outline-none focus:border-cyan-300/40 disabled:opacity-50">
+                  <option value="">{repositoryQuery.isLoading ? 'Loading connected repositories…' : liveRepositories.length ? 'Select a connected repository…' : 'No live repository inventory available'}</option>
+                  {liveRepositories.map(repo => <option key={repo.id} value={repo.full_name}>{repo.full_name}{repo.private ? ' (private)' : ''}</option>)}
+                </select>
+                <p className="mt-1 text-[9px] leading-4 text-slate-500">{repositoryInventory.recordsAvailable ? `${liveRepositories.length} live repositories available. Selection only fills the fields below.` : 'Repository inventory is unavailable or unverified. Enter the repository explicitly below.'}</p>
+              </div>
+              <div>
+                <label htmlFor="kdo-engineering-repository" className="block text-[10px] font-medium text-slate-300">Repository full name</label>
+                <input id="kdo-engineering-repository" value={repositoryFullName} onChange={event => { setRepositoryFullName(event.target.value); setBindValidationError(null); }} maxLength={200} autoComplete="off" spellCheck={false} placeholder="owner/name" className="mt-1.5 h-9 w-full rounded-lg border border-white/10 bg-black/20 px-2.5 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
+              </div>
+              <div>
+                <label htmlFor="kdo-engineering-base-ref" className="block text-[10px] font-medium text-slate-300">Base ref <span className="font-normal text-slate-500">(optional; branch, tag, or commit)</span></label>
+                <input id="kdo-engineering-base-ref" value={baseRef} onChange={event => { setBaseRef(event.target.value); setBindValidationError(null); }} maxLength={255} autoComplete="off" spellCheck={false} placeholder="main" className="mt-1.5 h-9 w-full rounded-lg border border-white/10 bg-black/20 px-2.5 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
+              </div>
+              {bindValidationError && <div role="alert" className="rounded-lg border border-rose-300/20 bg-rose-300/[.05] p-2.5 text-[10px] leading-5 text-rose-100">{bindValidationError}</div>}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[9px] leading-4 text-slate-500">Expected task revision: <span className="font-mono text-slate-400">{Number.isInteger(taskRevision) ? taskRevision : 'unavailable'}</span>. The backend checks workspace operator authority, task revision, and repository policy. This action does not generate or approve a plan, admit a job, execute a build, merge, or deploy.</p>
+                <button type="button" onClick={() => void bindRepository()} disabled={bindingRepository || !canBind || !repositoryFullName.trim()} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-cyan-200/20 bg-cyan-300/[.08] px-3 text-xs text-cyan-100 disabled:opacity-40">{bindingRepository ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Binding…</> : <><GitBranch className="h-3.5 w-3.5" />{repositoryBound ? 'Rebind repository' : 'Bind repository'}</>}</button>
+              </div>
+              {!canBind && <p className="text-[10px] text-slate-500">The current session role is not identified as a workspace operator. The backend remains the final authority.</p>}
+            </div>
+          </div>
           {detail && taskState === 'proposed' && !selectedTask?.evidence?.plan_review?.state && !detail?.evidence?.plan_review?.state && <div className="rounded-xl border border-cyan-200/15 bg-cyan-300/[.035] p-3"><div className="text-xs font-semibold text-cyan-100">Generate and review an engineering plan</div><p className="mt-1 text-[10px] leading-5 text-slate-400">The AI planner proposes steps through KDO’s configured LLM gateway. Its output is unverified model content: inspect and edit it before submitting. Generating a plan never starts code execution or grants release authority.</p><button type="button" onClick={() => void generatePlan()} disabled={generatingPlan || planBusy || !capabilities?.dynamic_agent_planning} className="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-violet-200/20 bg-violet-300/[.08] px-3 text-xs text-violet-100 disabled:opacity-40">{generatingPlan ? 'Generating proposal…' : 'Generate AI plan proposal'}</button>{!capabilities?.dynamic_agent_planning && <p className="mt-2 text-[10px] text-amber-100/80">AI planning is not configured on this backend instance.</p>}<label htmlFor="kdo-engineering-plan" className="mt-3 block text-[10px] font-medium text-slate-300">Plan steps (one per line; editable)</label><textarea id="kdo-engineering-plan" value={planText} onChange={e => setPlanText(e.target.value)} rows={4} maxLength={60000} placeholder={'Inspect the target repository and current architecture\nImplement the requested change in an isolated workspace\nRun relevant tests and independently verify the results'} className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" /><button type="button" onClick={() => void submitPlan()} disabled={planBusy || generatingPlan || !planText.trim()} className="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-cyan-200/20 bg-cyan-300/[.08] px-3 text-xs text-cyan-100 disabled:opacity-40">{planBusy ? 'Saving plan…' : 'Submit plan for independent review'}</button></div>}
           {waitingApproval && <div className="rounded-xl border border-amber-300/20 bg-amber-300/[.04] p-3"><div className="flex items-center gap-2 text-xs font-semibold text-amber-100"><ShieldCheck className="h-4 w-4" />Approval may be required</div><p className="mt-1 text-[10px] leading-5 text-slate-400">The backend checks operator permissions, task revision, policy, and reviewer independence. A visible button is not authority by itself.</p><div className="mt-3 flex gap-2"><button type="button" disabled={decisionBusy || !canReview} onClick={() => void decide('approve')} className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-300/[.06] px-3 text-xs text-emerald-100 disabled:opacity-40"><CheckCircle2 className="h-3.5 w-3.5" />Approve</button><button type="button" disabled={decisionBusy || !canReview} onClick={() => void decide('reject')} className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg border border-rose-300/20 bg-rose-300/[.05] px-3 text-xs text-rose-100 disabled:opacity-40"><XCircle className="h-3.5 w-3.5" />Reject</button></div>{!canReview && <p className="mt-2 text-[10px] text-slate-500">The current session role is not identified as an operator. The backend remains the final authority.</p>}</div>}
           <details className="rounded-xl border border-white/[.07] bg-black/15 p-3"><summary className="cursor-pointer text-xs text-slate-300">Structured task evidence</summary><div className="mt-3"><StructuredRecord value={detail}/></div></details></div> : <div className="py-8 text-center text-xs text-slate-500"><TerminalSquare className="mx-auto h-5 w-5 text-slate-600" /><p className="mt-3">Select a persisted task to inspect its details.</p></div>}
