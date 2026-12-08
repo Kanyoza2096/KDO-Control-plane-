@@ -68,6 +68,22 @@ const sidebar = read('src/components/layout/Sidebar.tsx');
 check(sidebar.includes('ContractDot'), 'Sidebar must expose per-route contract posture');
 check(sidebar.includes('command: false') && sidebar.includes('intelligence: false'), 'Navigation sections must start collapsed');
 
+// Regression D1 — active section must stay discoverable without reopening every section.
+check(sidebar.includes('activePage?.level'), 'Sidebar must detect the active page level for expansion');
+check(sidebar.includes('setExpanded'), 'Sidebar must be able to expand the active section');
+check(sidebar.includes('aria-expanded'), 'Sidebar section controls must expose aria-expanded');
+check(sidebar.includes('mobileNavOpen'), 'Sidebar must keep the mobile navigation state');
+check(read('src/styles/kdo-shell.css').includes('@media (max-width: 767px)'), 'shell CSS must retain a mobile breakpoint');
+
+// Regression D2 — the truth bar must not render on auth/onboarding surfaces.
+const authGateIndex = app.indexOf('if (!isAuthenticated)');
+const truthBarIndex = app.indexOf('<RouteTruthBar pageId={pageId} />');
+check(authGateIndex >= 0 && truthBarIndex > authGateIndex, 'RouteTruthBar must render only after the authenticated shell gate');
+const truthBarSource = read('src/components/system/RouteTruthBar.tsx');
+check(truthBarSource.includes('aria-expanded'), 'truth bar toggle must expose aria-expanded');
+check(truthBarSource.includes('aria-controls'), 'truth bar toggle must expose aria-controls');
+check(truthBarSource.includes('does not probe the gateway'), 'truth bar must not imply runtime probing');
+
 const settings = read('src/pages/Settings/index.tsx');
 check(!settings.includes('clusterName'), 'Settings must not declare dead cluster state');
 check(!settings.includes('rateLimitPerSec'), 'Settings must not declare dead rate-limit state');

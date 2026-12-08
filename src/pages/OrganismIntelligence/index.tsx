@@ -1,40 +1,40 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowUpRight, BrainCircuit, CircleDashed, RefreshCw, ShieldCheck, Waypoints } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Button } from '../../components/ui/Button';
 import { api } from '../../lib/apiClient';
-import { deriveReadiness, readinessTone, type OrganismObservation, type OrganismReadiness } from '../../lib/organismReadiness';
+import { deriveReadiness, ObservationSequence, readinessTone, type OrganismObservation, type OrganismReadiness } from '../../lib/organismReadiness';
+import { ORGANISM_SOURCES, type OrganismSourceDescriptor } from '../../lib/organismSources';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../lib/utils';
 
-type OrganismDescriptor = {
-  id: string;
-  label: string;
-  route: string;
-  openLabel?: string;
-  path: string;
-  purpose: string;
-  dependencies: string[];
-  load: () => Promise<unknown>;
+type OrganismDescriptor = OrganismSourceDescriptor & { load: () => Promise<unknown> };
+
+const LOADERS: Record<string, () => Promise<unknown>> = {
+  director: () => api.getDirectorStatus(),
+  brain: () => api.getAIControlPlaneSnapshot(),
+  ooda: () => api.getDirectorOodaState(),
+  content: () => api.getContentQueue(),
+  meta: () => api.getMetaStatus(),
+  condition: () => api.getConditionHealth(),
+  guardian: () => api.getGuardianStatus(),
+  council: () => api.getCouncilStats(),
+  swarm: () => api.getWorkforceExecutionStatus(),
+  agents: () => api.getAIProfiles(),
+  tools: () => api.getConnectorFabricReadModel(),
 };
 
-const ORGANISMS: OrganismDescriptor[] = [
-  { id: 'director', label: 'Director', route: 'director', path: '/director/status', purpose: 'Strategic direction, mission orchestration and governed task approvals.', dependencies: ['AI Brain', 'Guardian', 'Council'], load: () => api.getDirectorStatus() },
-  { id: 'brain', label: 'AI Brain', route: 'brain', path: '/ai-control-plane/snapshot', purpose: 'Workforce cognition, model inventory and agent runtime projection.', dependencies: ['Director', 'AI Fabric'], load: () => api.getAIControlPlaneSnapshot() },
-  { id: 'ooda', label: 'OODA', route: 'director', openLabel: 'Director', path: '/director/ooda/state', purpose: 'Observe-orient-decide-act state, priorities and action preferences.', dependencies: ['Director', 'Meta Engine', 'Condition Engine'], load: () => api.getDirectorOodaState() },
-  { id: 'content', label: 'Content Engine', route: 'content', path: '/content/queue', purpose: 'Content candidate queue, publishing readiness and delivery evidence.', dependencies: ['Guardian', 'Scheduler', 'Content Quality'], load: () => api.getContentQueue() },
-  { id: 'meta', label: 'Meta Engine', route: 'metaengine', path: '/meta/status', purpose: 'Self-diagnosis, dependency graph, incidents and recovery planning.', dependencies: ['Condition Engine', 'Guardian'], load: () => api.getMetaStatus() },
-  { id: 'condition', label: 'Condition Engine', route: 'condition', path: '/condition/health', purpose: 'Condition baselines, experiments and decisions.', dependencies: ['Meta Engine', 'Analytics'], load: () => api.getConditionHealth() },
-  { id: 'guardian', label: 'Guardian', route: 'guardian', path: '/guardian/status', purpose: 'Security posture, issues and blocklist governance.', dependencies: ['Council', 'Audit'], load: () => api.getGuardianStatus() },
-  { id: 'council', label: 'Council', route: 'council', path: '/council/statistics', purpose: 'Governance membership, statistics and decision history.', dependencies: ['Guardian', 'Approvals'], load: () => api.getCouncilStats() },
-  { id: 'swarm', label: 'Swarm Runtime', route: 'director', openLabel: 'Director', path: '/runtime/workforce-execution', purpose: 'Swarm execution, worker waves and mission concurrency.', dependencies: ['Director', 'AI Brain', 'Execution'], load: () => api.getWorkforceExecutionStatus() },
-  { id: 'agents', label: 'Specialist Agents', route: 'ai-fabric', path: '/workspaces/:id/ai-profiles', purpose: 'Workspace AI profiles and specialist agent configuration.', dependencies: ['AI Brain', 'Workspace'], load: () => api.getAIProfiles() },
-  { id: 'tools', label: 'Connected Tools', route: 'connector-fabric', path: '/connectors/fabric', purpose: 'Connected tools, provider inventory and evidence coverage.', dependencies: ['Guardian', 'Execution'], load: () => api.getConnectorFabricReadModel() },
-];
+const ORGANISMS: OrganismDescriptor[] = ORGANISM_SOURCES.map((source) => ({ ...source, load: LOADERS[source.id] }));
 
-const STATES: OrganismReadiness[] = ['READY', 'RUNNING', 'CONFIGURED', 'DEGRADED', 'FAILED', 'DISABLED', 'UNKNOWN'];
+const STATES: OrganismReadiness[] = ['READY', 'RUNNING', 'STALE', 'CONFIGURED', 'DEGRADED', 'FAILED', 'DISABLED', 'UNKNOWN'];
 
 type ObservationState = OrganismObservation & { sourceError?: string };
+
+function formatObservedAt(value: string | null): string {
+  if (!value) return 'observedAt not reported';
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? new Date(parsed).toLocaleTimeString() : `invalid observedAt: ${value}`;
+}
 
 export function OrganismIntelligencePage() {
   const workspaceId = useStore((state) => state.workspaceId);
@@ -42,9 +42,22 @@ export function OrganismIntelligencePage() {
   const [observations, setObservations] = useState<Record<string, ObservationState>>({});
   const [loading, setLoading] = useState(true);
   const [lastReadAt, setLastReadAt] = useState<string | null>(null);
+  const sequence = useRef(new ObservationSequence());
+  const workspaceRef = useRef(workspaceId);
+  const mounted = useRef(true);
+  const inFlight = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      sequence.current.invalidate();
+    };
+  }, []);
 
   const load = useCallback(async () => {
-    if (!workspaceId) {
+    const workspaceAtStart = workspaceId;
+    if (!workspaceAtStart) {
       const unavailable: Record<string, ObservationState> = {};
       for (const organism of ORGANISMS) {
         unavailable[organism.id] = { ...deriveReadiness(null), reason: 'Workspace context is required before readiness can be observed.' };
@@ -54,31 +67,47 @@ export function OrganismIntelligencePage() {
       setLastReadAt(null);
       return;
     }
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const token = sequence.current.begin(workspaceAtStart);
     setLoading(true);
-    const results = await Promise.allSettled(ORGANISMS.map((organism) => organism.load()));
-    const next: Record<string, ObservationState> = {};
-    results.forEach((result, index) => {
-      const organism = ORGANISMS[index];
-      if (result.status === 'rejected') {
-        const message = result.reason instanceof Error ? result.reason.message : String(result.reason || 'source unavailable');
-        next[organism.id] = { ...deriveReadiness(null), reason: `Source unavailable: ${message}`, sourceError: message };
-      } else {
-        next[organism.id] = deriveReadiness(result.value);
+    try {
+      const results = await Promise.allSettled(ORGANISMS.map((organism) => organism.load()));
+      if (!mounted.current || !sequence.current.isCurrent(token, workspaceRef.current)) return;
+      const next: Record<string, ObservationState> = {};
+      results.forEach((result, index) => {
+        const organism = ORGANISMS[index];
+        if (result.status === 'rejected') {
+          const message = result.reason instanceof Error ? result.reason.message : String(result.reason || 'source unavailable');
+          next[organism.id] = { ...deriveReadiness(null), reason: `Source unavailable: ${message}`, sourceError: message };
+        } else {
+          next[organism.id] = deriveReadiness(result.value);
+        }
+      });
+      setObservations(next);
+      setLastReadAt(new Date().toISOString());
+      setLoading(false);
+    } finally {
+      if (mounted.current && sequence.current.isCurrent(token, workspaceRef.current)) {
+        inFlight.current = false;
       }
-    });
-    setObservations(next);
-    setLastReadAt(new Date().toISOString());
-    setLoading(false);
+    }
   }, [workspaceId]);
 
   useEffect(() => {
+    workspaceRef.current = workspaceId;
+    sequence.current.invalidate();
+    inFlight.current = false;
+    setObservations({});
+    setLastReadAt(null);
+    setLoading(Boolean(workspaceId));
     void load();
     const timer = setInterval(() => { void load(); }, 30_000);
     return () => clearInterval(timer);
-  }, [load]);
+  }, [workspaceId, load]);
 
   const counts = useMemo(() => {
-    const next: Record<OrganismReadiness, number> = { CONFIGURED: 0, READY: 0, RUNNING: 0, DEGRADED: 0, FAILED: 0, DISABLED: 0, UNKNOWN: 0 };
+    const next: Record<OrganismReadiness, number> = { CONFIGURED: 0, READY: 0, RUNNING: 0, STALE: 0, DEGRADED: 0, FAILED: 0, DISABLED: 0, UNKNOWN: 0 };
     for (const organism of ORGANISMS) {
       const state = observations[organism.id]?.state ?? 'UNKNOWN';
       next[state] += 1;
@@ -137,9 +166,9 @@ export function OrganismIntelligencePage() {
                   <div className="font-mono text-[8px] uppercase tracking-[0.1em] text-slate-600">Evidence</div>
                   <div className="mt-0.5 text-[10px] leading-4 text-slate-400">{observation.reason}</div>
                   <div className="mt-1 flex flex-wrap gap-2 font-mono text-[8px] text-slate-600">
-                    <span>{organism.path}</span>
+                    <span>{organism.path}{organism.pathTemplate ? ' (workspace template)' : ''}</span>
                     <span>·</span>
-                    <span>{observation.observedAt ? new Date(observation.observedAt).toLocaleTimeString() : 'observedAt not reported'}</span>
+                    <span>{formatObservedAt(observation.observedAt)}</span>
                   </div>
                   {observation.evidenceKeys.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1">

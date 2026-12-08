@@ -23,6 +23,7 @@ import {
   assessAdmission,
   getCancellationCommand,
   interpretObjective,
+  type GuardianPosture,
   type IntakeCandidate,
   type IntakeGate,
 } from '../../lib/commandIntake';
@@ -34,6 +35,7 @@ import {
   type ControlCommandDefinition,
 } from '../../lib/controlPlaneCommands';
 import { normalizeCommandDescriptor } from '../../lib/kcpgDomainContracts';
+import { getServerGuardian } from '../../lib/serverAuthority';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../lib/utils';
 
@@ -56,7 +58,7 @@ function riskTone(risk: ControlCommandDefinition['risk']) {
 function gateTone(status: IntakeGate['status']) {
   if (status === 'pass') return 'border-emerald-400/25 bg-emerald-400/[0.05] text-emerald-200';
   if (status === 'fail') return 'border-rose-400/25 bg-rose-400/[0.05] text-rose-200';
-  return 'border-slate-600/50 bg-slate-500/[0.05] text-slate-300';
+  return 'border-amber-400/25 bg-amber-400/[0.05] text-amber-200';
 }
 
 function GateIcon({ status }: { status: IntakeGate['status'] }) {
@@ -136,9 +138,9 @@ export function CommandIntakePage() {
   const workspaceId = useStore((state) => state.workspaceId);
   const commandReady = useStore((state) => state.authorityState.commandReady);
   const commandAuthority = useStore((state) => state.authorityState.commandAuthority);
-  const guardianLocked = useStore((state) => state.guardian.locked);
 
   const commands = useMemo(() => listGovernedCommands(), []);
+  const commandIds = useMemo(() => new Set(commands.map((command) => command.id)), [commands]);
   const [objective, setObjective] = useState('');
   const [candidates, setCandidates] = useState<IntakeCandidate[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -150,12 +152,24 @@ export function CommandIntakePage() {
   const [stopMessage, setStopMessage] = useState<string | null>(null);
 
   const selected = selectedId ? getGovernedCommand(selectedId) : undefined;
-  const cancellationId = selected ? getCancellationCommand(selected.id) : null;
+  const cancellationId = selected ? getCancellationCommand(selected.id, (id) => commandIds.has(id)) : null;
 
   const registryQuery = useBackendQuery(['command-intake-registry'], () => api.getControlCommands(), {
     refetchInterval: 30_000,
     retry: 0,
   });
+
+  // Guardian posture must come from the authoritative authority surface. The
+  // cached store default (`locked: false`) is not proof that Guardian is open.
+  const guardianQuery = useBackendQuery(['authority', 'guardian'], () => getServerGuardian(), {
+    refetchInterval: 30_000,
+    retry: 0,
+  });
+  const guardianPosture: GuardianPosture = (() => {
+    if (guardianQuery.isLoading || guardianQuery.isError) return 'unknown';
+    const locked = (guardianQuery.data as { locked?: unknown } | undefined)?.locked;
+    return typeof locked === 'boolean' ? (locked ? 'locked' : 'unlocked') : 'unknown';
+  })();
 
   const advertised = useMemo(() => {
     const raw: any = registryQuery.data;
@@ -191,7 +205,7 @@ export function CommandIntakePage() {
         workspaceId,
         commandReady,
         commandAuthority,
-        guardianLocked,
+        guardianPosture,
         advertisementState,
         advertised: advertised.get(selected.id) ?? null,
         acknowledged,
@@ -280,6 +294,14 @@ export function CommandIntakePage() {
             <div className="flex flex-wrap gap-2 font-mono text-[9px] uppercase tracking-[0.12em]">
               <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-slate-400">{commands.length} governed commands</span>
               <span className="rounded-full border border-cyan-400/20 bg-cyan-400/[0.05] px-2.5 py-1 text-cyan-200">KCPG authority</span>
+              <span className={cn(
+                'rounded-full border px-2.5 py-1',
+                guardianPosture === 'unlocked' ? 'border-emerald-400/20 bg-emerald-400/[0.05] text-emerald-200'
+                  : guardianPosture === 'locked' ? 'border-rose-400/25 bg-rose-400/[0.05] text-rose-200'
+                    : 'border-amber-400/25 bg-amber-400/[0.05] text-amber-200'
+              )}>
+                Guardian {guardianPosture}
+              </span>
             </div>
           </div>
         </header>

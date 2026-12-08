@@ -1,4 +1,6 @@
-export type OrganismReadiness = 'CONFIGURED' | 'READY' | 'RUNNING' | 'DEGRADED' | 'FAILED' | 'DISABLED' | 'UNKNOWN';
+import { classifyFreshness } from './frontendResilience';
+
+export type OrganismReadiness = 'CONFIGURED' | 'READY' | 'RUNNING' | 'STALE' | 'DEGRADED' | 'FAILED' | 'DISABLED' | 'UNKNOWN';
 
 export interface OrganismActivity {
   label: string;
@@ -11,6 +13,11 @@ export interface OrganismObservation {
   activity: OrganismActivity[];
   observedAt: string | null;
   evidenceKeys: string[];
+}
+
+export interface ObservationOptions {
+  now?: number;
+  maxAgeMs?: number;
 }
 
 const READY = new Set(['healthy', 'ready', 'operational', 'nominal', 'online', 'ok', 'available', 'up']);
@@ -112,10 +119,70 @@ function observedAtFrom(payload: Record<string, unknown>): string | null {
 }
 
 /**
+ * Positive readiness states are only current if the backend supplied a valid
+ * observation time inside the existing freshness budget. A missing or invalid
+ * time is UNKNOWN; an old time is STALE. Neither is green.
+ */
+function finalizePositive(
+  state: OrganismReadiness,
+  reason: string,
+  activity: OrganismActivity[],
+  observedAt: string | null,
+  evidenceKeys: string[],
+  options?: ObservationOptions,
+): OrganismObservation {
+  if (state !== 'READY' && state !== 'RUNNING') {
+    return { state, reason, activity, observedAt, evidenceKeys };
+  }
+  if (!observedAt) {
+    return {
+      state: 'UNKNOWN',
+      reason: `${reason} No observation time was reported, so freshness cannot be verified.`,
+      activity,
+      observedAt,
+      evidenceKeys,
+    };
+  }
+  const observedMs = Date.parse(observedAt);
+  if (!Number.isFinite(observedMs)) {
+    return {
+      state: 'UNKNOWN',
+      reason: `${reason} Observation time ${observedAt} is invalid, so freshness cannot be verified.`,
+      activity,
+      observedAt,
+      evidenceKeys,
+    };
+  }
+  const now = options?.now ?? Date.now();
+  const freshness = options?.maxAgeMs === undefined
+    ? classifyFreshness(observedMs, now)
+    : classifyFreshness(observedMs, now, options.maxAgeMs);
+  if (freshness === 'stale') {
+    return {
+      state: 'STALE',
+      reason: `${reason} Observation is older than the existing freshness budget, so readiness is not current.`,
+      activity,
+      observedAt,
+      evidenceKeys,
+    };
+  }
+  if (freshness === 'unknown') {
+    return {
+      state: 'UNKNOWN',
+      reason: `${reason} Freshness could not be classified.`,
+      activity,
+      observedAt,
+      evidenceKeys,
+    };
+  }
+  return { state, reason, activity, observedAt, evidenceKeys };
+}
+
+/**
  * Derive readiness only from explicit backend fields. A payload without a
  * readiness field is UNKNOWN; enabled/configured is never promoted to READY.
  */
-export function deriveReadiness(payload: unknown): OrganismObservation {
+export function deriveReadiness(payload: unknown, options?: ObservationOptions): OrganismObservation {
   if (Array.isArray(payload)) {
     return {
       state: 'UNKNOWN',
@@ -157,8 +224,8 @@ export function deriveReadiness(payload: unknown): OrganismObservation {
     const reason = `${stateField.key}=${stateField.value}`;
     if (FAILED.has(normalized)) return { state: 'FAILED', reason, activity, observedAt, evidenceKeys };
     if (DEGRADED.has(normalized)) return { state: 'DEGRADED', reason, activity, observedAt, evidenceKeys };
-    if (RUNNING.has(normalized)) return { state: 'RUNNING', reason, activity, observedAt, evidenceKeys };
-    if (READY.has(normalized)) return { state: 'READY', reason, activity, observedAt, evidenceKeys };
+    if (RUNNING.has(normalized)) return finalizePositive('RUNNING', reason, activity, observedAt, evidenceKeys, options);
+    if (READY.has(normalized)) return finalizePositive('READY', reason, activity, observedAt, evidenceKeys, options);
     if (DISABLED.has(normalized)) return { state: 'DISABLED', reason, activity, observedAt, evidenceKeys };
     if (CONFIGURED.has(normalized)) return { state: 'CONFIGURED', reason, activity, observedAt, evidenceKeys };
     return { state: 'UNKNOWN', reason: `${stateField.key}=${stateField.value} is not a recognized readiness state.`, activity, observedAt, evidenceKeys };
@@ -173,8 +240,34 @@ export function deriveReadiness(payload: unknown): OrganismObservation {
 
 export function readinessTone(state: OrganismReadiness): string {
   if (state === 'READY' || state === 'RUNNING') return 'border-emerald-400/25 bg-emerald-400/[0.05] text-emerald-200';
-  if (state === 'DEGRADED' || state === 'CONFIGURED') return 'border-amber-400/25 bg-amber-400/[0.05] text-amber-200';
+  if (state === 'DEGRADED' || state === 'CONFIGURED' || state === 'STALE') return 'border-amber-400/25 bg-amber-400/[0.05] text-amber-200';
   if (state === 'FAILED') return 'border-rose-400/25 bg-rose-400/[0.05] text-rose-200';
   if (state === 'DISABLED') return 'border-slate-500/35 bg-slate-500/[0.05] text-slate-300';
   return 'border-slate-600/40 bg-slate-500/[0.05] text-slate-300';
+}
+
+export interface ObservationToken {
+  id: number;
+  workspaceId: string;
+}
+
+/**
+ * Guards asynchronous reads against overlap and workspace changes. Only the
+ * newest token for the current workspace may publish an observation.
+ */
+export class ObservationSequence {
+  private current = 0;
+
+  begin(workspaceId: string): ObservationToken {
+    this.current += 1;
+    return { id: this.current, workspaceId };
+  }
+
+  isCurrent(token: ObservationToken, workspaceId: string): boolean {
+    return token.id === this.current && token.workspaceId === workspaceId;
+  }
+
+  invalidate(): void {
+    this.current += 1;
+  }
 }

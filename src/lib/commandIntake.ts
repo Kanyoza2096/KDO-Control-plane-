@@ -105,12 +105,23 @@ export interface IntakeGate {
   label: string;
   status: IntakeGateStatus;
   detail: string;
+  /**
+   * A blocking gate that is unknown prevents admission. Non-blocking unknown
+   * gates (optional contract metadata) are disclosed without overclaiming.
+   */
+  blocking: boolean;
 }
 
+/**
+ * Shape produced by normalizeCommandDescriptor(). Per that contract, id,
+ * description and minRole are required; risk, scopes, workspaceRequired,
+ * lifecycle, observedAt and evidence are optional. Optional fields are never
+ * treated as a match when they are absent.
+ */
 export interface AdvertisedCommand {
   id: string;
-  risk?: string;
   minRole?: string;
+  risk?: string;
   scopes?: string[];
   workspaceRequired?: boolean;
   lifecycle?: string;
@@ -118,13 +129,15 @@ export interface AdvertisedCommand {
   evidence?: string[];
 }
 
+export type GuardianPosture = 'locked' | 'unlocked' | 'unknown';
+
 export interface IntakeAuthoritySnapshot {
   role: string;
   scopes: string[];
   workspaceId?: string;
   commandReady: boolean;
   commandAuthority?: string;
-  guardianLocked: boolean;
+  guardianPosture: GuardianPosture;
   advertisementState: 'loading' | 'ready' | 'error';
   advertised: AdvertisedCommand | null;
   acknowledged: boolean;
@@ -138,6 +151,10 @@ const RISK_MAP: Record<ControlCommandDefinition['risk'], string> = {
 
 const ACCEPTED_LIFECYCLES = new Set(['BOUND', 'CERTIFIED', 'ACTIVE']);
 
+function gate(id: string, label: string, status: IntakeGateStatus, detail: string, blocking = true): IntakeGate {
+  return { id, label, status, detail, blocking };
+}
+
 /**
  * Preview-only admission assessment. The authoritative checks still run inside
  * runGovernedCommand immediately before dispatch; this function must never be
@@ -145,75 +162,134 @@ const ACCEPTED_LIFECYCLES = new Set(['BOUND', 'CERTIFIED', 'ACTIVE']);
  */
 export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeAuthoritySnapshot): { eligible: boolean; gates: IntakeGate[] } {
   const gates: IntakeGate[] = [];
+  const risky = def.risk !== 'safe';
   const hasAllScopes = snapshot.scopes.includes('*') || def.scopes.every((scope) => snapshot.scopes.includes(scope));
 
-  gates.push({
-    id: 'authority',
-    label: 'Command authority',
-    status: snapshot.commandReady ? 'pass' : 'fail',
-    detail: snapshot.commandReady ? 'Command authority is ready.' : `Command readiness is not established (${snapshot.commandAuthority || 'UNKNOWN'}).`,
-  });
+  gates.push(gate(
+    'authority',
+    'Command authority',
+    snapshot.commandReady ? 'pass' : 'fail',
+    snapshot.commandReady ? 'Command authority is ready.' : `Command readiness is not established (${snapshot.commandAuthority || 'UNKNOWN'}).`,
+  ));
 
-  gates.push({
-    id: 'role',
-    label: `Role ≥ ${def.requiredRole}`,
-    status: roleRank(snapshot.role) >= roleRank(def.requiredRole) ? 'pass' : 'fail',
-    detail: `Session role is ${snapshot.role || 'unknown'}.`,
-  });
+  gates.push(gate(
+    'role',
+    `Role ≥ ${def.requiredRole}`,
+    roleRank(snapshot.role) >= roleRank(def.requiredRole) ? 'pass' : 'fail',
+    `Session role is ${snapshot.role || 'unknown'}.`,
+  ));
 
-  gates.push({
-    id: 'scopes',
-    label: 'Required scopes',
-    status: hasAllScopes ? 'pass' : 'fail',
-    detail: hasAllScopes ? 'All declared scopes are present.' : `Missing: ${def.scopes.filter((scope) => !snapshot.scopes.includes(scope) && !snapshot.scopes.includes('*')).join(', ') || 'unknown'}.`,
-  });
+  gates.push(gate(
+    'scopes',
+    'Required scopes',
+    hasAllScopes ? 'pass' : 'fail',
+    hasAllScopes ? 'All declared scopes are present.' : `Missing: ${def.scopes.filter((scope) => !snapshot.scopes.includes(scope) && !snapshot.scopes.includes('*')).join(', ') || 'unknown'}.`,
+  ));
 
-  gates.push({
-    id: 'workspace',
-    label: 'Workspace binding',
-    status: def.workspaceRequired ? (snapshot.workspaceId ? 'pass' : 'fail') : 'pass',
-    detail: def.workspaceRequired ? (snapshot.workspaceId ? `Workspace ${snapshot.workspaceId} is active.` : 'This command requires an active workspace.') : 'Workspace is not required by this command.',
-  });
+  gates.push(gate(
+    'workspace',
+    'Workspace binding',
+    def.workspaceRequired ? (snapshot.workspaceId ? 'pass' : 'fail') : 'pass',
+    def.workspaceRequired ? (snapshot.workspaceId ? `Workspace ${snapshot.workspaceId} is active.` : 'This command requires an active workspace.') : 'Workspace is not required by this command.',
+  ));
 
-  gates.push({
-    id: 'guardian',
-    label: 'Guardian posture',
-    status: snapshot.guardianLocked && def.risk !== 'safe' ? 'fail' : 'pass',
-    detail: snapshot.guardianLocked && def.risk !== 'safe' ? 'Guardian lockdown blocks mutation commands.' : 'Guardian lockdown does not block this command.',
-  });
+  if (!risky) {
+    gates.push(gate(
+      'guardian',
+      'Guardian posture',
+      'pass',
+      'Guardian lockdown does not block safe commands.',
+      false,
+    ));
+  } else if (snapshot.guardianPosture === 'locked') {
+    gates.push(gate(
+      'guardian',
+      'Guardian posture',
+      'fail',
+      'The authoritative Guardian posture is LOCKED; mutation commands are blocked.',
+    ));
+  } else if (snapshot.guardianPosture === 'unlocked') {
+    gates.push(gate(
+      'guardian',
+      'Guardian posture',
+      'pass',
+      'The authoritative Guardian posture is UNLOCKED.',
+    ));
+  } else {
+    gates.push(gate(
+      'guardian',
+      'Guardian posture',
+      'unknown',
+      'Guardian posture is unknown or unavailable. Cached "not locked" state is not proof of an unlocked posture, so a risky command cannot be cleared.',
+    ));
+  }
 
   if (snapshot.advertisementState === 'loading') {
-    gates.push({ id: 'registration', label: 'KCPG registration', status: 'unknown', detail: 'Live command registry is still loading.' });
+    gates.push(gate('registration', 'KCPG registration', 'unknown', 'Live command registry is still loading.'));
   } else if (snapshot.advertisementState === 'error') {
-    gates.push({ id: 'registration', label: 'KCPG registration', status: 'fail', detail: 'Live command registry could not be read. Dispatch is blocked.' });
+    gates.push(gate('registration', 'KCPG registration', 'fail', 'Live command registry could not be read. Dispatch is blocked.'));
   } else if (!snapshot.advertised) {
-    gates.push({ id: 'registration', label: 'KCPG registration', status: 'fail', detail: 'KCPG does not advertise this command. Dispatch is blocked.' });
+    gates.push(gate('registration', 'KCPG registration', 'fail', 'KCPG does not advertise this command. Dispatch is blocked.'));
   } else {
     const live = snapshot.advertised;
-    const riskMatches = !live.risk || live.risk === RISK_MAP[def.risk];
-    const roleMatches = !live.minRole || live.minRole === def.requiredRole;
-    const lifecycleOk = !live.lifecycle || ACCEPTED_LIFECYCLES.has(live.lifecycle);
-    const passed = riskMatches && roleMatches && lifecycleOk;
-    gates.push({
-      id: 'registration',
-      label: 'KCPG registration',
-      status: passed ? 'pass' : 'fail',
-      detail: passed
-        ? `Gateway advertises ${live.id}${live.lifecycle ? ` · ${live.lifecycle}` : ''}.`
-        : `Contract mismatch: risk ${live.risk || 'unknown'}, role ${live.minRole || 'unknown'}, lifecycle ${live.lifecycle || 'unknown'}.`,
-    });
+    const mismatches: string[] = [];
+    if (live.id !== def.id) mismatches.push(`id ${live.id}`);
+    if (!live.minRole) mismatches.push('minRole not advertised (required by descriptor contract)');
+    else if (live.minRole !== def.requiredRole) mismatches.push(`role ${live.minRole}`);
+    if (live.risk && live.risk !== RISK_MAP[def.risk]) mismatches.push(`risk ${live.risk}`);
+    if (live.lifecycle && !ACCEPTED_LIFECYCLES.has(live.lifecycle)) mismatches.push(`lifecycle ${live.lifecycle}`);
+    if (def.scopes.length > 0) {
+      if (!Array.isArray(live.scopes)) mismatches.push('scopes not advertised');
+      else {
+        const gatewayScopes = new Set(live.scopes);
+        const missingScopes = def.scopes.filter((scope) => !gatewayScopes.has(scope));
+        if (missingScopes.length) mismatches.push(`scopes missing ${missingScopes.join(', ')}`);
+      }
+    }
+    if (def.workspaceRequired && live.workspaceRequired === false) mismatches.push('workspace requirement contradicted');
+    if (live.observedAt && !Number.isFinite(Date.parse(live.observedAt))) mismatches.push(`observedAt invalid (${live.observedAt})`);
+    if ((live.lifecycle === 'CERTIFIED' || live.lifecycle === 'ACTIVE') && Array.isArray(live.evidence) && live.evidence.length === 0) {
+      mismatches.push(`lifecycle ${live.lifecycle} without evidence`);
+    }
+
+    gates.push(gate(
+      'registration',
+      'KCPG registration',
+      mismatches.length ? 'fail' : 'pass',
+      mismatches.length
+        ? `Contract mismatch: ${mismatches.join('; ')}.`
+        : `Gateway advertises ${live.id} with matching required role and scope parity.`,
+    ));
+
+    const optionalMissing: string[] = [];
+    if (!live.risk) optionalMissing.push('risk');
+    if (!live.lifecycle) optionalMissing.push('lifecycle');
+    if (typeof live.workspaceRequired !== 'boolean') optionalMissing.push('workspaceRequired');
+    if (!live.observedAt) optionalMissing.push('observedAt');
+    gates.push(gate(
+      'contract-parity',
+      'Optional contract metadata',
+      optionalMissing.length ? 'unknown' : 'pass',
+      optionalMissing.length
+        ? `Not advertised by KCPG: ${optionalMissing.join(', ')}. Contract parity is not verified; the authoritative pipeline still revalidates before dispatch.`
+        : 'All advertised optional metadata is present and consistent.',
+      false,
+    ));
   }
 
-  if (def.risk !== 'safe') {
-    gates.push({
-      id: 'acknowledgement',
-      label: 'Explicit admission',
-      status: snapshot.acknowledged ? 'pass' : 'fail',
-      detail: snapshot.acknowledged ? 'Operator acknowledged the governed dispatch.' : 'Acknowledge the risk before admission.',
-    });
+  if (risky) {
+    gates.push(gate(
+      'acknowledgement',
+      'Explicit admission',
+      snapshot.acknowledged ? 'pass' : 'fail',
+      snapshot.acknowledged ? 'Operator acknowledged the governed dispatch.' : 'Acknowledge the risk before admission.',
+    ));
   }
 
-  return { eligible: gates.every((gate) => gate.status === 'pass'), gates };
+  const eligible = gates.every((item) => item.status !== 'fail')
+    && gates.every((item) => !(item.blocking && item.status === 'unknown'));
+
+  return { eligible, gates };
 }
 
 /**
@@ -224,6 +300,12 @@ export const CANCELLATION_COMMANDS: Record<string, string> = {
   'director.start': 'director.stop',
 };
 
-export function getCancellationCommand(commandId: string): string | null {
-  return CANCELLATION_COMMANDS[commandId] ?? null;
+export function getCancellationCommand(
+  commandId: string,
+  isRegistered?: (candidateId: string) => boolean,
+): string | null {
+  const target = CANCELLATION_COMMANDS[commandId];
+  if (!target) return null;
+  if (isRegistered && !isRegistered(target)) return null;
+  return target;
 }

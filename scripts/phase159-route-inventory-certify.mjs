@@ -44,7 +44,14 @@ const inventoryPath = resolve(ROOT, 'audit/route-inventory.json');
 check(existsSync(inventoryPath), 'generated audit/route-inventory.json is missing; run scripts/forensic-route-inventory.mjs');
 if (existsSync(inventoryPath)) {
   const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
-  check(inventory.routes.length === PAGE_REGISTRY.length, `inventory has ${inventory.routes.length} routes but registry has ${PAGE_REGISTRY.length}`);
+  const postAudit = Array.isArray(inventory.postAuditChanges) ? inventory.postAuditChanges : [];
+  check(inventory.baseCommit === '1260b398', `inventory baseCommit must remain 1260b398, found ${inventory.baseCommit}`);
+  check(inventory.baseline?.routeCount === inventory.routes.length, 'inventory baseline.routeCount must match the frozen route list');
+  check(inventory.totals.routes === inventory.routes.length, 'inventory totals.routes disagrees with the frozen route list');
+  check(
+    PAGE_REGISTRY.length === inventory.routes.length + postAudit.length,
+    `registry has ${PAGE_REGISTRY.length} routes; baseline ${inventory.routes.length} + documented post-audit ${postAudit.length} does not match`,
+  );
   const allowed = new Set(['REAL', 'PARTIAL', 'STUB', 'DUPLICATE', 'UNAVAILABLE']);
   for (const route of inventory.routes) {
     check(Boolean(PAGE_BY_ID[route.id]), `inventory contains unregistered route ${route.id}`);
@@ -52,7 +59,22 @@ if (existsSync(inventoryPath)) {
     check(route.file !== null, `inventory route ${route.id} did not resolve to a page file`);
     if (route.file) check(existsSync(resolve(ROOT, route.file)), `inventory route ${route.id} points at missing file ${route.file}`);
   }
-  check(inventory.totals.routes === PAGE_REGISTRY.length, 'inventory totals.routes disagrees with the route list');
+  for (const change of postAudit) {
+    check(Boolean(PAGE_BY_ID[change.route]), `post-audit change ${change.route} is not registered`);
+    check(!inventory.routes.some((route) => route.id === change.route), `post-audit change ${change.route} must not be folded into the baseline list`);
+    check(Boolean(change.pr) && Boolean(change.branch), `post-audit change ${change.route} must record its PR and branch`);
+  }
+  for (const expected of ['command-intake', 'organism-intelligence']) {
+    check(postAudit.some((change) => change.route === expected), `post-audit change ${expected} must be documented`);
+  }
+}
+
+function inventoryBase() {
+  try {
+    return JSON.parse(readFileSync(inventoryPath, 'utf8')).routes.length;
+  } catch {
+    return 0;
+  }
 }
 
 if (failures.length) {
@@ -61,5 +83,5 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`PASS phase159 route inventory certification: ${PAGE_REGISTRY.length} routes, ${Object.keys(PAGE_ALIASES).length} aliases, ${Object.keys(PAGE_CONTRACT_ALIGNMENT).length} aligned contracts, ${summaryTotal} summary records`);
+console.log(`PASS phase159 route inventory certification: baseline ${inventoryBase()} routes at 1260b398 + documented post-audit additions, current ${PAGE_REGISTRY.length} routes, ${Object.keys(PAGE_ALIASES).length} aliases, ${Object.keys(PAGE_CONTRACT_ALIGNMENT).length} aligned contracts, ${summaryTotal} summary records`);
 console.log(JSON.stringify(summary));

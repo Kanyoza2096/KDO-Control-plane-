@@ -116,9 +116,23 @@ for (const r of routes) {
   for (const method of r.contract.mutationMethods) (capabilityMap[method] ??= []).push(r.id);
 }
 
+const BASE_COMMIT = '1260b398';
+const BASELINE = {
+  routeCount: 117,
+  classifications: { STUB: 21, PARTIAL: 33, DUPLICATE: 16, REAL: 47 },
+  note: 'Frozen baseline captured at audited commit 1260b398. Later route additions are listed in postAuditChanges and must not be folded into these totals.',
+};
+const POST_AUDIT_CHANGES = [
+  { route: 'command-intake', pr: 197, branch: 'feat/elite-command-intake', reason: 'Added after the 1260b398 audit; not part of the baseline inventory.' },
+  { route: 'organism-intelligence', pr: 199, branch: 'feat/elite-organism-intelligence', reason: 'Added after the 1260b398 audit; not part of the baseline inventory.' },
+];
+
 const output = {
   schema: 'KDO/forensic-route-inventory/v1',
   generatedAt: new Date().toISOString(),
+  baseCommit: BASE_COMMIT,
+  baseline: BASELINE,
+  postAuditChanges: POST_AUDIT_CHANGES,
   source: { registry: 'src/pages/registry.tsx', alignment: 'src/lib/pageContractAlignment.ts' },
   totals: { routes: routes.length, registeredFiles: routes.filter((r) => r.file).length, classifications: counts },
   routes,
@@ -131,6 +145,9 @@ const md = [];
 md.push('# KDO Command Center — Generated Route Inventory');
 md.push('');
 md.push(`Generated: ${output.generatedAt}`);
+md.push(`Baseline commit: \`${output.baseCommit}\` (audited snapshot, ${output.baseline.routeCount} routes).`);
+md.push('');
+md.push('Post-audit additions are tracked separately and are **not** part of the baseline totals below: `command-intake` (PR #197) and `organism-intelligence` (PR #199). The integrated tree therefore has more routes than this baseline snapshot. Do not overwrite the baseline with current numbers without recording the delta.');
 md.push('');
 md.push('This inventory is derived mechanically from the page registry and the generated backend-alignment metadata, then scanned against page source. Classification is conservative: `REAL` means a registered page with a named data path and no detected mock marker; it does **not** prove the gateway route is live in this environment.');
 md.push('');

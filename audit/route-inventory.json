@@ -1,6 +1,31 @@
 {
   "schema": "KDO/forensic-route-inventory/v1",
   "generatedAt": "2026-12-08T00:09:48.027Z",
+  "baseCommit": "1260b398",
+  "baseline": {
+    "routeCount": 117,
+    "classifications": {
+      "STUB": 21,
+      "PARTIAL": 33,
+      "DUPLICATE": 16,
+      "REAL": 47
+    },
+    "note": "Frozen baseline captured at audited commit 1260b398. Later route additions are listed in postAuditChanges and must not be folded into these totals."
+  },
+  "postAuditChanges": [
+    {
+      "route": "command-intake",
+      "pr": 197,
+      "branch": "feat/elite-command-intake",
+      "reason": "Added after the 1260b398 audit; not part of the baseline inventory."
+    },
+    {
+      "route": "organism-intelligence",
+      "pr": 199,
+      "branch": "feat/elite-organism-intelligence",
+      "reason": "Added after the 1260b398 audit; not part of the baseline inventory."
+    }
+  ],
   "source": {
     "registry": "src/pages/registry.tsx",
     "alignment": "src/lib/pageContractAlignment.ts"
@@ -1153,7 +1178,7 @@
     },
     {
       "id": "truth-decision-readiness",
-      "label": "Truth → Decision Readiness",
+      "label": "Truth \u2192 Decision Readiness",
       "tier": "critical",
       "level": "governance",
       "legacy": false,

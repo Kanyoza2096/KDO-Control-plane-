@@ -8,6 +8,21 @@ This audit does not claim that a gateway route is live, that a backend command i
 
 ---
 
+## Baseline versioning and post-audit additions
+
+The route inventory and every classification in this audit are tied to audited commit `1260b398`. The baseline snapshot is intentionally frozen at 117 registered routes. It must not be silently replaced with current-tree counts.
+
+Post-audit route additions in the elite phase branches are recorded separately:
+
+| Route | PR | Branch | Status |
+| --- | --- | --- | --- |
+| `command-intake` | #197 | `feat/elite-command-intake` | Post-audit addition; not in the 1260b398 baseline |
+| `organism-intelligence` | #199 | `feat/elite-organism-intelligence` | Post-audit addition; not in the 1260b398 baseline |
+
+The integrated tree contains 119 routes: the 117-route baseline plus these two documented additions. Any future regeneration must preserve `baseCommit`, `baseline` and `postAuditChanges` in `audit/route-inventory.json`, or publish a new explicitly versioned baseline.
+
+---
+
 ## 1. Executive findings
 
 The Command Center is not a greenfield shell. It is a large, security-conscious operator console with real governed-command plumbing, explicit truth language, a working design identity, and substantial page coverage. The main problems are **scale, duplication, and evidence fragmentation**, not absence of capability.

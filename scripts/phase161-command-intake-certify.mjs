@@ -48,13 +48,22 @@ const passSnapshot = {
   workspaceId: 'ws-1',
   commandReady: true,
   commandAuthority: 'AUTHORIZED',
-  guardianLocked: false,
+  guardianPosture: 'unlocked',
   advertisementState: 'ready',
-  advertised: { id: 'posts.create_draft', risk: 'low', minRole: 'operator', lifecycle: 'ACTIVE' },
+  advertised: {
+    id: 'posts.create_draft',
+    risk: 'low',
+    minRole: 'operator',
+    scopes: ['control.write', 'posts.write'],
+    workspaceRequired: true,
+    lifecycle: 'ACTIVE',
+    observedAt: new Date().toISOString(),
+  },
   acknowledged: false,
 };
 const passing = assessAdmission(draftDef, passSnapshot);
 check(passing.eligible, `safe draft command should be eligible: ${passing.gates.filter((gate) => gate.status !== 'pass').map((gate) => gate.detail).join(' | ')}`);
+check(passing.gates.every((gate) => gate.status === 'pass'), 'fully advertised command must have all gates pass');
 
 const missingRole = assessAdmission(draftDef, { ...passSnapshot, role: 'viewer' });
 check(!missingRole.eligible && missingRole.gates.find((gate) => gate.id === 'role')?.status === 'fail', 'missing role must fail admission');
@@ -71,21 +80,73 @@ check(!notAdvertised.eligible && notAdvertised.gates.find((gate) => gate.id === 
 const loading = assessAdmission(draftDef, { ...passSnapshot, advertisementState: 'loading', advertised: null });
 check(!loading.eligible && loading.gates.find((gate) => gate.id === 'registration')?.status === 'unknown', 'loading registry must be unknown, not pass');
 
-const mismatched = assessAdmission(draftDef, { ...passSnapshot, advertised: { id: 'posts.create_draft', risk: 'high', minRole: 'owner', lifecycle: 'ACTIVE' } });
-check(!mismatched.eligible, 'gateway risk/role contract mismatch must fail admission');
+const mismatched = assessAdmission(draftDef, { ...passSnapshot, advertised: { ...passSnapshot.advertised, risk: 'high', minRole: 'owner' } });
+check(!mismatched.eligible && mismatched.gates.find((gate) => gate.id === 'registration')?.status === 'fail', 'gateway risk/role contract mismatch must fail admission');
 
-const dangerousSnapshot = { ...passSnapshot, scopes: ['control.write', 'posts.write'], advertised: { id: 'posts.delete', risk: 'high', minRole: 'owner', lifecycle: 'ACTIVE' } };
+const missingMinRole = assessAdmission(draftDef, { ...passSnapshot, advertised: { ...passSnapshot.advertised, minRole: undefined } });
+check(!missingMinRole.eligible, 'missing advertised minRole must fail closed because the descriptor contract requires it');
+check((missingMinRole.gates.find((gate) => gate.id === 'registration')?.detail || '').includes('minRole'), 'missing minRole failure must name the required field');
+
+const missingGatewayScopes = assessAdmission(draftDef, { ...passSnapshot, advertised: { ...passSnapshot.advertised, scopes: undefined } });
+check(!missingGatewayScopes.eligible, 'missing advertised scopes must fail when the UI command declares scopes');
+
+const invalidObservedAt = assessAdmission(draftDef, { ...passSnapshot, advertised: { ...passSnapshot.advertised, observedAt: 'not-a-date' } });
+check(!invalidObservedAt.eligible, 'invalid advertised observedAt must fail admission');
+
+const optionalOmitted = assessAdmission(draftDef, {
+  ...passSnapshot,
+  advertised: { id: 'posts.create_draft', minRole: 'operator', scopes: ['control.write', 'posts.write'], workspaceRequired: true },
+});
+const optionalGate = optionalOmitted.gates.find((gate) => gate.id === 'contract-parity');
+check(optionalGate?.status === 'unknown', 'omitted optional risk/lifecycle metadata must render UNKNOWN, not pass');
+check(Boolean(optionalGate?.detail.includes('risk') && optionalGate?.detail.includes('lifecycle')), 'unknown parity gate must name the omitted optional fields');
+check(!optionalGate?.blocking, 'optional metadata absence must not block the authoritative revalidation path');
+check(optionalOmitted.eligible, 'safe command with omitted optional metadata may proceed with UNKNOWN parity disclosed');
+
+const dangerousSnapshot = {
+  ...passSnapshot,
+  scopes: ['control.write', 'posts.write'],
+  advertised: {
+    id: 'posts.delete',
+    risk: 'high',
+    minRole: 'owner',
+    scopes: ['control.write', 'posts.write'],
+    workspaceRequired: true,
+    lifecycle: 'ACTIVE',
+    observedAt: new Date().toISOString(),
+  },
+};
 const dangerousUnacknowledged = assessAdmission(dangerousDef, { ...dangerousSnapshot, acknowledged: false });
 check(!dangerousUnacknowledged.eligible, 'dangerous command must require explicit acknowledgement');
 check(dangerousUnacknowledged.gates.find((gate) => gate.id === 'acknowledgement')?.status === 'fail', 'dangerous command must expose the acknowledgement gate');
 const dangerousAcknowledged = assessAdmission(dangerousDef, { ...dangerousSnapshot, role: 'owner', acknowledged: true });
 check(dangerousAcknowledged.eligible, `acknowledged dangerous command should be eligible: ${dangerousAcknowledged.gates.filter((gate) => gate.status !== 'pass').map((gate) => gate.detail).join(' | ')}`);
 
-const locked = assessAdmission(cautionDef, { ...passSnapshot, guardianLocked: true, advertised: { id: 'guardian.scan', risk: 'medium', minRole: 'operator', lifecycle: 'ACTIVE' } });
+const locked = assessAdmission(cautionDef, {
+  ...passSnapshot,
+  guardianPosture: 'locked',
+  advertised: { id: 'guardian.scan', risk: 'medium', minRole: 'operator', scopes: ['control.write', 'guardian.write'], workspaceRequired: true, lifecycle: 'ACTIVE', observedAt: new Date().toISOString() },
+});
 check(!locked.eligible && locked.gates.find((gate) => gate.id === 'guardian')?.status === 'fail', 'guardian lockdown must block mutation commands');
 
-check(getCancellationCommand('director.start') === 'director.stop', 'director.start must expose the real director.stop cancellation path');
-check(getCancellationCommand('publish.execute') === null, 'publish.execute must not invent a cancellation command');
+const unknownGuardian = assessAdmission(cautionDef, {
+  ...passSnapshot,
+  guardianPosture: 'unknown',
+  advertised: { id: 'guardian.scan', risk: 'medium', minRole: 'operator', scopes: ['control.write', 'guardian.write'], workspaceRequired: true, lifecycle: 'ACTIVE', observedAt: new Date().toISOString() },
+});
+check(!unknownGuardian.eligible, 'unknown Guardian posture must not clear a risky command');
+check(unknownGuardian.gates.find((gate) => gate.id === 'guardian')?.status === 'unknown', 'unknown Guardian posture must render UNKNOWN');
+check(unknownGuardian.gates.find((gate) => gate.id === 'guardian')?.blocking === true, 'unknown Guardian posture must be a blocking unknown for risky commands');
+
+const unknownGuardianSafe = assessAdmission(draftDef, { ...passSnapshot, guardianPosture: 'unknown' });
+check(unknownGuardianSafe.eligible, 'unknown Guardian posture does not block safe commands');
+check(unknownGuardianSafe.gates.find((gate) => gate.id === 'guardian')?.status === 'pass', 'safe commands must still state that Guardian lockdown does not apply');
+
+const isRegistered = (id) => commands.some((command) => command.id === id);
+check(getCancellationCommand('director.start', isRegistered) === 'director.stop', 'director.start must expose the real director.stop cancellation path');
+check(Boolean(getGovernedCommand('director.stop')), 'STOP must only exist because director.stop is a registered governed command');
+check(getCancellationCommand('publish.execute', isRegistered) === null, 'publish.execute must not invent a cancellation command');
+check(getCancellationCommand('director.start', () => false) === null, 'an unregistered cancellation target must not be offered as STOP');
 
 const page = read('src/pages/CommandIntake/index.tsx');
 check(page.includes('runGovernedCommand'), 'intake must dispatch through the governed command pipeline');
@@ -93,6 +154,9 @@ check(!page.includes('fetch('), 'intake must not call fetch directly');
 check(!page.includes('Math.random'), 'intake must not fabricate identifiers or telemetry');
 check(page.includes('No model is called'), 'intake must disclose that interpretation is deterministic');
 check(page.includes('STOP unavailable'), 'intake must expose missing cancellation honestly');
+check(page.includes('getServerGuardian'), 'intake must read the authoritative Guardian posture');
+check(page.includes('guardianPosture'), 'intake must pass a tri-state Guardian posture to admission');
+check(!page.includes('state.guardian.locked'), 'intake must not treat the cached Guardian boolean as authoritative');
 
 check(Boolean(PAGE_BY_ID['command-intake']), 'command-intake must be registered');
 check(resolvePageId('intake') === 'command-intake', 'intake alias must resolve');

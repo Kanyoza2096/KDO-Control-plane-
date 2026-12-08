@@ -1,6 +1,9 @@
 # KDO Command Center — Generated Route Inventory
 
 Generated: 2026-12-08T00:09:48.027Z
+Baseline commit: `1260b398` (audited snapshot, 117 routes).
+
+Post-audit additions are tracked separately and are **not** part of the baseline totals below: `command-intake` (PR #197) and `organism-intelligence` (PR #199). The integrated tree therefore has 119 routes while this baseline snapshot remains 117. Do not overwrite the baseline with current numbers without recording the delta.
 
 This inventory is derived mechanically from the page registry and the generated backend-alignment metadata, then scanned against page source. Classification is conservative: `REAL` means a registered page with a named data path and no detected mock marker; it does **not** prove the gateway route is live in this environment.
 
