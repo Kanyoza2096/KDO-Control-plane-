@@ -4,7 +4,7 @@ import { evaluateAutonomy } from './autonomyPolicy';
 import { reconcileAuthoritativeTransaction, reconcileCommand } from './commandReconciliation';
 import { awaitCommandResult } from './commandEventReconciliation';
 import { isUncertainCommandDispatch, normalizeCommandDispatch, normalizeCommandTransaction, normalizeCommandDescriptor } from './kcpgDomainContracts';
-import { classifyFreshness } from './frontendResilience';
+import { evaluateCommandSafety } from './commandSafetyContract';
 import { clearCommandIntentIdentity, getOrCreateCommandIntentIdentity } from './commandIntentIdentity';
 export type ControlCommandRisk = 'safe' | 'caution' | 'dangerous';
 export type ControlCommandLifecycle = 'authorizing' | 'dispatching' | 'acknowledged' | 'verifying' | 'completed' | 'failed' | 'uncertain' | 'cancelled';
@@ -251,37 +251,22 @@ export async function runControlCommand(def: ControlCommandDefinition, params: R
     if (!liveDefinition) {
       return { ok: false, message: `${def.id}: KCPG has not registered this command; dispatch blocked`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
     }
-    const liveRisk = liveDefinition.risk;
-    const expectedRisk = def.risk === 'safe' ? 'low' : def.risk === 'caution' ? 'medium' : 'high';
-    if (liveRisk && liveRisk !== expectedRisk) {
-      return { ok: false, message: `${def.id}: KCPG risk contract mismatch (UI=${expectedRisk}, gateway=${liveRisk})`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
-    }
-    if (liveDefinition.minRole !== def.requiredRole) {
-      return { ok: false, message: `${def.id}: KCPG role contract mismatch (UI=${def.requiredRole}, gateway=${liveDefinition.minRole})`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
-    }
-    const gatewayScopes = new Set(liveDefinition.scopes || []);
-    const missingScopes = (def.scopes || []).filter((scope) => !gatewayScopes.has(scope));
-    if (missingScopes.length) {
-      return { ok: false, message: `${def.id}: KCPG scope contract mismatch (missing ${missingScopes.join(', ')})`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
-    }
-    if (liveDefinition.workspaceRequired === false && def.workspaceRequired) {
-      return { ok: false, message: `${def.id}: KCPG registration does not require the expected workspace scope`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
-    }
-
-    // Optional live lifecycle/evidence metadata is safety-critical when supplied.
-    // Missing metadata is UNKNOWN; it is never promoted to ACTIVE/CERTIFIED.
-    if (liveDefinition.lifecycle && !['BOUND', 'CERTIFIED', 'ACTIVE'].includes(liveDefinition.lifecycle)) {
-      return { ok: false, message: `${def.id}: live lifecycle is ${liveDefinition.lifecycle}; dispatch blocked`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
-    }
-    if (liveDefinition.observedAt) {
-      const observedMs = Date.parse(liveDefinition.observedAt);
-      const maxAgeMs = def.risk === 'dangerous' ? 60_000 : 300_000;
-      if (!Number.isFinite(observedMs) || classifyFreshness(observedMs, Date.now(), maxAgeMs) !== 'fresh') {
-        return { ok: false, message: `${def.id}: live command evidence is stale or invalid; re-observation required`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
-      }
-    }
-    if ((liveDefinition.lifecycle === 'CERTIFIED' || liveDefinition.lifecycle === 'ACTIVE') && liveDefinition.evidence && liveDefinition.evidence.length === 0) {
-      return { ok: false, message: `${def.id}: lifecycle claims ${liveDefinition.lifecycle} without evidence; dispatch blocked`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
+    // The preview and this dispatch guard share one fail-closed evaluator.
+    // Missing/invalid/stale/mismatched safety-critical metadata is UNKNOWN or
+    // FAIL in both places; the preview is never relaxed to match dispatch.
+    const safety = evaluateCommandSafety({
+      definition: def,
+      advertised: liveDefinition,
+      advertisementState: 'ready',
+      sessionWorkspaceId: session.workspaceId,
+      now: Date.now(),
+    });
+    if (!safety.ok) {
+      const issue = safety.issues.find((candidate) => candidate.gate === 'registration')
+        ?? safety.issues.find((candidate) => candidate.gate === 'freshness')
+        ?? safety.issues.find((candidate) => candidate.gate === 'workspace')
+        ?? safety.issues[0];
+      return { ok: false, message: `${def.id}: ${issue.detail}`, lifecycle: 'failed', commandId: def.id, verification: 'not_supported' };
     }
 
     const actorId = String(session.sub ?? session.user_id ?? session.userId ?? session.user?.id ?? '');

@@ -60,6 +60,9 @@ function TimelineEvent({ event, onInspect }: { event: MissionTimelineEvent; onIn
       <div className="ml-5 mt-2 rounded-xl border border-white/8 bg-black/20 p-3">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] text-slate-500">
           <span className="text-cyan-300">{event.kind}</span>
+          {event.id
+            ? <span>id {event.id}</span>
+            : <span className="text-amber-300">ID NOT SUPPLIED</span>}
           {event.sourcePath && <span>source {event.sourcePath}</span>}
           {event.lifecycle && <span>lifecycle {event.lifecycle}</span>}
           {event.commandId && <span>command {event.commandId}</span>}
@@ -155,6 +158,8 @@ export function MissionTimeline({ context, onInspect }: {
             <span className="text-slate-400">phase {context.identity.phase ?? 'UNKNOWN'}</span>
             {context.identity.version && <><span className="text-slate-500">·</span><span className="text-slate-500">v{context.identity.version}</span></>}
           </>
+        ) : context.identity.selectionRequired ? (
+          <span className="text-amber-300">MISSION SELECTION REQUIRED · {context.identity.missionCount ?? 'unknown'} missions returned</span>
         ) : (
           <span className="text-slate-400">MISSION IDENTITY {missionSourceLabel(context.identity.state)}</span>
         )}
@@ -194,7 +199,7 @@ export function MissionTimeline({ context, onInspect }: {
         </div>
       ) : (
         <div className="mt-3 divide-y divide-white/5" aria-live="polite">
-          {rendered.map((event) => <TimelineEvent key={`${event.origin}-${event.id}`} event={event} onInspect={onInspect} />)}
+          {rendered.map((event) => <TimelineEvent key={`${event.origin}-${event.renderKey}`} event={event} onInspect={onInspect} />)}
         </div>
       )}
 

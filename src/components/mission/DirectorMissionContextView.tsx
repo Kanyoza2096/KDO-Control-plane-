@@ -56,6 +56,8 @@ export function DirectorMissionContextView({ context, onOpenDirector }: {
               <span className="break-all text-cyan-200">{context.identity.missionId}</span>
               <StatusPill status={context.identity.status} />
             </>
+          ) : context.identity.selectionRequired ? (
+            <span className="text-amber-300">MISSION SELECTION REQUIRED · {context.identity.missionCount ?? 'unknown'} missions</span>
           ) : (
             <span className="text-slate-400">{missionSourceLabel(context.identity.state)}</span>
           )}

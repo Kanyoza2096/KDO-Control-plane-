@@ -180,7 +180,9 @@
     "test:p160": "node --import tsx scripts/phase160-shell-truth-certify.mjs",
     "test:p161": "node --import tsx scripts/phase161-command-intake-certify.mjs",
     "test:p162": "node --import tsx scripts/phase162-mission-timeline-certify.mjs",
-    "test:p163": "node --import tsx scripts/phase163-organism-readiness-certify.mjs"
+    "test:p163": "node --import tsx scripts/phase163-organism-readiness-certify.mjs",
+    "test:p164": "node --import tsx scripts/phase164-command-admission-binding-certify.mjs",
+    "test:p165": "node --import tsx scripts/phase165-mission-evidence-identity-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

@@ -311,7 +311,7 @@ function Overview({ target, incident, live, activities, workflows, lastCommand, 
           <h3 className="mt-4 text-xl font-semibold text-white">Investigation scope</h3>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">This workspace keeps context, evidence, and operational state together. It only renders observations already present in the frontend contract.</p>
           <div className="mt-5 grid gap-2 sm:grid-cols-3">
-            <Fact label="Target ID" value={target.id} />
+            <Fact label="Target ID" value={target.id ?? 'NOT SUPPLIED'} />
             <Fact label="Status" value={incident?.status?.toUpperCase() ?? 'UNKNOWN'} />
             <Fact label="Detected" value={incident ? formatTime(incident.detectedAt) : 'UNKNOWN'} />
           </div>

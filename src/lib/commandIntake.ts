@@ -1,6 +1,6 @@
 import type { ControlCommandDefinition } from './controlPlaneCommands';
 import { evaluateAutonomy, type AutonomyLevel } from './autonomyPolicy';
-import { classifyFreshness } from './frontendResilience';
+import { evaluateCommandSafety } from './commandSafetyContract';
 
 const ROLE_RANK: Record<string, number> = { viewer: 10, operator: 20, admin: 30, owner: 40 };
 const roleRank = (role: string) => ROLE_RANK[String(role || '').toLowerCase()] || 0;
@@ -150,13 +150,8 @@ export interface IntakeAuthoritySnapshot {
 
 // KCPG descriptors accept both the severity vocabulary (low/medium/high) and
 // the command vocabulary (safe/caution/dangerous). Treat them as equivalents.
-const RISK_EQUIVALENTS: Record<ControlCommandDefinition['risk'], Set<string>> = {
-  safe: new Set(['low', 'safe']),
-  caution: new Set(['medium', 'caution']),
-  dangerous: new Set(['high', 'dangerous']),
-};
-
-const ACCEPTED_LIFECYCLES = new Set(['BOUND', 'CERTIFIED', 'ACTIVE']);
+// The risk/lifecycle/workspace/freshness predicates live in the shared
+// commandSafetyContract evaluator so preview and dispatch cannot diverge.
 
 function gate(id: string, label: string, status: IntakeGateStatus, detail: string, blocking = true): IntakeGate {
   return { id, label, status, detail, blocking };
@@ -172,6 +167,15 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
   const risky = def.risk !== 'safe';
   const hasAllScopes = snapshot.scopes.includes('*') || def.scopes.every((scope) => snapshot.scopes.includes(scope));
   const now = snapshot.now ?? Date.now();
+
+  // Preview and dispatch share this exact safety contract. Do not relax it.
+  const safety = evaluateCommandSafety({
+    definition: def,
+    advertised: snapshot.advertisementState === 'ready' ? snapshot.advertised : null,
+    advertisementState: snapshot.advertisementState,
+    sessionWorkspaceId: snapshot.workspaceId,
+    now,
+  });
 
   gates.push(gate(
     'authority',
@@ -194,12 +198,21 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
     hasAllScopes ? 'All declared scopes are present.' : `Missing: ${def.scopes.filter((scope) => !snapshot.scopes.includes(scope) && !snapshot.scopes.includes('*')).join(', ') || 'unknown'}.`,
   ));
 
-  gates.push(gate(
-    'workspace',
-    'Workspace binding',
-    def.workspaceRequired ? (snapshot.workspaceId ? 'pass' : 'fail') : 'pass',
-    def.workspaceRequired ? (snapshot.workspaceId ? `Workspace ${snapshot.workspaceId} is active.` : 'This command requires an active workspace.') : 'Workspace is not required by this command.',
-  ));
+  const advertisedWorkspaceRequired = snapshot.advertisementState === 'ready'
+    && snapshot.advertised
+    && typeof snapshot.advertised.workspaceRequired === 'boolean'
+    ? snapshot.advertised.workspaceRequired
+    : undefined;
+  const workspaceDetail = safety.gateStatus.workspace === 'fail'
+    ? (def.workspaceRequired
+      ? 'This command requires an active workspace.'
+      : 'KCPG requires a workspace for this command and no active workspace is bound.')
+    : advertisedWorkspaceRequired === true && def.workspaceRequired === false
+      ? 'KCPG requires a workspace but the command definition does not; the contract is mismatched.'
+      : def.workspaceRequired
+        ? `Workspace ${snapshot.workspaceId} is active.`
+        : 'Workspace is not required by this command.';
+  gates.push(gate('workspace', 'Workspace binding', safety.gateStatus.workspace, workspaceDetail));
 
   if (!risky) {
     gates.push(gate(
@@ -250,84 +263,20 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
     autonomyBlocked,
   ));
 
-  if (snapshot.advertisementState === 'loading') {
-    gates.push(gate('registration', 'KCPG registration', 'unknown', 'Live command registry is still loading. Admission fails closed until the gateway advertises the command.'));
-  } else if (snapshot.advertisementState === 'error') {
-    gates.push(gate('registration', 'KCPG registration', 'fail', 'Live command registry could not be read. Dispatch is blocked.'));
-  } else if (!snapshot.advertised) {
-    gates.push(gate('registration', 'KCPG registration', 'fail', 'KCPG does not advertise this command. Dispatch is blocked.'));
-  } else {
-    const live = snapshot.advertised;
-    const mismatches: string[] = [];
-    const missing: string[] = [];
+  gates.push(gate('registration', 'KCPG registration', safety.gateStatus.registration, safety.registrationDetail));
 
-    if (live.id !== def.id) mismatches.push(`id ${live.id}`);
-    if (!live.minRole) mismatches.push('minRole not advertised (required by descriptor contract)');
-    else if (live.minRole !== def.requiredRole) mismatches.push(`role ${live.minRole}`);
+  if (safety.hasFreshness) {
+    gates.push(gate('freshness', 'Gateway evidence freshness', safety.gateStatus.freshness, safety.freshnessDetail));
+  }
 
-    if (!live.risk) missing.push('risk');
-    else if (!RISK_EQUIVALENTS[def.risk].has(live.risk)) mismatches.push(`risk ${live.risk}`);
-
-    if (!live.lifecycle) missing.push('lifecycle');
-    else if (!ACCEPTED_LIFECYCLES.has(live.lifecycle)) mismatches.push(`lifecycle ${live.lifecycle}`);
-
-    if (def.scopes.length > 0) {
-      if (!Array.isArray(live.scopes)) missing.push('scopes');
-      else {
-        const gatewayScopes = new Set(live.scopes);
-        const missingScopes = def.scopes.filter((scope) => !gatewayScopes.has(scope));
-        if (missingScopes.length) mismatches.push(`scopes missing ${missingScopes.join(', ')}`);
-      }
-    }
-
-    if (typeof live.workspaceRequired !== 'boolean') missing.push('workspaceRequired');
-    else if (def.workspaceRequired && live.workspaceRequired === false) mismatches.push('workspace requirement contradicted');
-
-    if (live.lifecycle === 'CERTIFIED' || live.lifecycle === 'ACTIVE') {
-      if (!Array.isArray(live.evidence)) missing.push('evidence');
-      else if (live.evidence.length === 0) mismatches.push(`lifecycle ${live.lifecycle} without evidence`);
-    }
-
-    const registrationStatus: IntakeGateStatus = mismatches.length ? 'fail' : missing.length ? 'unknown' : 'pass';
-    const registrationDetail = mismatches.length
-      ? `Contract mismatch: ${mismatches.join('; ')}.`
-      : missing.length
-        ? `Safety-critical gateway metadata is UNKNOWN: ${missing.join(', ')}. Admission fails closed until the gateway advertises it.`
-        : `Gateway advertises ${live.id} with matching required role, risk, lifecycle, scope and workspace parity.`;
-    gates.push(gate('registration', 'KCPG registration', registrationStatus, registrationDetail));
-
-    const observedAt = live.observedAt;
-    if (!observedAt) {
-      gates.push(gate('freshness', 'Gateway evidence freshness', 'unknown', 'The gateway did not advertise an observation time. Freshness is UNKNOWN, so admission fails closed.'));
-    } else {
-      const observedMs = Date.parse(observedAt);
-      if (!Number.isFinite(observedMs)) {
-        gates.push(gate('freshness', 'Gateway evidence freshness', 'fail', `Gateway observedAt is invalid (${observedAt}). Admission is blocked.`));
-      } else {
-        const maxAgeMs = def.risk === 'dangerous' ? 60_000 : 300_000;
-        const freshness = classifyFreshness(observedMs, now, maxAgeMs);
-        gates.push(gate(
-          'freshness',
-          'Gateway evidence freshness',
-          freshness === 'fresh' ? 'pass' : 'fail',
-          freshness === 'fresh'
-            ? `Gateway evidence observed ${Math.max(0, now - observedMs)}ms ago within the ${maxAgeMs}ms budget.`
-            : `Gateway evidence is ${freshness} (observed ${observedAt}); re-observation is required before admission.`,
-        ));
-      }
-    }
-
-    const optionalMissing: string[] = [];
-    if (live.lifecycle === 'BOUND' && !Array.isArray(live.evidence)) optionalMissing.push('evidence');
-    if (optionalMissing.length) {
-      gates.push(gate(
-        'contract-parity',
-        'Optional verification metadata',
-        'unknown',
-        `Not advertised by KCPG: ${optionalMissing.join(', ')}. Positive verification remains unproven; the authoritative pipeline still revalidates before dispatch.`,
-        false,
-      ));
-    }
+  for (const advisory of safety.advisories) {
+    gates.push(gate(
+      'contract-parity',
+      'Optional verification metadata',
+      'unknown',
+      advisory.detail,
+      false,
+    ));
   }
 
   if (risky) {
