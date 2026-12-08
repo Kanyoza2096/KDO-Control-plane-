@@ -45,6 +45,13 @@ const nextConfig = {
   },
   // Transpile ESM-only packages so they resolve correctly in all environments
   transpilePackages: ['react-markdown', 'remark-gfm'],
+
+  // Local KDO icon is an SVG served from /public.
+  images: {
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'attachment',
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
   
   // Security headers
   // Content-Security-Policy is set in src/proxy.ts with a per-request nonce.

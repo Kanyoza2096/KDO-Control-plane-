@@ -13,6 +13,24 @@ export default defineConfig(async () => {
       globals: true,
       setupFiles: ['src/test/setup.ts'],
       include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+      // Upstream DB unit tests need the local runtime enabled. The KDO guard is
+      // a deployment control, not a unit-test constraint.
+      env: { KDO_ALLOW_UPSTREAM_RUNTIME: '1' },
+      // These upstream tests assert CI workflows, docker-compose, scripts/,
+      // ops/, or the upstream README. Those artifacts are intentionally not
+      // copied into the isolated KDO app, so the tests cannot run here.
+      exclude: [
+        'src/lib/__tests__/codeql-workflow-security.test.ts',
+        'src/lib/__tests__/osv-scanner-workflow-security.test.ts',
+        'src/lib/__tests__/scorecard-workflow-security.test.ts',
+        'src/lib/__tests__/workflow-token-permissions-security.test.ts',
+        'src/lib/__tests__/docker-publish-workflow-security.test.ts',
+        'src/lib/__tests__/docker-compose-schema.test.ts',
+        'src/lib/__tests__/provisioner-command-security.test.ts',
+        'src/lib/__tests__/mc-base-url-security.test.ts',
+        'src/lib/__tests__/mcp-server-path-encoding.test.ts',
+        'src/lib/__tests__/readme-runtime-contract.test.ts',
+      ],
       coverage: {
         provider: 'v8' as const,
         include: ['src/lib/**/*.ts'],

@@ -3,16 +3,6 @@ import os from 'node:os'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { buildMissionControlCsp, buildNonceRequestHeaders } from '@/lib/csp'
-import { MC_SESSION_COOKIE_NAME, LEGACY_MC_SESSION_COOKIE_NAME } from '@/lib/session-cookie'
-
-/** Constant-time string comparison using Node.js crypto. */
-function safeCompare(a: string, b: string): boolean {
-  if (typeof a !== 'string' || typeof b !== 'string') return false
-  const bufA = Buffer.from(a)
-  const bufB = Buffer.from(b)
-  if (bufA.length !== bufB.length) return false
-  return crypto.timingSafeEqual(bufA, bufB)
-}
 
 function envFlag(name: string): boolean {
   const raw = process.env[name]
@@ -139,22 +129,6 @@ function addSecurityHeaders(response: NextResponse, _request: NextRequest, nonce
   return response
 }
 
-function extractApiKeyFromRequest(request: NextRequest): string {
-  const direct = (request.headers.get('x-api-key') || '').trim()
-  if (direct) return direct
-
-  const authorization = (request.headers.get('authorization') || '').trim()
-  if (!authorization) return ''
-
-  const [scheme, ...rest] = authorization.split(/\s+/)
-  if (!scheme || rest.length === 0) return ''
-  const normalized = scheme.toLowerCase()
-  if (normalized === 'bearer' || normalized === 'apikey' || normalized === 'token') {
-    return rest.join(' ').trim()
-  }
-  return ''
-}
-
 export function proxy(request: NextRequest) {
   // Network access control.
   // In production: default-deny unless explicitly allowed.
@@ -197,48 +171,48 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Allow login, setup, auth API, docs, and container health probes without session
-  const isPublicHealthProbe = pathname === '/api/status' && request.nextUrl.searchParams.get('action') === 'health'
-  // Exact-match only (no prefix/wildcard) so this exempts just the two health routes.
-  const isPublicHealthRoute = pathname === '/api/health' || pathname === '/health'
-  if (pathname === '/login' || pathname === '/setup' || pathname.startsWith('/api/auth/') || pathname === '/api/setup' || pathname === '/api/docs' || pathname === '/docs' || isPublicHealthProbe || isPublicHealthRoute) {
-    const { response, nonce } = nextResponseWithNonce(request)
-    return addSecurityHeaders(response, request, nonce)
+  // Upstream login/setup/docs must not be reachable: this app is not an
+  // authentication authority and exposes no upstream API documentation.
+  if (pathname === '/login' || pathname === '/setup' || pathname === '/docs') {
+    const home = request.nextUrl.clone()
+    home.pathname = '/'
+    home.search = ''
+    return addSecurityHeaders(NextResponse.redirect(home), request)
   }
 
-  // Check for session cookie
-  const sessionToken = request.cookies.get(MC_SESSION_COOKIE_NAME)?.value || request.cookies.get(LEGACY_MC_SESSION_COOKIE_NAME)?.value
+  // Container health probes are answered here without touching any upstream
+  // route handler or local database.
+  const isHealthProbe = pathname === '/api/health'
+    || (pathname === '/api/status' && request.nextUrl.searchParams.get('action') === 'health')
+  if (isHealthProbe) {
+    return addSecurityHeaders(
+      NextResponse.json({ ok: true, service: 'kdo-command-center', upstream_runtime: 'disabled' }),
+      request,
+    )
+  }
 
-  // API routes: accept session cookie OR API key
+  // KDO mode: the upstream local API surface is disabled.
+  // KCPG is the only browser-facing authority boundary. No upstream SQLite,
+  // agent runtime, gateway, terminal/node-pty, filesystem, or exec API is served.
   if (pathname.startsWith('/api/')) {
-    const configuredApiKey = (process.env.API_KEY || '').trim()
-    const apiKey = extractApiKeyFromRequest(request)
-    const hasValidApiKey = Boolean(configuredApiKey && apiKey && safeCompare(apiKey, configuredApiKey))
-
-    // DB-backed keys (dashboard-rotated `mc_` global keys and `mca_` agent
-    // keys) are validated in route auth — the edge runtime cannot query
-    // SQLite, so the proxy only shape-checks them and lets route auth decide.
-    // Both formats are exactly 48 hex chars after the prefix.
-    const looksLikeDbBackedApiKey = /^mca?_[a-f0-9]{48}$/i.test(apiKey)
-
-    if (sessionToken || hasValidApiKey || looksLikeDbBackedApiKey) {
-      const { response, nonce } = nextResponseWithNonce(request)
-      return addSecurityHeaders(response, request, nonce)
-    }
-
-    return addSecurityHeaders(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }), request)
+    return addSecurityHeaders(
+      NextResponse.json(
+        {
+          ok: false,
+          code: 'KDO_UPSTREAM_RUNTIME_DISABLED',
+          error: 'The upstream local API runtime is disabled in KDO Command Center.',
+        },
+        { status: 503 },
+      ),
+      request,
+    )
   }
 
-  // Page routes: redirect to login if no session
-  if (sessionToken) {
-    const { response, nonce } = nextResponseWithNonce(request)
-    return addSecurityHeaders(response, request, nonce)
-  }
-
-  // Redirect to login
-  const loginUrl = request.nextUrl.clone()
-  loginUrl.pathname = '/login'
-  return addSecurityHeaders(NextResponse.redirect(loginUrl), request)
+  // Page routes render the KDO adapter shell. Authentication is projected from
+  // KCPG by the browser adapter. This app is not an authentication authority
+  // and never redirects to an upstream login.
+  const { response, nonce } = nextResponseWithNonce(request)
+  return addSecurityHeaders(response, request, nonce)
 }
 
 export const config = {

@@ -8,6 +8,7 @@
 import { type IPty } from 'node-pty'
 import { execFileSync } from 'child_process'
 import { logger } from './logger'
+import { assertUpstreamRuntimeDisabled } from './kdo/runtime-guard'
 
 const log = logger.child({ module: 'pty-manager' })
 
@@ -247,6 +248,7 @@ export async function createPtySession(
   kind: string,
   mode: 'readonly' | 'interactive' = 'readonly'
 ): Promise<PtySession> {
+  assertUpstreamRuntimeDisabled('terminal/PTY runtime')
   const id = `pty-${nextId++}-${Date.now()}`
 
   if (kind === 'claude-code' || kind === 'codex-cli') {

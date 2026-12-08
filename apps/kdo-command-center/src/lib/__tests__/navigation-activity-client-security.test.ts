@@ -13,10 +13,11 @@ describe('Navigation and activity client security contract', () => {
       'utf8',
     )
 
-    expect(navSource.match(/apiFetch\('\/api\/settings'/g)).toHaveLength(2)
-    expect(navSource).toContain("apiFetch('/api/auth/logout', { method: 'POST' })")
-    expect(navSource).not.toMatch(/fetch\(['"]\/api\/(?:settings|auth\/logout)/)
-    expect(navSource).toContain("} catch {}\n                  router.push('/login')")
+    // KDO is the sole auth authority: the nav must not carry upstream logout
+    // or settings mutations.
+    expect(navSource).not.toContain('/api/auth/logout')
+    expect(navSource).not.toContain('/api/settings')
+    expect(navSource).not.toMatch(/fetch\(['"]\/api\//)
 
     expect(activitySource).toContain(
       "apiFetch<{ sessions?: SessionInfo[] }>('/api/sessions')",

@@ -22,6 +22,19 @@ const config = [
       'react-hooks/immutability': 'off',
     },
   },
+  // Preserved upstream panels that are disabled and never mounted in KDO mode.
+  // Their React Compiler memoization warnings are upstream-only and are not
+  // worth an upstream refactor in this adoption trial.
+  {
+    files: [
+      'src/components/panels/cron-management-panel.tsx',
+      'src/components/panels/office-panel.tsx',
+      'src/components/panels/super-admin-panel.tsx',
+    ],
+    rules: {
+      'react-hooks/preserve-manual-memoization': 'off',
+    },
+  },
   // Discourage bare `fetch('/api/...')`. Code should use `apiFetch<T>()` from
   // `@/lib/api-client` so that 401 / 403 / 5xx / network failures are handled
   // uniformly (401 redirects to /login, the rest throw typed ApiError).

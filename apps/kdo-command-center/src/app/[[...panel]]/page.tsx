@@ -30,6 +30,8 @@ import { clearOnboardingDismissedThisSession, clearOnboardingReplayFromStart, ge
 import { Button } from '@/components/ui/button'
 import { useMissionControl, type CurrentUser } from '@/store'
 import { apiFetch, ApiError } from '@/lib/api-client'
+import { KDO_ADAPTER_MODE } from '@/lib/kdo/mode'
+import { KdoHome } from '@/lib/kdo/kdo-home'
 
 // Panels are code-split: only the active panel's JS is loaded, keeping the
 // initial dashboard bundle small (32 panels were previously bundled eagerly).
@@ -99,7 +101,17 @@ function renderPluginPanel(panelId: string) {
   return pluginPanel ? createElement(pluginPanel) : <Dashboard />
 }
 
+/**
+ * KDO build entry point. The preserved upstream implementation remains below as
+ * `UpstreamHome` for reference, but the KDO adapter shell is the only active
+ * path. Upstream boot, SSE, websocket, and local APIs never run here.
+ */
 export default function Home() {
+  if (KDO_ADAPTER_MODE) return <KdoHome />
+  return <UpstreamHome />
+}
+
+function UpstreamHome() {
   const router = useRouter()
   const { connect } = useWebSocket()
   const tb = useTranslations('boot')

@@ -7,6 +7,7 @@ import { getLocale, getMessages } from 'next-intl/server'
 import { THEME_IDS } from '@/lib/themes'
 import { ThemeBackground } from '@/components/ui/theme-background'
 import { AuthExpiredListener } from '@/components/auth-expired-listener'
+import { KdoProvider } from '@/lib/kdo/provider'
 import './globals.css'
 
 const inter = Inter({
@@ -40,7 +41,7 @@ function resolveMetadataBase(): URL {
   }
 
   // Prevent localhost fallback in production metadata when env is unset.
-  return new URL('https://mission-control.local')
+  return new URL('https://kdo-command-center.local')
 }
 
 const metadataBase = resolveMetadataBase()
@@ -52,34 +53,29 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Mission Control — AI Agent Orchestration Dashboard',
-  description: 'Open-source dashboard for AI agent orchestration. Manage agent fleets, dispatch tasks, track costs, and coordinate multi-agent workflows. Self-hosted, zero dependencies, SQLite-powered.',
+  title: 'KDO Command Center',
+  description: 'KDO governed operations command surface. Read-only KDO adapter; the upstream local runtime is disabled.',
   metadataBase,
   icons: {
-    icon: [
-      { url: '/icon.png', type: 'image/png', sizes: '256x256' },
-      { url: '/brand/mc-logo-128.png', type: 'image/png', sizes: '128x128' },
-    ],
-    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
-    shortcut: ['/icon.png'],
+    icon: [{ url: '/kdo-icon.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/kdo-icon.svg', type: 'image/svg+xml' }],
+    shortcut: ['/kdo-icon.svg'],
   },
   openGraph: {
-    title: 'Mission Control — AI Agent Orchestration Dashboard',
-    description: 'Open-source dashboard for AI agent orchestration. Manage agent fleets, dispatch tasks, track costs, and coordinate multi-agent workflows.',
-    images: [{ url: '/brand/mc-logo-512.png', width: 512, height: 512, alt: 'Mission Control — open-source AI agent orchestration dashboard' }],
+    title: 'KDO Command Center',
+    description: 'KDO governed operations command surface. Read-only KDO adapter; the upstream local runtime is disabled.',
     type: 'website',
-    siteName: 'Mission Control',
+    siteName: 'KDO Command Center',
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Mission Control — AI Agent Orchestration Dashboard',
-    description: 'Open-source dashboard for AI agent orchestration. Manage agent fleets, dispatch tasks, track costs, and coordinate multi-agent workflows.',
-    images: ['/brand/mc-logo-512.png'],
+    card: 'summary',
+    title: 'KDO Command Center',
+    description: 'KDO governed operations command surface. Read-only KDO adapter; the upstream local runtime is disabled.',
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Mission Control',
+    title: 'KDO Command Center',
   },
 }
 
@@ -119,9 +115,11 @@ export default async function RootLayout({
           >
             <ThemeBackground />
             <AuthExpiredListener />
-            <div className="h-screen overflow-hidden bg-background text-foreground">
-              {children}
-            </div>
+            <KdoProvider>
+              <div className="h-screen overflow-hidden bg-background text-foreground">
+                {children}
+              </div>
+            </KdoProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

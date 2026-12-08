@@ -50,7 +50,7 @@ const LOADER_AGENTS = [
 
 const LOADER_IMAGE_SOURCES = [
   ...LOADER_AGENTS.map((agent) => agent.src),
-  '/brand/mc-logo-128.png',
+  '/kdo-icon.svg',
 ] as const
 
 function LoaderDots({ size = 'md' }: { size?: 'sm' | 'md' }) {
@@ -138,8 +138,8 @@ function PageLoader({ steps }: { steps?: InitStep[] }) {
           <div className="absolute inset-0 flex items-center justify-center opacity-0 animate-mc-fade-in">
             <div className="animate-float" style={{ animationDelay: '2.7s' }}>
               <Image
-                src="/brand/mc-logo-128.png"
-                alt="Mission Control"
+                src="/kdo-icon.svg"
+                alt="KDO Command Center"
                 width={56}
                 height={56}
                 priority
