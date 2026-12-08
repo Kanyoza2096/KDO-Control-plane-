@@ -49,6 +49,7 @@ import { getPageContractAlignment } from '../../lib/pageContractAlignment';
 const PAGE_ICONS: Record<string, ReactNode> = {
   dashboard: <LayoutDashboard />,
   'command-intake': <Command />,
+  'organism-intelligence': <Network />,
   'system-command-center': <Command />,
   'system-situation': <Activity />,
   'reliability-operations': <AlertOctagon />,
