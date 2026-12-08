@@ -20,6 +20,7 @@ import { PAGE_BY_ID, resolvePageId, isPageVisible } from './pages/registry';
 import { ErrorBoundary } from './components/system/ErrorBoundary';
 import { SyncHealthStrip } from './components/system/SyncHealthStrip';
 import { SystemPulse } from './components/system/SystemPulse';
+import { RouteTruthBar } from './components/system/RouteTruthBar';
 import { GlobalConfirmHost } from './components/system/GlobalConfirmHost';
 import { AuthorityStateBar } from './components/system/AuthorityStateBar';
 import { CommandAuthorityStatus } from './components/system/CommandAuthorityStatus';
@@ -531,6 +532,7 @@ export default function App() {
                 aria-label={`${pageDef.label} content`}
                 tabIndex={-1}
               >
+                <RouteTruthBar pageId={pageId} />
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={pageId}

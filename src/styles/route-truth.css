@@ -1,0 +1,189 @@
+.kdo-route-truth {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0;
+  border-bottom: 1px solid var(--kdo-line-subtle);
+  background: linear-gradient(180deg, rgba(3, 6, 13, 0.96), rgba(3, 6, 13, 0.82));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.kdo-route-truth__row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.5rem;
+  padding: 0.35rem clamp(0.75rem, 1.8vw, 1.5rem);
+}
+
+.kdo-route-truth__identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kdo-text-subtle);
+}
+
+.kdo-route-truth__identity strong {
+  overflow: hidden;
+  color: var(--kdo-text);
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.kdo-route-truth__badges {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.kdo-route-truth__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--kdo-line);
+  border-radius: 999px;
+  padding: 0.18rem 0.5rem;
+  color: var(--kdo-text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.kdo-route-truth__badge--authoritative {
+  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(52, 211, 153, 0.07);
+  color: #a7f3d0;
+}
+
+.kdo-route-truth__badge--backend_bound {
+  border-color: rgba(34, 211, 238, 0.26);
+  background: rgba(34, 211, 238, 0.06);
+  color: #a5f3fc;
+}
+
+.kdo-route-truth__badge--local_tool {
+  border-color: rgba(203, 213, 225, 0.22);
+  background: rgba(203, 213, 225, 0.05);
+  color: #e2e8f0;
+}
+
+.kdo-route-truth__badge--legacy_mutation,
+.kdo-route-truth__badge--unbound {
+  border-color: rgba(251, 191, 36, 0.26);
+  background: rgba(251, 191, 36, 0.06);
+  color: #fde68a;
+}
+
+.kdo-route-truth__badge--unknown {
+  border-color: rgba(100, 116, 139, 0.3);
+  background: rgba(100, 116, 139, 0.06);
+  color: var(--kdo-text-subtle);
+}
+
+.kdo-route-truth__toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--kdo-line);
+  border-radius: var(--kdo-radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0.3rem 0.55rem;
+  color: var(--kdo-text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kdo-route-truth__toggle:hover {
+  border-color: var(--kdo-line-strong);
+  color: var(--kdo-text);
+}
+
+.kdo-route-truth__toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--kdo-focus-ring);
+}
+
+.kdo-route-truth__details {
+  display: grid;
+  gap: 0.65rem;
+  border-top: 1px solid var(--kdo-line-subtle);
+  padding: 0.7rem clamp(0.75rem, 1.8vw, 1.5rem) 0.85rem;
+  color: var(--kdo-text-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.kdo-route-truth__detail-grid {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.kdo-route-truth__detail {
+  border: 1px solid var(--kdo-line-subtle);
+  border-radius: var(--kdo-radius-md);
+  background: var(--kdo-surface-inset);
+  padding: 0.55rem 0.65rem;
+}
+
+.kdo-route-truth__detail b {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--kdo-text-subtle);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kdo-route-truth__detail code {
+  color: #a5f3fc;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.kdo-route-truth__note {
+  color: var(--kdo-text-subtle);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .kdo-route-truth__detail-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .kdo-route-truth__row {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .kdo-route-truth__badges {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .kdo-route-truth__identity strong {
+    max-width: 55vw;
+  }
+}

@@ -1,0 +1,45 @@
+/*
+ * KDO semantic design tokens.
+ * Single source for the midnight/navy organism identity. New surfaces should
+ * consume these tokens instead of adding another page-specific override layer.
+ */
+:root {
+  --kdo-midnight-950: #03060d;
+  --kdo-midnight-900: #050a14;
+  --kdo-midnight-850: #070d19;
+  --kdo-navy-800: #0a1322;
+  --kdo-navy-700: #0e1a2d;
+  --kdo-line-subtle: rgba(148, 163, 184, 0.10);
+  --kdo-line: rgba(148, 163, 184, 0.16);
+  --kdo-line-strong: rgba(148, 163, 184, 0.26);
+
+  --kdo-cyan: #22d3ee;
+  --kdo-cyan-strong: #06b6d4;
+  --kdo-turquoise: #2dd4bf;
+  --kdo-emerald: #34d399;
+  --kdo-amber: #fbbf24;
+  --kdo-rose: #fb7185;
+
+  --kdo-text: #e2e8f0;
+  --kdo-text-muted: #94a3b8;
+  --kdo-text-subtle: #64748b;
+  --kdo-text-faint: #475569;
+
+  --kdo-surface: rgba(7, 13, 25, 0.86);
+  --kdo-surface-raised: rgba(10, 19, 34, 0.92);
+  --kdo-surface-inset: rgba(2, 6, 14, 0.55);
+
+  --kdo-state-authoritative: var(--kdo-emerald);
+  --kdo-state-backend: var(--kdo-cyan);
+  --kdo-state-local: #cbd5e1;
+  --kdo-state-legacy: var(--kdo-amber);
+  --kdo-state-unbound: var(--kdo-amber);
+  --kdo-state-unknown: var(--kdo-text-subtle);
+
+  --kdo-radius-sm: 0.5rem;
+  --kdo-radius-md: 0.75rem;
+  --kdo-radius-lg: 1rem;
+  --kdo-focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.16);
+  --kdo-motion-fast: 120ms;
+  --kdo-motion-normal: 180ms;
+}
