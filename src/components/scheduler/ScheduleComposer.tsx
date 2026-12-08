@@ -13,7 +13,8 @@ import {
 import {
   buildSchedulePreview,
   evaluateScheduleCommandGate,
-  type ScheduleKind,
+  type ScheduleDispatchResult,
+  type SchedulePreview,
 } from '../../lib/scheduleComposer';
 import type { BrandSchedulerStatus } from './BrandSchedulerCard';
 
@@ -47,6 +48,7 @@ export interface ScheduleComposerProps {
   optimalError?: string | null;
   onPreviewChange: (event: SchedulerCalendarEvent | null) => void;
   onClose: () => void;
+  onRequestSchedule?: (preview: SchedulePreview) => Promise<ScheduleDispatchResult>;
   displayTimeZone?: string;
   advertisedCommands?: Array<{ id?: string }>;
 }
@@ -62,6 +64,7 @@ export function ScheduleComposer({
   optimalError,
   onPreviewChange,
   onClose,
+  onRequestSchedule,
   displayTimeZone = browserTimeZone(),
   advertisedCommands = [],
 }: ScheduleComposerProps) {
@@ -71,7 +74,9 @@ export function ScheduleComposer({
     return todayKeyInTimeZone(zone);
   });
   const [time, setTime] = useState('09:00');
-  const [kind, setKind] = useState<ScheduleKind>('content');
+  const [requesting, setRequesting] = useState(false);
+  const [requestResult, setRequestResult] = useState<ScheduleDispatchResult | null>(null);
+  const kind = 'content' as const;
 
   useEffect(() => {
     if (!brandId && brands[0]) setBrandId(brands[0].brand_id);
@@ -89,6 +94,27 @@ export function ScheduleComposer({
     [brand, dateKey, time, kind, displayTimeZone, cadenceEvents, optimalWindows, commandGate],
   );
 
+  const canRequest = preview.state === 'VALID'
+    && preview.command.state === 'ADVERTISED'
+    && Boolean(onRequestSchedule)
+    && !requesting;
+
+  const handleRequest = async () => {
+    if (!onRequestSchedule || !canRequest) return;
+    setRequesting(true);
+    setRequestResult(null);
+    try {
+      setRequestResult(await onRequestSchedule(preview));
+    } catch (error) {
+      setRequestResult({
+        ok: false,
+        message: error instanceof Error ? error.message : 'Scheduling request failed',
+      });
+    } finally {
+      setRequesting(false);
+    }
+  };
+
   useEffect(() => {
     onPreviewChange(preview.event);
   }, [preview.event, onPreviewChange]);
@@ -97,16 +123,17 @@ export function ScheduleComposer({
 
   const scheduleIncomplete = scheduleState !== 'OBSERVED' && scheduleState !== 'STALE';
   const previewStepClass = preview.state === 'VALID' ? 'is-active' : preview.state === 'INVALID' ? 'is-warning' : '';
+  const admitStepClass = preview.command.state === 'ADVERTISED' && preview.state === 'VALID' ? 'is-active' : 'is-locked';
 
   return (
     <section className="kdo-composer" aria-labelledby="kdo-schedule-composer-title">
       <div className="kdo-composer-head">
         <div className="min-w-0">
-          <div className="kdo-composer-kicker">Scheduler · governed lifecycle</div>
-          <h3 id="kdo-schedule-composer-title" className="kdo-composer-title">Preview a schedule slot</h3>
+          <div className="kdo-composer-kicker">Scheduler · one-off scheduled post</div>
+          <h3 id="kdo-schedule-composer-title" className="kdo-composer-title">Preview a scheduled post slot</h3>
           <p className="kdo-composer-sub">
             Choose a brand, date and time. This preview validates the slot against the observed cadence and timezone rules.
-            It does not create, admit or execute a schedule.
+            Requesting scheduling queues a durable one-off post; it does not publish immediately.
           </p>
         </div>
         <button type="button" className="kdo-composer-close" onClick={onClose} aria-label="Close schedule preview">
@@ -117,9 +144,9 @@ export function ScheduleComposer({
       <div className="kdo-composer-steps" aria-label="Governed schedule lifecycle">
         <div className="kdo-composer-step is-active"><b>1 · UNDERSTAND</b><span>Observed brand and cadence</span></div>
         <div className={`kdo-composer-step ${previewStepClass}`}><b>2 · PREVIEW</b><span>{preview.state === 'VALID' ? 'Valid slot preview' : preview.state === 'INVALID' ? 'Blocked preview' : 'Awaiting inputs'}</span></div>
-        <div className="kdo-composer-step is-locked"><b>3 · ADMIT</b><span>No governed command</span></div>
-        <div className="kdo-composer-step is-locked"><b>4 · EXECUTE</b><span>Locked</span></div>
-        <div className="kdo-composer-step is-locked"><b>5 · VERIFY</b><span>Locked</span></div>
+        <div className={`kdo-composer-step ${admitStepClass}`}><b>3 · ADMIT</b><span>{preview.command.state === 'ADVERTISED' ? `Governed command: ${preview.command.advertisedCommand}` : 'No governed command'}</span></div>
+        <div className="kdo-composer-step is-locked"><b>4 · EXECUTE</b><span>{preview.command.state === 'ADVERTISED' ? 'Queues durable post' : 'Locked'}</span></div>
+        <div className="kdo-composer-step is-locked"><b>5 · VERIFY</b><span>{preview.command.state === 'ADVERTISED' ? 'Transaction receipt' : 'Locked'}</span></div>
       </div>
 
       <div className="kdo-composer-body">
@@ -156,15 +183,6 @@ export function ScheduleComposer({
           </div>
 
           <div className="kdo-composer-field">
-            <label htmlFor="kdo-composer-kind">Slot type</label>
-            <select id="kdo-composer-kind" value={kind} onChange={(event) => setKind(event.target.value as ScheduleKind)}>
-              <option value="content">Content</option>
-              <option value="news">News</option>
-            </select>
-            <small>Cadence slots are declared as content or news.</small>
-          </div>
-
-          <div className="kdo-composer-field">
             <label htmlFor="kdo-composer-date">Date</label>
             <input id="kdo-composer-date" type="date" value={dateKey} onChange={(event) => setDateKey(event.target.value)} />
             <small>Brand-local date · {brandZone}</small>
@@ -173,7 +191,7 @@ export function ScheduleComposer({
           <div className="kdo-composer-field">
             <label htmlFor="kdo-composer-time">Local time</label>
             <input id="kdo-composer-time" type="time" value={time} onChange={(event) => setTime(event.target.value)} />
-            <small>24-hour local time in {brandZone}. DST gaps are rejected; repeated times are marked.</small>
+            <small>Local time in {brandZone}. DST gaps are rejected; repeated times are marked.</small>
           </div>
         </div>
 
@@ -187,6 +205,7 @@ export function ScheduleComposer({
           </div>
           <div className="kdo-composer-summary-grid">
             <div className="kdo-composer-summary-row"><span>Brand local</span><b>{preview.dateKey} {preview.time} · {preview.timeZone || 'TIMEZONE UNKNOWN'}</b></div>
+            <div className="kdo-composer-summary-row"><span>Slot type</span><b>Content · one-off scheduled post</b></div>
             <div className="kdo-composer-summary-row"><span>UTC instant</span><b>{preview.instant ? `${preview.instant.toISOString()} UTC` : 'UNRESOLVED'}</b></div>
             <div className="kdo-composer-summary-row"><span>Display time</span><b>{preview.displayTime ? `${preview.displayTime} ${preview.displayTimeZone}` : 'UNRESOLVED'}</b></div>
             <div className="kdo-composer-summary-row"><span>Capacity reference</span><b>{preview.capacity.reference === 'CURRENT_DAY_ONLY' && preview.capacity.remaining !== null ? `${preview.capacity.postsToday}/${preview.capacity.cap} today · ${preview.capacity.remaining} remaining` : 'UNKNOWN'}</b></div>
@@ -213,8 +232,8 @@ export function ScheduleComposer({
           )}
         </div>
 
-        <div className="kdo-composer-gate">
-          <div className="kdo-composer-gate-head"><ShieldAlert className="h-4 w-4" aria-hidden="true" /> Scheduling contract unavailable</div>
+        <div className={`kdo-composer-gate ${preview.command.state === 'ADVERTISED' ? 'is-available' : ''}`}>
+          <div className="kdo-composer-gate-head"><ShieldAlert className="h-4 w-4" aria-hidden="true" /> {preview.command.state === 'ADVERTISED' ? 'Governed scheduling command advertised' : 'Scheduling contract unavailable'}</div>
           <p>{preview.command.reason}</p>
           {preview.command.requiredContract.length > 0 && (
             <ul>
@@ -223,19 +242,30 @@ export function ScheduleComposer({
           )}
         </div>
 
+        {requestResult && (
+          <div className={`kdo-composer-result ${requestResult.ok ? 'is-success' : 'is-warning'}`} role={requestResult.ok ? 'status' : 'alert'}>
+            <strong>{requestResult.ok ? 'Scheduled post queued' : 'Scheduling request not confirmed'}</strong>
+            <p>{requestResult.message}</p>
+            {requestResult.scheduledPostId && <p className="kdo-composer-result-id">SCHEDULED POST <code>{requestResult.scheduledPostId}</code></p>}
+            {requestResult.transactionId && <p className="kdo-composer-result-id">TRANSACTION <code>{requestResult.transactionId}</code></p>}
+            {requestResult.lifecycle && <p className="kdo-composer-result-id">LIFECYCLE <b>{requestResult.lifecycle}</b>{requestResult.verification ? ` · VERIFICATION ${requestResult.verification}` : ''}</p>}
+          </div>
+        )}
+
         <div className="kdo-composer-foot">
-          <p>Preview only. No schedule is created, changed, admitted or executed. No direct PUT /schedule mutation is used.</p>
+          <p>Preview only until you queue. Queueing creates a durable scheduled post; publication remains subject to the canonical pipeline. No direct PUT /schedule mutation is used.</p>
           <div className="kdo-composer-actions">
             <Button type="button" variant="secondary" size="sm" onClick={onClose}>Close</Button>
             <Button
               type="button"
               variant="cyber"
               size="sm"
-              disabled
-              leftIcon={<LockKeyhole className="h-3.5 w-3.5" />}
-              title="No governed scheduling command is advertised by the gateway"
+              disabled={!canRequest}
+              onClick={() => void handleRequest()}
+              leftIcon={canRequest ? undefined : <LockKeyhole className="h-3.5 w-3.5" />}
+              title={!onRequestSchedule ? 'Scheduling dispatch is not wired' : preview.command.state !== 'ADVERTISED' ? 'No governed scheduling command is advertised by the gateway' : preview.state !== 'VALID' ? 'Resolve the preview blockers before scheduling' : 'Queue a durable scheduled post'}
             >
-              Request scheduling
+              {requesting ? 'Queueing…' : 'Queue scheduled post'}
             </Button>
           </div>
         </div>

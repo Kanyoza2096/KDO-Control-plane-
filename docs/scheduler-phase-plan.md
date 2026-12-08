@@ -1,6 +1,6 @@
 # Scheduler phase plan and observed status
 
-This document records the Scheduler work as explicit phases. It separates what is delivered from what is blocked by the gateway contract. It is not a claim that scheduling is complete.
+This document records the Scheduler work as explicit phases. It separates what is delivered from what remains blocked by a backend contract. It is not a claim that recurring schedule lifecycle management is complete.
 
 ## Phase A — read-only calendar projection (delivered)
 
@@ -11,38 +11,47 @@ Evidence: `src/components/scheduler/SchedulerCalendar.tsx`, `SchedulerCalendarVi
 - No mutation endpoint, no governed-command dispatch and no scheduling bypass.
 - `test:p165` passes 32 checks.
 
-## Phase B — schedule preview composer (delivered)
+## Phase B — scheduled-post preview composer (delivered)
 
 Evidence: `src/components/scheduler/ScheduleComposer.tsx`, `ScheduleComposerPanel.tsx`, `src/lib/scheduleComposer.ts`, `src/pages/Scheduler/index.tsx`, `scripts/phase167-schedule-composer-certify.mjs`.
 
-- The operator chooses an observed brand, local date, local time and content/news type.
-- The composer previews the candidate against the same timezone/DST rules as the calendar, same-brand/same-time cadence conflicts and the current-day brand cap reference.
-- The candidate is rendered as `PREVIEW · NOT SCHEDULED`, is excluded from ICS and is never persisted.
-- The lifecycle is shown as `UNDERSTAND → PREVIEW → ADMIT → EXECUTE → VERIFY`. Only the first two are active.
-- The canonical command registry is evaluated. No scheduling command is advertised, so admission, execution and verification remain locked.
-- No direct `PUT /schedule` mutation, no `runGovernedCommand`, no `dispatchGovernedCommand`, no mutation API and no optimistic claim.
-- `test:p167` passes 48 checks.
+- The operator chooses an observed brand, local date and local time for a one-off content scheduled post.
+- The composer previews the candidate against the same timezone/DST rules as the calendar, same-brand/same-time cadence conflicts and the current-day brand cap reference. Conflicts and capacity are advisory, not admission decisions.
+- The candidate is rendered as `PREVIEW · NOT SCHEDULED`, is excluded from ICS and is never persisted by the preview.
+- The lifecycle is shown as `UNDERSTAND → PREVIEW → ADMIT → EXECUTE → VERIFY`. ADMIT is active only when the live KCPG registry advertises `posts.schedule`.
+- The composer reads live advertisement through `api.getControlCommands()`. It does not use a static allowlist as proof of availability.
+- No direct `PUT /schedule` mutation, no `fetch`, no `dispatchGovernedCommand`, no mutation API and no optimistic claim.
+- `test:p167` passes 66 checks.
 
-## Phase C — governed admission and execution (blocked)
+## Phase C — governed one-off scheduled post (delivered)
 
-Required contract, none of which is currently advertised:
+Evidence: KCPG `contracts/control-plane-command-registry.v1.json`; KCPG `tests/services/commands.test.js`; Python `api/routers/posts.py`, `services/scheduled_post_scope.py`, `tests/test_scheduled_post_brand_scope.py`; KDO `ScheduleComposerPanel.tsx`, `ScheduleComposer.tsx`, `src/lib/controlPlaneCommands.ts`.
 
-1. A workspace-scoped governed scheduling command, for example `posts.schedule`.
-2. Role and scope authorization in the command registry.
-3. Risk and policy evaluation before admission.
-4. Idempotency key and an audit/evidence receipt.
-5. A verified handler. The static manifest contains `PUT /api/v1/schedule` with `HANDLER_NOT_FOUND`; that route is not a governed command and is not used by this UI.
+- `posts.schedule` is a KCPG governed command: low risk, `operator` minimum role, scopes `control.write` and `posts.write`, workspace required, `http_success` verification.
+- It maps to the existing `POST /api/v1/posts` durable `scheduled_for` path. That path creates a queued `scheduled_posts` record and audit entry; it does not publish immediately. The scheduler later drives the canonical publish/outbox pipeline.
+- The Python route rejects a `brand_id` that does not belong to the authenticated workspace before creating the scheduled post.
+- KCPG enforces role, scopes, workspace authorization, idempotency and a durable command transaction. The composer dispatches only through `runGovernedCommand` and reports the authoritative `scheduled_post_id`, transaction id, lifecycle and verification state.
+- The composer distinguishes queued, uncertain and failed outcomes. A queued post is not a publication claim.
+- The static `PUT /api/v1/schedule` route still returns 501 / `HANDLER_NOT_FOUND`. It is not a governed command and is not used.
+- One-off news scheduling is not represented by the backend contract; the composer is content-only.
 
-Until all five exist, the correct state is `UNAVAILABLE`, not a local optimistic schedule. Phase C must dispatch exclusively through the existing governed command pipeline. No UI-side mutation path may be added.
+## Phase D — recurring cadence lifecycle management (blocked)
 
-## Phase D — schedule lifecycle management (blocked)
+Create, edit, pause and resume for a brand's recurring cadence require separate governed commands with explicit audit, idempotency and scheduler-refresh semantics. The current UI keeps the **Create schedule** control disabled. No local schedule state is fabricated.
 
-Create, edit, pause and resume require separate governed commands with the same contract as Phase C, plus lifecycle-specific audit and idempotency. The current UI keeps these controls disabled. No local schedule state is fabricated.
+The missing backend contract includes:
+
+1. A workspace-scoped recurring-cadence command distinct from `posts.schedule`.
+2. Validation for timezone, content hours, news hours, maximum posts per day and intervals.
+3. Persistence to the authoritative brand schedule plus a scheduler refresh path.
+4. Role/scope/risk authorization and an audit/evidence receipt.
+5. A verified handler. `PUT /api/v1/schedule` currently returns 501, so it cannot be used.
 
 ## Phase order and boundaries
 
-- A and B are reviewable now.
-- C and D require backend contract work before frontend admission controls can be enabled.
+- A, B and C (one-off scheduled post) are reviewable now.
+- D requires backend contract work before recurring create/edit/pause/resume controls can be enabled.
 - A preview is not a reservation, approval, admission or execution claim.
+- A queued scheduled post is a durable intent, not a publication claim.
 - The read-only calendar remains a projection; it is not a publication or health claim.
 - No merge or deployment is part of this plan.

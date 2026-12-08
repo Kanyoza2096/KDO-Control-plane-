@@ -2,9 +2,10 @@
 /**
  * Phase 167 — Scheduler composer and preview certification.
  *
- * The composer is a read-only preview over the observed cadence. It must not
- * create, admit or execute a schedule. Actual scheduling remains unavailable
- * until KCPG advertises a governed scheduling command.
+ * The composer previews a one-off scheduled post over the observed cadence.
+ * It may dispatch only through the governed command path and only when the
+ * live KCPG registry advertises posts.schedule. The preview itself never
+ * persists, admits or publishes anything.
  */
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -19,6 +20,7 @@ import {
   todayKeyInTimeZone,
 } from '../src/lib/schedulerCalendar.ts';
 import {
+  buildScheduleCommandPayload,
   buildSchedulePreview,
   evaluateScheduleCommandGate,
 } from '../src/lib/scheduleComposer.ts';
@@ -117,11 +119,26 @@ const capReached = buildSchedulePreview(
 );
 check(capReached.warnings.some((item) => item.code === 'BRAND_CAP_REACHED'), 'current-day cap must be disclosed when reached');
 
-check(commandGate.state === 'UNAVAILABLE', 'the canonical command registry must not advertise a scheduling command');
+check(commandGate.state === 'UNAVAILABLE', 'an empty command advertisement list must remain UNAVAILABLE');
 check(commandGate.requiredContract.length >= 4, 'the unavailable gate must state the required contract');
 const advertised = evaluateScheduleCommandGate([{ id: 'posts.schedule' }]);
-check(advertised.state === 'ADVERTISED', 'a future advertised scheduling command must be detected');
+check(advertised.state === 'ADVERTISED', 'an advertised scheduling command must be detected');
 check(advertised.advertisedCommand === 'posts.schedule', 'the advertised command id must be retained');
+check(advertised.reason.includes('durable scheduled post'), 'advertised gate must describe the durable scheduled-post boundary');
+const validAdvertised = buildSchedulePreview(
+  { brand, dateKey: '2026-12-24', time: '09:00', kind: 'content', displayTimeZone: 'UTC' },
+  [],
+  [],
+  advertised,
+);
+const payload = buildScheduleCommandPayload(validAdvertised, 'ws-1');
+check(payload?.scheduled_for === '2026-12-24T09:00:00.000Z', 'command payload must use the preview UTC instant');
+check(payload?.brand_id === 'brand-1', 'command payload must carry the preview brand');
+check(payload?.workspace_id === 'ws-1', 'command payload must carry the active workspace');
+check(payload?.state === 'publish' && payload?.risk_level === 'low', 'scheduled post command must be a low-risk durable publish intent');
+check(buildScheduleCommandPayload(valid, 'ws-1') === null, 'payload must not be built without a live advertised command');
+check(buildScheduleCommandPayload(validAdvertised, '') === null, 'payload must not be built without a workspace');
+check(buildScheduleCommandPayload(dstGap, 'ws-1') === null, 'payload must not be built from an invalid preview');
 
 const html = renderToStaticMarkup(createElement(ScheduleComposer, {
   brands: [brand],
@@ -134,13 +151,31 @@ const html = renderToStaticMarkup(createElement(ScheduleComposer, {
   onClose: () => {},
   displayTimeZone: 'UTC',
 }));
-check(html.includes('Preview a schedule slot'), 'composer heading missing');
+check(html.includes('Preview a scheduled post slot'), 'composer heading missing');
 check(html.includes('UNDERSTAND') && html.includes('PREVIEW') && html.includes('ADMIT') && html.includes('EXECUTE') && html.includes('VERIFY'), 'lifecycle steps missing');
 check(html.includes('Scheduling contract unavailable'), 'unavailable command gate missing');
-check(html.includes('Request scheduling'), 'request scheduling control missing');
-check(html.includes('No schedule is created, changed, admitted or executed'), 'read-only boundary missing');
+check(html.includes('Queue scheduled post'), 'queue scheduled post control missing');
+check(html.includes('Preview only until you queue'), 'preview/queue boundary missing');
 check(html.includes('No direct PUT /schedule mutation is used'), 'direct mutation boundary missing');
 check(html.includes('PREVIEW') && html.includes('NOT SCHEDULED'), 'preview labelling missing');
+
+const wiredHtml = renderToStaticMarkup(createElement(ScheduleComposer, {
+  brands: [brand],
+  scheduleState: 'OBSERVED',
+  scheduleObservedAt: Date.parse('2026-12-08T00:00:00.000Z'),
+  optimalWindows: [],
+  optimalState: 'EMPTY',
+  optimalObservedAt: null,
+  onPreviewChange: () => {},
+  onClose: () => {},
+  onRequestSchedule: async () => ({ ok: true, message: 'queued' }),
+  displayTimeZone: 'UTC',
+  advertisedCommands: [{ id: 'posts.schedule' }],
+}));
+check(wiredHtml.includes('Governed scheduling command advertised'), 'advertised command gate missing');
+check(wiredHtml.includes('Governed command: posts.schedule'), 'advertised command id missing from lifecycle');
+check(wiredHtml.includes('Queue scheduled post'), 'advertised composer must expose the queue action');
+check(!wiredHtml.includes('Scheduling contract unavailable'), 'advertised composer must not claim the contract is unavailable');
 
 const source = read('src/components/scheduler/ScheduleComposer.tsx');
 check(!source.includes('runGovernedCommand'), 'composer must not call runGovernedCommand');
@@ -149,9 +184,16 @@ check(!source.includes('fetch('), 'composer must not call fetch directly');
 check(!source.includes("method: 'PUT'"), 'composer must not issue a PUT');
 check(!source.includes('api.updateSchedule'), 'composer must not call a schedule mutation API');
 check(source.includes('evaluateScheduleCommandGate(advertisedCommands)'), 'composer must evaluate the advertised command list');
+check(source.includes('onRequestSchedule'), 'composer must accept the governed dispatch callback');
+check(source.includes('Queue scheduled post'), 'composer must expose the queue action');
 const panel = read('src/components/scheduler/ScheduleComposerPanel.tsx');
-check(panel.includes('CONTROL_COMMANDS'), 'composer container must use the canonical command registry');
-check(panel.includes('advertisedCommands={CONTROL_COMMANDS}'), 'composer container must pass the canonical registry to the preview');
+check(panel.includes('api.getControlCommands()'), 'composer container must read the live gateway command registry');
+check(panel.includes('advertisedCommands={advertisedCommands}'), 'composer container must pass live advertisement to the preview');
+check(panel.includes("runGovernedCommand('posts.schedule'"), 'composer container must dispatch only through the governed command path');
+check(panel.includes('buildScheduleCommandPayload'), 'composer container must build the scheduled-post payload from the preview instant');
+const commandCatalogue = read('src/lib/controlPlaneCommands.ts');
+check(commandCatalogue.includes("id: 'posts.schedule'"), 'KDO command catalogue must register posts.schedule');
+check(commandCatalogue.includes("scopes: ['control.write', 'posts.write']"), 'posts.schedule must declare the posts.write contract');
 
 const page = read('src/pages/Scheduler/index.tsx');
 check(page.includes('ScheduleComposerPanel'), 'Scheduler page must render the composer');

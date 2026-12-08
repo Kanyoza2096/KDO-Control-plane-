@@ -29,7 +29,7 @@ The ordering follows one rule: truth, authority and workspace isolation before s
 | Content Quality | 2 | REAL | KEEP | Quality evidence and unavailable states |
 | Social Accounts | 2 | REAL | KEEP | Governed account creation and health checks |
 | Predictions / Experiments | 2 | REAL / PARTIAL | KEEP | Confidence and unknown samples explicit |
-| Scheduler | 3 | PARTIAL | REBUILD | Read-only calendar and preview composer delivered; complete governed schedule create/edit/pause/resume contract still required |
+| Scheduler | 3 | PARTIAL | REBUILD | Read-only calendar, preview composer and governed one-off scheduled post delivered; recurring create/edit/pause/resume contract still required |
 | AI Software Engineering | 3 | PARTIAL | KEEP / REBUILD | Repository binding and workspace UX preserved; execution remains separately authorized |
 | Director | 3 | REAL | KEEP | Shared mission context consumed by the Director page; transcript contract implemented or UNAVAILABLE |
 | Approvals | 4 | PARTIAL | REBUILD | Governed approve/reject with explicit confirmation and audit |
@@ -100,7 +100,7 @@ Scope: Scheduler, AI Software Engineering, Director, mission context, Director c
 
 Principles:
 
-- Scheduler schedule lifecycle needs a complete governed contract before create/edit/pause/resume are enabled. Immediate per-brand trigger remains workspace-guarded and separately confirmed.
+- Scheduler one-off scheduled posts are governed through `posts.schedule`. Recurring schedule lifecycle still needs a complete governed contract before create/edit/pause/resume are enabled. Immediate per-brand trigger remains workspace-guarded and separately confirmed.
 - Engineering repository binding is preserved. Repository mutation, merge and deploy remain outside the UI unless explicitly authorized and governed.
 - Director conversation requires the missing read contract:
   `GET /director/conversations/{conversation_id}/messages`
@@ -111,13 +111,13 @@ Delivered increment (P164): the Scheduler page now shows explicit state provenan
 
 Delivered increment (P165): the Scheduler page now includes a read-only Month / Week / Agenda calendar over declared cadence (`GET /schedule`), observed post records (`GET /posts`) and advisory optimal-time evidence (`GET /predictions/optimal-times`). It distinguishes absolute instants, offset-less timestamps, date-only values and unparseable values; marks DST gaps as INVALID and DST fall-back as AMBIGUOUS; labels `GET /posts` as partial because no date-range contract exists; and exports the current view to provenance-labelled ICS without inventing a time. The calendar has no mutation endpoint, no governed-command dispatch and no scheduling bypass. Recurring cadence conflicts are consolidated into one banner; date-specific warnings remain on the affected day.
 
-Delivered increment (P167): the Scheduler page now includes a read-only preview composer over the observed cadence. It validates brand timezone, DST gaps/repeats, same-slot conflicts and current-day capacity, renders the candidate as `PREVIEW · NOT SCHEDULED`, excludes it from ICS and keeps ADMIT/EXECUTE/VERIFY locked. The canonical command registry advertises no scheduling command, so no schedule is created, admitted or executed. The composer does not use the static `PUT /schedule` route, which has no confirmed handler and is not a governed command.
+Delivered increment (P167): the Scheduler page now includes a scheduled-post preview composer over the observed cadence. It validates brand timezone, DST gaps/repeats, same-slot conflicts and current-day capacity, renders the candidate as `PREVIEW · NOT SCHEDULED` and excludes it from ICS. When the live KCPG registry advertises `posts.schedule`, ADMIT becomes available and **Queue scheduled post** dispatches only through the governed command path; otherwise ADMIT/EXECUTE/VERIFY remain locked. The command maps to the existing `POST /api/v1/posts` durable `scheduled_for` path and creates a queued post intent, not a publication. The composer does not use the static `PUT /schedule` route, which returns 501 and is not a governed command.
 
 Delivered increment (P166): the Director page now consumes the same `buildMissionContext` projection as the Mission Timeline. A dedicated Mission context tab feeds the builder from situation, Director tasks, mission index and mission graph, and renders the shared timeline summary, organism/mission graph and explicit transcript contract. The transcript remains UNAVAILABLE with the exact missing read contract; no frontend conversation or duplicate mission state is created.
 
 Exit criteria:
 
-- Scheduler lifecycle commands are advertised, authorized and audited.
+- Scheduler one-off scheduled-post commands are advertised, authorized and audited. Recurring cadence lifecycle commands remain disabled until contracted.
 - The read-only calendar remains a projection: no create/edit/pause/resume action is exposed, and no missing timestamp or timezone is promoted to a valid instant.
 - Engineering binding and workspace UX certifications pass.
 - Director timeline, Director context and organism graph share one mission projection.

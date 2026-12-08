@@ -59,6 +59,43 @@ export interface SchedulePreview {
   provenance: 'PREVIEW_ONLY';
 }
 
+export interface ScheduleCommandPayload {
+  workspace_id: string;
+  brand_id: string;
+  state: 'publish';
+  risk_level: 'low';
+  scheduled_for: string;
+  caption: '';
+  topic: '';
+}
+
+export interface ScheduleDispatchResult {
+  ok: boolean;
+  message: string;
+  scheduledPostId?: string;
+  transactionId?: string;
+  lifecycle?: string;
+  verification?: string;
+}
+
+export function buildScheduleCommandPayload(
+  preview: SchedulePreview,
+  workspaceId: string,
+): ScheduleCommandPayload | null {
+  if (preview.state !== 'VALID' || preview.command.state !== 'ADVERTISED' || !preview.instant || !preview.brandId) return null;
+  const scopedWorkspace = String(workspaceId || '').trim();
+  if (!scopedWorkspace) return null;
+  return {
+    workspace_id: scopedWorkspace,
+    brand_id: preview.brandId,
+    state: 'publish',
+    risk_level: 'low',
+    scheduled_for: preview.instant.toISOString(),
+    caption: '',
+    topic: '',
+  };
+}
+
 export interface SchedulePreviewInput {
   brand: CadenceBrand | null;
   dateKey: string;
@@ -82,7 +119,7 @@ export function evaluateScheduleCommandGate(
   if (advertised?.id) {
     return {
       state: 'ADVERTISED',
-      reason: `A governed scheduling command is advertised: ${advertised.id}. Admission is not enabled in this preview phase.`,
+      reason: `A governed scheduling command is advertised: ${advertised.id}. The preview can request a durable scheduled post; publication remains a separate governed step.`,
       requiredContract: [],
       advertisedCommand: advertised.id,
     };
