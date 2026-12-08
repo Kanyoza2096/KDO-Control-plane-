@@ -240,3 +240,13 @@ The safest high-value Phase 1 is:
 6. **Add dependency-free tests**: route registry invariants, alias resolution, contract summary, and truth-bar rendering logic.
 
 This cut preserves every working capability and makes the next phases reviewable.
+
+## Post-audit route changes
+
+This inventory reflects `KDO` at commit `1260b39` (117 registered routes).
+
+- **Phase 1 (shell truth)** adds no routes.
+- **Phase 2 (governed command intake)** adds `command-intake` with aliases `intake` and `commandintake`, bringing the registry to **118 routes and 49 aliases**. It is a new primary OWNER CORE route, not a replacement for any existing route.
+- **Phase 3 (Mission Control hierarchy)** adds no routes.
+
+After Phase 2 merges, regenerate the inventory with `node scripts/forensic-route-inventory.mjs` and rerun `npm run test:p159`. The 117-route figures in this document remain the accurate baseline for the audited commit and are not silently rewritten.
