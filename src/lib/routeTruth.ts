@@ -1,5 +1,5 @@
 import { PAGE_BY_ID, resolvePageId, type PageDef } from '../pages/registry';
-import { getPageContractAlignment, type PageContractStatus } from './pageContractAlignment';
+import { getPageContractAlignment, PAGE_CONTRACT_ALIGNMENT, type PageContractStatus } from './pageContractAlignment';
 
 export type RouteTruthState =
   | 'AUTHORITATIVE'
@@ -59,8 +59,10 @@ export function getRouteTruth(requestedPageId: string): RouteTruth {
     };
   }
 
+  const hasDetailedAlignment = Object.prototype.hasOwnProperty.call(PAGE_CONTRACT_ALIGNMENT, pageId);
   const contract = getPageContractAlignment(pageId);
-  const state = STATE_BY_CONTRACT[contract.status] ?? 'UNKNOWN';
+  const contractStatus = hasDetailedAlignment ? contract.status : page.contractStatus;
+  const state = STATE_BY_CONTRACT[contractStatus] ?? 'UNKNOWN';
   return {
     pageId,
     label: page.label,
@@ -68,10 +70,10 @@ export function getRouteTruth(requestedPageId: string): RouteTruth {
     tier: page.tier,
     legacy: Boolean(page.legacy),
     state,
-    contractStatus: contract.status,
-    dataSources: contract.apiMethods,
-    actions: contract.mutationMethods,
-    notes: contract.notes,
+    contractStatus,
+    dataSources: hasDetailedAlignment ? contract.apiMethods : [],
+    actions: hasDetailedAlignment ? contract.mutationMethods : [],
+    notes: hasDetailedAlignment ? contract.notes : 'Registry contract status only; no detailed API alignment record is published for this route.',
     disclosure: DISCLOSURE[state],
   };
 }

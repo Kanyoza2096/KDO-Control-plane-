@@ -6,12 +6,13 @@ Status: **implemented and verified on `feat/elite-shell-phase1`.** No merge or d
 
 1. **Route truth on every page.** `RouteTruthBar` renders inside the main content region for the active route. It derives its label, level, data sources, actions and posture from the page registry and generated contract-alignment metadata. It does not probe the gateway.
 2. **Explicit data posture vocabulary.** Every route is labelled as `AUTHORITATIVE AGGREGATE`, `BACKEND-BOUND`, `LEGACY MUTATION`, `LOCAL TOOL`, `NO ALIGNED CONTRACT` or `UNKNOWN ROUTE`. Unbound routes are not presented as live.
-3. **Expandable evidence.** The bar discloses contract status, declared data sources, governed actions, contract notes and a runtime disclaimer.
-4. **Navigation consolidation.** Level sections start collapsed; the active section expands automatically. Section counts are visible. Every page remains reachable through search, the section lists, and existing aliases.
-5. **Contract posture in navigation.** Each visible page shows a small status dot for its contract posture with a tooltip. This makes 54 unaligned routes visible instead of silently assumed.
-6. **Semantic token layer.** `src/styles/kdo-tokens.css` establishes the midnight/navy, cyan, turquoise, emerald, amber and grey palette plus line, surface, focus and motion tokens. New shell work consumes these tokens.
-7. **Identity cleanup.** The sidebar's generic violet accents were replaced with cyan/slate. New shell files contain no violet/purple/fuchsia.
-8. **Dead state removed.** Settings no longer declares cluster/region/rate-limit/zero-trust state that it never rendered or submitted.
+3. **Registry fallback.** When a route has no detailed alignment record, the bar uses the route's declared registry contract status instead of silently downgrading it to unbound. `OperatorContextBar` consumes the same route-truth source, so the two contract labels agree.
+4. **Expandable evidence.** The bar discloses contract status, declared data sources, governed actions, contract notes and a runtime disclaimer.
+5. **Navigation consolidation.** Level sections start collapsed; the active section expands automatically. Section counts are visible. Every page remains reachable through search, the section lists, and existing aliases.
+6. **Contract posture in navigation.** Each visible page shows a small status dot for its contract posture with a tooltip. This makes 54 unaligned routes visible instead of silently assumed.
+7. **Semantic token layer.** `src/styles/kdo-tokens.css` establishes the midnight/navy, cyan, turquoise, emerald, amber and grey palette plus line, surface, focus and motion tokens. New shell work consumes these tokens.
+8. **Identity cleanup.** The sidebar's generic violet accents were replaced with cyan/slate. New shell files contain no violet/purple/fuchsia.
+9. **Dead state removed.** Settings no longer declares cluster/region/rate-limit/zero-trust state that it never rendered or submitted.
 
 ## Files
 

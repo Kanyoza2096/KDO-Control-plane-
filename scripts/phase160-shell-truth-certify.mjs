@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { PAGE_REGISTRY, PAGE_BY_ID, PAGE_ALIASES, resolvePageId } from '../src/pages/registry.tsx';
-import { getPageContractAlignment } from '../src/lib/pageContractAlignment.ts';
+import { getPageContractAlignment, PAGE_CONTRACT_ALIGNMENT } from '../src/lib/pageContractAlignment.ts';
 import { getRouteTruth } from '../src/lib/routeTruth.ts';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -32,7 +32,8 @@ for (const page of PAGE_REGISTRY) {
   check(truth.pageId === canonical, `route truth resolved ${page.id} to ${truth.pageId}, expected ${canonical}`);
   check(truth.label === PAGE_BY_ID[canonical].label, `route truth label mismatch for ${page.id}`);
   check(truth.level === PAGE_BY_ID[canonical].level, `route truth level mismatch for ${page.id}`);
-  check(truth.state === stateFor(getPageContractAlignment(canonical).status), `route truth state mismatch for ${page.id}`);
+  const expectedStatus = Object.prototype.hasOwnProperty.call(PAGE_CONTRACT_ALIGNMENT, canonical) ? getPageContractAlignment(canonical).status : PAGE_BY_ID[canonical].contractStatus;
+  check(truth.state === stateFor(expectedStatus), `route truth state mismatch for ${page.id}`);
   check(typeof truth.disclosure === 'string' && truth.disclosure.length > 20, `route truth disclosure missing for ${page.id}`);
 }
 
@@ -49,7 +50,7 @@ check(unknown.dataSources.length === 0 && unknown.actions.length === 0, 'unknown
 const dashboardMarkup = renderToStaticMarkup(createElement(RouteTruthBar, { pageId: 'dashboard' }));
 check(dashboardMarkup.includes('AUTHORITATIVE AGGREGATE'), 'dashboard truth bar must show the authoritative aggregate posture');
 check(dashboardMarkup.includes('Mission Control'), 'dashboard truth bar must show the registered label');
-const unboundMarkup = renderToStaticMarkup(createElement(RouteTruthBar, { pageId: 'application-coverage' }));
+const unboundMarkup = renderToStaticMarkup(createElement(RouteTruthBar, { pageId: 'customer-organization' }));
 check(unboundMarkup.includes('NO ALIGNED CONTRACT'), 'unbound routes must be labelled, not presented as live');
 const unknownMarkup = renderToStaticMarkup(createElement(RouteTruthBar, { pageId: '__unknown__' }));
 check(unknownMarkup.includes('UNKNOWN ROUTE'), 'unknown routes must render an explicit unknown posture');

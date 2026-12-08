@@ -3,7 +3,7 @@ import { Activity, Command, Maximize2, Minimize2, Monitor, Rows3, ScanLine, Pane
 import { useStore } from '../../store/useStore';
 import { useOperatorWorkspaceStore, type DensityMode } from '../../store/useOperatorWorkspaceStore';
 import { PAGE_BY_ID, resolvePageId, type PageLevel } from '../../pages/registry';
-import { getPageContractAlignment } from '../../lib/pageContractAlignment';
+import { getRouteTruth } from '../../lib/routeTruth';
 import { cn } from '../../lib/utils';
 import { createControlPlaneContext } from '../../contracts/controlPlaneConvergence';
 
@@ -31,8 +31,12 @@ export function OperatorContextBar() {
   const { density, focusMode, setDensity, toggleFocusMode, toggleInspector } = useOperatorWorkspaceStore();
 
   const page = PAGE_BY_ID[resolvePageId(currentPage)];
-  const contract = getPageContractAlignment(resolvePageId(currentPage));
-  const contractLabel = contract.status === 'authoritative' ? 'AUTHORITATIVE' : contract.status === 'backend-bound' ? 'BACKEND-BOUND' : contract.status === 'legacy-mutation' ? 'LEGACY MUTATION' : 'UNBOUND';
+  const truth = getRouteTruth(currentPage);
+  const contractLabel = truth.state === 'AUTHORITATIVE' ? 'AUTHORITATIVE'
+    : truth.state === 'BACKEND_BOUND' ? 'BACKEND-BOUND'
+      : truth.state === 'LEGACY_MUTATION' ? 'LEGACY MUTATION'
+        : truth.state === 'LOCAL_TOOL' ? 'LOCAL TOOL'
+          : truth.state === 'UNBOUND' ? 'UNBOUND' : 'UNKNOWN';
   const level = page?.level ?? 'command';
   const unifiedContext = createControlPlaneContext({ workspaceId: workspaceId ?? undefined, currentSurface: level === 'governance' ? 'governance' : level === 'operations' ? 'operations' : level === 'intelligence' ? 'workforce' : 'mission', truth: live ? 'LIVE' : 'UNKNOWN' });
   const syncLabel = useMemo(() => {
@@ -56,7 +60,7 @@ export function OperatorContextBar() {
             {live ? 'AUTHORITATIVE FEED' : 'NO AUTHORITATIVE FEED'}
           </span>
           <span className="operator-context-chip">{wsConnected ? 'REALTIME LINKED' : 'REALTIME OFFLINE'}</span>
-          <span className="operator-context-chip" title={contract.notes}>CONTRACT {contractLabel}</span>
+          <span className="operator-context-chip" title={truth.notes}>CONTRACT {contractLabel}</span>
           <span className="operator-context-chip">{workspaceId ? `WS ${workspaceId}` : 'WORKSPACE UNKNOWN'}</span>
           <span className="operator-context-chip" title={unifiedContext.schema}>CONTEXT {unifiedContext.authoritative ? 'AUTH' : 'PROJECTOR'}</span>
           <span className="operator-context-sync">SYNC {syncLabel}</span>
