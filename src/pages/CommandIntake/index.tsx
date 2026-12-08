@@ -35,6 +35,7 @@ import {
   type ControlCommandDefinition,
 } from '../../lib/controlPlaneCommands';
 import { normalizeCommandDescriptor } from '../../lib/kcpgDomainContracts';
+import { admissionFingerprint, buildAdmissionSnapshot } from '../../lib/commandAdmission';
 import { getServerGuardian } from '../../lib/serverAuthority';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../lib/utils';
@@ -135,6 +136,7 @@ function CandidateCard({ candidate, selected, onSelect }: { candidate: IntakeCan
 export function CommandIntakePage() {
   const operatorRole = useStore((state) => state.operatorRole);
   const credentialScopes = useStore((state) => state.credentialScopes);
+  const credentialStatus = useStore((state) => state.credentialStatus);
   const workspaceId = useStore((state) => state.workspaceId);
   const commandReady = useStore((state) => state.authorityState.commandReady);
   const commandAuthority = useStore((state) => state.authorityState.commandAuthority);
@@ -148,6 +150,7 @@ export function CommandIntakePage() {
   const [paramsText, setParamsText] = useState('{}');
   const [acknowledged, setAcknowledged] = useState(false);
   const [admitted, setAdmitted] = useState(false);
+  const [admittedFingerprint, setAdmittedFingerprint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<CommandRunResult | null>(null);
   const [stopBusy, setStopBusy] = useState(false);
@@ -216,11 +219,38 @@ export function CommandIntakePage() {
       })
     : null;
 
+  // Admission is bound to an immutable snapshot of every previewed input. The
+  // digest changes when parameters, workspace, session role/scopes, registry
+  // descriptor/freshness, Guardian posture or autonomy change, so an old
+  // admission can never authorize a different preview.
+  const admissionSnapshot = selected && !paramsError
+    ? buildAdmissionSnapshot({
+        command: selected,
+        params,
+        workspaceId,
+        role: operatorRole,
+        scopes: credentialScopes,
+        credentialStatus,
+        commandReady,
+        commandAuthority,
+        advertisementState,
+        advertised: advertised.get(selected.id) ?? null,
+        guardianPosture,
+        autonomyLevel,
+        acknowledged,
+      })
+    : null;
+  const admissionFingerprintValue = admissionSnapshot ? admissionFingerprint(admissionSnapshot) : null;
+  const admissionCurrent = admitted
+    && Boolean(admission?.eligible)
+    && admittedFingerprint !== null
+    && admittedFingerprint === admissionFingerprintValue;
+
   const stage: Stage = result
     ? 'verify'
     : busy
       ? 'execute'
-      : admitted && admission?.eligible
+      : admissionCurrent
         ? 'execute'
         : !selected
           ? 'understand'
@@ -228,17 +258,22 @@ export function CommandIntakePage() {
             ? 'admit'
             : 'preview';
 
-  // A registry refresh, role change or Guardian change can invalidate a local
-  // admission. The operator must review and re-admit; nothing is dispatched.
+  // Any change to an admission-relevant input, or a registry refresh that
+  // changes the descriptor, invalidates the local admission. The operator must
+  // review and re-admit; nothing is dispatched.
   useEffect(() => {
-    if (admitted && !admission?.eligible) setAdmitted(false);
-  }, [admitted, admission?.eligible]);
+    if (admitted && (!admission?.eligible || admittedFingerprint !== admissionFingerprintValue)) {
+      setAdmitted(false);
+      setAdmittedFingerprint(null);
+    }
+  }, [admitted, admission?.eligible, admittedFingerprint, admissionFingerprintValue]);
 
   const interpret = () => {
     setResult(null);
     setSelectedId(null);
     setAcknowledged(false);
     setAdmitted(false);
+    setAdmittedFingerprint(null);
     setParamsText('{}');
     setStopMessage(null);
     setCandidates(interpretObjective(objective, commands));
@@ -248,6 +283,7 @@ export function CommandIntakePage() {
     setSelectedId(candidate.command.id);
     setAcknowledged(false);
     setAdmitted(false);
+    setAdmittedFingerprint(null);
     setParamsText('{}');
     setResult(null);
     setStopMessage(null);
@@ -259,18 +295,50 @@ export function CommandIntakePage() {
     setSelectedId(null);
     setAcknowledged(false);
     setAdmitted(false);
+    setAdmittedFingerprint(null);
     setParamsText('{}');
     setResult(null);
     setStopMessage(null);
   };
 
   const recordAdmission = () => {
-    if (!selected || !admission?.eligible || paramsError) return;
+    if (!selected || !admission?.eligible || paramsError || !admissionFingerprintValue) return;
     setAdmitted(true);
+    setAdmittedFingerprint(admissionFingerprintValue);
   };
 
   const execute = async () => {
-    if (!selected || !admission?.eligible || !admitted || paramsError) return;
+    if (!selected || !admission?.eligible || !admissionCurrent || paramsError) return;
+    // Recompute the snapshot immediately before dispatch. A context change
+    // between admission and execution must force a new explicit admission.
+    const dispatchSnapshot = buildAdmissionSnapshot({
+      command: selected,
+      params,
+      workspaceId,
+      role: operatorRole,
+      scopes: credentialScopes,
+      credentialStatus,
+      commandReady,
+      commandAuthority,
+      advertisementState,
+      advertised: advertised.get(selected.id) ?? null,
+      guardianPosture,
+      autonomyLevel,
+      acknowledged,
+    });
+    const dispatchFingerprint = admissionFingerprint(dispatchSnapshot);
+    if (!admittedFingerprint || dispatchFingerprint !== admittedFingerprint) {
+      setAdmitted(false);
+      setAdmittedFingerprint(null);
+      setResult({
+        ok: false,
+        message: `${selected.id}: the admission preview is stale. Parameters or authority context changed after admission; review and re-admit before dispatching. Nothing was sent to KCPG.`,
+        lifecycle: 'failed',
+        commandId: selected.id,
+        verification: 'not_supported',
+      });
+      return;
+    }
     setBusy(true);
     setResult(null);
     try {
@@ -460,7 +528,7 @@ export function CommandIntakePage() {
 
                 {admitted && (
                   <div className="rounded-lg border border-cyan-400/20 bg-cyan-400/[0.04] px-2.5 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-cyan-200" role="status">
-                    Admission recorded locally · NOT DISPATCHED
+                    Admission recorded locally · bound to preview {admittedFingerprint ? admittedFingerprint.slice(0, 12) : '—'} · NOT DISPATCHED
                   </div>
                 )}
 
@@ -481,13 +549,13 @@ export function CommandIntakePage() {
                         size="sm"
                         variant={selected.risk === 'dangerous' ? 'danger' : 'primary'}
                         onClick={execute}
-                        disabled={!admission?.eligible || Boolean(paramsError) || busy}
+                        disabled={!admissionCurrent || busy}
                         loading={busy}
                         leftIcon={<Play className="h-3.5 w-3.5" />}
                       >
                         {busy ? 'Dispatching…' : 'Execute through KCPG'}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setAdmitted(false)} disabled={busy} leftIcon={<RotateCcw className="h-3.5 w-3.5" />}>Re-admit</Button>
+                      <Button size="sm" variant="ghost" onClick={() => { setAdmitted(false); setAdmittedFingerprint(null); }} disabled={busy} leftIcon={<RotateCcw className="h-3.5 w-3.5" />}>Re-admit</Button>
                     </>
                   )}
                   <Button

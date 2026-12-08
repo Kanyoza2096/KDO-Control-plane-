@@ -14,7 +14,11 @@ export interface InvestigationEvidence {
 
 export interface InvestigationTarget {
   kind: 'incident' | 'page' | 'subsystem' | 'command';
-  id: string;
+  /**
+   * Authoritative subject identifier. Omit it when the backend supplied none;
+   * UI-generated render keys must never be presented as evidence identity.
+   */
+  id?: string;
   label: string;
   evidence?: InvestigationEvidence;
   commandId?: string;
