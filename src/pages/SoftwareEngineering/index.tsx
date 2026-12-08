@@ -5,6 +5,7 @@ import { api } from '../../lib/apiClient';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { useStore } from '../../store/useStore';
+import '../../styles/operations-console.css';
 import { normalizeGitHubRepoResponse, type GitHubRepoPayload } from '../GitHubConnector/repoContract';
 import { DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, extractRepositoryBinding } from './repositoryBinding';
 import { ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE, ENGINEERING_REPOSITORY_BINDING_DEPENDENCY, ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY } from '../../lib/engineeringGatewayContract';
@@ -252,38 +253,51 @@ export function SoftwareEngineeringPage() {
     {error && <div role="alert" className="flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[.05] p-4 text-sm text-amber-100"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><div className="min-w-0"><div className="font-semibold">Engineering backend response</div><p className="mt-1 break-words text-xs leading-5 text-amber-100/80">{error}</p>{/engineering_runtime_not_connected|503|gateway|not found|404/i.test(error) && <p className="mt-2 text-xs leading-5 text-slate-400">The frontend uses the Control Plane gateway. The gateway must expose <code className="text-cyan-200">/engineering/console/*</code> and the backend must have its engineering provider wired. This view will not create demo tasks if either is missing.</p>}</div></div>}
     {notice && <div role="status" className="flex items-start gap-2 rounded-xl border border-emerald-300/15 bg-emerald-300/[.04] p-3 text-xs text-emerald-100"><CheckCircle2 className="h-4 w-4 shrink-0" />{notice}</div>}
 
-    <Panel title="What should KDO engineer?" eyebrow="OBJECTIVE COMPOSER" action={<span className="inline-flex items-center gap-1 text-[10px] text-cyan-200/80"><Sparkles className="h-3 w-3" />Natural language</span>}>
-      <label className="sr-only" htmlFor="kdo-engineering-objective">Engineering objective</label>
-      <textarea id="kdo-engineering-objective" value={objective} onChange={event => { setObjective(event.target.value); setStartError(null); }} maxLength={12000} rows={5} placeholder="Example: Fix the calculator history bug, add regression tests, and explain the root cause." className="w-full resize-y rounded-2xl border border-white/10 bg-black/25 p-4 text-base leading-7 text-slate-100 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div>
-          <label htmlFor="kdo-engineering-repository-select" className="block text-xs font-medium text-slate-300">Project / repository <span className="font-normal text-slate-500">(live inventory only)</span></label>
-          <select id="kdo-engineering-repository-select" value={liveRepositories.some(repo => repo.full_name === repositoryFullName) ? repositoryFullName : ''} onChange={event => { const selected = liveRepositories.find(repo => repo.full_name === event.target.value); if (selected) { setRepositoryFullName(selected.full_name); if (selected.default_branch) setBaseRef(selected.default_branch); setStartError(null); } }} disabled={submitting || !repositoryBindingReady || !liveRepositories.length} className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 text-xs text-slate-200 outline-none focus:border-cyan-300/40 disabled:opacity-50">
-            <option value="">{repositoryQuery.isLoading ? 'Loading connected repositories…' : liveRepositories.length ? 'Select a connected repository…' : 'No live repository inventory available'}</option>
-            {liveRepositories.map(repo => <option key={repo.id} value={repo.full_name}>{repo.full_name}{repo.private ? ' (private)' : ''}</option>)}
-          </select>
-          <label htmlFor="kdo-engineering-repository" className="mt-3 block text-[10px] font-medium text-slate-400">Repository full name</label>
-          <input id="kdo-engineering-repository" value={repositoryFullName} onChange={event => { setRepositoryFullName(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting || !repositoryBindingReady} maxLength={200} autoComplete="off" spellCheck={false} placeholder="owner/name" className="mt-1.5 h-9 w-full rounded-lg border border-white/10 bg-black/20 px-2.5 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-          <p className="mt-1 text-[9px] leading-4 text-slate-500">{!repositoryBindingReady ? 'Repository binding is paused until the Control Plane gateway route exists. ' : ''}{repositoryInventory.recordsAvailable ? `${liveRepositories.length} live repositories available. Selecting one only fills these fields.` : 'Repository inventory is unavailable or unverified. Enter the repository explicitly or open the GitHub connector.'}</p>
+    <section className="oc-panel" aria-label="Objective composer">
+      <div className="oc-composer">
+        <div className="oc-composer-tabs" role="tablist" aria-label="Work type">
+          <button type="button" role="tab" aria-selected="true" className="oc-composer-tab active"><Code2 className="h-3.5 w-3.5" />Code</button>
+          <button type="button" role="tab" aria-selected="false" disabled className="oc-composer-tab" title="Work mode is not exposed by this backend"><Sparkles className="h-3.5 w-3.5" />Work</button>
         </div>
         <div>
-          <label htmlFor="kdo-engineering-base-ref" className="block text-xs font-medium text-slate-300">Base branch or commit <span className="font-normal text-slate-500">(optional)</span></label>
-          <input id="kdo-engineering-base-ref" value={baseRef} onChange={event => { setBaseRef(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting || !repositoryBindingReady} maxLength={255} autoComplete="off" spellCheck={false} placeholder="main" className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 font-mono text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-          <p className="mt-1 text-[9px] leading-4 text-slate-500">{repositoryBindingReady ? 'KDO pins the resolved commit to an immutable SHA before the task can be admitted.' : 'The base ref is captured here for the future gateway binding contract. No binding request is sent while the route is missing.'}</p>
-          <button type="button" onClick={() => setCurrentPage('github')} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[.03] px-3 py-2 text-[10px] text-slate-300 hover:bg-white/[.06]"><GitBranch className="h-3.5 w-3.5" />Open GitHub connector</button>
+          <div className="oc-eyebrow text-center">OBJECTIVE COMPOSER</div>
+          <h2 className="oc-composer-title">What do you want to get done?</h2>
+          <p className="oc-composer-sub">Describe a task and let KDO create a governed engineering task. No execution starts until repository binding, admission and approval are satisfied.</p>
         </div>
+        <div className="oc-composer-box">
+          <label className="sr-only" htmlFor="kdo-engineering-objective">Engineering objective</label>
+          <textarea id="kdo-engineering-objective" value={objective} onChange={event => { setObjective(event.target.value); setStartError(null); }} maxLength={12000} rows={5} placeholder="Example: Fix the calculator history bug, add regression tests, and explain the root cause." className="w-full resize-y rounded-xl border-0 bg-transparent p-2 text-base leading-7 text-slate-100 outline-none placeholder:text-slate-600" />
+          <div className="oc-composer-toolbar">
+            <label htmlFor="kdo-engineering-repository-select" className="oc-composer-chip"><GitBranch className="h-3 w-3" />Project</label>
+            <select id="kdo-engineering-repository-select" value={liveRepositories.some(repo => repo.full_name === repositoryFullName) ? repositoryFullName : ''} onChange={event => { const selected = liveRepositories.find(repo => repo.full_name === event.target.value); if (selected) { setRepositoryFullName(selected.full_name); if (selected.default_branch) setBaseRef(selected.default_branch); setStartError(null); } }} disabled={submitting || !repositoryBindingReady || !liveRepositories.length} className="oc-composer-chip max-w-[220px]">
+              <option value="">{repositoryQuery.isLoading ? 'Loading repositories…' : liveRepositories.length ? 'Select repository…' : 'No live repository inventory'}</option>
+              {liveRepositories.map(repo => <option key={repo.id} value={repo.full_name}>{repo.full_name}{repo.private ? ' (private)' : ''}</option>)}
+            </select>
+            <input id="kdo-engineering-repository" value={repositoryFullName} onChange={event => { setRepositoryFullName(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting || !repositoryBindingReady} maxLength={200} autoComplete="off" spellCheck={false} placeholder="owner/name" aria-label="Repository full name" className="oc-composer-chip w-[150px] font-mono" />
+            <input id="kdo-engineering-base-ref" value={baseRef} onChange={event => { setBaseRef(event.target.value); setStartError(null); setBindValidationError(null); }} disabled={submitting || !repositoryBindingReady} maxLength={255} autoComplete="off" spellCheck={false} placeholder="main" aria-label="Base branch or commit" className="oc-composer-chip w-[90px] font-mono" />
+            <button type="button" onClick={() => setCurrentPage('github')} className="oc-composer-chip"><GitBranch className="h-3 w-3" />GitHub</button>
+            <div className="oc-composer-actions">
+              <span className="oc-composer-chip" title="Repository binding route status">Binding {repositoryBindingReady ? 'available' : 'paused'}</span>
+              <button type="button" onClick={() => void startEngineering()} disabled={submitting || !objective.trim()} className="oc-composer-start">{submitting ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Starting…</> : <><Play className="h-3.5 w-3.5" />Start Engineering</>}</button>
+            </div>
+          </div>
+        </div>
+        <details className="rounded-xl border border-white/[.07] bg-black/15 p-3">
+          <summary className="cursor-pointer text-xs text-slate-300">Acceptance criteria <span className="text-slate-500">(optional, one per line)</span></summary>
+          <textarea id="kdo-engineering-criteria" value={criteriaText} onChange={event => setCriteriaText(event.target.value)} disabled={submitting} maxLength={12000} rows={3} placeholder={'Tests pass\nNo regression to existing behavior\nDocument any remaining limitations'} className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
+        </details>
+        {startError && <div role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[.05] p-3 text-xs leading-5 text-rose-100">{startError}</div>}
+        <div className="oc-composer-meta">
+          <span>Workflow: {repositoryBindingReady ? 'Governed task creation' : 'Auto · binding paused'}</span>
+          <span>·</span>
+          <span>{repositoryInventory.recordsAvailable ? `${liveRepositories.length} live repositories` : 'Repository inventory unavailable'}</span>
+          <span>·</span>
+          <span>Base {baseRef || 'not set'}</span>
+        </div>
+        <p className="oc-panel-note">Start Engineering creates the task only. Repository binding is paused until the Control Plane gateway exposes the route; no task can be admitted until binding, admission, and approval are satisfied. This action does not execute code, generate or approve a plan, merge, or deploy.</p>
+        {!canBind && <p className="oc-panel-note">Repository binding is operator-only once the gateway route exists. The backend remains the final authority.</p>}
       </div>
-      <details className="mt-4 rounded-xl border border-white/[.07] bg-black/15 p-3">
-        <summary className="cursor-pointer text-xs text-slate-300">Acceptance criteria <span className="text-slate-500">(optional, one per line)</span></summary>
-        <textarea id="kdo-engineering-criteria" value={criteriaText} onChange={event => setCriteriaText(event.target.value)} disabled={submitting} maxLength={12000} rows={3} placeholder={'Tests pass\nNo regression to existing behavior\nDocument any remaining limitations'} className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-200 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-      </details>
-      {startError && <div role="alert" className="mt-4 rounded-xl border border-rose-300/20 bg-rose-300/[.05] p-3 text-xs leading-5 text-rose-100">{startError}</div>}
-      <div className="mt-4 flex flex-col gap-3 border-t border-white/[.06] pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-[10px] leading-5 text-slate-500">Start Engineering creates the task only. Repository binding is paused until the Control Plane gateway exposes the route; no task can be admitted until binding, admission, and approval are satisfied. This action does not execute code, generate or approve a plan, merge, or deploy.</p>
-        <button type="button" onClick={() => void startEngineering()} disabled={submitting || !objective.trim()} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-cyan-200/25 bg-cyan-300/[.12] px-5 text-sm font-semibold text-cyan-100 hover:bg-cyan-300/[.18] disabled:cursor-not-allowed disabled:opacity-45">{submitting ? <><Loader2 className="h-4 w-4 animate-spin" />Starting…</> : <><Play className="h-4 w-4" />Start Engineering</>}</button>
-      </div>
-      {!canBind && <p className="mt-2 text-[10px] text-slate-500">Repository binding is operator-only once the gateway route exists. The backend remains the final authority.</p>}
-    </Panel>
+    </section>
 
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(340px,.6fr)]">
       <div className="space-y-5">
@@ -317,7 +331,7 @@ export function SoftwareEngineeringPage() {
             </div>}
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-xs font-semibold text-slate-200">Live activity</h3><span className="inline-flex items-center gap-1 text-[10px] text-slate-500"><Activity className="h-3 w-3" />5s refresh</span></div>
-              {activityEntries.length ? <ol className="mt-3 space-y-2">{activityEntries.map(entry => <li key={entry.key} className="rounded-xl border border-white/[.06] bg-white/[.02] p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-wider text-slate-300"><span className={`h-1.5 w-1.5 rounded-full ${toneDot[entry.tone]}`} />{entry.label}</span><span className="text-[9px] text-slate-600">{entry.timestamp ?? 'Time unavailable'}</span></div><p className={`mt-2 whitespace-pre-wrap break-words text-xs leading-5 ${toneText[entry.tone]}`}>{entry.message}</p></li>)}</ol> : <div className="mt-3"><EmptyState icon={<Clock3 className="h-4 w-4" />} title="No execution events yet." detail="The task is not running until repository binding, backend admission, and governed approval are satisfied. This view will not invent activity." /></div>}
+              {activityEntries.length ? <ol className="mt-3 space-y-2">{activityEntries.map(entry => <li key={entry.key} className="rounded-xl border border-white/[.06] bg-white/[.02] p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-wider text-slate-300"><span className={`h-1.5 w-1.5 rounded-full ${toneDot[entry.tone]}`} />{entry.label}</span><span className="text-[9px] text-slate-600">{entry.timestamp ?? 'Time unavailable'}</span></div><p className={`mt-2 whitespace-pre-wrap break-words text-xs leading-5 ${toneText[entry.tone]}`}>{entry.message}</p></li>)}</ol> : <div className="mt-3"><EmptyState icon={<Clock3 className="h-4 w-4" />} title="No execution events yet." detail="No event records are currently available. The task is not running until repository binding, backend admission, and governed approval are satisfied. This view will not invent activity." /></div>}
             </div>
             {outcomes.length > 0 && <div className="flex flex-wrap gap-2">{outcomes.map(fact => <span key={fact.label} className={`inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] ${toneText[fact.tone]}`}><span className="text-slate-500">{fact.label}</span>{fact.value}</span>)}</div>}
             {showAdvanced && <div className="space-y-4 border-t border-white/[.08] pt-4">
@@ -370,7 +384,7 @@ export function SoftwareEngineeringPage() {
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Admission / execution</span><span className="max-w-[60%] text-right text-slate-400">Not exposed by this view; backend policy remains authoritative</span></div>
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Merge / deploy</span><span className="max-w-[60%] text-right text-slate-400">Not exposed by this view; separate governed action required</span></div>
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Workspace scope</span><span className="max-w-[60%] break-all text-right font-mono text-slate-300">{workspaceId || 'Missing'}</span></div>
-            <p className="flex items-start gap-2 border-t border-white/[.06] pt-3 text-[10px] leading-5 text-slate-500"><ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0" />A responding UI/API contract does not certify live dynamic agent execution, a secured sandbox, PostgreSQL durability, or production readiness.</p>
+            <p className="flex items-start gap-2 border-t border-white/[.06] pt-3 text-[10px] leading-5 text-slate-500"><ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0" />This view does not simulate runtime activity. A responding UI/API contract does not certify live dynamic agent execution, a secured sandbox, PostgreSQL durability, or production readiness.</p>
           </div>
         </Panel>
       </div>

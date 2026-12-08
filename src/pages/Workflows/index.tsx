@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import '../../styles/elite-operations-workspaces.css';
+import '../../styles/operations-console.css';
 import { PageContainer } from '../../components/layout/PageContainer';
-import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { StatCard } from '../../components/ui/StatCard';
 import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
 import { useStore } from '../../store/useStore';
 import { api } from '../../lib/apiClient';
@@ -14,11 +12,12 @@ import {
   displayMetric,
   formatAge,
   observeNumber,
-  telemetryLabel,
 } from '../../lib/observability';
-import { GitMerge, Play, Pause, RefreshCw, Clock, Activity } from 'lucide-react';
+import { Play, Pause, RefreshCw, Clock, Activity, AlertTriangle, Gauge } from 'lucide-react';
 import type { WorkflowItem } from '../../types';
 import { EvidencePageChrome } from '../../components/evidence/EvidencePageChrome';
+
+const PULSE_RING_CIRCUMFERENCE = 2 * Math.PI * 44;
 
 /**
  * Workflows — physiological processes of the organism.
@@ -151,6 +150,51 @@ export function WorkflowsPage() {
   const p95Obs = observeNumber(avgP95, avgP95 != null ? 'backend' : 'none');
   const failObs = observeNumber(avgFail, avgFail != null ? 'backend' : 'none');
 
+  const queued = workflows.filter((w) => w.status === 'queued').length;
+  const completed = workflows.filter((w) => w.status === 'completed').length;
+  const paused = workflows.filter((w) => w.status === 'paused' || w.status === 'idle').length;
+
+  const healthScores = workflows
+    .map((w) => w.healthScore)
+    .filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+  const avgHealth = healthScores.length
+    ? healthScores.reduce((a, b) => a + b, 0) / healthScores.length
+    : null;
+  const healthPct = avgHealth != null ? Math.max(0, Math.min(100, Math.round(avgHealth))) : null;
+  const healthTone = healthPct == null ? 'unknown' : healthPct >= 70 ? 'live' : healthPct >= 40 ? 'warn' : 'bad';
+  const healthLabel = healthPct == null ? 'HEALTH NOT EXPOSED' : healthPct >= 70 ? 'OBSERVED STABLE' : healthPct >= 40 ? 'OBSERVED DEGRADED' : 'OBSERVED CRITICAL';
+  const ringOffset = healthPct == null ? PULSE_RING_CIRCUMFERENCE : PULSE_RING_CIRCUMFERENCE - (healthPct / 100) * PULSE_RING_CIRCUMFERENCE;
+
+  const bottlenecks = workflows.filter((w) => w.status === 'failed' || (typeof w.failureRate === 'number' && w.failureRate > 0));
+  const latencySeries = workflows.filter((w) => typeof w.latencyMs === 'number' && Number.isFinite(w.latencyMs)).slice(0, 7);
+  const maxLatency = latencySeries.reduce((max, w) => Math.max(max, w.latencyMs ?? 0), 0);
+
+  const categoryRows = useMemo(() => {
+    const grouped = new Map<string, { total: number; failed: number; rates: number[] }>();
+    for (const wf of workflows) {
+      const key = (wf.category || 'unknown').trim() || 'unknown';
+      const row = grouped.get(key) ?? { total: 0, failed: 0, rates: [] };
+      row.total += 1;
+      if (wf.status === 'failed') row.failed += 1;
+      if (typeof wf.failureRate === 'number' && Number.isFinite(wf.failureRate)) row.rates.push(wf.failureRate);
+      grouped.set(key, row);
+    }
+    return [...grouped.entries()]
+      .map(([name, row]) => ({
+        name,
+        total: row.total,
+        value: row.rates.length
+          ? row.rates.reduce((a, b) => a + b, 0) / row.rates.length
+          : row.total
+            ? (row.failed / row.total) * 100
+            : null,
+        basis: row.rates.length ? 'failure rate' : 'failed share',
+      }))
+      .filter((row): row is { name: string; total: number; value: number; basis: string } => row.value !== null)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6);
+  }, [workflows]);
+
   const handleRefresh = () => {
     wfQ.refetch().then((r) => {
       if (r.error) showToast(`Workflows refresh FAILED: ${r.error.message}`);
@@ -158,76 +202,155 @@ export function WorkflowsPage() {
     });
   };
 
+  const statusTone = (status: string) => status === 'failed' ? 'bad' : status === 'running' ? 'live' : status === 'paused' || status === 'idle' ? 'warn' : '';
+
   return (
     <PageContainer>
-      <div className="elite-workflow-ops-page space-y-4">
-      <EvidencePageChrome
-        eyebrow="EXECUTION / WORKFLOWS"
-        title="WORKFLOW CONTROL"
-        description="Execution pipelines projected from backend records. Missing latency, health, throughput, and failure evidence stays unknown."
-        source="GET /workflow/status"
-        state={wfQ.isError ? 'ERROR' : workflowSourceObserved ? link === 'live' ? 'LIVE' : 'DEGRADED' : 'UNKNOWN'}
-      >
-        <div className="flex items-center gap-2 flex-wrap">
-          {(['all', 'running', 'paused', 'failed'] as const).map((st) => <Button key={st} size="sm" variant={filter === st ? 'cyber' : 'secondary'} onClick={() => setFilter(st)}>{st.toUpperCase()}</Button>)}
-          <Button size="sm" variant="outline" onClick={handleRefresh} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>Refresh</Button>
+      <div className="elite-workflow-ops-page oc-page">
+        <EvidencePageChrome
+          eyebrow="EXECUTION / WORKFLOWS"
+          title="Workflow Operations"
+          description="Real-time system health and process orchestration. Every value is projected from backend workflow rows; missing health, latency or failure evidence stays unknown."
+          source="GET /workflow/status"
+          state={wfQ.isError ? 'ERROR' : workflowSourceObserved ? link === 'live' ? 'LIVE' : 'DEGRADED' : 'UNKNOWN'}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {(['all', 'running', 'paused', 'failed'] as const).map((st) => (
+              <Button key={st} size="sm" variant={filter === st ? 'cyber' : 'secondary'} onClick={() => setFilter(st)}>
+                {st.toUpperCase()}
+              </Button>
+            ))}
+            <Button size="sm" variant="outline" onClick={handleRefresh} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>Refresh</Button>
+          </div>
+        </EvidencePageChrome>
+
+        <div className="oc-grid oc-grid-pulse">
+          <section className="oc-panel" aria-label="Operational pulse">
+            <div className="oc-panel-head">
+              <div>
+                <div className="oc-eyebrow">OPERATIONAL PULSE</div>
+                <h2 className="oc-panel-title">Workflow stability</h2>
+              </div>
+              <span className="oc-panel-note"><Gauge className="mr-1 inline h-3 w-3" />BACKEND ROWS</span>
+            </div>
+            <div className="oc-ring-wrap">
+              <svg className="oc-ring" width="132" height="132" viewBox="0 0 110 110" role="img" aria-label={healthPct != null ? `Average workflow health ${healthPct} percent` : 'Average workflow health unknown'}>
+                <circle className="oc-ring-track" cx="55" cy="55" r="44" strokeWidth="9" />
+                <circle className={healthTone === 'warn' ? 'oc-ring-value warn' : healthTone === 'bad' ? 'oc-ring-value bad' : 'oc-ring-value'} cx="55" cy="55" r="44" strokeWidth="9" strokeDasharray={PULSE_RING_CIRCUMFERENCE} strokeDashoffset={ringOffset} />
+              </svg>
+              <div className="oc-ring-copy">
+                <div className="oc-ring-value-text">{healthPct != null ? `${healthPct}%` : '—'}</div>
+                <div className="oc-ring-label">{healthPct != null ? 'AVERAGE HEALTH' : 'HEALTH NOT EXPOSED'}</div>
+              </div>
+              <span className={`oc-pill ${healthTone === 'live' ? 'live' : healthTone === 'warn' ? 'warn' : healthTone === 'bad' ? 'bad' : ''}`}>
+                <span className="oc-dot" />{healthLabel}
+              </span>
+            </div>
+            <div className="oc-divider" />
+            <div className="oc-facts">
+              <div className="oc-fact">
+                <div className="oc-fact-label">Observed rows</div>
+                <div className="oc-fact-value">{workflowSourceObserved ? String(workflows.length) : 'UNKNOWN'}</div>
+              </div>
+              <div className="oc-fact">
+                <div className="oc-fact-label">Avg p95</div>
+                <div className="oc-fact-value">{p95Obs.value != null ? `${displayMetric(p95Obs)} ms` : 'UNKNOWN'}</div>
+              </div>
+              <div className="oc-fact">
+                <div className="oc-fact-label">Avg failure rate</div>
+                <div className="oc-fact-value">{failObs.value != null ? `${displayMetric(failObs, { digits: 1 })}%` : 'UNKNOWN'}</div>
+              </div>
+              <div className="oc-fact">
+                <div className="oc-fact-label">Paused / idle</div>
+                <div className="oc-fact-value">{workflowSourceObserved ? String(paused) : 'UNKNOWN'}</div>
+              </div>
+            </div>
+          </section>
+
+          <div className="oc-grid">
+            <div className="oc-stat-grid">
+              <div className="oc-stat">
+                <div className="oc-stat-label"><Activity className="h-3 w-3" />Total workflows</div>
+                <div className="oc-stat-value">{workflowSourceObserved ? String(workflows.length) : '—'}</div>
+                <div className="oc-stat-sub">{workflowSourceObserved ? `${running} running · ${queued} queued · ${completed} done` : 'SOURCE UNKNOWN'}</div>
+              </div>
+              <div className="oc-stat">
+                <div className="oc-stat-label"><Play className="h-3 w-3" />Running</div>
+                <div className="oc-stat-value">{workflowSourceObserved ? String(running) : '—'}</div>
+                <div className="oc-stat-sub">observed workflow rows</div>
+              </div>
+              <div className="oc-stat">
+                <div className="oc-stat-label"><Clock className="h-3 w-3" />Avg latency</div>
+                <div className="oc-stat-value">{avgLatObs.value != null ? `${displayMetric(avgLatObs)} ms` : '—'}</div>
+                <div className="oc-stat-sub">{workflowSourceObserved ? 'from workflow rows' : 'source unknown'}</div>
+              </div>
+            </div>
+
+            <div className="oc-grid oc-grid-main">
+              <section className="oc-panel" aria-label="Performance trends">
+                <div className="oc-panel-head">
+                  <div>
+                    <div className="oc-eyebrow">PERFORMANCE TRENDS</div>
+                    <h2 className="oc-panel-title">Latency by workflow</h2>
+                  </div>
+                  <span className="oc-panel-note">{latencySeries.length ? `${latencySeries.length} SAMPLES` : 'NO SAMPLES'}</span>
+                </div>
+                {latencySeries.length ? (
+                  <div className="oc-bars" role="img" aria-label="Per-workflow latency bars">
+                    {latencySeries.map((wf) => {
+                      const height = maxLatency > 0 ? Math.max(8, Math.round(((wf.latencyMs ?? 0) / maxLatency) * 100)) : 8;
+                      return (
+                        <div className="oc-bar" key={wf.id} title={`${wf.name}: ${wf.latencyMs} ms`}>
+                          <div className={`oc-bar-fill ${(wf.latencyMs ?? 0) >= maxLatency * 0.85 ? 'warn' : ''}`} style={{ height: `${height}%` }} />
+                          <div className="oc-bar-label">{wf.name}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="oc-empty">No latency samples were returned by the workflow source. Trend remains UNKNOWN.</div>
+                )}
+              </section>
+
+              <section className="oc-panel" aria-label="Critical bottlenecks">
+                <div className="oc-panel-head">
+                  <div>
+                    <div className="oc-eyebrow">CRITICAL BOTTLENECKS</div>
+                    <h2 className="oc-panel-title">Needs attention</h2>
+                  </div>
+                  <AlertTriangle className={`h-4 w-4 ${bottlenecks.length ? 'text-[var(--kdo-rose)]' : 'text-[var(--kdo-text-faint)]'}`} />
+                </div>
+                <div className="oc-stat-value" style={{ fontSize: '1.7rem' }}>{workflowSourceObserved ? String(bottlenecks.length) : '—'}</div>
+                <div className="oc-stat-sub">{workflowSourceObserved ? 'FAILED OR NON-ZERO FAILURE RATE' : 'FAILURE EVIDENCE NOT EXPOSED'}</div>
+                <div className="oc-divider" />
+                {bottlenecks.length ? (
+                  <div className="oc-alerts">
+                    {bottlenecks.slice(0, 3).map((wf) => (
+                      <div className="oc-alert bad" key={wf.id}>
+                        <span className="oc-alert-dot" />
+                        <div className="min-w-0">
+                          <div className="oc-alert-title">{wf.name}</div>
+                          <div className="oc-alert-detail">{String(wf.status).toUpperCase()}{wf.failureRate != null ? ` · ${wf.failureRate}% failure rate` : ''}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="oc-empty">{workflowSourceObserved ? 'No failed workflow or non-zero failure rate was reported.' : 'The workflow source did not expose failure evidence.'}</div>
+                )}
+                <Button size="sm" variant="secondary" className="mt-3" onClick={() => setFilter('failed')}>Review failed</Button>
+              </section>
+            </div>
+          </div>
         </div>
-      </EvidencePageChrome>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-        <StatCard
-          label="Running"
-          value={workflowSourceObserved ? String(running) : '—'}
-          delta={`${workflowSourceObserved ? workflows.length : '—'} total`}
-          deltaType="neutral"
-          icon={<Play className="w-5 h-5" />}
-          live={link === 'live' && workflowSourceObserved}
-        />
-        <StatCard
-          label="Avg latency"
-          value={
-            avgLatObs.value != null ? `${displayMetric(avgLatObs)} ms` : '—'
-          }
-          delta={workflowSourceObserved ? "from workflow rows" : "source unknown"}
-          deltaType="neutral"
-          icon={<Clock className="w-5 h-5" />}
-          live={link === 'live' && avgLatObs.value != null}
-        />
-        <StatCard
-          label="Avg p95"
-          value={p95Obs.value != null ? `${displayMetric(p95Obs)} ms` : '—'}
-          delta="when backend provides p95"
-          deltaType="neutral"
-          icon={<Activity className="w-5 h-5" />}
-          live={link === 'live' && p95Obs.value != null}
-        />
-        <StatCard
-          label="Failed / fail rate"
-          value={
-            workflowSourceObserved
-              ? `${failed}${failObs.value != null ? ` · ${displayMetric(failObs, { digits: 1 })}%` : ''}`
-              : '—'
-          }
-          delta={failed > 0 ? 'needs attention' : workflowSourceObserved ? 'from backend list' : 'source unknown'}
-          deltaType={failed > 0 ? 'negative' : 'neutral'}
-          icon={<Pause className="w-5 h-5" />}
-          glow={failed > 0 ? 'rose' : 'none'}
-          live={link === 'live' && workflowSourceObserved}
-        />
-      </div>
-
-      {wfQ.isLoading && workflows.length === 0 && (
-        <div className="mt-4">
+        {wfQ.isLoading && workflows.length === 0 && (
           <AwaitingTelemetry label="Loading workflows" detail="GET /workflow/status" />
-        </div>
-      )}
-      {wfQ.isError && workflows.length === 0 && (
-        <div className="mt-4">
+        )}
+        {wfQ.isError && workflows.length === 0 && (
           <AwaitingTelemetry error={wfQ.error?.message || 'Workflows endpoint unreachable'} />
-        </div>
-      )}
-      {!wfQ.isLoading && !wfQ.isError && filtered.length === 0 && (
-        <div className="mt-4">
+        )}
+        {!wfQ.isLoading && !wfQ.isError && filtered.length === 0 && (
           <AwaitingTelemetry
             label={filter !== 'all' ? 'No matching workflows' : workflowSourceObserved ? 'No workflows' : 'Workflow collection not exposed'}
             detail={
@@ -238,119 +361,109 @@ export function WorkflowsPage() {
                   : 'The response did not contain a recognized workflow collection; inventory remains UNKNOWN.'
             }
           />
-        </div>
-      )}
+        )}
 
-      {filtered.length > 0 && (
-        <Card variant="glass" className="p-4 space-y-3 mt-4">
-          <div className="flex items-center justify-between pb-2 border-b border-white/5">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
-              Pipelines ({filtered.length})
-            </h2>
-          </div>
-
-          <div className="space-y-3">
-            {filtered.map((wf) => (
-              <div
-                key={wf.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/50 border border-slate-800/80"
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-sm text-slate-100 font-mono">
-                      {wf.name}
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-white/5 font-mono">
-                      {wf.category}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 font-mono">
-                    <span>
-                      Runtime:{' '}
-                      <strong className="text-cyan-400">{wf.runtime || '—'}</strong>
-                    </span>
-                    <span>
-                      Throughput:{' '}
-                      <strong className="text-slate-200">{wf.throughput || '—'}</strong>
-                    </span>
-                    <span>
-                      Latency:{' '}
-                      <strong className="text-emerald-400">
-                        {wf.latencyMs != null ? `${wf.latencyMs} ms` : '—'}
-                      </strong>
-                    </span>
-                    <span>
-                      p95:{' '}
-                      <strong className="text-slate-200">
-                        {wf.p95Ms != null ? `${wf.p95Ms} ms` : '—'}
-                      </strong>
-                    </span>
-                    <span>
-                      Fail rate:{' '}
-                      <strong className="text-slate-200">
-                        {wf.failureRate != null ? `${wf.failureRate}%` : '—'}
-                      </strong>
-                    </span>
-                    <span>
-                      Health:{' '}
-                      <strong className="text-purple-400">
-                        {wf.healthScore != null ? `${wf.healthScore}%` : '—'}
-                      </strong>
-                    </span>
-                  </div>
+        {filtered.length > 0 && (
+          <div className="oc-grid oc-grid-main">
+            <section className="oc-panel" aria-label="Active workflow instances">
+              <div className="oc-panel-head">
+                <div>
+                  <div className="oc-eyebrow">ACTIVE WORKFLOW INSTANCES</div>
+                  <h2 className="oc-panel-title">Pipelines ({filtered.length})</h2>
                 </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <Badge
-                    variant={
-                      wf.status === 'running'
-                        ? 'success'
-                        : wf.status === 'failed'
-                          ? 'error'
-                          : 'default'
-                    }
-                  >
-                    {String(wf.status).toUpperCase()}
-                  </Badge>
-                  <Button
-                    size="sm"
-                    variant={wf.status === 'running' ? 'secondary' : 'primary'}
-                    onClick={async () => {
-                      try {
-                        await toggleWorkflowStatus(wf.id);
-                        const refreshed = await wfQ.refetch();
-                        if (refreshed.error) {
-                          showToast(`Workflow command accepted; status verification failed: ${refreshed.error.message}`);
-                          return;
-                        }
-                        const updated = asList(refreshed.data, ['workflows', 'items', 'data', 'pipelines'])
-                          .map(normalizeWorkflow)
-                          .find((row): row is WorkflowItem => row !== null && row.id === wf.id);
-                        if (updated && updated.status !== wf.status) {
-                          showToast(`Workflow status verified: ${wf.name} is now ${updated.status.toUpperCase()}`);
-                        } else {
-                          showToast(`Workflow command accepted, but the new status is not yet verified for ${wf.name}`);
-                        }
-                      } catch (e: any) {
-                        showToast(`Toggle FAILED: ${e?.message || 'error'}`);
-                      }
-                    }}
-                    leftIcon={
-                      wf.status === 'running' ? (
-                        <Pause className="w-3.5 h-3.5" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5" />
-                      )
-                    }
-                  >
-                    {wf.status === 'running' ? 'Pause' : 'Resume'}
-                  </Button>
-                </div>
+                <span className="oc-panel-note">GOVERNED PAUSE / RESUME</span>
               </div>
-            ))}
+              <div className="oc-table-wrap">
+                <table className="oc-table">
+                  <thead>
+                    <tr>
+                      <th>Process name</th>
+                      <th>Status</th>
+                      <th>Category</th>
+                      <th className="oc-num">Latency</th>
+                      <th className="oc-num">Fail rate</th>
+                      <th className="oc-num">Health</th>
+                      <th>Last executed</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((wf) => (
+                      <tr key={wf.id}>
+                        <td data-label="Process">
+                          <div className="oc-strong">{wf.name}</div>
+                          <div className="text-[8px] text-[var(--kdo-text-faint)]">{wf.runtime || 'runtime not reported'}</div>
+                        </td>
+                        <td data-label="Status"><span className={`oc-pill ${statusTone(wf.status)}`}><span className="oc-dot" />{String(wf.status).toUpperCase()}</span></td>
+                        <td data-label="Category">{wf.category || 'unknown'}</td>
+                        <td className="oc-num" data-label="Latency">{wf.latencyMs != null ? `${wf.latencyMs} ms` : '—'}</td>
+                        <td className="oc-num" data-label="Fail rate">{wf.failureRate != null ? `${wf.failureRate}%` : '—'}</td>
+                        <td className="oc-num" data-label="Health">{wf.healthScore != null ? `${wf.healthScore}%` : '—'}</td>
+                        <td data-label="Last executed">{wf.lastExecuted ? formatAge(wf.lastExecuted) : 'NOT REPORTED'}</td>
+                        <td data-label="Action">
+                          <Button
+                            size="sm"
+                            variant={wf.status === 'running' ? 'secondary' : 'primary'}
+                            onClick={async () => {
+                              try {
+                                await toggleWorkflowStatus(wf.id);
+                                const refreshed = await wfQ.refetch();
+                                if (refreshed.error) {
+                                  showToast(`Workflow command accepted; status verification failed: ${refreshed.error.message}`);
+                                  return;
+                                }
+                                const updated = asList(refreshed.data, ['workflows', 'items', 'data', 'pipelines'])
+                                  .map(normalizeWorkflow)
+                                  .find((row): row is WorkflowItem => row !== null && row.id === wf.id);
+                                if (updated && updated.status !== wf.status) {
+                                  showToast(`Workflow status verified: ${wf.name} is now ${updated.status.toUpperCase()}`);
+                                } else {
+                                  showToast(`Workflow command accepted, but the new status is not yet verified for ${wf.name}`);
+                                }
+                              } catch (e: any) {
+                                showToast(`Toggle FAILED: ${e?.message || 'error'}`);
+                              }
+                            }}
+                            leftIcon={wf.status === 'running' ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                          >
+                            {wf.status === 'running' ? 'Pause' : 'Resume'}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="oc-panel" aria-label="Risk heatmap">
+              <div className="oc-panel-head">
+                <div>
+                  <div className="oc-eyebrow">RISK HEATMAP</div>
+                  <h2 className="oc-panel-title">Failure by category</h2>
+                </div>
+                <span className="oc-panel-note">BACKEND DERIVED</span>
+              </div>
+              {categoryRows.length ? (
+                <div className="oc-heat">
+                  {categoryRows.map((row) => {
+                    const tone = row.value >= 50 ? 'bad' : row.value >= 20 ? 'warn' : '';
+                    return (
+                      <div className="oc-heat-row" key={row.name}>
+                        <div className="oc-heat-name" title={row.name}>{row.name}</div>
+                        <div className="oc-heat-track"><div className={`oc-heat-fill ${tone}`} style={{ width: `${Math.max(2, Math.min(100, row.value))}%` }} /></div>
+                        <div className="oc-heat-value">{Math.round(row.value)}%</div>
+                      </div>
+                    );
+                  })}
+                  <p className="oc-panel-note">FAILURE RATE WHERE REPORTED; OTHERWISE FAILED SHARE.</p>
+                </div>
+              ) : (
+                <div className="oc-empty">No category failure evidence is exposed by the workflow source.</div>
+              )}
+            </section>
           </div>
-        </Card>
-      )}
+        )}
       </div>
     </PageContainer>
   );
