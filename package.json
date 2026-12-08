@@ -177,7 +177,8 @@
     "test:p157": "node scripts/phase157-director-strategy-studio-certify.mjs",
     "test:p158": "node scripts/phase158-director-mission-control-projection-certify.mjs",
     "test:p159": "node --import tsx scripts/phase159-route-inventory-certify.mjs",
-    "test:p160": "node --import tsx scripts/phase160-shell-truth-certify.mjs"
+    "test:p160": "node --import tsx scripts/phase160-shell-truth-certify.mjs",
+    "test:p161": "node --import tsx scripts/phase161-command-intake-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

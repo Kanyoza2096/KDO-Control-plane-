@@ -62,6 +62,20 @@ const WORKFLOW_CONTROL_COMMANDS: ControlCommandDefinition[] = [
 
 const ALL_CONTROL_COMMANDS = [...CONTROL_COMMANDS, ...RESILIENCE_CONTROL_COMMANDS, ...LEGACY_TRANSPORT_COMMANDS, ...WORKFLOW_CONTROL_COMMANDS];
 
+/** Deduplicated governed command catalogue for intake previews. */
+export function listGovernedCommands(): ControlCommandDefinition[] {
+  const seen = new Set<string>();
+  return ALL_CONTROL_COMMANDS.filter((command) => {
+    if (seen.has(command.id)) return false;
+    seen.add(command.id);
+    return true;
+  });
+}
+
+export function getGovernedCommand(commandId: string): ControlCommandDefinition | undefined {
+  return ALL_CONTROL_COMMANDS.find((command) => command.id === commandId);
+}
+
 export interface CommandRunResult {
   ok: boolean;
   message: string;

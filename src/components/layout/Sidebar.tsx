@@ -48,6 +48,7 @@ import { getPageContractAlignment } from '../../lib/pageContractAlignment';
 
 const PAGE_ICONS: Record<string, ReactNode> = {
   dashboard: <LayoutDashboard />,
+  'command-intake': <Command />,
   'system-command-center': <Command />,
   'system-situation': <Activity />,
   'reliability-operations': <AlertOctagon />,
@@ -303,6 +304,7 @@ export function Sidebar() {
           <div className="kdo-nav-scroll">
             {!navQuery && workspaceMode !== 'product' && (() => {
               const corePageIds = [
+                'command-intake',
                 'system-command-center',
                 'system-situation',
                 'director',

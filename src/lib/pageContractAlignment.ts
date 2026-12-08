@@ -15,6 +15,7 @@ export interface PageContractAlignment {
 
 export const PAGE_CONTRACT_ALIGNMENT: Record<string, PageContractAlignment> = {
   "customer-settings": { status: "local-tool", apiMethods: [], mutationMethods: [], notes: "Browser-local personal preferences plus read-only authoritative session context; no server-side profile/workspace mutation is claimed." },
+  "command-intake": { status: "backend-bound", apiMethods: ["getControlCommands"], mutationMethods: [], notes: "Local deterministic intent interpretation over the governed command registry. Preview never dispatches. Execution uses the existing governed command pipeline and still requires live KCPG advertisement, role/scope/workspace authority and explicit operator confirmation." },
   "dashboard": { status: "authoritative", apiMethods: ["getCommandCenterSituation", "getDashboardLive", "getGatewayObservability", "getGatewaySlo"], mutationMethods: [], notes: "Uses the command-center authoritative aggregate." },
   "resource-catalog": { status: "backend-bound", apiMethods: ["getProviderCatalog", "getConnectorFabricReadModel", "getCapabilities", "getWorkspaces"], mutationMethods: [], notes: "Read-only resource inventory projection. Runtime records remain authoritative-backend observations; contract vocabulary does not imply live existence." },
   "brain": { status: "backend-bound", apiMethods: ["getOrganismMind"], mutationMethods: [], notes: "Observational surface is backend-bound. Warmup/cache-prune controls are intentionally unavailable because no live backend contract is registered." },
