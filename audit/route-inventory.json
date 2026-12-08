@@ -1,0 +1,5626 @@
+{
+  "schema": "KDO/forensic-route-inventory/v1",
+  "generatedAt": "2026-12-08T00:09:48.027Z",
+  "source": {
+    "registry": "src/pages/registry.tsx",
+    "alignment": "src/lib/pageContractAlignment.ts"
+  },
+  "totals": {
+    "routes": 117,
+    "registeredFiles": 117,
+    "classifications": {
+      "STUB": 21,
+      "PARTIAL": 33,
+      "DUPLICATE": 16,
+      "REAL": 47
+    }
+  },
+  "routes": [
+    {
+      "id": "application-coverage",
+      "label": "Unified Application Coverage",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "ApplicationCoverage",
+      "exportName": "ApplicationCoveragePage",
+      "file": "src/pages/ApplicationCoverage/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": false,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ApplicationCoverage/index.tsx"
+        ],
+        "bytes": 23952,
+        "lines": 179,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "system-command-center",
+      "label": "System Command Center",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "SystemCommandCenter",
+      "exportName": "SystemCommandCenterPage",
+      "file": "src/pages/SystemCommandCenter/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/SystemCommandCenter/index.tsx"
+        ],
+        "bytes": 36209,
+        "lines": 569,
+        "apiCalls": 11,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "system-situation",
+      "label": "System Situation",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "SystemSituation",
+      "exportName": "SystemSituationPage",
+      "file": "src/pages/SystemSituation/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/SystemSituation/index.tsx"
+        ],
+        "bytes": 13677,
+        "lines": 144,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 16,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "control-plane-convergence",
+      "label": "Control Plane Convergence",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "ControlPlaneConvergence",
+      "exportName": "ControlPlaneConvergencePage",
+      "file": "src/pages/ControlPlaneConvergence/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ControlPlaneConvergence/index.tsx"
+        ],
+        "bytes": 4690,
+        "lines": 36,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "operational-command-surface",
+      "label": "Operational Command Surface",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "OperationalCommandSurface",
+      "exportName": "OperationalCommandSurfacePage",
+      "file": "src/pages/OperationalCommandSurface/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/OperationalCommandSurface/index.tsx"
+        ],
+        "bytes": 15008,
+        "lines": 75,
+        "apiCalls": 6,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 4,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "execution-evidence",
+      "label": "Receipt Propagation",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": true,
+      "importPath": "ExecutionEvidence",
+      "exportName": "ExecutionEvidencePage",
+      "file": "src/pages/ExecutionEvidence/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ExecutionEvidence/index.tsx"
+        ],
+        "bytes": 13471,
+        "lines": 174,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "software-engineering",
+      "label": "AI Software Engineering",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "SoftwareEngineering",
+      "exportName": "SoftwareEngineeringPage",
+      "file": "src/pages/SoftwareEngineering/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/SoftwareEngineering/index.tsx",
+          "src/pages/SoftwareEngineering/repositoryBinding.ts",
+          "src/pages/SoftwareEngineering/workspaceModel.ts"
+        ],
+        "bytes": 55516,
+        "lines": 735,
+        "apiCalls": 9,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 12,
+        "mathRandom": 1,
+        "todo": 0,
+        "unavailableMarkers": 23,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "execution-detail",
+      "label": "Execution Detail",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": true,
+      "importPath": "ExecutionDetail",
+      "exportName": "ExecutionDetailPage",
+      "file": "src/pages/ExecutionDetail/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ExecutionDetail/index.tsx"
+        ],
+        "bytes": 12570,
+        "lines": 114,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "execution-ledger",
+      "label": "Execution Ledger",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": true,
+      "importPath": "ExecutionLedger",
+      "exportName": "ExecutionLedgerPage",
+      "file": "src/pages/ExecutionLedger/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ExecutionLedger/index.tsx"
+        ],
+        "bytes": 7246,
+        "lines": 26,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "reliability-operations",
+      "label": "Reliability & Operations",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "ReliabilityOperations",
+      "exportName": "ReliabilityOperationsPage",
+      "file": "src/pages/ReliabilityOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ReliabilityOperations/index.tsx"
+        ],
+        "bytes": 21200,
+        "lines": 185,
+        "apiCalls": 6,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 6,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 7,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "reconciliation-desk",
+      "label": "Reconciliation Desk",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": true,
+      "importPath": "ReconciliationDesk",
+      "exportName": "ReconciliationDeskPage",
+      "file": "src/pages/ReconciliationDesk/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/ReconciliationDesk/index.tsx"
+        ],
+        "bytes": 18955,
+        "lines": 238,
+        "apiCalls": 4,
+        "backendQueries": 0,
+        "governedMutations": [
+          "outbox.item.reconcile"
+        ],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 5,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "connector-fabric",
+      "label": "Connector Fabric",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "ConnectorFabric",
+      "exportName": "ConnectorFabricPage",
+      "file": "src/pages/ConnectorFabric/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ConnectorFabric/index.tsx"
+        ],
+        "bytes": 31266,
+        "lines": 611,
+        "apiCalls": 5,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "dashboard",
+      "label": "Mission Control",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "Dashboard",
+      "exportName": "DashboardPage",
+      "file": "src/pages/Dashboard/index.tsx",
+      "contract": {
+        "status": "authoritative",
+        "apiMethods": [
+          "getCommandCenterSituation",
+          "getDashboardLive",
+          "getGatewayObservability",
+          "getGatewaySlo"
+        ],
+        "mutationMethods": [],
+        "notes": "Uses the command-center authoritative aggregate."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Dashboard/CommandCenterOverview.tsx",
+          "src/pages/Dashboard/CommandDeck.tsx",
+          "src/pages/Dashboard/DashboardActivity.tsx",
+          "src/pages/Dashboard/DashboardCharts.tsx",
+          "src/pages/Dashboard/DashboardHeader.tsx",
+          "src/pages/Dashboard/DashboardResourceDonut.tsx",
+          "src/pages/Dashboard/DashboardStats.tsx",
+          "src/pages/Dashboard/DashboardWorkflowsTable.tsx",
+          "src/pages/Dashboard/ObservabilityWall.tsx",
+          "src/pages/Dashboard/OperatorPriorityBand.tsx",
+          "src/pages/Dashboard/index.tsx",
+          "src/pages/Dashboard/types.ts"
+        ],
+        "bytes": 87255,
+        "lines": 1477,
+        "apiCalls": 7,
+        "backendQueries": 5,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 22,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "capabilities",
+      "label": "Capabilities",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "Capabilities",
+      "exportName": "CapabilitiesPage",
+      "file": "src/pages/Capabilities/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Capabilities/index.tsx"
+        ],
+        "bytes": 17606,
+        "lines": 285,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 6,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "platform-integration",
+      "label": "Platform Integration Map",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "PlatformIntegration",
+      "exportName": "PlatformIntegrationPage",
+      "file": "src/pages/PlatformIntegration/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/PlatformIntegration/MigrationManager.tsx",
+          "src/pages/PlatformIntegration/WorkflowPriorityQueue.tsx",
+          "src/pages/PlatformIntegration/index.tsx"
+        ],
+        "bytes": 71983,
+        "lines": 462,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 14,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 9,
+        "localStorage": 2,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "resource-catalog",
+      "label": "Resource Catalog",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "ResourceCatalog",
+      "exportName": "ResourceCatalogPage",
+      "file": "src/pages/ResourceCatalog/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getProviderCatalog",
+          "getConnectorFabricReadModel",
+          "getCapabilities",
+          "getWorkspaces"
+        ],
+        "mutationMethods": [],
+        "notes": "Read-only resource inventory projection. Runtime records remain authoritative-backend observations; contract vocabulary does not imply live existence."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ResourceCatalog/index.tsx"
+        ],
+        "bytes": 12833,
+        "lines": 139,
+        "apiCalls": 4,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "capability-test-lab",
+      "label": "Capability Test Lab",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "CapabilityTestLab",
+      "exportName": "CapabilityTestLabPage",
+      "file": "src/pages/CapabilityTestLab/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CapabilityTestLab/index.tsx"
+        ],
+        "bytes": 12963,
+        "lines": 54,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 14,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "failure-recovery-lab",
+      "label": "Failure & Recovery Lab",
+      "tier": "critical",
+      "level": "command",
+      "legacy": true,
+      "importPath": "FailureRecoveryLab",
+      "exportName": "FailureRecoveryLabPage",
+      "file": "src/pages/FailureRecoveryLab/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/FailureRecoveryLab/index.tsx"
+        ],
+        "bytes": 13978,
+        "lines": 126,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [
+          "failure.scenario.execute",
+          "failure.run.recover",
+          "failure.run.verify"
+        ],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 11,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "business-activation",
+      "label": "Business Activation",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "BusinessActivation",
+      "exportName": "BusinessActivationPage",
+      "file": "src/pages/BusinessActivation/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/BusinessActivation/index.tsx"
+        ],
+        "bytes": 40783,
+        "lines": 568,
+        "apiCalls": 6,
+        "backendQueries": 0,
+        "governedMutations": [
+          "onboarding.understand",
+          "onboarding.plan",
+          "onboarding.provision"
+        ],
+        "runControlCommand": [],
+        "localState": 9,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 12,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "business-operating-control",
+      "label": "Business Operating Control",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "BusinessOperatingControl",
+      "exportName": "BusinessOperatingControlPage",
+      "file": "src/pages/BusinessOperatingControl/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/BusinessOperatingControl/index.tsx"
+        ],
+        "bytes": 11028,
+        "lines": 42,
+        "apiCalls": 18,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 6,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "knowledge-evidence-review",
+      "label": "Knowledge Evidence Review",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "KnowledgeEvidenceReviewCenter",
+      "exportName": "KnowledgeEvidenceReviewCenterPage",
+      "file": "src/pages/KnowledgeEvidenceReviewCenter/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/KnowledgeEvidenceReviewCenter/index.tsx"
+        ],
+        "bytes": 26640,
+        "lines": 286,
+        "apiCalls": 8,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 12,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "sector-platform",
+      "label": "Sector Platform",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "SectorPlatform",
+      "exportName": "SectorPlatformPage",
+      "file": "src/pages/SectorPlatform/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/SectorPlatform/index.tsx"
+        ],
+        "bytes": 17003,
+        "lines": 336,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "ai-fabric",
+      "label": "AI Fabric",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "AIFabric",
+      "exportName": "AIFabricPage",
+      "file": "src/pages/AIFabric/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getAIProfiles",
+          "getWorkforceExecutionStatus",
+          "getCommandCenterReadModel"
+        ],
+        "mutationMethods": [
+          "ai_profile.create"
+        ],
+        "notes": "AI Fabric can create workspace-scoped profiles through governed KCPG; agent/model/tool/run administration remains unavailable without authoritative resource contracts."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/AIFabric/index.tsx"
+        ],
+        "bytes": 19734,
+        "lines": 248,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [
+          "ai_profile.create"
+        ],
+        "runControlCommand": [],
+        "localState": 7,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 5,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "master-architecture",
+      "label": "Master Architecture",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "MasterArchitecture",
+      "exportName": "MasterArchitecturePage",
+      "file": "src/pages/MasterArchitecture/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/MasterArchitecture/index.tsx"
+        ],
+        "bytes": 9611,
+        "lines": 96,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "platform-boundary",
+      "label": "Platform Boundary",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "PlatformBoundary",
+      "exportName": "PlatformBoundaryPage",
+      "file": "src/pages/PlatformBoundary/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/PlatformBoundary/index.tsx"
+        ],
+        "bytes": 6290,
+        "lines": 65,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "claim-provenance",
+      "label": "Claim Provenance",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "ClaimProvenance",
+      "exportName": "ClaimProvenancePage",
+      "file": "src/pages/ClaimProvenance/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ClaimProvenance/index.tsx"
+        ],
+        "bytes": 5189,
+        "lines": 41,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "evidence-lineage",
+      "label": "Evidence Lineage",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "EvidenceLineage",
+      "exportName": "EvidenceLineagePage",
+      "file": "src/pages/EvidenceLineage/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/EvidenceLineage/index.tsx"
+        ],
+        "bytes": 3898,
+        "lines": 40,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "truth-assembly",
+      "label": "Truth Assembly",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "TruthAssembly",
+      "exportName": "TruthAssemblyPage",
+      "file": "src/pages/TruthAssembly/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/TruthAssembly/index.tsx"
+        ],
+        "bytes": 4588,
+        "lines": 44,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "truth-decision-readiness",
+      "label": "Truth → Decision Readiness",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "TruthDecisionReadiness",
+      "exportName": "TruthDecisionReadinessPage",
+      "file": "src/pages/TruthDecisionReadiness/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/TruthDecisionReadiness/index.tsx"
+        ],
+        "bytes": 4243,
+        "lines": 46,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "decision-context",
+      "label": "Operator Decision Context",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "DecisionContext",
+      "exportName": "DecisionContextPage",
+      "file": "src/pages/DecisionContext/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/DecisionContext/index.tsx"
+        ],
+        "bytes": 4122,
+        "lines": 58,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "governance-handoff",
+      "label": "Governance Handoff",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "GovernanceHandoff",
+      "exportName": "GovernanceHandoffPage",
+      "file": "src/pages/GovernanceHandoff/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/GovernanceHandoff/index.tsx"
+        ],
+        "bytes": 3917,
+        "lines": 29,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "governance-outcome",
+      "label": "Governance Outcome",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "GovernanceOutcome",
+      "exportName": "GovernanceOutcomePage",
+      "file": "src/pages/GovernanceOutcome/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/GovernanceOutcome/index.tsx"
+        ],
+        "bytes": 3760,
+        "lines": 28,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "surface-authority",
+      "label": "Surface Authority",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "SurfaceAuthority",
+      "exportName": "SurfaceAuthorityPage",
+      "file": "src/pages/SurfaceAuthority/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/SurfaceAuthority/index.tsx"
+        ],
+        "bytes": 3925,
+        "lines": 43,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "ai-control-plane",
+      "label": "AI Control Plane",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "AIControlPlane",
+      "exportName": "AIControlPlanePage",
+      "file": "src/pages/AIControlPlane/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/AIControlPlane/index.tsx"
+        ],
+        "bytes": 15684,
+        "lines": 422,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "tool-governance",
+      "label": "Tool Governance",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "ToolGovernance",
+      "exportName": "ToolGovernancePage",
+      "file": "src/pages/ToolGovernance/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ToolGovernance/index.tsx"
+        ],
+        "bytes": 8752,
+        "lines": 60,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "brain",
+      "label": "AI Brain",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "AIBrain",
+      "exportName": "AIBrainPage",
+      "file": "src/pages/AIBrain/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getOrganismMind"
+        ],
+        "mutationMethods": [],
+        "notes": "Observational surface is backend-bound. Warmup/cache-prune controls are intentionally unavailable because no live backend contract is registered."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/AIBrain/AIBrainHeader.tsx",
+          "src/pages/AIBrain/BrainStats.tsx",
+          "src/pages/AIBrain/ModelPerformance.tsx",
+          "src/pages/AIBrain/NeuralNetworkViz.tsx",
+          "src/pages/AIBrain/TrainingProgress.tsx",
+          "src/pages/AIBrain/index.tsx"
+        ],
+        "bytes": 14830,
+        "lines": 214,
+        "apiCalls": 3,
+        "backendQueries": 3,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 12,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "council",
+      "label": "Council",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "Council",
+      "exportName": "CouncilDecisionCenterPage",
+      "file": "src/pages/Council/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getCouncilHistory",
+          "getCouncilMembers",
+          "getCouncilStats"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Council/ConsensusMeter.tsx",
+          "src/pages/Council/CouncilDecisionHistory.tsx",
+          "src/pages/Council/CouncilHeader.tsx",
+          "src/pages/Council/CouncilMemberGrid.tsx",
+          "src/pages/Council/CouncilStats.tsx",
+          "src/pages/Council/DecisionPipeline.tsx",
+          "src/pages/Council/DissentPanel.tsx",
+          "src/pages/Council/index.tsx",
+          "src/pages/Council/types.ts"
+        ],
+        "bytes": 36136,
+        "lines": 829,
+        "apiCalls": 8,
+        "backendQueries": 4,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 5,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "director",
+      "label": "Director",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "Director",
+      "exportName": "DirectorPage",
+      "file": "src/pages/Director/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getDirectorBriefing",
+          "getDirectorStatus",
+          "getDirectorTasks"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Director/DirectorCard.tsx",
+          "src/pages/Director/DirectorCognitionAuthorityPanel.tsx",
+          "src/pages/Director/DirectorCognitionPanel.tsx",
+          "src/pages/Director/DirectorContractCoverage.tsx",
+          "src/pages/Director/DirectorControlDesk.tsx",
+          "src/pages/Director/DirectorExperience.tsx",
+          "src/pages/Director/DirectorHeader.tsx",
+          "src/pages/Director/DirectorLanding.tsx",
+          "src/pages/Director/DirectorLivePulse.tsx",
+          "src/pages/Director/DirectorOperationalPanels.tsx",
+          "src/pages/Director/DirectorRoot.tsx",
+          "src/pages/Director/DirectorStats.tsx",
+          "src/pages/Director/DirectorStructuredData.tsx",
+          "src/pages/Director/DirectorTabs.tsx",
+          "src/pages/Director/DirectorWorkspace.tsx",
+          "src/pages/Director/DynamicSwarmPanel.tsx",
+          "src/pages/Director/HealthMetrics.tsx",
+          "src/pages/Director/MissionControlProjectionPanel.tsx",
+          "src/pages/Director/NativeMissionRuntimePanel.tsx",
+          "src/pages/Director/PersistentSupervisionPanel.tsx",
+          "src/pages/Director/PublishingOperationsPanel.tsx",
+          "src/pages/Director/SolarSystemOrbit.tsx",
+          "src/pages/Director/SubsystemStatusGrid.tsx",
+          "src/pages/Director/SwarmMissionControlPanel.tsx",
+          "src/pages/Director/director-experience.css",
+          "src/pages/Director/directorPosture.ts",
+          "src/pages/Director/index.tsx",
+          "src/pages/Director/routes.tsx",
+          "src/pages/Director/system/SystemPage.tsx",
+          "src/pages/Director/system/useSystemSnapshot.ts",
+          "src/pages/Director/useDirectorSnapshot.ts"
+        ],
+        "bytes": 516500,
+        "lines": 6144,
+        "apiCalls": 36,
+        "backendQueries": 9,
+        "governedMutations": [
+          "director.collaboration.read",
+          "director.engineering_awareness.read",
+          "ai.chat",
+          "director.mission.stage",
+          "director.strategic_plan.create"
+        ],
+        "runControlCommand": [],
+        "localState": 38,
+        "mathRandom": 2,
+        "todo": 0,
+        "unavailableMarkers": 128,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 5,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "workforce",
+      "label": "AI Workforce",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": true,
+      "importPath": "AIWorkforce",
+      "exportName": "AIWorkforcePage",
+      "file": "src/pages/AIWorkforce/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getWorkforceExecutionStatus",
+          "getAutonomousWorkforceBridgeStatus",
+          "getCommandCenterReadModel"
+        ],
+        "mutationMethods": [],
+        "notes": "Read-only AI Workforce control surface. Uses existing runtime/read-model contracts; no agent mutation or execution is exposed."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/AIWorkforce/index.tsx"
+        ],
+        "bytes": 15697,
+        "lines": 227,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 4,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "workforce-operations",
+      "label": "Workforce Operations",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "WorkforceOperations",
+      "exportName": "WorkforceOperationsPage",
+      "file": "src/pages/WorkforceOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/WorkforceOperations/index.tsx"
+        ],
+        "bytes": 9497,
+        "lines": 115,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 5,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "governance-operations",
+      "label": "Governance Operations",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": true,
+      "importPath": "GovernanceOperations",
+      "exportName": "GovernanceOperationsPage",
+      "file": "src/pages/GovernanceOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/GovernanceOperations/index.tsx"
+        ],
+        "bytes": 11803,
+        "lines": 58,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 19,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "approval-workbench",
+      "label": "Approval Workbench",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "ApprovalWorkbench",
+      "exportName": "ApprovalWorkbenchPage",
+      "file": "src/pages/ApprovalWorkbench/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ApprovalWorkbench/index.tsx"
+        ],
+        "bytes": 26457,
+        "lines": 562,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "security-governance",
+      "label": "Security & Governance",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "SecurityGovernance",
+      "exportName": "SecurityGovernancePage",
+      "file": "src/pages/SecurityGovernance/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/SecurityGovernance/index.tsx"
+        ],
+        "bytes": 16684,
+        "lines": 226,
+        "apiCalls": 7,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 7,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "execution",
+      "label": "Execution",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Execution",
+      "exportName": "ExecutionPage",
+      "file": "src/pages/Execution/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Execution/index.tsx"
+        ],
+        "bytes": 14186,
+        "lines": 53,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 4,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 11,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "execution-operations",
+      "label": "Execution Operations",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": true,
+      "importPath": "ExecutionOperations",
+      "exportName": "ExecutionOperationsPage",
+      "file": "src/pages/ExecutionOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ExecutionOperations/index.tsx"
+        ],
+        "bytes": 11877,
+        "lines": 71,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 9,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "intelligence-learning-operations",
+      "label": "Intelligence & Learning",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "IntelligenceLearningOperations",
+      "exportName": "IntelligenceLearningOperationsPage",
+      "file": "src/pages/IntelligenceLearningOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/IntelligenceLearningOperations/index.tsx"
+        ],
+        "bytes": 10392,
+        "lines": 33,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 16,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "certification-operations",
+      "label": "Certification",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "CertificationOperations",
+      "exportName": "CertificationOperationsPage",
+      "file": "src/pages/CertificationOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CertificationOperations/index.tsx"
+        ],
+        "bytes": 9548,
+        "lines": 109,
+        "apiCalls": 6,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "promotion-operations",
+      "label": "Capability Promotion",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "PromotionOperations",
+      "exportName": "PromotionOperationsPage",
+      "file": "src/pages/PromotionOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/PromotionOperations/index.tsx"
+        ],
+        "bytes": 11966,
+        "lines": 182,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 4,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "backend-integrity-operations",
+      "label": "Backend Integrity",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "BackendIntegrityOperations",
+      "exportName": "BackendIntegrityOperationsPage",
+      "file": "src/pages/BackendIntegrityOperations/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/BackendIntegrityOperations/index.tsx"
+        ],
+        "bytes": 6014,
+        "lines": 37,
+        "apiCalls": 7,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 5,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "final-platform-certification",
+      "label": "Final Platform Gate",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "FinalPlatformCertification",
+      "exportName": "FinalPlatformCertificationPage",
+      "file": "src/pages/FinalPlatformCertification/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/FinalPlatformCertification/index.tsx"
+        ],
+        "bytes": 8892,
+        "lines": 84,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "platform-certification",
+      "label": "Platform Certification",
+      "tier": "critical",
+      "level": "command",
+      "legacy": false,
+      "importPath": "PlatformCertification",
+      "exportName": "PlatformCertificationPage",
+      "file": "src/pages/PlatformCertification/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/PlatformCertification/index.tsx"
+        ],
+        "bytes": 10419,
+        "lines": 102,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "metaengine",
+      "label": "Meta Engine",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "MetaEngine",
+      "exportName": "MetaEnginePage",
+      "file": "src/pages/MetaEngine/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getMetaEngines",
+          "getMetaIncidents",
+          "getMetaStatus"
+        ],
+        "mutationMethods": [
+          "meta.diagnose",
+          "meta.heal"
+        ],
+        "notes": "Meta diagnosis and healing now dispatch through governed KCPG commands."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/MetaEngine/BottleneckDetection.tsx",
+          "src/pages/MetaEngine/EngineStats.tsx",
+          "src/pages/MetaEngine/MetaEngineHeader.tsx",
+          "src/pages/MetaEngine/MetaIncidentDesk.tsx",
+          "src/pages/MetaEngine/OrchestrationTopology.tsx",
+          "src/pages/MetaEngine/ResourceHeatmap.tsx",
+          "src/pages/MetaEngine/index.tsx"
+        ],
+        "bytes": 25387,
+        "lines": 437,
+        "apiCalls": 9,
+        "backendQueries": 9,
+        "governedMutations": [
+          "meta.heal",
+          "meta.diagnose"
+        ],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 11,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "condition",
+      "label": "Condition Engine",
+      "tier": "secondary",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "ConditionEngine",
+      "exportName": "ConditionEnginePage",
+      "file": "src/pages/ConditionEngine/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "evaluateConditionProbe",
+          "getConditionBaselines",
+          "getConditionDecisions",
+          "getConditionExperiments",
+          "getConditionHealth"
+        ],
+        "mutationMethods": [],
+        "notes": "Adds a workspace-authorized, read-only sample-event evaluation using the backend condition evaluator; it never runs actions or changes experiments."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ConditionEngine/ActiveExperimentsTable.tsx",
+          "src/pages/ConditionEngine/BrandHealthScores.tsx",
+          "src/pages/ConditionEngine/ConditionEvaluatorPanel.tsx",
+          "src/pages/ConditionEngine/ConditionHeader.tsx",
+          "src/pages/ConditionEngine/DecisionHistoryLog.tsx",
+          "src/pages/ConditionEngine/EngagementBaselines.tsx",
+          "src/pages/ConditionEngine/TrendAnalysisChart.tsx",
+          "src/pages/ConditionEngine/index.tsx",
+          "src/pages/ConditionEngine/types.ts"
+        ],
+        "bytes": 35754,
+        "lines": 636,
+        "apiCalls": 5,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 9,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 5,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "aiengine",
+      "label": "AI Center",
+      "tier": "secondary",
+      "level": "intelligence",
+      "legacy": true,
+      "importPath": "AIEngine",
+      "exportName": "AIEnginePage",
+      "file": "src/pages/AIEngine/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "aiChat",
+          "getAIConfig"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/AIEngine/AIEngineHeader.tsx",
+          "src/pages/AIEngine/AIEngineStats.tsx",
+          "src/pages/AIEngine/InferenceControls.tsx",
+          "src/pages/AIEngine/InferenceOutput.tsx",
+          "src/pages/AIEngine/index.tsx",
+          "src/pages/AIEngine/types.ts"
+        ],
+        "bytes": 13215,
+        "lines": 375,
+        "apiCalls": 2,
+        "backendQueries": 1,
+        "governedMutations": [
+          "ai.chat"
+        ],
+        "runControlCommand": [],
+        "localState": 8,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "aichat",
+      "label": "Intelligence Nexus",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "AIChat",
+      "exportName": "AIChatPage",
+      "file": "src/pages/AIChat/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "aiChat"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/AIChat/index.tsx"
+        ],
+        "bytes": 50397,
+        "lines": 854,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [
+          "ai.chat"
+        ],
+        "runControlCommand": [],
+        "localState": 5,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 6,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "aiprofiles",
+      "label": "AI Profiles",
+      "tier": "secondary",
+      "level": "intelligence",
+      "legacy": true,
+      "importPath": "AIProfiles",
+      "exportName": "AIProfilesPage",
+      "file": "src/pages/AIProfiles/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getAIProfiles"
+        ],
+        "mutationMethods": [
+          "ai_profile.create"
+        ],
+        "notes": "AI profile creation now dispatches through governed KCPG command ai_profile.create."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/AIProfiles/index.tsx"
+        ],
+        "bytes": 5298,
+        "lines": 134,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [
+          "ai_profile.create"
+        ],
+        "runControlCommand": [],
+        "localState": 6,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "architecture",
+      "label": "Organism Map",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "SystemArchitecture",
+      "exportName": "SystemArchitecturePage",
+      "file": "src/pages/SystemArchitecture/index.tsx",
+      "contract": {
+        "status": "authoritative",
+        "apiMethods": [
+          "getCommandCenterSituation"
+        ],
+        "mutationMethods": [],
+        "notes": "Uses the command-center authoritative aggregate."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/SystemArchitecture/index.tsx"
+        ],
+        "bytes": 15688,
+        "lines": 438,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "deployment-topology",
+      "label": "Deployment Topology",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "DeploymentTopology",
+      "exportName": "DeploymentTopologyPage",
+      "file": "src/pages/DeploymentTopology/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/DeploymentTopology/index.tsx"
+        ],
+        "bytes": 15298,
+        "lines": 291,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "circulation",
+      "label": "DFMO / Circulation",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Circulation",
+      "exportName": "CirculationPage",
+      "file": "src/pages/Circulation/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getCirculationBlockages",
+          "getCirculationHistory",
+          "getCirculationSnapshot"
+        ],
+        "mutationMethods": [
+          "circulation.check",
+          "circulation.heal"
+        ],
+        "notes": "Circulation check/heal now dispatch through governed KCPG commands."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Circulation/BlockagesList.tsx",
+          "src/pages/Circulation/CirculationHeader.tsx",
+          "src/pages/Circulation/CirculationHistoryChart.tsx",
+          "src/pages/Circulation/FlowScoreGauge.tsx",
+          "src/pages/Circulation/index.tsx",
+          "src/pages/Circulation/types.ts"
+        ],
+        "bytes": 19453,
+        "lines": 536,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [
+          "circulation.heal",
+          "circulation.check"
+        ],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "fleet-intelligence",
+      "label": "Fleet Intelligence",
+      "tier": "critical",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "FleetIntelligence",
+      "exportName": "FleetIntelligencePage",
+      "file": "src/pages/FleetIntelligence/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/FleetIntelligence/index.tsx"
+        ],
+        "bytes": 18374,
+        "lines": 338,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "pulse",
+      "label": "Pulse",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Pulse",
+      "exportName": "PulsePage",
+      "file": "src/pages/Pulse/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getPulseAlerts",
+          "getPulseStagnated",
+          "getPulseStatus",
+          "getPulseTables"
+        ],
+        "mutationMethods": [
+          "pulse.thresholds.update"
+        ],
+        "notes": "Pulse threshold mutation now dispatches through governed KCPG."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Pulse/AlertHistory.tsx",
+          "src/pages/Pulse/PulseHeader.tsx",
+          "src/pages/Pulse/StagnatedSubsystems.tsx",
+          "src/pages/Pulse/StagnationThresholds.tsx",
+          "src/pages/Pulse/SystemPulseBanner.tsx",
+          "src/pages/Pulse/TableActivityTable.tsx",
+          "src/pages/Pulse/index.tsx",
+          "src/pages/Pulse/types.ts"
+        ],
+        "bytes": 20199,
+        "lines": 541,
+        "apiCalls": 5,
+        "backendQueries": 0,
+        "governedMutations": [
+          "pulse.thresholds.update"
+        ],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "heartbeat",
+      "label": "Heartbeat",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Heartbeat",
+      "exportName": "HeartbeatPage",
+      "file": "src/pages/Heartbeat/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getHeartbeatHistory",
+          "getHeartbeatServices",
+          "getHeartbeatStatus",
+          "getOrganismVitals"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Heartbeat/HeartbeatHeader.tsx",
+          "src/pages/Heartbeat/HeartbeatHistoryGraph.tsx",
+          "src/pages/Heartbeat/LiveHeartbeatPulse.tsx",
+          "src/pages/Heartbeat/ServicesRespondingTable.tsx",
+          "src/pages/Heartbeat/index.tsx",
+          "src/pages/Heartbeat/types.ts"
+        ],
+        "bytes": 12677,
+        "lines": 317,
+        "apiCalls": 4,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "events",
+      "label": "Events",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "EventDashboard",
+      "exportName": "EventDashboardPage",
+      "file": "src/pages/EventDashboard/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getEvents"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/EventDashboard/EventGrid.tsx",
+          "src/pages/EventDashboard/EventHeader.tsx",
+          "src/pages/EventDashboard/EventStats.tsx",
+          "src/pages/EventDashboard/FeaturedSummit.tsx",
+          "src/pages/EventDashboard/index.tsx",
+          "src/pages/EventDashboard/types.ts"
+        ],
+        "bytes": 8005,
+        "lines": 205,
+        "apiCalls": 2,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "workflows",
+      "label": "Workflows",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Workflows",
+      "exportName": "WorkflowsPage",
+      "file": "src/pages/Workflows/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getWorkflows"
+        ],
+        "mutationMethods": [],
+        "notes": "Workspace-scoped scheduler status projection. Legacy global run/pause actions are disabled; per-brand execution remains on Scheduler through governed commands."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Workflows/index.tsx"
+        ],
+        "bytes": 15051,
+        "lines": 360,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "workflowruns",
+      "label": "Workflow Runs",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "WorkflowRuns",
+      "exportName": "WorkflowRunsPage",
+      "file": "src/pages/WorkflowRuns/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getWorkflowHistory"
+        ],
+        "mutationMethods": [
+          "workflow.job.cancel"
+        ],
+        "notes": "Canonical run projection; explicitly identified pending durable jobs can be cancelled through the workspace-scoped KCPG command. Other run states remain observational."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/WorkflowRuns/DAGLatencyChart.tsx",
+          "src/pages/WorkflowRuns/RunsList.tsx",
+          "src/pages/WorkflowRuns/WorkflowRunsHeader.tsx",
+          "src/pages/WorkflowRuns/WorkflowRunsStats.tsx",
+          "src/pages/WorkflowRuns/index.tsx",
+          "src/pages/WorkflowRuns/types.ts"
+        ],
+        "bytes": 16803,
+        "lines": 291,
+        "apiCalls": 3,
+        "backendQueries": 2,
+        "governedMutations": [
+          "workflow.job.cancel"
+        ],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "posts",
+      "label": "Posts",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Posts",
+      "exportName": "PostsPage",
+      "file": "src/pages/Posts/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getBrands",
+          "getPosts",
+          "getPostsPerformance"
+        ],
+        "mutationMethods": [
+          "posts.create_draft",
+          "posts.delete",
+          "posts.retry"
+        ],
+        "notes": "Draft creation, deletion and failed-post retry use governed KCPG commands; live publication remains a separate Action Kernel workflow."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Posts/ChannelPerformance.tsx",
+          "src/pages/Posts/PostComposer.tsx",
+          "src/pages/Posts/PostList.tsx",
+          "src/pages/Posts/PostsHeader.tsx",
+          "src/pages/Posts/PostsStats.tsx",
+          "src/pages/Posts/index.tsx",
+          "src/pages/Posts/types.ts"
+        ],
+        "bytes": 28455,
+        "lines": 664,
+        "apiCalls": 4,
+        "backendQueries": 2,
+        "governedMutations": [
+          "posts.delete",
+          "posts.retry",
+          "posts.create_draft"
+        ],
+        "runControlCommand": [
+          "def"
+        ],
+        "localState": 7,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 4,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "dataflow",
+      "label": "System Data Flow",
+      "tier": "critical",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "DataFlowVisualizer",
+      "exportName": "DataFlowVisualizerPage",
+      "file": "src/pages/DataFlowVisualizer/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getOrganismBody"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/DataFlowVisualizer/index.tsx"
+        ],
+        "bytes": 6622,
+        "lines": 72,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "reflexes",
+      "label": "Reflexes",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Reflexes",
+      "exportName": "ReflexesPage",
+      "file": "src/pages/Reflexes/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getGuardianIssues",
+          "getGuardianStatus",
+          "getOrganismHands",
+          "getReflexTriggers",
+          "setLockdownMode"
+        ],
+        "mutationMethods": [
+          "autonomy.mode.set"
+        ],
+        "notes": "Reads are backend-bound; one or more UI mutations still use named API mutations and should converge on KCPG/Action Kernel governance."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Reflexes/BlockedActionsList.tsx",
+          "src/pages/Reflexes/InstantResponseLog.tsx",
+          "src/pages/Reflexes/LockdownStatusCard.tsx",
+          "src/pages/Reflexes/ReflexTriggerHistory.tsx",
+          "src/pages/Reflexes/ReflexesHeader.tsx",
+          "src/pages/Reflexes/index.tsx",
+          "src/pages/Reflexes/types.ts"
+        ],
+        "bytes": 15078,
+        "lines": 421,
+        "apiCalls": 4,
+        "backendQueries": 0,
+        "governedMutations": [
+          "autonomy.mode.set"
+        ],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "dreams",
+      "label": "Dreams",
+      "tier": "experimental",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Dreams",
+      "exportName": "DreamsPage",
+      "file": "src/pages/Dreams/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getDreamInsights",
+          "getDreamLearningCurve",
+          "getDreamPatterns",
+          "getDreamsStatus",
+          "getOrganismSleep"
+        ],
+        "mutationMethods": [
+          "dreams.insight.apply"
+        ],
+        "notes": "Dream insight application now dispatches through governed KCPG."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Dreams/DreamsHeader.tsx",
+          "src/pages/Dreams/DreamsStats.tsx",
+          "src/pages/Dreams/InsightsGeneratedList.tsx",
+          "src/pages/Dreams/LearningHistoryChart.tsx",
+          "src/pages/Dreams/PatternDiscoveriesGrid.tsx",
+          "src/pages/Dreams/index.tsx",
+          "src/pages/Dreams/types.ts"
+        ],
+        "bytes": 15791,
+        "lines": 440,
+        "apiCalls": 6,
+        "backendQueries": 1,
+        "governedMutations": [
+          "dreams.insight.apply"
+        ],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "incident",
+      "label": "Incidents",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": true,
+      "importPath": "IncidentCenter",
+      "exportName": "IncidentCenterPage",
+      "file": "src/pages/IncidentCenter/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getGuardianIssues",
+          "getMetaIncidents",
+          "runMetaDiagnose"
+        ],
+        "mutationMethods": [],
+        "notes": "Incident neutralization now dispatches through the governed KCPG guardian.incident.neutralize command; diagnosis remains observational."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/IncidentCenter/IncidentCenterHeader.tsx",
+          "src/pages/IncidentCenter/IncidentFeed.tsx",
+          "src/pages/IncidentCenter/IncidentStats.tsx",
+          "src/pages/IncidentCenter/ResponseTimeMetrics.tsx",
+          "src/pages/IncidentCenter/SeverityMatrix.tsx",
+          "src/pages/IncidentCenter/index.tsx"
+        ],
+        "bytes": 24688,
+        "lines": 572,
+        "apiCalls": 4,
+        "backendQueries": 1,
+        "governedMutations": [
+          "meta.diagnose",
+          "meta.incident.resolve"
+        ],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 4,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "guardian",
+      "label": "Guardian",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Guardian",
+      "exportName": "GuardianPage",
+      "file": "src/pages/Guardian/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "addGuardianBlocklistIp",
+          "getGuardianBlocklist",
+          "getGuardianIssues",
+          "getGuardianStatus",
+          "getRecentLogs",
+          "removeGuardianBlocklistIp",
+          "scanGuardian",
+          "setLockdownMode",
+          "triggerSecurityScan"
+        ],
+        "mutationMethods": [
+          "guardian.blocklist.add",
+          "guardian.blocklist.remove",
+          "guardian.scan",
+          "guardian.lockdown",
+          "guardian.security_scan"
+        ],
+        "notes": "Reads are backend-bound; one or more UI mutations still use named API mutations and should converge on KCPG/Action Kernel governance."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Guardian/GuardianHeader.tsx",
+          "src/pages/Guardian/GuardianStats.tsx",
+          "src/pages/Guardian/IPBlocklistMatrix.tsx",
+          "src/pages/Guardian/IncidentCards.tsx",
+          "src/pages/Guardian/LiveLogStreaming.tsx",
+          "src/pages/Guardian/SecurityTimeline.tsx",
+          "src/pages/Guardian/ThreatGauge.tsx",
+          "src/pages/Guardian/ZeroTrustControls.tsx",
+          "src/pages/Guardian/index.tsx"
+        ],
+        "bytes": 38350,
+        "lines": 909,
+        "apiCalls": 7,
+        "backendQueries": 4,
+        "governedMutations": [
+          "guardian.lockdown",
+          "guardian.security_scan",
+          "guardian.blocklist.add",
+          "guardian.blocklist.remove",
+          "guardian.scan"
+        ],
+        "runControlCommand": [],
+        "localState": 8,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "livelogs",
+      "label": "Live Logs / Traces",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "LiveLogs",
+      "exportName": "LiveLogsPage",
+      "file": "src/pages/LiveLogs/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getLogStats",
+          "getRecentLogs",
+          "getTracesRecent"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/LiveLogs/FilterPanel.tsx",
+          "src/pages/LiveLogs/LiveLogsHeader.tsx",
+          "src/pages/LiveLogs/LiveLogsStats.tsx",
+          "src/pages/LiveLogs/LogViewer.tsx",
+          "src/pages/LiveLogs/eBPFStreamPanel.tsx",
+          "src/pages/LiveLogs/index.tsx",
+          "src/pages/LiveLogs/types.ts"
+        ],
+        "bytes": 16358,
+        "lines": 434,
+        "apiCalls": 4,
+        "backendQueries": 3,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 4,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "traces",
+      "label": "Traces",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Traces",
+      "exportName": "TracesPage",
+      "file": "src/pages/Traces/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getTracesRecent"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Traces/index.tsx"
+        ],
+        "bytes": 8685,
+        "lines": 228,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring",
+      "tier": "experimental",
+      "level": "operations",
+      "legacy": true,
+      "importPath": "Monitoring",
+      "exportName": "MonitoringPage",
+      "file": "src/pages/Monitoring/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getMonitoringStats"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Monitoring/index.tsx"
+        ],
+        "bytes": 12017,
+        "lines": 133,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "prometheus",
+      "label": "Prometheus",
+      "tier": "experimental",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "PrometheusMetrics",
+      "exportName": "PrometheusMetricsPage",
+      "file": "src/pages/PrometheusMetrics/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getMetrics",
+          "request"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/PrometheusMetrics/index.tsx"
+        ],
+        "bytes": 10746,
+        "lines": 143,
+        "apiCalls": 3,
+        "backendQueries": 2,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "predictions",
+      "label": "Predictions / Experiments",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Predictions",
+      "exportName": "PredictionsPage",
+      "file": "src/pages/Predictions/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getEngagementForecast",
+          "getOptimalPostingTimes",
+          "getPredictionConfidence"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Predictions/BestPostingTimesMatrix.tsx",
+          "src/pages/Predictions/ConfidenceRadarCard.tsx",
+          "src/pages/Predictions/EngagementPredictionsChart.tsx",
+          "src/pages/Predictions/PredictionsHeader.tsx",
+          "src/pages/Predictions/index.tsx",
+          "src/pages/Predictions/types.ts"
+        ],
+        "bytes": 15068,
+        "lines": 365,
+        "apiCalls": 4,
+        "backendQueries": 4,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics",
+      "tier": "experimental",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Analytics",
+      "exportName": "AnalyticsPage",
+      "file": "src/pages/Analytics/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getAnalyticsPerformance"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Analytics/index.tsx"
+        ],
+        "bytes": 7324,
+        "lines": 63,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "apianalytics",
+      "label": "API Analytics",
+      "tier": "experimental",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "ApiAnalytics",
+      "exportName": "ApiAnalyticsPage",
+      "file": "src/pages/ApiAnalytics/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getAnalyticsPerformance",
+          "getMetrics"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ApiAnalytics/ApiAnalyticsHeader.tsx",
+          "src/pages/ApiAnalytics/ApiAnalyticsStats.tsx",
+          "src/pages/ApiAnalytics/EndpointsTable.tsx",
+          "src/pages/ApiAnalytics/LatencyPercentilesChart.tsx",
+          "src/pages/ApiAnalytics/index.tsx",
+          "src/pages/ApiAnalytics/types.ts"
+        ],
+        "bytes": 9394,
+        "lines": 217,
+        "apiCalls": 2,
+        "backendQueries": 2,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Tasks",
+      "exportName": "TasksPage",
+      "file": "src/pages/Tasks/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getDirectorTasks"
+        ],
+        "mutationMethods": [
+          "director.task.approve",
+          "director.task.reject",
+          "director.task.verify_outcome"
+        ],
+        "notes": "Pending Director tasks can be approved or rejected; completed tasks with structured criteria can be reconciled against fresh observer evidence through governed KCPG commands. Generic task enqueue remains unavailable."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Tasks/index.tsx"
+        ],
+        "bytes": 17677,
+        "lines": 322,
+        "apiCalls": 4,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "scheduler",
+      "label": "Scheduler",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Scheduler",
+      "exportName": "SchedulerPage",
+      "file": "src/pages/Scheduler/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getSchedule"
+        ],
+        "mutationMethods": [
+          "triggerBrandPost"
+        ],
+        "notes": "Per-brand immediate post triggering is workspace-guarded by the backend. Schedule create/edit/pause/resume remain unavailable until complete governed contracts are exposed."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Scheduler/index.tsx"
+        ],
+        "bytes": 10383,
+        "lines": 148,
+        "apiCalls": 2,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 9,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "autonomous",
+      "label": "Autonomy",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "AutonomousLoop",
+      "exportName": "AutonomousLoopPage",
+      "file": "src/pages/AutonomousLoop/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getAutonomousLoop",
+          "getAutonomyStatus",
+          "getCircuitBreakers",
+          "getLearnedPatterns",
+          "resetCircuitBreaker",
+          "setAutonomyMode"
+        ],
+        "mutationMethods": [
+          "autonomy.circuit_breaker.reset",
+          "autonomy.mode.set"
+        ],
+        "notes": "Reads are backend-bound; one or more UI mutations still use named API mutations and should converge on KCPG/Action Kernel governance."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/AutonomousLoop/AutonomousHeader.tsx",
+          "src/pages/AutonomousLoop/CircuitBreakersGrid.tsx",
+          "src/pages/AutonomousLoop/OODALoopVisualizer.tsx",
+          "src/pages/AutonomousLoop/PatternsLearnedList.tsx",
+          "src/pages/AutonomousLoop/index.tsx",
+          "src/pages/AutonomousLoop/types.ts"
+        ],
+        "bytes": 22125,
+        "lines": 471,
+        "apiCalls": 4,
+        "backendQueries": 0,
+        "governedMutations": [
+          "autonomy.mode.set",
+          "autonomy.circuit_breaker.reset"
+        ],
+        "runControlCommand": [],
+        "localState": 5,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "security",
+      "label": "Security",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": true,
+      "importPath": "Security",
+      "exportName": "SecurityPage",
+      "file": "src/pages/Security/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getAlerts",
+          "getDeepHealth",
+          "getKeys",
+          "getRateLimits",
+          "getSystemHealth"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Security/index.tsx"
+        ],
+        "bytes": 12150,
+        "lines": 298,
+        "apiCalls": 6,
+        "backendQueries": 5,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "audit",
+      "label": "Audit",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "AuditLogs",
+      "exportName": "AuditLogsPage",
+      "file": "src/pages/AuditLogs/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getAuditLogs"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/AuditLogs/index.tsx"
+        ],
+        "bytes": 9417,
+        "lines": 220,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "settings",
+      "label": "Operator Settings",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "Settings",
+      "exportName": "SettingsPage",
+      "file": "src/pages/Settings/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "example"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Settings/SecurityConnectionPanel.tsx",
+          "src/pages/Settings/index.tsx"
+        ],
+        "bytes": 39433,
+        "lines": 778,
+        "apiCalls": 4,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 11,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "customer-settings",
+      "label": "Customer Settings",
+      "tier": "secondary",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "CustomerSettings",
+      "exportName": "CustomerSettingsPage",
+      "file": "src/pages/CustomerSettings/index.tsx",
+      "contract": {
+        "status": "local-tool",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "Browser-local personal preferences plus read-only authoritative session context; no server-side profile/workspace mutation is claimed."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerSettings/index.tsx"
+        ],
+        "bytes": 9432,
+        "lines": 103,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 2,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "customer-organization",
+      "label": "Customer Account & Organization",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "CustomerCapability",
+      "exportName": "CustomerOrganizationPage",
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerCapability/index.tsx"
+        ],
+        "bytes": 36094,
+        "lines": 181,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 13,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 14,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      },
+      "sharedComponentWith": [
+        "customer-support",
+        "customer-team",
+        "customer-privacy",
+        "customer-activity",
+        "customer-workflow-preview"
+      ]
+    },
+    {
+      "id": "customer-billing",
+      "label": "Customer Plans & Billing",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "CustomerBilling",
+      "exportName": "CustomerBillingPage",
+      "file": "src/pages/CustomerBilling/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerBilling/index.tsx"
+        ],
+        "bytes": 10128,
+        "lines": 60,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 7,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "customer-support",
+      "label": "Customer Support & Escalations",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "CustomerCapability",
+      "exportName": "CustomerSupportPage",
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerCapability/index.tsx"
+        ],
+        "bytes": 36094,
+        "lines": 181,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 13,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 14,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      },
+      "sharedComponentWith": [
+        "customer-organization",
+        "customer-team",
+        "customer-privacy",
+        "customer-activity",
+        "customer-workflow-preview"
+      ]
+    },
+    {
+      "id": "customer-team",
+      "label": "Customer Profile, Team & Roles",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "CustomerCapability",
+      "exportName": "CustomerTeamPage",
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerCapability/index.tsx"
+        ],
+        "bytes": 36094,
+        "lines": 181,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 13,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 14,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      },
+      "sharedComponentWith": [
+        "customer-organization",
+        "customer-support",
+        "customer-privacy",
+        "customer-activity",
+        "customer-workflow-preview"
+      ]
+    },
+    {
+      "id": "customer-privacy",
+      "label": "Customer Privacy & Data Requests",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "CustomerCapability",
+      "exportName": "CustomerPrivacyPage",
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerCapability/index.tsx"
+        ],
+        "bytes": 36094,
+        "lines": 181,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 13,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 14,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      },
+      "sharedComponentWith": [
+        "customer-organization",
+        "customer-support",
+        "customer-team",
+        "customer-activity",
+        "customer-workflow-preview"
+      ]
+    },
+    {
+      "id": "customer-activity",
+      "label": "Customer Activity History",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "CustomerCapability",
+      "exportName": "CustomerActivityPage",
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerCapability/index.tsx"
+        ],
+        "bytes": 36094,
+        "lines": 181,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 13,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 14,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      },
+      "sharedComponentWith": [
+        "customer-organization",
+        "customer-support",
+        "customer-team",
+        "customer-privacy",
+        "customer-workflow-preview"
+      ]
+    },
+    {
+      "id": "customer-workflow-preview",
+      "label": "Customer Workflow Preview Lab",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "CustomerCapability",
+      "exportName": "CustomerWorkflowPreviewPage",
+      "file": "src/pages/CustomerCapability/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "STUB",
+      "staticReference": true,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/CustomerCapability/index.tsx"
+        ],
+        "bytes": 36094,
+        "lines": 181,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 13,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 14,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 2,
+        "explicitlyUnavailableControls": 0
+      },
+      "sharedComponentWith": [
+        "customer-organization",
+        "customer-support",
+        "customer-team",
+        "customer-privacy",
+        "customer-activity"
+      ]
+    },
+    {
+      "id": "workspaces",
+      "label": "Workspaces",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": true,
+      "importPath": "Workspaces",
+      "exportName": "WorkspacesPage",
+      "file": "src/pages/Workspaces/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getWorkspaces",
+          "switchWorkspace"
+        ],
+        "mutationMethods": [
+          "workspace.create"
+        ],
+        "notes": "Workspace creation now dispatches through governed KCPG; session switching remains a client/session binding operation."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Workspaces/index.tsx"
+        ],
+        "bytes": 10254,
+        "lines": 220,
+        "apiCalls": 4,
+        "backendQueries": 1,
+        "governedMutations": [
+          "workspace.create"
+        ],
+        "runControlCommand": [],
+        "localState": 5,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 3,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "users",
+      "label": "Users",
+      "tier": "secondary",
+      "level": "governance",
+      "legacy": true,
+      "importPath": "Users",
+      "exportName": "UsersPage",
+      "file": "src/pages/Users/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getUsers"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Users/index.tsx"
+        ],
+        "bytes": 1981,
+        "lines": 17,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "tenants",
+      "label": "Tenants",
+      "tier": "secondary",
+      "level": "governance",
+      "legacy": true,
+      "importPath": "Tenants",
+      "exportName": "TenantsPage",
+      "file": "src/pages/Tenants/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getTenants"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "DUPLICATE",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Tenants/index.tsx"
+        ],
+        "bytes": 5820,
+        "lines": 49,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "apimanager",
+      "label": "API Keys",
+      "tier": "secondary",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "APIManager",
+      "exportName": "APIManagerPage",
+      "file": "src/pages/APIManager/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getKeys"
+        ],
+        "mutationMethods": [
+          "api_key.generate",
+          "api_key.revoke"
+        ],
+        "notes": "API key generation and revocation now dispatch through governed KCPG commands."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/APIManager/index.tsx"
+        ],
+        "bytes": 24809,
+        "lines": 340,
+        "apiCalls": 2,
+        "backendQueries": 1,
+        "governedMutations": [
+          "api_key.generate",
+          "api_key.revoke"
+        ],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 5,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "brands",
+      "label": "Brands",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Brands",
+      "exportName": "BrandsPage",
+      "file": "src/pages/Brands/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getBrands"
+        ],
+        "mutationMethods": [
+          "brand.create"
+        ],
+        "notes": "Brand creation now dispatches through governed KCPG."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/Brands/index.tsx"
+        ],
+        "bytes": 12337,
+        "lines": 227,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [
+          "brand.create"
+        ],
+        "runControlCommand": [],
+        "localState": 6,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "integrations",
+      "label": "Plugins / Integrations",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Integrations",
+      "exportName": "IntegrationsPage",
+      "file": "src/pages/Integrations/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getIntegrations",
+          "getPlugins"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Integrations/index.tsx"
+        ],
+        "bytes": 22285,
+        "lines": 432,
+        "apiCalls": 6,
+        "backendQueries": 3,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 7,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "social",
+      "label": "Social Accounts",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "SocialAccounts",
+      "exportName": "SocialAccountsPage",
+      "file": "src/pages/SocialAccounts/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getSocialAccounts",
+          "getTwitterProviderStatus"
+        ],
+        "mutationMethods": [
+          "social_account.create",
+          "social_account.health_check"
+        ],
+        "notes": "Social account creation and health checks now dispatch through governed KCPG."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/SocialAccounts/index.tsx"
+        ],
+        "bytes": 11229,
+        "lines": 259,
+        "apiCalls": 2,
+        "backendQueries": 0,
+        "governedMutations": [
+          "social_account.create",
+          "social_account.health_check"
+        ],
+        "runControlCommand": [],
+        "localState": 7,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "notifications",
+      "label": "Notifications",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Notifications",
+      "exportName": "NotificationsPage",
+      "file": "src/pages/Notifications/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getNotifications"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Notifications/index.tsx"
+        ],
+        "bytes": 3927,
+        "lines": 103,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "messenger",
+      "label": "Messenger",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Messenger",
+      "exportName": "MessengerPage",
+      "file": "src/pages/Messenger/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getMessages"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Messenger/index.tsx"
+        ],
+        "bytes": 5656,
+        "lines": 141,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge Base",
+      "tier": "secondary",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "KnowledgeBase",
+      "exportName": "KnowledgeBasePage",
+      "file": "src/pages/KnowledgeBase/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getKnowledge"
+        ],
+        "mutationMethods": [
+          "knowledge.create"
+        ],
+        "notes": "Knowledge indexing now dispatches through governed KCPG."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/KnowledgeBase/index.tsx"
+        ],
+        "bytes": 14553,
+        "lines": 112,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [
+          "knowledge.create"
+        ],
+        "runControlCommand": [],
+        "localState": 8,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 6,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "features",
+      "label": "Features",
+      "tier": "secondary",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "Features",
+      "exportName": "FeaturesPage",
+      "file": "src/pages/Features/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getFeatures"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Features/index.tsx"
+        ],
+        "bytes": 5593,
+        "lines": 57,
+        "apiCalls": 1,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "competitors",
+      "label": "Competitors",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "Competitors",
+      "exportName": "CompetitorsPage",
+      "file": "src/pages/Competitors/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getCompetitorGaps",
+          "getCompetitorOpportunities",
+          "getCompetitorsList"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Competitors/CompetitiveAnalysisMatrix.tsx",
+          "src/pages/Competitors/CompetitorListTable.tsx",
+          "src/pages/Competitors/CompetitorsHeader.tsx",
+          "src/pages/Competitors/ContentGapsCard.tsx",
+          "src/pages/Competitors/OpportunitiesFeed.tsx",
+          "src/pages/Competitors/index.tsx",
+          "src/pages/Competitors/types.ts"
+        ],
+        "bytes": 19210,
+        "lines": 378,
+        "apiCalls": 4,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "quality",
+      "label": "Content Quality",
+      "tier": "secondary",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "ContentQuality",
+      "exportName": "ContentQualityPage",
+      "file": "src/pages/ContentQuality/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getQualityHistory",
+          "getQualityPosts"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ContentQuality/DimensionBreakdownCard.tsx",
+          "src/pages/ContentQuality/PostQualityTable.tsx",
+          "src/pages/ContentQuality/QualityHeader.tsx",
+          "src/pages/ContentQuality/QualityHistoryChart.tsx",
+          "src/pages/ContentQuality/SuggestionsAndWarnings.tsx",
+          "src/pages/ContentQuality/index.tsx",
+          "src/pages/ContentQuality/types.ts"
+        ],
+        "bytes": 14357,
+        "lines": 342,
+        "apiCalls": 3,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "content",
+      "label": "Content Engine",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "ContentEngine",
+      "exportName": "ContentEnginePage",
+      "file": "src/pages/ContentEngine/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getBotStatus",
+          "getContentCandidates",
+          "getContentQueue"
+        ],
+        "mutationMethods": [
+          "content.candidate.stage",
+          "posts.create_draft"
+        ],
+        "notes": "Candidate staging and candidate-to-draft creation use governed KCPG commands. Creating a draft never publishes; live dispatch remains a separate governed workflow."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/ContentEngine/AITopicGeneratorCard.tsx",
+          "src/pages/ContentEngine/ContentHeader.tsx",
+          "src/pages/ContentEngine/PublishingQueueTable.tsx",
+          "src/pages/ContentEngine/TopicCandidatesList.tsx",
+          "src/pages/ContentEngine/index.tsx",
+          "src/pages/ContentEngine/types.ts"
+        ],
+        "bytes": 18400,
+        "lines": 392,
+        "apiCalls": 3,
+        "backendQueries": 0,
+        "governedMutations": [
+          "content.candidate.stage",
+          "posts.create_draft"
+        ],
+        "runControlCommand": [],
+        "localState": 4,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "GitHubConnector",
+      "exportName": "GitHubConnectorPage",
+      "file": "src/pages/GitHubConnector/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getRepos"
+        ],
+        "mutationMethods": [
+          "guardian.scan"
+        ],
+        "notes": "Repository inventory remains read-only; the page can launch a governed Guardian scan against connected repositories. Repository mutations, webhook setup and manual sync await dedicated connector commands."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/GitHubConnector/CIPipelineList.tsx",
+          "src/pages/GitHubConnector/CIPipelineStatus.tsx",
+          "src/pages/GitHubConnector/GitHubHeader.tsx",
+          "src/pages/GitHubConnector/GitHubOperationsPanel.tsx",
+          "src/pages/GitHubConnector/GitHubRepoDetail.tsx",
+          "src/pages/GitHubConnector/GitHubRepoList.tsx",
+          "src/pages/GitHubConnector/GitHubStats.tsx",
+          "src/pages/GitHubConnector/index.tsx",
+          "src/pages/GitHubConnector/repoContract.ts"
+        ],
+        "bytes": 47095,
+        "lines": 884,
+        "apiCalls": 6,
+        "backendQueries": 1,
+        "governedMutations": [
+          "guardian.scan"
+        ],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 13,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 17,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "rules",
+      "label": "Rules and Automation",
+      "tier": "secondary",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "RuleBuilder",
+      "exportName": "RuleBuilderPage",
+      "file": "src/pages/RuleBuilder/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getBusinessAutomationRules"
+        ],
+        "mutationMethods": [
+          "business_automation.rule.create",
+          "business_automation.rule.update"
+        ],
+        "notes": "Rule creation and enable/disable updates use governed KCPG commands with admin authority, explicit confirmation, idempotency and transaction verification."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/RuleBuilder/RuleBuilderHeader.tsx",
+          "src/pages/RuleBuilder/RuleBuilderStats.tsx",
+          "src/pages/RuleBuilder/RuleEngineMetrics.tsx",
+          "src/pages/RuleBuilder/RuleList.tsx",
+          "src/pages/RuleBuilder/RuleSimulator.tsx",
+          "src/pages/RuleBuilder/index.tsx",
+          "src/pages/RuleBuilder/types.ts"
+        ],
+        "bytes": 19888,
+        "lines": 386,
+        "apiCalls": 2,
+        "backendQueries": 1,
+        "governedMutations": [
+          "business_automation.rule.create",
+          "business_automation.rule.update"
+        ],
+        "runControlCommand": [],
+        "localState": 9,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "switch",
+      "label": "Universal Switch",
+      "tier": "critical",
+      "level": "governance",
+      "legacy": false,
+      "importPath": "UniversalSwitch",
+      "exportName": "UniversalSwitchPage",
+      "file": "src/pages/UniversalSwitch/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getOrganismHands"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/UniversalSwitch/GovernedActionLaunchpad.tsx",
+          "src/pages/UniversalSwitch/LoadBalancer.tsx",
+          "src/pages/UniversalSwitch/PowerGridCanvas.tsx",
+          "src/pages/UniversalSwitch/SwitchMatrix.tsx",
+          "src/pages/UniversalSwitch/UniversalSwitchHeader.tsx",
+          "src/pages/UniversalSwitch/UniversalSwitchStats.tsx",
+          "src/pages/UniversalSwitch/index.tsx"
+        ],
+        "bytes": 17263,
+        "lines": 239,
+        "apiCalls": 4,
+        "backendQueries": 4,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 10,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "email-triage",
+      "label": "Personal Email Triage",
+      "tier": "critical",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "EmailTriage",
+      "exportName": "EmailTriagePage",
+      "file": "src/pages/EmailTriage/index.tsx",
+      "contract": {
+        "status": "unbound",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "No alignment record."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/EmailTriage/index.tsx"
+        ],
+        "bytes": 23450,
+        "lines": 510,
+        "apiCalls": 8,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 4,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "email",
+      "label": "Email Service",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "EmailService",
+      "exportName": "EmailServicePage",
+      "file": "src/pages/EmailService/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getMessages"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/EmailService/EmailComposer.tsx",
+          "src/pages/EmailService/EmailDeliveryLogs.tsx",
+          "src/pages/EmailService/EmailServiceHeader.tsx",
+          "src/pages/EmailService/EmailServiceStats.tsx",
+          "src/pages/EmailService/EmailTemplateList.tsx",
+          "src/pages/EmailService/index.tsx",
+          "src/pages/EmailService/types.ts"
+        ],
+        "bytes": 9724,
+        "lines": 256,
+        "apiCalls": 3,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 3,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "pdf",
+      "label": "PDF Tools",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "PDFMerger",
+      "exportName": "PDFMergerPage",
+      "file": "src/pages/PDFMerger/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getPlugins"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/PDFMerger/PDFDocumentStack.tsx",
+          "src/pages/PDFMerger/PDFDropzone.tsx",
+          "src/pages/PDFMerger/PDFMergeControls.tsx",
+          "src/pages/PDFMerger/PDFMergerHeader.tsx",
+          "src/pages/PDFMerger/PDFMergerStats.tsx",
+          "src/pages/PDFMerger/index.tsx",
+          "src/pages/PDFMerger/types.ts"
+        ],
+        "bytes": 16462,
+        "lines": 325,
+        "apiCalls": 3,
+        "backendQueries": 1,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 2,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "payload",
+      "label": "Payload Inspector",
+      "tier": "experimental",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "PayloadInspector",
+      "exportName": "PayloadInspectorPage",
+      "file": "src/pages/PayloadInspector/index.tsx",
+      "contract": {
+        "status": "local-tool",
+        "apiMethods": [],
+        "mutationMethods": [],
+        "notes": "Deliberately local-only syntax inspector. It does not claim to read a backend event stream or verify backend schemas; Protobuf validation requires a schema-aware decoder."
+      },
+      "classification": "STUB",
+      "staticReference": false,
+      "hasData": false,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/PayloadInspector/index.tsx",
+          "src/pages/PayloadInspector/types.ts"
+        ],
+        "bytes": 8385,
+        "lines": 173,
+        "apiCalls": 0,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 1,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 2,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "marketplace",
+      "label": "Marketplace",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "Marketplace",
+      "exportName": "MarketplacePage",
+      "file": "src/pages/Marketplace/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getPlugins"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/Marketplace/index.tsx"
+        ],
+        "bytes": 1146,
+        "lines": 26,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "mis",
+      "label": "MIS Manager",
+      "tier": "experimental",
+      "level": "operations",
+      "legacy": false,
+      "importPath": "MISManager",
+      "exportName": "MISManagerPage",
+      "file": "src/pages/MISManager/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getPlugins"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/MISManager/index.tsx"
+        ],
+        "bytes": 2660,
+        "lines": 61,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "community",
+      "label": "Community",
+      "tier": "secondary",
+      "level": "intelligence",
+      "legacy": false,
+      "importPath": "CommunityCouncil",
+      "exportName": "CommunityCouncilPage",
+      "file": "src/pages/CommunityCouncil/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getCouncilHistory",
+          "getCouncilStats"
+        ],
+        "mutationMethods": [
+          "council.vote"
+        ],
+        "notes": "Proposal votes dispatch through the registered governed KCPG council.vote command; proposal creation remains unavailable without a create contract."
+      },
+      "classification": "PARTIAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": true,
+      "scan": {
+        "files": [
+          "src/pages/CommunityCouncil/CommunityCouncilHeader.tsx",
+          "src/pages/CommunityCouncil/CommunityStats.tsx",
+          "src/pages/CommunityCouncil/ProposalList.tsx",
+          "src/pages/CommunityCouncil/QuorumOverview.tsx",
+          "src/pages/CommunityCouncil/index.tsx",
+          "src/pages/CommunityCouncil/types.ts"
+        ],
+        "bytes": 10935,
+        "lines": 270,
+        "apiCalls": 3,
+        "backendQueries": 1,
+        "governedMutations": [
+          "council.vote"
+        ],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 1,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 0,
+        "explicitlyUnavailableControls": 0
+      }
+    },
+    {
+      "id": "servicedetail",
+      "label": "Service Details",
+      "tier": "secondary",
+      "level": "organism",
+      "legacy": false,
+      "importPath": "ServiceDetail",
+      "exportName": "ServiceDetailPage",
+      "file": "src/pages/ServiceDetail/index.tsx",
+      "contract": {
+        "status": "backend-bound",
+        "apiMethods": [
+          "getServices"
+        ],
+        "mutationMethods": [],
+        "notes": "Page reads through the centralized KCPG API client; verify route provenance and payload semantics."
+      },
+      "classification": "REAL",
+      "staticReference": false,
+      "hasData": true,
+      "governed": false,
+      "scan": {
+        "files": [
+          "src/pages/ServiceDetail/index.tsx"
+        ],
+        "bytes": 929,
+        "lines": 23,
+        "apiCalls": 1,
+        "backendQueries": 0,
+        "governedMutations": [],
+        "runControlCommand": [],
+        "localState": 0,
+        "mathRandom": 0,
+        "todo": 0,
+        "unavailableMarkers": 0,
+        "localStorage": 0,
+        "directFetch": 0,
+        "mockMarkers": 1,
+        "explicitlyUnavailableControls": 0
+      }
+    }
+  ],
+  "capabilityToUi": {
+    "getCommandCenterSituation": [
+      "dashboard",
+      "architecture"
+    ],
+    "getDashboardLive": [
+      "dashboard"
+    ],
+    "getGatewayObservability": [
+      "dashboard"
+    ],
+    "getGatewaySlo": [
+      "dashboard"
+    ],
+    "getProviderCatalog": [
+      "resource-catalog"
+    ],
+    "getConnectorFabricReadModel": [
+      "resource-catalog"
+    ],
+    "getCapabilities": [
+      "resource-catalog"
+    ],
+    "getWorkspaces": [
+      "resource-catalog",
+      "workspaces"
+    ],
+    "getAIProfiles": [
+      "ai-fabric",
+      "aiprofiles"
+    ],
+    "getWorkforceExecutionStatus": [
+      "ai-fabric",
+      "workforce"
+    ],
+    "getCommandCenterReadModel": [
+      "ai-fabric",
+      "workforce"
+    ],
+    "ai_profile.create": [
+      "ai-fabric",
+      "aiprofiles"
+    ],
+    "getOrganismMind": [
+      "brain"
+    ],
+    "getCouncilHistory": [
+      "council",
+      "community"
+    ],
+    "getCouncilMembers": [
+      "council"
+    ],
+    "getCouncilStats": [
+      "council",
+      "community"
+    ],
+    "getDirectorBriefing": [
+      "director"
+    ],
+    "getDirectorStatus": [
+      "director"
+    ],
+    "getDirectorTasks": [
+      "director",
+      "tasks"
+    ],
+    "getAutonomousWorkforceBridgeStatus": [
+      "workforce"
+    ],
+    "getMetaEngines": [
+      "metaengine"
+    ],
+    "getMetaIncidents": [
+      "metaengine",
+      "incident"
+    ],
+    "getMetaStatus": [
+      "metaengine"
+    ],
+    "meta.diagnose": [
+      "metaengine"
+    ],
+    "meta.heal": [
+      "metaengine"
+    ],
+    "evaluateConditionProbe": [
+      "condition"
+    ],
+    "getConditionBaselines": [
+      "condition"
+    ],
+    "getConditionDecisions": [
+      "condition"
+    ],
+    "getConditionExperiments": [
+      "condition"
+    ],
+    "getConditionHealth": [
+      "condition"
+    ],
+    "aiChat": [
+      "aiengine",
+      "aichat"
+    ],
+    "getAIConfig": [
+      "aiengine"
+    ],
+    "getCirculationBlockages": [
+      "circulation"
+    ],
+    "getCirculationHistory": [
+      "circulation"
+    ],
+    "getCirculationSnapshot": [
+      "circulation"
+    ],
+    "circulation.check": [
+      "circulation"
+    ],
+    "circulation.heal": [
+      "circulation"
+    ],
+    "getPulseAlerts": [
+      "pulse"
+    ],
+    "getPulseStagnated": [
+      "pulse"
+    ],
+    "getPulseStatus": [
+      "pulse"
+    ],
+    "getPulseTables": [
+      "pulse"
+    ],
+    "pulse.thresholds.update": [
+      "pulse"
+    ],
+    "getHeartbeatHistory": [
+      "heartbeat"
+    ],
+    "getHeartbeatServices": [
+      "heartbeat"
+    ],
+    "getHeartbeatStatus": [
+      "heartbeat"
+    ],
+    "getOrganismVitals": [
+      "heartbeat"
+    ],
+    "getEvents": [
+      "events"
+    ],
+    "getWorkflows": [
+      "workflows"
+    ],
+    "getWorkflowHistory": [
+      "workflowruns"
+    ],
+    "workflow.job.cancel": [
+      "workflowruns"
+    ],
+    "getBrands": [
+      "posts",
+      "brands"
+    ],
+    "getPosts": [
+      "posts"
+    ],
+    "getPostsPerformance": [
+      "posts"
+    ],
+    "posts.create_draft": [
+      "posts",
+      "content"
+    ],
+    "posts.delete": [
+      "posts"
+    ],
+    "posts.retry": [
+      "posts"
+    ],
+    "getOrganismBody": [
+      "dataflow"
+    ],
+    "getGuardianIssues": [
+      "reflexes",
+      "incident",
+      "guardian"
+    ],
+    "getGuardianStatus": [
+      "reflexes",
+      "guardian"
+    ],
+    "getOrganismHands": [
+      "reflexes",
+      "switch"
+    ],
+    "getReflexTriggers": [
+      "reflexes"
+    ],
+    "setLockdownMode": [
+      "reflexes",
+      "guardian"
+    ],
+    "autonomy.mode.set": [
+      "reflexes",
+      "autonomous"
+    ],
+    "getDreamInsights": [
+      "dreams"
+    ],
+    "getDreamLearningCurve": [
+      "dreams"
+    ],
+    "getDreamPatterns": [
+      "dreams"
+    ],
+    "getDreamsStatus": [
+      "dreams"
+    ],
+    "getOrganismSleep": [
+      "dreams"
+    ],
+    "dreams.insight.apply": [
+      "dreams"
+    ],
+    "runMetaDiagnose": [
+      "incident"
+    ],
+    "addGuardianBlocklistIp": [
+      "guardian"
+    ],
+    "getGuardianBlocklist": [
+      "guardian"
+    ],
+    "getRecentLogs": [
+      "guardian",
+      "livelogs"
+    ],
+    "removeGuardianBlocklistIp": [
+      "guardian"
+    ],
+    "scanGuardian": [
+      "guardian"
+    ],
+    "triggerSecurityScan": [
+      "guardian"
+    ],
+    "guardian.blocklist.add": [
+      "guardian"
+    ],
+    "guardian.blocklist.remove": [
+      "guardian"
+    ],
+    "guardian.scan": [
+      "guardian",
+      "github"
+    ],
+    "guardian.lockdown": [
+      "guardian"
+    ],
+    "guardian.security_scan": [
+      "guardian"
+    ],
+    "getLogStats": [
+      "livelogs"
+    ],
+    "getTracesRecent": [
+      "livelogs",
+      "traces"
+    ],
+    "getMonitoringStats": [
+      "monitoring"
+    ],
+    "getMetrics": [
+      "prometheus",
+      "apianalytics"
+    ],
+    "request": [
+      "prometheus"
+    ],
+    "getEngagementForecast": [
+      "predictions"
+    ],
+    "getOptimalPostingTimes": [
+      "predictions"
+    ],
+    "getPredictionConfidence": [
+      "predictions"
+    ],
+    "getAnalyticsPerformance": [
+      "analytics",
+      "apianalytics"
+    ],
+    "director.task.approve": [
+      "tasks"
+    ],
+    "director.task.reject": [
+      "tasks"
+    ],
+    "director.task.verify_outcome": [
+      "tasks"
+    ],
+    "getSchedule": [
+      "scheduler"
+    ],
+    "triggerBrandPost": [
+      "scheduler"
+    ],
+    "getAutonomousLoop": [
+      "autonomous"
+    ],
+    "getAutonomyStatus": [
+      "autonomous"
+    ],
+    "getCircuitBreakers": [
+      "autonomous"
+    ],
+    "getLearnedPatterns": [
+      "autonomous"
+    ],
+    "resetCircuitBreaker": [
+      "autonomous"
+    ],
+    "setAutonomyMode": [
+      "autonomous"
+    ],
+    "autonomy.circuit_breaker.reset": [
+      "autonomous"
+    ],
+    "getAlerts": [
+      "security"
+    ],
+    "getDeepHealth": [
+      "security"
+    ],
+    "getKeys": [
+      "security",
+      "apimanager"
+    ],
+    "getRateLimits": [
+      "security"
+    ],
+    "getSystemHealth": [
+      "security"
+    ],
+    "getAuditLogs": [
+      "audit"
+    ],
+    "example": [
+      "settings"
+    ],
+    "switchWorkspace": [
+      "workspaces"
+    ],
+    "workspace.create": [
+      "workspaces"
+    ],
+    "getUsers": [
+      "users"
+    ],
+    "getTenants": [
+      "tenants"
+    ],
+    "api_key.generate": [
+      "apimanager"
+    ],
+    "api_key.revoke": [
+      "apimanager"
+    ],
+    "brand.create": [
+      "brands"
+    ],
+    "getIntegrations": [
+      "integrations"
+    ],
+    "getPlugins": [
+      "integrations",
+      "pdf",
+      "marketplace",
+      "mis"
+    ],
+    "getSocialAccounts": [
+      "social"
+    ],
+    "getTwitterProviderStatus": [
+      "social"
+    ],
+    "social_account.create": [
+      "social"
+    ],
+    "social_account.health_check": [
+      "social"
+    ],
+    "getNotifications": [
+      "notifications"
+    ],
+    "getMessages": [
+      "messenger",
+      "email"
+    ],
+    "getKnowledge": [
+      "knowledge"
+    ],
+    "knowledge.create": [
+      "knowledge"
+    ],
+    "getFeatures": [
+      "features"
+    ],
+    "getCompetitorGaps": [
+      "competitors"
+    ],
+    "getCompetitorOpportunities": [
+      "competitors"
+    ],
+    "getCompetitorsList": [
+      "competitors"
+    ],
+    "getQualityHistory": [
+      "quality"
+    ],
+    "getQualityPosts": [
+      "quality"
+    ],
+    "getBotStatus": [
+      "content"
+    ],
+    "getContentCandidates": [
+      "content"
+    ],
+    "getContentQueue": [
+      "content"
+    ],
+    "content.candidate.stage": [
+      "content"
+    ],
+    "getRepos": [
+      "github"
+    ],
+    "getBusinessAutomationRules": [
+      "rules"
+    ],
+    "business_automation.rule.create": [
+      "rules"
+    ],
+    "business_automation.rule.update": [
+      "rules"
+    ],
+    "council.vote": [
+      "community"
+    ],
+    "getServices": [
+      "servicedetail"
+    ]
+  }
+}
