@@ -47,6 +47,7 @@ import { useOperatorWorkspaceStore, type OwnerWorkspaceMode } from '../../store/
 
 const PAGE_ICONS: Record<string, ReactNode> = {
   dashboard: <LayoutDashboard />,
+  'organism-intelligence': <Network />,
   'system-command-center': <Command />,
   'system-situation': <Activity />,
   'reliability-operations': <AlertOctagon />,
