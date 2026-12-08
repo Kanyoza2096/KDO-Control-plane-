@@ -83,10 +83,14 @@ export function getPageContractAlignment(pageId: string): PageContractAlignment 
   return PAGE_CONTRACT_ALIGNMENT[pageId] || { status: 'unbound', apiMethods: [], mutationMethods: [], notes: 'No alignment record.' };
 }
 
-export function getPageContractSummary() {
-  const values = Object.values(PAGE_CONTRACT_ALIGNMENT);
-  return values.reduce((acc, item) => {
-    acc[item.status] += 1;
-    return acc;
-  }, { authoritative: 0, 'backend-bound': 0, 'legacy-mutation': 0, unbound: 0 } as Record<PageContractStatus, number>);
+export function getPageContractSummary(): Record<PageContractStatus, number> {
+  const summary: Record<PageContractStatus, number> = {
+    authoritative: 0,
+    'backend-bound': 0,
+    'legacy-mutation': 0,
+    'local-tool': 0,
+    unbound: 0,
+  };
+  for (const item of Object.values(PAGE_CONTRACT_ALIGNMENT)) summary[item.status] += 1;
+  return summary;
 }
