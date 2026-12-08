@@ -19,6 +19,8 @@ import { GovernedActionDesk } from '../../components/system/GovernedActionDesk';
 import { BackendContractCoverage } from '../../components/system/BackendContractCoverage';
 import { GovernanceCockpit } from '../../components/system/GovernanceCockpit';
 import { OperatorPriorityBand } from './OperatorPriorityBand';
+import { MissionTimeline, type MissionTimelineEvent } from '../../components/mission/MissionTimeline';
+import { DirectorMissionLink } from '../../components/mission/DirectorMissionLink';
 
 const CRITICAL = new Set(['systemHealth', 'deepHealth', 'status', 'topology', 'organismVitals']);
 
@@ -141,6 +143,11 @@ export function DashboardPage() {
     () => api.getCommandCenterSituation() as Promise<CommandCenterSituation>,
     { refetchInterval: 10_000 }
   );
+  const directorTasksQuery = useBackendQuery<any>(
+    ['director', 'mission-tasks'],
+    () => api.getDirectorTasks(),
+    { refetchInterval: 20_000, retry: 0 }
+  );
 
   const situation = query.data;
   const [observedHistory, setObservedHistory] = useState<Array<{ at: string; cpu: number | null; memory: number | null }>>([]);
@@ -199,7 +206,27 @@ export function DashboardPage() {
     if (!item) return;
     openInvestigation({ kind: 'subsystem', id: name, label: name.replace(/([A-Z])/g, ' $1').trim(), evidence: { source: item.path, state: item.state, status: item.status, latencyMs: item.latencyMs, summary: item.ok ? 'Backend source responded and is available for investigation.' : (item.error ?? 'Backend source reported a failure.'), observedAt: situation?.generatedAt, facts: [['workspace', situation?.workspaceId ?? 'UNKNOWN'], ['source key', name]].map(([label, value]) => ({ label, value })) } });
   };
-  const refresh = () => query.refetch();
+  const refresh = () => { void query.refetch(); void directorTasksQuery.refetch(); };
+
+  const inspectTimelineEvent = (event: MissionTimelineEvent) => openInvestigation({
+    kind: 'subsystem',
+    id: event.id,
+    label: event.title,
+    eventId: event.origin === 'SITUATION' ? event.id : undefined,
+    commandId: event.commandId,
+    transactionId: event.transactionId,
+    correlationId: event.correlationId,
+    evidence: {
+      source: event.sourcePath ?? event.origin,
+      state: event.status ?? undefined,
+      observedAt: event.at ?? situation?.generatedAt,
+      summary: event.detail ?? event.title,
+      facts: Object.entries(event.evidence)
+        .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
+        .slice(0, 8)
+        .map(([label, value]) => ({ label, value: String(value) })),
+    },
+  });
 
   if (!isAuthenticated) return <PageContainer><OperatorStatePanel state="blocked" title="Authentication required" detail="Command Center telemetry is unavailable until an authenticated owner/operator session is established." /></PageContainer>;
 
@@ -222,6 +249,17 @@ export function DashboardPage() {
       </header>
 
       <OperatorPriorityBand situation={situation} onNavigate={setCurrentPage} />
+
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_.55fr]">
+        <MissionTimeline
+          situation={situation}
+          directorTasks={directorTasksQuery.data}
+          directorTasksError={directorTasksQuery.isError ? (directorTasksQuery.error?.message ?? 'Director task feed unavailable') : null}
+          onInspect={inspectTimelineEvent}
+        />
+        <DirectorMissionLink />
+      </section>
+
       <GovernedActionDesk />
       <GovernanceCockpit />
       <BackendContractCoverage />
