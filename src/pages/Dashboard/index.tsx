@@ -21,7 +21,7 @@ import { GovernanceCockpit } from '../../components/system/GovernanceCockpit';
 import { OperatorPriorityBand } from './OperatorPriorityBand';
 import { MissionTimeline, type MissionTimelineEvent } from '../../components/mission/MissionTimeline';
 import { DirectorMissionContextView } from '../../components/mission/DirectorMissionContextView';
-import { buildMissionContext } from '../../lib/missionContext';
+import { buildMissionContext, missionEvidenceIdentity } from '../../lib/missionContext';
 
 const CRITICAL = new Set(['systemHealth', 'deepHealth', 'status', 'topology', 'organismVitals']);
 
@@ -256,25 +256,28 @@ export function DashboardPage() {
     missionGraphQuery.error,
   ]);
 
-  const inspectTimelineEvent = (event: MissionTimelineEvent) => openInvestigation({
-    kind: 'subsystem',
-    id: event.id,
-    label: event.title,
-    eventId: event.origin === 'SITUATION' ? event.id : undefined,
-    commandId: event.commandId,
-    transactionId: event.transactionId,
-    correlationId: event.correlationId,
-    evidence: {
-      source: event.sourcePath ?? event.origin,
-      state: event.status ?? undefined,
-      observedAt: event.at ?? situation?.generatedAt,
-      summary: event.detail ?? event.title,
-      facts: Object.entries(event.evidence)
-        .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
-        .slice(0, 8)
-        .map(([label, value]) => ({ label, value: String(value) })),
-    },
-  });
+  const inspectTimelineEvent = (event: MissionTimelineEvent) => {
+    const identity = missionEvidenceIdentity(event);
+    openInvestigation({
+      kind: 'subsystem',
+      ...(identity.id ? { id: identity.id } : {}),
+      label: event.title,
+      eventId: identity.eventId ?? undefined,
+      commandId: identity.commandId ?? undefined,
+      transactionId: identity.transactionId ?? undefined,
+      correlationId: identity.correlationId ?? undefined,
+      evidence: {
+        source: event.sourcePath ?? event.origin,
+        state: event.status ?? undefined,
+        observedAt: event.at ?? situation?.generatedAt,
+        summary: event.detail ?? event.title,
+        facts: Object.entries(event.evidence)
+          .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
+          .slice(0, 8)
+          .map(([label, value]) => ({ label, value: String(value) })),
+      },
+    });
+  };
 
   if (!isAuthenticated) return <PageContainer><OperatorStatePanel state="blocked" title="Authentication required" detail="Command Center telemetry is unavailable until an authenticated owner/operator session is established." /></PageContainer>;
 
@@ -350,7 +353,7 @@ export function DashboardPage() {
         </section>
         <section className="mc-panel">
           <div className="mc-panel-head"><div><span className="mc-label">RECENT EVENTS</span><h2>Observed execution signals</h2></div><Radio className="h-5 w-5 text-cyan-300" /></div>
-          <ObservedEvents item={source(situation, 'events')} onEventClick={(event) => { const id = String(event.id ?? event.event_id ?? event.type ?? 'event'); const kind = text(event, 'type', 'event_type', 'name', 'kind') ?? 'EVENT'; openInvestigation({ kind: 'subsystem', id, label: kind, eventId: text(event, 'id', 'event_id') ?? undefined, decisionId: text(event, 'decisionId', 'decision_id') ?? undefined, commandId: text(event, 'commandId', 'command_id') ?? undefined, transactionId: text(event, 'transactionId', 'transaction_id') ?? undefined, correlationId: text(event, 'correlationId', 'correlation_id') ?? undefined, evidence: { source: source(situation, 'events')?.path, state: source(situation, 'events')?.state, status: source(situation, 'events')?.status, latencyMs: source(situation, 'events')?.latencyMs, observedAt: text(event, 'timestamp', 'created_at', 'observedAt', 'occurredAt') ?? situation?.generatedAt, summary: text(event, 'message', 'description', 'summary') ?? 'Observed event payload supplied by the backend.', facts: Object.entries(event).filter(([, value]) => ['string','number','boolean'].includes(typeof value)).slice(0, 8).map(([label, value]) => ({ label, value: String(value) })) } }); }} />
+          <ObservedEvents item={source(situation, 'events')} onEventClick={(event) => { const kind = text(event, 'type', 'event_type', 'name', 'kind') ?? 'EVENT'; const eventId = text(event, 'id', 'event_id') ?? undefined; openInvestigation({ kind: 'subsystem', ...(eventId ? { id: eventId } : {}), label: kind, eventId, decisionId: text(event, 'decisionId', 'decision_id') ?? undefined, commandId: text(event, 'commandId', 'command_id') ?? undefined, transactionId: text(event, 'transactionId', 'transaction_id') ?? undefined, correlationId: text(event, 'correlationId', 'correlation_id') ?? undefined, evidence: { source: source(situation, 'events')?.path, state: source(situation, 'events')?.state, status: source(situation, 'events')?.status, latencyMs: source(situation, 'events')?.latencyMs, observedAt: text(event, 'timestamp', 'created_at', 'observedAt', 'occurredAt') ?? situation?.generatedAt, summary: text(event, 'message', 'description', 'summary') ?? 'Observed event payload supplied by the backend.', facts: Object.entries(event).filter(([, value]) => ['string','number','boolean'].includes(typeof value)).slice(0, 8).map(([label, value]) => ({ label, value: String(value) })) } }); }} />
         </section>
       </section>
 

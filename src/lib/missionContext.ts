@@ -26,7 +26,13 @@ export type MissionSourceState =
   | 'UNKNOWN';
 
 export interface MissionTimelineEvent {
-  id: string;
+  /**
+   * Authoritative identifier supplied by the backend, or null when the backend
+   * supplied none. UI-generated placeholders must never appear here.
+   */
+  id: string | null;
+  /** Stable, non-authoritative key used only for React rendering and sorting. */
+  renderKey: string;
   at: string | null;
   atMs: number | null;
   kind: string;
@@ -93,6 +99,10 @@ export interface MissionIdentity {
   detail: string;
   provenance: string;
   observedAt: string | null;
+  /** Number of mission rows returned by the authoritative index, when observed. */
+  missionCount: number | null;
+  /** True when multiple missions were returned without a current/selected marker. */
+  selectionRequired: boolean;
 }
 
 export interface MissionConversationContract {
@@ -307,7 +317,8 @@ function mapSituationEvents(situation: CommandCenterSituation | undefined, event
     const kind = firstText(data, ['type', 'event_type', 'event_name', 'name', 'kind']) ?? 'EVENT';
     const at = firstTimestamp(data, ['timestamp', 'created_at', 'createdAt', 'observedAt', 'observed_at', 'occurredAt', 'occurred_at']);
     return {
-      id: text(data.id) ?? text(data.event_id) ?? `${kind}-${index}`,
+      id: text(data.id) ?? text(data.event_id) ?? null,
+      renderKey: `${kind}-${index}`,
       at,
       atMs: parseMissionTimestamp(at),
       kind,
@@ -330,7 +341,8 @@ function mapSituationEvents(situation: CommandCenterSituation | undefined, event
     const kind = commandId ? `COMMAND ${commandId}` : 'EXECUTION';
     const at = firstTimestamp(data, ['updatedAt', 'updated_at', 'createdAt', 'created_at', 'timestamp', 'observedAt', 'observed_at']);
     return {
-      id: text(data.transactionId) ?? text(data.transaction_id) ?? text(data.id) ?? `execution-${index}`,
+      id: text(data.transactionId) ?? text(data.transaction_id) ?? text(data.id) ?? null,
+      renderKey: `execution-${index}`,
       at,
       atMs: parseMissionTimestamp(at),
       kind,
@@ -356,7 +368,8 @@ function mapDirectorTasks(value: unknown): MissionTimelineEvent[] {
     const title = firstText(data, ['title', 'objective', 'name', 'description']) ?? 'Director task';
     const at = firstTimestamp(data, ['updatedAt', 'updated_at', 'createdAt', 'created_at', 'timestamp', 'observedAt', 'observed_at']);
     return {
-      id: text(data.id) ?? text(data.task_id) ?? text(data.taskId) ?? `director-task-${index}`,
+      id: text(data.id) ?? text(data.task_id) ?? text(data.taskId) ?? null,
+      renderKey: `director-task-${index}`,
       at,
       atMs: parseMissionTimestamp(at),
       kind: 'DIRECTOR TASK',
@@ -449,37 +462,111 @@ function projectMissionGraph(value: unknown, loading: boolean, error: string | n
   };
 }
 
+const CURRENT_MISSION_MARKERS = ['current', 'is_current', 'isCurrent', 'selected', 'is_selected', 'isSelected', 'active_mission', 'activeMission'];
+
+function isMarkedCurrentMission(row: Record<string, unknown>): boolean {
+  return CURRENT_MISSION_MARKERS.some((key) => row[key] === true);
+}
+
 function deriveIdentity(missions: unknown, source: SourceProjection): MissionIdentity {
-  const first = record(rows(missions, ['missions', 'items', 'results'])[0]);
+  const list = rows(missions, ['missions', 'items', 'results']);
   const observedAt = source.observedAt;
-  if (!first) {
+  const missionCount = missions === undefined || missions === null ? null : list.length;
+  const base = {
+    state: source.state,
+    provenance: 'GET /director/missions',
+    observedAt,
+    missionCount,
+    selectionRequired: false,
+  };
+
+  if (!list.length) {
     return {
+      ...base,
       missionId: null,
       status: null,
       phase: null,
       planId: null,
       version: null,
-      state: source.state,
       detail: source.state === 'EMPTY'
         ? 'The authoritative mission index responded with zero missions. No mission identity is asserted.'
         : 'No mission identity was supplied by the authoritative mission index.',
-      provenance: 'GET /director/missions',
-      observedAt,
     };
   }
-  const missionId = firstText(first, ['mission_id', 'missionId', 'id']);
+
+  const records = list
+    .map((value) => record(value))
+    .filter((value): value is Record<string, unknown> => value !== null);
+  const marked = records.filter(isMarkedCurrentMission);
+
+  if (marked.length > 1) {
+    return {
+      ...base,
+      missionId: null,
+      status: null,
+      phase: null,
+      planId: null,
+      version: null,
+      selectionRequired: true,
+      detail: `MISSION SELECTION REQUIRED — ${records.length} missions were returned and ${marked.length} claim to be current. No mission identity is asserted.`,
+    };
+  }
+
+  let selected: Record<string, unknown>;
+  let detail: string;
+  if (marked.length === 1) {
+    selected = marked[0];
+    detail = 'Mission identity projected from the row marked current by the authoritative mission index.';
+  } else if (records.length === 1) {
+    selected = records[0];
+    detail = 'Mission identity projected from the only mission returned by the authoritative mission index.';
+  } else {
+    return {
+      ...base,
+      missionId: null,
+      status: null,
+      phase: null,
+      planId: null,
+      version: null,
+      selectionRequired: true,
+      detail: `MISSION SELECTION REQUIRED — ${records.length} missions were returned without a current marker. No mission identity is asserted; select a mission in the Director surface.`,
+    };
+  }
+
+  const missionId = firstText(selected, ['mission_id', 'missionId', 'id']);
   return {
+    ...base,
     missionId,
-    status: firstText(first, ['status', 'state']),
-    phase: firstText(first, ['phase', 'lifecycle']),
-    planId: firstText(first, ['plan_id', 'planId']),
-    version: scalarText(first.version),
-    state: source.state,
+    status: firstText(selected, ['status', 'state']),
+    phase: firstText(selected, ['phase', 'lifecycle']),
+    planId: firstText(selected, ['plan_id', 'planId']),
+    version: scalarText(selected.version),
     detail: missionId
-      ? 'Mission identity projected from the first row returned by the authoritative mission index.'
+      ? detail
       : 'The authoritative mission index returned a row without a mission identifier.',
-    provenance: 'GET /director/missions',
-    observedAt,
+  };
+}
+
+export interface MissionEvidenceIdentity {
+  id: string | null;
+  eventId: string | null;
+  transactionId: string | null;
+  correlationId: string | null;
+  commandId: string | null;
+}
+
+/**
+ * Only backend-supplied identifiers are exposed. A UI render key is never
+ * promoted to an evidence identity, so a generated placeholder can never be
+ * passed into investigation or evidence fields.
+ */
+export function missionEvidenceIdentity(event: MissionTimelineEvent): MissionEvidenceIdentity {
+  return {
+    id: event.id,
+    eventId: event.origin === 'SITUATION' ? event.id : null,
+    transactionId: event.transactionId ?? (event.origin === 'EXECUTION' ? event.id : null),
+    correlationId: event.correlationId ?? null,
+    commandId: event.commandId ?? null,
   };
 }
 
@@ -493,10 +580,10 @@ export function buildMissionContext(input: MissionContextInput): MissionContext 
   const graph = projectMissionGraph(input.missionGraph, Boolean(input.missionGraphLoading), input.missionGraphError, now, input.staleAfterMs);
 
   const events = [...mapSituationEvents(situation, eventSource, executionSource), ...mapDirectorTasks(input.directorTasks)].sort((a, b) => {
-    if (a.atMs !== null && b.atMs !== null) return b.atMs - a.atMs || a.id.localeCompare(b.id);
+    if (a.atMs !== null && b.atMs !== null) return b.atMs - a.atMs || a.renderKey.localeCompare(b.renderKey);
     if (a.atMs !== null) return -1;
     if (b.atMs !== null) return 1;
-    return a.id.localeCompare(b.id);
+    return a.renderKey.localeCompare(b.renderKey);
   });
 
   const timelineSources: MissionSourceEvidence[] = [
