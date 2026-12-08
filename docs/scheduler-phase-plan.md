@@ -9,7 +9,8 @@ Evidence: `src/components/scheduler/SchedulerCalendar.tsx`, `SchedulerCalendarVi
 - Month, week and agenda projections over declared cadence (`GET /schedule`), observed posts (`GET /posts`) and advisory optimal-time evidence (`GET /predictions/optimal-times`).
 - Explicit timezone and DST semantics; invalid instants are not silently shifted.
 - No mutation endpoint, no governed-command dispatch and no scheduling bypass.
-- `test:p165` passes 32 checks.
+- The current day is marked with a small cyan pulse and `TODAY` label in Month view, and a compact pulse in Week and Agenda headers. It is a current-day marker only, not a health, activity or publication claim.
+- `test:p165` passes 33 checks.
 
 ## Phase B — scheduled-post preview composer (delivered)
 

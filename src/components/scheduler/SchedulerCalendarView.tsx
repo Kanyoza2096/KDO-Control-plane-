@@ -108,6 +108,20 @@ function emptyMessageFor(state: CalendarLayerState, emptyMessage: string): strin
   return emptyMessage;
 }
 
+
+function TodayMarker({ compact = false }: { compact?: boolean }) {
+  return (
+    <span
+      className={cn('kdo-calendar-today', compact && 'is-compact')}
+      title="Today · current day marker"
+      aria-hidden="true"
+    >
+      <span className="kdo-calendar-today-pulse" />
+      {!compact && 'TODAY'}
+    </span>
+  );
+}
+
 export function SchedulerCalendarView({
   brands,
   scheduleState,
@@ -588,7 +602,7 @@ export function SchedulerCalendarView({
                       <div className="kdo-calendar-dayhead">
                         <span className="kdo-calendar-daynum">{Number(dateKey.slice(8, 10))}</span>
                         <span className="kdo-calendar-dayflags">
-                          {isToday && <span className="kdo-calendar-today">TODAY</span>}
+                          {isToday && <TodayMarker />}
                           {advisory && <span className="kdo-calendar-advisory-dot" title="Advisory optimal-time evidence" />}
                           {hasWarnings && (
                             <span className="kdo-calendar-daywarn" title="Contains timestamp, timezone or duplicate-slot warnings">
@@ -636,9 +650,9 @@ export function SchedulerCalendarView({
                   type="button"
                   className="kdo-calendar-weekhead"
                   onClick={() => setSelectedDate(dateKey)}
-                  aria-label={`Open ${formatLongDateKey(dateKey)}`}
+                  aria-label={`Open ${formatLongDateKey(dateKey)}${isToday ? ', today' : ''}`}
                 >
-                  <span>{formatDateKeyLabel(dateKey)}</span>
+                  <span className="kdo-calendar-weekdate">{formatDateKeyLabel(dateKey)}{isToday && <TodayMarker compact />}</span>
                   <span className="kdo-calendar-weekmeta">
                     {dayEvents.length ? `${dayEvents.length} events` : emptyLabel}
                     {advisory ? ' · ADVISORY' : ''}
@@ -675,9 +689,9 @@ export function SchedulerCalendarView({
                   type="button"
                   className="kdo-calendar-agenda-head"
                   onClick={() => setSelectedDate(dateKey)}
-                  aria-label={`Open ${formatLongDateKey(dateKey)}`}
+                  aria-label={`Open ${formatLongDateKey(dateKey)}${isToday ? ', today' : ''}`}
                 >
-                  <span className="kdo-calendar-agenda-date">{formatDateKeyLabel(dateKey)}</span>
+                  <span className="kdo-calendar-agenda-date">{formatDateKeyLabel(dateKey)}{isToday && <TodayMarker compact />}</span>
                   <span className="kdo-calendar-agenda-meta">
                     {dayEvents.length ? `${dayEvents.length} events` : emptyLabel}
                     {advisory ? ' · ADVISORY' : ''}

@@ -428,11 +428,51 @@
 }
 
 .kdo-calendar-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: #a5f3fc;
   font-family: var(--kdo-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 7px;
   font-weight: 800;
   letter-spacing: 0.08em;
+}
+
+.kdo-calendar-today.is-compact {
+  gap: 0;
+}
+
+.kdo-calendar-today-pulse {
+  position: relative;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.22), 0 0 7px rgba(34, 211, 238, 0.5);
+}
+
+.kdo-calendar-today-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  border-radius: inherit;
+  animation: kdo-today-pulse 2.6s ease-out infinite;
+}
+
+@keyframes kdo-today-pulse {
+  0% { transform: scale(0.65); opacity: 0.75; }
+  70% { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kdo-calendar-today-pulse::after {
+    animation: none;
+    opacity: 0.35;
+    transform: scale(1);
+  }
 }
 
 .kdo-calendar-advisory-dot {
@@ -619,6 +659,12 @@
   background: rgba(34, 211, 238, 0.04);
 }
 
+.kdo-calendar-weekdate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .kdo-calendar-weekmeta {
   color: var(--kc-subtle);
   font-size: 8px;
@@ -670,6 +716,9 @@
 }
 
 .kdo-calendar-agenda-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--kdo-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 10px;
   font-weight: 700;
@@ -1153,6 +1202,12 @@
 
   .kdo-calendar-today {
     font-size: 6px;
+    gap: 3px;
+  }
+
+  .kdo-calendar-today-pulse {
+    width: 4px;
+    height: 4px;
   }
 
   .kdo-calendar-chips {

@@ -130,8 +130,9 @@ Files: `src/components/scheduler/SchedulerCalendar.tsx`, `src/components/schedul
 - Per-brand daily caps are shown as an aggregate reference and marked `PARTIAL` when any brand cap is unknown. Post records do not carry brand attribution, so the calendar does not make a per-brand over-cap claim.
 - Recurring content/news conflicts are consolidated into one banner instead of marking every day. Date-specific warnings (DST, timezone unknown, timestamp issues) remain on the affected day.
 - Month view is an accessible grid with roving focus, arrow-key movement, `aria-current="date"`, per-day labels, a 40px mobile target, and a compact dot treatment on narrow screens. Week and Agenda views are available at every breakpoint. The day drawer is a labelled modal with focus trapping, Escape dismissal, focus restoration and body scroll lock.
+- The current day is marked with a small cyan pulse and `TODAY` label in Month view, and a compact pulse in Week and Agenda headers. It is a current-day marker only, not a health, activity or publication claim. The pulse respects `prefers-reduced-motion`.
 - ICS export is explicitly “current view”, provenance-labelled (`CADENCE_PROJECTION` / `OBSERVED_POST`), and skips events without a valid instant. It does not export an invented time.
-- `test:p165` passes 32 checks covering timezone conversion, DST gap/ambiguity, timestamp parsing, workspace-scoped container wiring, no-mutation source checks, responsive CSS, advisory labelling, conflict consolidation and ICS escaping.
+- `test:p165` passes 33 checks covering timezone conversion, DST gap/ambiguity, timestamp parsing, workspace-scoped container wiring, no-mutation source checks, responsive CSS, advisory labelling, conflict consolidation, ICS escaping and the current-day marker boundary.
 
 ### I. Scheduler one-off scheduled post (governed, P167)
 
@@ -197,7 +198,7 @@ All commands below were run from the repository root against the hardening head.
 | `npm run test:p162` | PASS — LOADING/EMPTY/STALE/UNAVAILABLE/ERROR/UNKNOWN states, shared context, Director contract and evidence actions |
 | `npm run test:p163` | PASS — explicit state mapping, configuration-not-readiness, workspace switching, overlap guards, per-source isolation and route wiring |
 | `npm run test:p164` | PASS — 18 checks: scheduler state provenance, activity language, timezone wrapping and mobile trigger |
-| `npm run test:p165` | PASS — 32 checks: calendar timezone/DST truth, post projection, no-mutation boundary, ICS export and responsive semantics |
+| `npm run test:p165` | PASS — 33 checks: calendar timezone/DST truth, post projection, no-mutation boundary, ICS export, responsive semantics and current-day marker |
 | `npm run test:p166` | PASS — 14 checks: one mission-context builder, Director-page shared tab, shared timeline/graph and explicit transcript contract |
 | `npm run test:p167` | PASS — 48 checks: schedule preview conversion, DST, conflicts, command gate, no-mutation boundary and ICS exclusion |
 | `npm run test:engineering-repository-binding` | PASS — paused binding handler authority boundary |
@@ -219,6 +220,8 @@ Screenshots were captured from the real `MissionTimeline` and `DirectorMissionCo
 | Scheduler mobile 390 | `docs/visual-evidence/scheduler-brand-states-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
 | Calendar desktop 1440 | `docs/visual-evidence/scheduler-calendar-desktop.png` | viewport 1440, `scrollWidth` 1440, `clientWidth` 1440, calendar height 1149, no horizontal overflow |
 | Calendar mobile 390 | `docs/visual-evidence/scheduler-calendar-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, calendar height 1185, no horizontal overflow |
+| Calendar today marker desktop 1200 | `docs/visual-evidence/scheduler-calendar-today-desktop.png` | viewport 1200, Month view rendered from fixture data, cyan pulse + `TODAY` visible on 8 December, no horizontal overflow observed |
+| Calendar today marker mobile 390 | `docs/visual-evidence/scheduler-calendar-today-mobile.png` | viewport 390, Month view rendered from fixture data, compact pulse + `TODAY` visible, no horizontal overflow observed |
 | Scheduler composer desktop 1200 | `docs/visual-evidence/scheduler-composer-preview-desktop.png` | viewport 1200, composer rendered with `posts.schedule` advertised as a layout fixture, queue control visible, no horizontal overflow observed |
 | Scheduler composer mobile 390 | `docs/visual-evidence/scheduler-composer-preview-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
 | Day detail desktop 600 | `docs/visual-evidence/scheduler-calendar-detail-desktop.png` | viewport 600, `scrollWidth` 600, `clientWidth` 600, drawer height 1358, no horizontal overflow |

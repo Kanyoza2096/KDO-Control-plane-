@@ -307,6 +307,18 @@ check('calendar styles are imported and responsive', () => {
   assert.ok(css.includes(':focus-visible'));
 });
 
+check('today marker is a current-day indicator, not a health signal', () => {
+  assert.ok(view.includes('TodayMarker'));
+  assert.ok(view.includes('Today · current day marker'));
+  assert.ok((view.match(/<TodayMarker/g) || []).length >= 3);
+  assert.ok(view.includes('kdo-calendar-today-pulse'));
+  assert.ok(css.includes('.kdo-calendar-today-pulse'));
+  assert.ok(css.includes('@keyframes kdo-today-pulse'));
+  assert.ok(css.includes('background: #22d3ee'));
+  assert.ok(!view.includes('LIVE HEALTH'));
+  assert.ok(!css.includes('.kdo-calendar-today-pulse {\n  background: #22c55e'));
+});
+
 check('calendar does not use green for cadence activity', () => {
   assert.ok(!css.includes('.kdo-calendar-chip.is-content {\n  border-color: rgba(52, 211, 153'));
   assert.ok(css.includes('--kc-emerald') && css.includes('.kdo-calendar-chip.is-published'));
