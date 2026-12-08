@@ -1,10 +1,10 @@
 import { ArrowUpRight, BrainCircuit, GitBranch, LockKeyhole, ShieldCheck, Workflow } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { StatusPill } from '../ui/StatusPill';
 import { cn } from '../../lib/utils';
 import {
   missionSourceLabel,
   missionSourceTone,
-  statusTone,
   type MissionContext,
   type MissionSourceEvidence,
 } from '../../lib/missionContext';
@@ -54,7 +54,7 @@ export function DirectorMissionContextView({ context, onOpenDirector }: {
           {context.identity.missionId ? (
             <>
               <span className="break-all text-cyan-200">{context.identity.missionId}</span>
-              {context.identity.status && <span className={cn('rounded-full border px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em]', statusTone(context.identity.status))}>{context.identity.status}</span>}
+              <StatusPill status={context.identity.status} />
             </>
           ) : (
             <span className="text-slate-400">{missionSourceLabel(context.identity.state)}</span>
@@ -96,7 +96,7 @@ export function DirectorMissionContextView({ context, onOpenDirector }: {
               <li key={`${node.id ?? 'node'}-${index}`} className="flex min-w-0 items-start gap-1.5 text-[10px] leading-4 opacity-85">
                 <Workflow className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{node.label}</span>
-                {node.status && <span className={cn('shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em]', statusTone(node.status))}>{node.status}</span>}
+                <StatusPill status={node.status} size="xs" />
               </li>
             ))}
           </ul>

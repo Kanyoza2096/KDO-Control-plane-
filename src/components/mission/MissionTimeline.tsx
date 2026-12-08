@@ -2,13 +2,13 @@ import { useMemo } from 'react';
 import { AlertTriangle, ChevronRight, Clock3, ExternalLink, FileSearch, GitBranch, Radio, ShieldCheck, Workflow } from 'lucide-react';
 import { AwaitingTelemetry } from '../ui/AwaitingTelemetry';
 import { Button } from '../ui/Button';
+import { StatusPill } from '../ui/StatusPill';
 import { formatAge } from '../../lib/observability';
 import { cn } from '../../lib/utils';
 import {
   missionSourceLabel,
   missionSourceTone,
   primitiveEntries,
-  statusTone,
   type MissionContext,
   type MissionSourceEvidence,
   type MissionTimelineEvent,
@@ -55,7 +55,7 @@ function TimelineEvent({ event, onInspect }: { event: MissionTimelineEvent; onIn
         </span>
         <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em] text-slate-400">{event.origin}</span>
         <span className="order-last w-full break-words pl-5 text-[11px] font-medium leading-5 text-slate-200 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 sm:truncate sm:pl-0">{event.title}</span>
-        {event.status && <span className={cn('rounded-full border px-2 py-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.1em]', statusTone(event.status))}>{event.status}</span>}
+        <StatusPill status={event.status} />
       </summary>
       <div className="ml-5 mt-2 rounded-xl border border-white/8 bg-black/20 p-3">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] text-slate-500">

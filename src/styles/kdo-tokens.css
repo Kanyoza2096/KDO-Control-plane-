@@ -54,11 +54,30 @@
   --kdo-space-8: 2rem;
 
   /* Type scale: compact operator density, not marketing display type. */
+  --kdo-font-sans: 'Outfit', system-ui, sans-serif;
+  --kdo-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --kdo-text-micro: 0.5625rem;
   --kdo-text-xs: 0.625rem;
   --kdo-text-sm: 0.6875rem;
   --kdo-text-body: 0.8125rem;
   --kdo-text-lg: 1.125rem;
+
+  /* Chart series: ordered, restrained, and readable on the midnight surface. */
+  --kdo-chart-1: var(--kdo-cyan);
+  --kdo-chart-2: var(--kdo-turquoise);
+  --kdo-chart-3: var(--kdo-amber);
+  --kdo-chart-4: #94a3b8;
+  --kdo-chart-5: #cbd5e1;
+  --kdo-chart-grid: rgba(148, 163, 184, 0.10);
+  --kdo-chart-axis: rgba(148, 163, 184, 0.18);
+
+  /* Table and timeline surfaces: evidence first, decoration last. */
+  --kdo-table-header: rgba(148, 163, 184, 0.06);
+  --kdo-table-row: rgba(255, 255, 255, 0.018);
+  --kdo-table-row-hover: rgba(34, 211, 238, 0.045);
+  --kdo-timeline-rail: rgba(148, 163, 184, 0.16);
+  --kdo-timeline-node: var(--kdo-cyan);
+  --kdo-timeline-node-muted: var(--kdo-text-faint);
 
   /* Elevation: restrained depth on the midnight surface. */
   --kdo-elev-1: 0 1px 0 rgba(255, 255, 255, 0.025), 0 8px 24px rgba(0, 0, 0, 0.18);

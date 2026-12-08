@@ -92,6 +92,16 @@ Files: `src/pages/registry.tsx`, `src/components/Sidebar.tsx`, `src/lib/pageCont
 - Engineering repository-binding UI and the existing Engineering console remain present. `test:engineering-repository-binding` and `test:engineering-workspace-ux` pass.
 - `settings` alignment metadata was corrected from the stale placeholder `example` to the observed `getSystemHealth` and `switchWorkspace` calls.
 
+### F. Visual benchmark and design-system layer
+
+Files: `docs/visual-benchmark-report.md`, `docs/kdo-design-system-spec.md`, `docs/screen-redesign-map.md`, `src/components/ui/StatusPill.tsx`, `src/styles/kdo-tokens.css`.
+
+- Verified official repositories and licences for Backstage, Coolify, Grafana, Langfuse, Temporal Web UI, Windmill, n8n and OpenHands. The report records the exact licence terms, including the non-OSI n8n Sustainable Use License and the mixed AGPL/proprietary Windmill terms.
+- Added a design-system specification covering tokens, typography, spacing, surfaces, status semantics, chart/table/timeline patterns, accessibility and responsive rules.
+- Added a route-by-route redesign map covering all 119 registered routes plus the modules without a dedicated route: Campaigns, Memory, Health, OODA, Swarm Runtime and agent/workforce records.
+- Added a shared `StatusPill` primitive so mission, Director and graph status use one semantic mapping and one accessible markup path.
+- Added chart, table and timeline tokens. No third-party code, assets, logos or enterprise features were copied.
+
 ## 4. Module audit and decisions
 
 Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICATE`, `UNAVAILABLE`). Decisions are `KEEP`, `REBUILD`, `CONSOLIDATE` or `DELETE`. “Phase” refers to the roadmap in `docs/elite-module-roadmap.md`.
@@ -148,20 +158,20 @@ All commands below were run from the repository root against the hardening head.
 
 ## 6. Visual evidence
 
-Screenshots were captured from the real `MissionTimeline` and `DirectorMissionContextView` components rendered with fixture data. The fixture is labelled as not live telemetry. The responsive harness measured rendered content width against the device width.
+Screenshots were captured from the real `MissionTimeline` and `DirectorMissionContextView` components rendered with fixture data. The fixture is labelled as not live telemetry. Chromium DevTools device emulation measured the rendered width at each breakpoint.
 
 | View | Evidence | Observed measurement |
 | --- | --- | --- |
-| Desktop 1440 | `docs/visual-evidence/mission-context-desktop.png` | viewport 1440, content 1440, no horizontal overflow |
-| Tablet 768 | `docs/visual-evidence/mission-context-tablet.png` | viewport 768, content 762, no horizontal overflow |
-| Mobile 390 | `docs/visual-evidence/mission-context-mobile.png` | viewport 390, content 384, no horizontal overflow |
+| Desktop 1440 | `docs/visual-evidence/mission-context-desktop.png` | viewport 1440, `scrollWidth` 1440, `clientWidth` 1440, no horizontal overflow |
+| Tablet 768 | `docs/visual-evidence/mission-context-tablet.png` | viewport 768, `scrollWidth` 768, `clientWidth` 768, no horizontal overflow |
+| Mobile 390 | `docs/visual-evidence/mission-context-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
 | Loading state | `docs/visual-evidence/mission-context-loading.png` | counts `…`, footer `event count pending`, no empty/healthy assertion |
 
 ## 7. Limitations and unknowns
 
 - No live KCPG gateway or production backend was available in this environment. The audit proves frontend contract posture, component behaviour and static wiring. It does not prove live endpoint availability, live command advertisement or production data freshness.
 - The visual harness uses fixture data. It demonstrates state rendering and responsive layout, not production telemetry.
-- Responsive checks used iframe rendering at 390, 768 and 1440 CSS pixels. Playwright/Puppeteer were not installed, so there was no full device emulation, touch testing or mobile Safari run.
+- Responsive checks used Chromium DevTools device emulation at 390, 768 and 1440 CSS pixels with measured `scrollWidth` and `clientWidth`. There was no touch testing, mobile Safari run or full assistive-technology audit.
 - CI checks on GitHub were not re-run by this local session. Local typecheck, targeted certifications, transport checks and production build passed. PR checks must be read from GitHub after the push.
 - `Campaigns` and a first-class `Memory` module remain UNAVAILABLE or PARTIAL. No backend contract was invented to make them appear complete.
 - The `settings` alignment metadata drift was corrected, but the Settings page still mixes local display preferences with authoritative session and health reads. A future pass should split those concerns explicitly.
