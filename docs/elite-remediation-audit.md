@@ -102,6 +102,19 @@ Files: `docs/visual-benchmark-report.md`, `docs/kdo-design-system-spec.md`, `doc
 - Added a shared `StatusPill` primitive so mission, Director and graph status use one semantic mapping and one accessible markup path.
 - Added chart, table and timeline tokens. No third-party code, assets, logos or enterprise features were copied.
 
+### G. Scheduler truth and activity language
+
+Files: `src/pages/Scheduler/index.tsx`, `src/components/scheduler/BrandSchedulerCard.tsx`, `src/components/scheduler/SchedulerTimeline.tsx`, `scripts/phase164-scheduler-truth-certify.mjs`.
+
+- Added an explicit `LOADING` / `ERROR` / `UNAVAILABLE` / `STALE` / `OBSERVED` state and a source strip with `GET /schedule`, workspace, observation time and state.
+- Replaced `READY` with `OBSERVED`. A successful read is an observation, not a readiness claim.
+- Replaced the universal “trigger enabled” claim with “trigger available”. Per-brand blocks remain visible and actionable.
+- Removed green and violet from running, idle, current-hour and timeline activity. Cyan is activity, amber is caution, slate is unknown.
+- Static `IDLE` or `CAP REACHED` status no longer renders as “live workflow activity”. Latest reported state is labelled separately from active workflow evidence.
+- The 24-hour strip is now an accessible projection with an explicit “not a health or execution claim” description. News uses turquoise; fired slots use a neutral outline.
+- The manual trigger is 40px and full-width on mobile. Brand identifiers wrap without splitting the timezone arbitrarily.
+- `test:p164` passes 18 checks. Lifecycle create/edit/pause/resume remain disabled.
+
 ## 4. Module audit and decisions
 
 Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICATE`, `UNAVAILABLE`). Decisions are `KEEP`, `REBUILD`, `CONSOLIDATE` or `DELETE`. “Phase” refers to the roadmap in `docs/elite-module-roadmap.md`.
@@ -109,7 +122,7 @@ Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICAT
 | Module | Route / component | Actual dependency evidence | Class | Decision | Provenance, actions and responsive notes | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
 | Overview | `dashboard` / `DashboardPage` | `getCommandCenterSituation`, `getDashboardLive`, `getGatewayObservability`, `getGatewaySlo` | REAL | KEEP | Authoritative aggregate. Read-only. Explicit loading, empty, unavailable and stale states. Responsive command deck verified by P121/P127/P129. | 1 |
-| Scheduler | `scheduler` / `SchedulerPage` | `getSchedule`, `triggerBrandPost` | PARTIAL | REBUILD | Schedule reads are real; per-brand immediate trigger is workspace-guarded. Create/edit/pause/resume have no complete governed contract and remain unavailable. P147 covers evidence integrity. | 3 |
+| Scheduler | `scheduler` / `SchedulerPage` | `getSchedule`, `triggerBrandPost` | PARTIAL | REBUILD | Schedule reads are real; per-brand immediate trigger is workspace-guarded. Create/edit/pause/resume have no complete governed contract and remain unavailable. P147 covers evidence integrity; P164 covers state provenance, activity language and responsive controls. | 3 |
 | Brands | `brands` / `BrandsPage` | `getBrands`, `brand.create` | REAL | KEEP | Workspace-scoped inventory plus governed create. No brand deletion or silent promotion. P94/P118 cover brand truth and accessibility. | 2 |
 | Content / Publishing | `content`, `posts`, `quality`, `social`, `predictions` | `getBotStatus`, `getContentCandidates`, `getContentQueue`, `getPosts`, `getPostsPerformance`, `getQualityHistory`, `getQualityPosts`, `getSocialAccounts`, `getTwitterProviderStatus`, `getEngagementForecast` | REAL / PARTIAL | KEEP / CONSOLIDATE | Candidate staging, draft creation, deletion and failed-post retry are governed. Live publication remains a separate Action Kernel workflow. Analytics confidence and unknown values stay explicit. P93/P117/P108 cover post, draft and prediction truth. | 2 |
 | Campaigns | No dedicated route. Campaign outcome attribution appears only as a `social_campaign_outcomes` source in Director publishing operations. | No campaign CRUD, launch or attribution contract is registered. | UNAVAILABLE | REBUILD | Do not present campaign management as available. The only observed campaign evidence is an outcome-attribution source inside Director publishing operations. A workspace-scoped campaign contract is required before any UI is promoted. | 6 |
@@ -166,6 +179,8 @@ Screenshots were captured from the real `MissionTimeline` and `DirectorMissionCo
 | Tablet 768 | `docs/visual-evidence/mission-context-tablet.png` | viewport 768, `scrollWidth` 768, `clientWidth` 768, no horizontal overflow |
 | Mobile 390 | `docs/visual-evidence/mission-context-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
 | Loading state | `docs/visual-evidence/mission-context-loading.png` | counts `…`, footer `event count pending`, no empty/healthy assertion |
+| Scheduler desktop 1200 | `docs/visual-evidence/scheduler-brand-states-desktop.png` | viewport 1200, `scrollWidth` 1200, `clientWidth` 1200, no horizontal overflow |
+| Scheduler mobile 390 | `docs/visual-evidence/scheduler-brand-states-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
 
 ## 7. Limitations and unknowns
 

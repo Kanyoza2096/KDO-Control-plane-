@@ -35,6 +35,14 @@ export function SchedulerPage() {
   // but explicitly mark it stale instead of presenting it as current.
   const hasUsableSnapshot = !scheduleUnavailable;
   const scheduleStale = query.isError && hasUsableSnapshot;
+  const schedulerState = query.isLoading && !hasUsableSnapshot ? 'LOADING'
+    : query.isError && !hasUsableSnapshot ? 'ERROR'
+      : scheduleUnavailable ? 'UNAVAILABLE'
+        : scheduleStale ? 'STALE'
+          : 'OBSERVED';
+  const schedulerStateTone = schedulerState === 'OBSERVED' || schedulerState === 'LOADING'
+    ? 'text-cyan-300'
+    : schedulerState === 'STALE' ? 'text-amber-300' : 'text-rose-300';
   const brands: BrandSchedulerStatus[] = hasUsableSnapshot ? scheduleCollection : [];
   const currentHourUtc = new Date().getUTCHours();
   const firedHoursToday: number[] = [];
@@ -84,11 +92,17 @@ export function SchedulerPage() {
       <div className="elite-scheduler-page">
         <div className="elite-page-heading">
           <div>
-            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK <OperationalActivityIndicator active={runningCount > 0 || triggeringBrandId !== null} available={!query.isLoading && !query.isError && !scheduleUnavailable} label="Scheduler operations" activeLabel="RUNNING" idleLabel="READY" /></h1>
-            <p className="mt-1 text-xs text-slate-400">Live brand schedules and worker state, with governed per-brand manual post triggers.</p>
+            <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-slate-100"><CalendarClock className="h-5 w-5 text-cyan-400" /> SCHEDULER &amp; RECURRING WORK <OperationalActivityIndicator active={runningCount > 0 || triggeringBrandId !== null} available={!query.isLoading && !query.isError && !scheduleUnavailable} label="Scheduler operations" activeLabel="RUNNING" idleLabel="OBSERVED" /></h1>
+            <p className="mt-1 text-xs text-slate-400">Observed brand schedules and worker state, with governed per-brand manual post triggers.</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[9px] text-slate-500">
+              <span>SOURCE <span className="text-slate-400">GET /schedule</span></span>
+              <span>WORKSPACE <span className="text-slate-400">{workspaceId || 'UNBOUND'}</span></span>
+              <span>OBSERVED <span className="text-slate-400">{query.dataUpdatedAt ? new Date(query.dataUpdatedAt).toLocaleString() : 'NOT RECORDED'}</span></span>
+              <span>STATE <span className={schedulerStateTone}>{schedulerState}</span></span>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="success">PER-BRAND TRIGGER ENABLED</Badge><Badge variant="warning">SCHEDULE CONFIGURATION UNAVAILABLE</Badge>
+            <Badge variant="cyan">PER-BRAND TRIGGER AVAILABLE</Badge><Badge variant="warning">SCHEDULE CONFIGURATION UNAVAILABLE</Badge>
             <Button disabled variant="secondary" icon={<Plus className="h-4 w-4" />}>Create schedule</Button>
             <Button onClick={() => void query.refetch()} disabled={query.isFetching} variant="outline" size="sm" icon={<RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />}>Refresh</Button>
           </div>
@@ -105,10 +119,10 @@ export function SchedulerPage() {
               <p className="mt-1 text-[10px] text-amber-100/55">Last successful read: {query.dataUpdatedAt ? new Date(query.dataUpdatedAt).toLocaleString() : 'time unavailable'}</p>
             </div>}
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <SummaryTile label="Brands running" value={unknownRunning ? `${runningCount} confirmed · ${unknownRunning} unknown` : `${runningCount} / ${brands.length}`} accent={unknownRunning ? 'slate' : runningCount === brands.length ? 'emerald' : 'amber'} />
+              <SummaryTile label="Brands running" value={unknownRunning ? `${runningCount} confirmed · ${unknownRunning} unknown` : `${runningCount} / ${brands.length}`} accent={unknownRunning ? 'slate' : runningCount === brands.length ? 'cyan' : 'amber'} />
               <SummaryTile label="Posts today" value={totalPosts == null ? 'UNKNOWN' : String(totalPosts)} accent="cyan" />
               <SummaryTile label="Dead letters" value={totalDeadLetters == null ? 'UNKNOWN' : String(totalDeadLetters)} accent={totalDeadLetters == null ? 'slate' : totalDeadLetters > 0 ? 'amber' : 'slate'} />
-              <SummaryTile label="Current hour (UTC)" value={`${String(currentHourUtc).padStart(2, '0')}:00`} accent="violet" />
+              <SummaryTile label="Current hour (UTC)" value={`${String(currentHourUtc).padStart(2, '0')}:00`} accent="slate" />
             </div>
             <div className="mt-4 space-y-4">
               {brands.map((b) => <BrandSchedulerCard key={b.brand_id} sched={b} currentHourUtc={currentHourUtc} firedHoursToday={firedHoursToday} onTriggerPost={() => void handleTriggerPost(b)} triggering={triggeringBrandId === b.brand_id} />)}
@@ -133,11 +147,9 @@ export function SchedulerPage() {
   );
 }
 
-function SummaryTile({ label, value, accent }: { label: string; value: string; accent: 'emerald' | 'cyan' | 'violet' | 'amber' | 'slate' }) {
+function SummaryTile({ label, value, accent }: { label: string; value: string; accent: 'cyan' | 'amber' | 'slate' }) {
   const color = {
-    emerald: 'text-emerald-300 border-emerald-500/20 bg-emerald-500/[0.04]',
     cyan: 'text-cyan-300 border-cyan-500/20 bg-cyan-500/[0.04]',
-    violet: 'text-violet-300 border-violet-500/20 bg-violet-500/[0.04]',
     amber: 'text-amber-300 border-amber-500/20 bg-amber-500/[0.04]',
     slate: 'text-slate-300 border-slate-800 bg-slate-950/40',
   }[accent];

@@ -107,6 +107,8 @@ Principles:
   with workspace-scoped read-only authorization and fields `message_id`, `mission_id`, `role`, `content`, `created_at`, `provenance`.
 - Until that contract exists, the Director panel must remain UNAVAILABLE. No fake transcript.
 
+Delivered increment (P164): the Scheduler page now shows explicit state provenance, uses cyan for activity and neutral/amber for caution/unknown, no longer labels a static status as live activity, and provides a 40px mobile trigger. Lifecycle commands remain blocked.
+
 Exit criteria:
 
 - Scheduler lifecycle commands are advertised, authorized and audited.
@@ -114,7 +116,7 @@ Exit criteria:
 - Director timeline, Director context and organism graph share one mission projection.
 - Director transcript is either implemented against the contract or explicitly UNAVAILABLE.
 
-Tests: `test:p147`, `test:engineering-repository-binding`, `test:engineering-workspace-ux`, `test:p158`, `test:p162`.
+Tests: `test:p147`, `test:p164`, `test:engineering-repository-binding`, `test:engineering-workspace-ux`, `test:p158`, `test:p162`.
 
 ## Phase 4 — Governance and operational assurance
 
