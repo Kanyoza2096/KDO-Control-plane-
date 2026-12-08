@@ -79,10 +79,13 @@ Files: `src/pages/CommandIntake/index.tsx`, `src/lib/commandIntake.ts`.
 
 ### D. Shared Director mission context
 
-Files: `src/lib/missionContext.ts`, `src/components/mission/DirectorMissionContextView.tsx`, `src/pages/Dashboard/index.tsx`.
+Files: `src/lib/missionContext.ts`, `src/components/mission/DirectorMissionContextView.tsx`, `src/pages/Dashboard/index.tsx`, `src/pages/Director/DirectorWorkspace.tsx`, `scripts/phase166-director-mission-context-certify.mjs`.
 
-- Timeline, Director conversation context and organism graph consume one authoritative mission-context projection.
-- The Director surface links to the authoritative Director page and shows the exact missing transcript contract. It does not synthesize a conversation or duplicate mission state.
+- Timeline, Director conversation context and organism graph consume one authoritative mission-context projection from `buildMissionContext`.
+- The Director page consumes the shared mission context directly. A dedicated **Mission context** tab feeds `buildMissionContext` from the same situation, Director tasks, mission index and mission graph sources, and renders the shared timeline summary, organism/mission graph and transcript contract. There is no second mission-state builder.
+- The Director surface links to the authoritative Director page and shows the exact missing transcript contract: `GET /director/conversations/{conversation_id}/messages`, workspace-scoped read-only authorization, and fields `message_id`, `mission_id`, `role`, `content`, `created_at`, `provenance`.
+- The conversation transcript is marked `UNAVAILABLE`. No transcript, message array or frontend-fabricated conversation is rendered.
+- `test:p166` passes 14 checks covering the single builder, shared timeline/graph projection, Director-page tab wiring, the exact missing contract and the absence of fabricated messages.
 
 ### E. Shell, navigation and route contract integration
 
@@ -181,6 +184,7 @@ All commands below were run from the repository root against the hardening head.
 | `npm run test:p163` | PASS — explicit state mapping, configuration-not-readiness, workspace switching, overlap guards, per-source isolation and route wiring |
 | `npm run test:p164` | PASS — 18 checks: scheduler state provenance, activity language, timezone wrapping and mobile trigger |
 | `npm run test:p165` | PASS — 32 checks: calendar timezone/DST truth, post projection, no-mutation boundary, ICS export and responsive semantics |
+| `npm run test:p166` | PASS — 14 checks: one mission-context builder, Director-page shared tab, shared timeline/graph and explicit transcript contract |
 | `npm run test:engineering-repository-binding` | PASS — paused binding handler authority boundary |
 | `npm run test:engineering-workspace-ux` | PASS — no auto-start behaviour |
 | `npm run test:transport` | PASS — realtime freshness and canonical URL cases |

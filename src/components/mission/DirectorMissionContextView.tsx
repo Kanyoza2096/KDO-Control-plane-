@@ -1,4 +1,4 @@
-import { ArrowUpRight, BrainCircuit, GitBranch, LockKeyhole, ShieldCheck, Workflow } from 'lucide-react';
+import { Activity, ArrowUpRight, BrainCircuit, GitBranch, LockKeyhole, ShieldCheck, Workflow } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { StatusPill } from '../ui/StatusPill';
 import { cn } from '../../lib/utils';
@@ -8,6 +8,16 @@ import {
   type MissionContext,
   type MissionSourceEvidence,
 } from '../../lib/missionContext';
+
+function sharedTimelineTime(value: string | null): string {
+  if (!value) return 'TIME UNKNOWN';
+  const ms = Date.parse(value);
+  if (!Number.isFinite(ms)) return 'TIME UNKNOWN';
+  const date = new Date(ms);
+  const pad = (part: number) => String(part).padStart(2, '0');
+  const month = date.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+  return `${pad(date.getUTCDate())} ${month} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())} UTC`;
+}
 
 function SourceRow({ source }: { source: MissionSourceEvidence }) {
   return (
@@ -31,7 +41,7 @@ function SourceRow({ source }: { source: MissionSourceEvidence }) {
  */
 export function DirectorMissionContextView({ context, onOpenDirector }: {
   context: MissionContext;
-  onOpenDirector: () => void;
+  onOpenDirector?: () => void;
 }) {
   const missionSources = context.sources.filter((source) => source.id === 'missions' || source.id === 'graph');
   const topNodes = context.graph.nodes.slice(0, 5);
@@ -66,11 +76,50 @@ export function DirectorMissionContextView({ context, onOpenDirector }: {
           <span>version {context.identity.version ?? 'UNKNOWN'}</span>
           <span>workspace {context.workspaceId ?? 'UNBOUND'}</span>
         </div>
-        <div className="mt-1.5 break-all font-mono text-[8px] text-slate-600">{context.identity.provenance} · {context.identity.detail}</div>
+        <div className="mt-1.5 space-y-0.5 font-mono text-[8px] text-slate-600">
+          <div className="break-all">{context.identity.provenance}</div>
+          <div className="break-words">{context.identity.detail}</div>
+        </div>
       </div>
 
       <div className="mt-2 grid gap-1.5" aria-label="Mission context source status">
         {missionSources.map((source) => <SourceRow key={source.id} source={source} />)}
+      </div>
+
+      <div className="mt-2 rounded-xl border border-white/8 bg-black/20 px-2.5 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.1em] text-slate-400">
+            <Activity className="h-3 w-3" aria-hidden="true" /> Mission timeline · shared projection
+          </div>
+          <span className="font-mono text-[8px] font-bold uppercase tracking-[0.1em] text-slate-500">{context.events.length} events</span>
+        </div>
+        <div className="mt-1 flex flex-wrap gap-1" aria-label="Mission timeline source status">
+          {context.timelineSources.map((source) => (
+            <span key={source.id} className={cn('rounded-full border px-1.5 py-0.5 font-mono text-[7px] font-bold uppercase tracking-[0.08em]', missionSourceTone(source.state))}>
+              {source.label} {missionSourceLabel(source.state)}
+            </span>
+          ))}
+        </div>
+        {context.events.length > 0 ? (
+          <ul className="mt-1.5 space-y-1" aria-label="Latest shared mission timeline events">
+            {context.events.slice(0, 3).map((event) => (
+              <li key={event.id} className="flex min-w-0 items-start gap-2 text-[10px] leading-4">
+                <div className="min-w-0 flex-1">
+                  <div className="font-mono text-[8px] text-slate-500" title={event.at ?? 'No timestamp supplied'}>
+                    {sharedTimelineTime(event.at)}
+                  </div>
+                  <div className="truncate text-slate-300">{event.title}</div>
+                </div>
+                <StatusPill status={event.status} size="xs" />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-1.5 text-[10px] leading-4 text-slate-500">No timeline events in this projection. Source states remain authoritative.</div>
+        )}
+        <div className="mt-1 font-mono text-[8px] uppercase tracking-[0.08em] text-slate-600">
+          Same buildMissionContext projection as Mission Timeline · full evidence on Mission Control
+        </div>
       </div>
 
       <div className={cn('mt-2 rounded-xl border px-2.5 py-2', graphTone)}>
@@ -122,8 +171,10 @@ export function DirectorMissionContextView({ context, onOpenDirector }: {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="cyber" onClick={onOpenDirector} rightIcon={<ArrowUpRight className="h-3.5 w-3.5" />}>Open Director</Button>
-        <span className="inline-flex items-center gap-1 font-mono text-[9px] text-slate-600"><ShieldCheck className="h-3 w-3" /> link only · no fabricated transcript</span>
+        {onOpenDirector && (
+          <Button size="sm" variant="cyber" onClick={onOpenDirector} rightIcon={<ArrowUpRight className="h-3.5 w-3.5" />}>Open Director</Button>
+        )}
+        <span className="inline-flex items-center gap-1 font-mono text-[9px] text-slate-600"><ShieldCheck className="h-3 w-3" /> shared projection · no fabricated transcript</span>
       </div>
     </section>
   );

@@ -31,7 +31,7 @@ The ordering follows one rule: truth, authority and workspace isolation before s
 | Predictions / Experiments | 2 | REAL / PARTIAL | KEEP | Confidence and unknown samples explicit |
 | Scheduler | 3 | PARTIAL | REBUILD | Read-only calendar delivered; complete governed schedule create/edit/pause/resume contract still required |
 | AI Software Engineering | 3 | PARTIAL | KEEP / REBUILD | Repository binding and workspace UX preserved; execution remains separately authorized |
-| Director | 3 | REAL | KEEP | Shared mission context; transcript contract implemented or UNAVAILABLE |
+| Director | 3 | REAL | KEEP | Shared mission context consumed by the Director page; transcript contract implemented or UNAVAILABLE |
 | Approvals | 4 | PARTIAL | REBUILD | Governed approve/reject with explicit confirmation and audit |
 | Audit | 4 | REAL | KEEP | Append-only, workspace-scoped read model |
 | Governance | 4 | DUPLICATE / PARTIAL | CONSOLIDATE | Remove duplicate governance surfaces; one decision path |
@@ -111,6 +111,8 @@ Delivered increment (P164): the Scheduler page now shows explicit state provenan
 
 Delivered increment (P165): the Scheduler page now includes a read-only Month / Week / Agenda calendar over declared cadence (`GET /schedule`), observed post records (`GET /posts`) and advisory optimal-time evidence (`GET /predictions/optimal-times`). It distinguishes absolute instants, offset-less timestamps, date-only values and unparseable values; marks DST gaps as INVALID and DST fall-back as AMBIGUOUS; labels `GET /posts` as partial because no date-range contract exists; and exports the current view to provenance-labelled ICS without inventing a time. The calendar has no mutation endpoint, no governed-command dispatch and no scheduling bypass. Recurring cadence conflicts are consolidated into one banner; date-specific warnings remain on the affected day.
 
+Delivered increment (P166): the Director page now consumes the same `buildMissionContext` projection as the Mission Timeline. A dedicated Mission context tab feeds the builder from situation, Director tasks, mission index and mission graph, and renders the shared timeline summary, organism/mission graph and explicit transcript contract. The transcript remains UNAVAILABLE with the exact missing read contract; no frontend conversation or duplicate mission state is created.
+
 Exit criteria:
 
 - Scheduler lifecycle commands are advertised, authorized and audited.
@@ -119,7 +121,7 @@ Exit criteria:
 - Director timeline, Director context and organism graph share one mission projection.
 - Director transcript is either implemented against the contract or explicitly UNAVAILABLE.
 
-Tests: `test:p147`, `test:p164`, `test:p165`, `test:engineering-repository-binding`, `test:engineering-workspace-ux`, `test:p158`, `test:p162`.
+Tests: `test:p147`, `test:p164`, `test:p165`, `test:p166`, `test:engineering-repository-binding`, `test:engineering-workspace-ux`, `test:p158`, `test:p162`.
 
 ## Phase 4 — Governance and operational assurance
 

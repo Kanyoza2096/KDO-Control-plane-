@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api } from '../../lib/apiClient';
+import { buildMissionContext } from '../../lib/missionContext';
+import { DirectorMissionContextView } from '../../components/mission/DirectorMissionContextView';
 import { useStore } from '../../store/useStore';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { PageContainer } from '../../components/layout/PageContainer';
@@ -17,10 +19,10 @@ import { DirectorCognitionPanel } from './DirectorCognitionPanel';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean; observedAt?: number | null; attemptedAt?: number | null };
-type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState };
-type Tab = 'overview' | 'cognition' | 'engineering' | 'publishing' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
+type Feeds = { platformAuthority: FeedState; meta: FeedState; decisions: FeedState; alerts: FeedState; tasks: FeedState; capabilities: FeedState; initiatives: FeedState; recovery: FeedState; learningFailures: FeedState; learningContexts: FeedState; diagnostics: FeedState; missionGraph: FeedState; decisionContext: FeedState; signals: FeedState; commandTransactions: FeedState; authorityGuardian: FeedState; strategicPlans: FeedState; situation: FeedState; missions: FeedState };
+type Tab = 'overview' | 'context' | 'cognition' | 'engineering' | 'publishing' | 'tasks' | 'swarm' | 'decisions' | 'plans' | 'capabilities' | 'learning' | 'collaboration' | 'diagnostics' | 'supervision';
 const EMPTY_FEED: FeedState = { value: null, error: null, observed: false };
-const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED };
+const EMPTY_FEEDS: Feeds = { platformAuthority: EMPTY_FEED, meta: EMPTY_FEED, decisions: EMPTY_FEED, alerts: EMPTY_FEED, tasks: EMPTY_FEED, capabilities: EMPTY_FEED, initiatives: EMPTY_FEED, recovery: EMPTY_FEED, learningFailures: EMPTY_FEED, learningContexts: EMPTY_FEED, diagnostics: EMPTY_FEED, missionGraph: EMPTY_FEED, decisionContext: EMPTY_FEED, signals: EMPTY_FEED, commandTransactions: EMPTY_FEED, authorityGuardian: EMPTY_FEED, strategicPlans: EMPTY_FEED, situation: EMPTY_FEED, missions: EMPTY_FEED };
 const SAMPLE_STRATEGIC_PLAN = `# Strategic Plan: Establish a Reliable Engineering Swarm
 
 ## 1. Strategic Objective
@@ -74,6 +76,7 @@ Establish a reliable, observable and governance-compliant AI Software Engineerin
 - This plan does not itself authorize execution.`;
 const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
   { id: 'overview', label: 'Mission Control', icon: Activity },
+  { id: 'context', label: 'Mission context', icon: GitBranch },
   { id: 'cognition', label: 'Cognition & OODA', icon: BrainCircuit },
   { id: 'engineering', label: 'Engineering awareness', icon: GitBranch },
   { id: 'publishing', label: 'Publishing operations', icon: Megaphone },
@@ -425,6 +428,21 @@ export function DirectorWorkspace() {
   const [engineeringAwarenessError, setEngineeringAwarenessError] = useState<string | null>(null);
   const latestCollaborationRun = useMemo(() => [...(collaborationRuns ?? [])].sort((a: any, b: any) => Date.parse(String(b?.created_at ?? '')) - Date.parse(String(a?.created_at ?? '')))[0] ?? null, [collaborationRuns]);
 
+  const missionContext = useMemo(() => buildMissionContext({
+    situation: feeds.situation.value,
+    situationLoading: loading && !feeds.situation.observed,
+    situationError: feeds.situation.error,
+    directorTasks: feeds.tasks.value,
+    directorTasksLoading: loading && !feeds.tasks.observed,
+    directorTasksError: feeds.tasks.error,
+    missions: feeds.missions.value,
+    missionsLoading: loading && !feeds.missions.observed,
+    missionsError: feeds.missions.error,
+    missionGraph: feeds.missionGraph.value,
+    missionGraphLoading: loading && !feeds.missionGraph.observed,
+    missionGraphError: feeds.missionGraph.error,
+  }), [feeds, loading]);
+
   const refresh = useCallback(async () => {
     setRefreshing(true);
     const requests: [keyof Feeds, () => Promise<any>][] = [
@@ -432,6 +450,8 @@ export function DirectorWorkspace() {
       ['decisions', () => api.getDirectorDecisions(50)],
       ['alerts', () => api.getDirectorAlerts(50)],
       ['tasks', api.getDirectorTasks],
+      ['situation', () => api.getCommandCenterSituation()],
+      ['missions', () => api.getDirectorMissions(100, 0)],
       ['capabilities', api.getDirectorCapabilities],
       ['initiatives', api.getDirectorInitiatives],
       ['strategicPlans', api.getDirectorStrategicPlans],
@@ -1013,6 +1033,7 @@ export function DirectorWorkspace() {
             <div className="dx-command-deck__actions">
               <button type="button" onClick={() => setTab('collaboration')}>Open collaboration <span>↗</span></button>
               <button type="button" onClick={() => setTab('plans')}>Review strategy <span>↗</span></button>
+              <button type="button" onClick={() => setTab('context')}>Mission context <span>↗</span></button>
               <button type="button" onClick={() => setTab('tasks')}>Mission operations <span>↗</span></button>
             </div>
           </div>
@@ -1522,6 +1543,11 @@ export function DirectorWorkspace() {
           <div className="mt-3 text-[10px] leading-relaxed text-slate-500">A responding endpoint confirms transport and payload availability only. It does not independently establish subsystem health or execution readiness.</div>
         </Panel>
       </div>}
+      {tab === 'context' && (
+        <div className="space-y-4">
+          <DirectorMissionContextView context={missionContext} />
+        </div>
+      )}
       {tab === 'cognition' && <DirectorCognitionPanel platformAuthority={platformAuthority}/>}
       {tab === 'engineering' && <div className="space-y-4">
         <Panel title="Engineering change intelligence" eyebrow="Source evidence · append-only history" action={<button onClick={() => void refreshEngineeringAwareness()} disabled={engineeringAwarenessLoading} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 disabled:opacity-50"><RefreshCw className={`h-3 w-3 ${engineeringAwarenessLoading ? 'animate-spin' : ''}`}/>Refresh evidence</button>}>
