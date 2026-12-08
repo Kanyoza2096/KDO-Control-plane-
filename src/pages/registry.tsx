@@ -44,6 +44,7 @@ function L(loader: () => Promise<{ [k: string]: ComponentType<any> }>, exportNam
 export const PAGE_REGISTRY: PageDef[] = [
   // ─── LEVEL 1 — COMMAND ───
   { id: 'application-coverage', label: 'Unified Application Coverage', tier: 'critical', level: 'command', component: L(() => import('./ApplicationCoverage'), 'ApplicationCoveragePage'), contractStatus: 'local-tool' },
+  { id: 'command-intake', label: 'Command Intake', tier: 'critical', level: 'command', component: L(() => import('./CommandIntake'), 'CommandIntakePage'), contractStatus: 'backend-bound' },
   { id: 'system-command-center', label: 'System Command Center', tier: 'critical', level: 'command', component: L(() => import('./SystemCommandCenter'), 'SystemCommandCenterPage') , contractStatus: 'authoritative' },
   { id: 'system-situation', label: 'System Situation', tier: 'critical', level: 'command', component: L(() => import('./SystemSituation'), 'SystemSituationPage'), contractStatus: 'authoritative' },
   { id: 'control-plane-convergence', label: 'Control Plane Convergence', tier: 'critical', level: 'command', component: L(() => import('./ControlPlaneConvergence'), 'ControlPlaneConvergencePage'), contractStatus: 'authoritative' },
@@ -202,6 +203,8 @@ export const PAGE_ALIASES: Record<string, string> = {
   contentengine: 'content',
   autonomousloop: 'autonomous',
   // Elite+ aliases from review
+  intake: 'command-intake',
+  commandintake: 'command-intake',
   missioncontrol: 'system-command-center',
   commandcenter: 'system-command-center',
   systemcommandcenter: 'system-command-center',
