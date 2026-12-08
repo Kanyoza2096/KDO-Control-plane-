@@ -1,181 +1,178 @@
 import { DirectorWorkspace } from './DirectorWorkspace';
 import { DirectorLivePulse } from './DirectorLivePulse';
 import {
-  Activity,
-  ArrowRight,
+  ArrowUpRight,
   BrainCircuit,
   Compass,
   Database,
   GitBranch,
   Gauge,
   Network,
-  Orbit,
   ShieldCheck,
-  Sparkles,
   Workflow,
 } from 'lucide-react';
 import './director-experience.css';
+import './director-command.css';
 
 /**
- * Director v2 cognitive command experience.
+ * Director v2 executive command experience.
  *
- * This shell communicates the intended advanced-cognition model while keeping
- * all operational state, evidence and governed workflows inside the existing
- * DirectorWorkspace. The capability map is explicitly architectural, not a
- * synthetic live-status display.
+ * This page shell is intentionally presentation-only: the live pulse and all
+ * operational workspaces continue to use their existing source-backed hooks,
+ * API contracts and governed command paths.
  */
 export function DirectorPage() {
   return (
-    <div className="director-experience dx-director">
-      <header className="director-experience__masthead dx-director__masthead">
-        <div className="director-experience__brand">
-          <div className="director-experience__mark dx-director__mark">
-            <BrainCircuit size={20} strokeWidth={1.7} />
+    <main className="director-experience dc-director-command" aria-labelledby="dc-director-title">
+      <header className="dc-masthead">
+        <div className="dc-masthead__brand">
+          <div className="dc-masthead__mark" aria-hidden="true">
+            <BrainCircuit size={21} strokeWidth={1.65} />
           </div>
-          <div>
-            <div className="director-experience__kicker">
-              KANYOZA DIGITAL ORGANISM <span>·</span> COGNITIVE OPERATIONS
+          <div className="min-w-0">
+            <div className="dc-masthead__eyebrow">
+              KANYOZA DIGITAL ORGANISM <span>·</span> EXECUTIVE INTELLIGENCE
             </div>
-            <div className="director-experience__title">
-              Persistent <span>Director</span>
+            <div className="dc-masthead__title">
+              The <span>Director</span>
+            </div>
+            <div className="dc-masthead__subtitle">
+              Strategic coordination · evidence-led decisions · governed operations
             </div>
           </div>
         </div>
-        <div className="director-experience__masthead-meta dx-director__meta">
-          <span><ShieldCheck size={13} /> GOVERNED INTELLIGENCE</span>
-          <span><Network size={13} /> EXECUTIVE CONTROL SURFACE</span>
+
+        <div className="dc-masthead__meta" aria-label="Director operating principles">
+          <span><ShieldCheck size={12} /> GOVERNED BY DESIGN</span>
+          <span><Network size={12} /> ORGANISATION-WIDE CONTEXT</span>
         </div>
       </header>
 
-      <DirectorLivePulse />
-
-      <section className="dx-director-hero dx-director-hero--compact" aria-labelledby="dx-director-title">
-        <div className="dx-director-hero__copy">
-          <div className="dx-director-hero__eyebrow">
-            <span className="dx-director-hero__eyebrow-mark"><Sparkles size={12} /></span>
-            DIRECTOR V2 <i /> COGNITIVE OPERATIONS
-          </div>
-          <h1 id="dx-director-title">
-            Understand the organisation.
-            <span>Direct what happens next.</span>
-          </h1>
-          <p className="dx-director-hero__lead">
-            A persistent executive control surface for organisational awareness,
-            source-backed decisions and governed operations. Advanced cognition capabilities
-            remain design targets until their backend contracts and runtime evidence are connected.
-          </p>
-
-          <div className="dx-director-hero__signals-block">
-            <div className="dx-director-hero__signals-label">CAPABILITY DIRECTION · DESIGN TARGETS</div>
-            <div className="dx-director-hero__signals" aria-label="Director cognitive capability design targets">
-            <span><Compass size={12} /> WORLD MODEL</span>
-            <span><Orbit size={12} /> FORECASTING</span>
-            <span><Database size={12} /> DECISION MEMORY</span>
-            <span><Gauge size={12} /> CONFIDENCE</span>
-            <span><GitBranch size={12} /> CAUSAL REASONING</span>
-            </div>
-          </div>
-
-          <div className="dx-director-hero__governance">
-            <div className="dx-director-hero__governance-icon"><ShieldCheck size={17} /></div>
-            <div>
-              <strong>Intelligence is not execution authority.</strong>
-              <span>Recommendations, strategic plans, mission admission, approval and execution remain distinct governed transitions.</span>
-            </div>
-            <ArrowRight className="dx-director-hero__governance-arrow" size={16} />
-          </div>
-        </div>
-
-      </section>
-
-      <div className="dx-director-workspace-label">
-        <div>
-          <span className="dx-director-workspace-label__eyebrow">EXECUTIVE OPERATIONS</span>
-          <strong>Director workspace</strong>
-        </div>
-        <span className="dx-director-workspace-label__source">
-          <span /> SOURCE-DRIVEN · GOVERNED
-        </span>
+      <div className="dc-pulse-wrap">
+        <DirectorLivePulse />
       </div>
 
-      <DirectorWorkspace />
-      <details className="dx-cognition-disclosure">
+      <section className="dc-hero" aria-labelledby="dc-director-title">
+        <div className="dc-hero__main">
+          <div className="dc-overline">THE ORGANISATION'S EXECUTIVE INTELLIGENCE</div>
+          <h2 id="dc-director-title">
+            See the whole picture.
+            <span>Direct the next move.</span>
+          </h2>
+          <p className="dc-hero__description">
+            The Director turns organisational objectives into coordinated intelligence,
+            evidence-backed recommendations and governed mission proposals. It connects
+            specialist perspectives without confusing advice with authority.
+          </p>
+
+          <div className="dc-hero__actions">
+            <a className="dc-hero__action" href="#director-workspace">
+              Open mission workspace <ArrowUpRight aria-hidden="true" />
+            </a>
+            <a className="dc-hero__action dc-hero__action--quiet" href="#director-cognition-model">
+              Explore the operating model <Compass aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="dc-hero__guardrail">
+            <ShieldCheck aria-hidden="true" />
+            <span>
+              <strong>Intelligence is not execution authority.</strong> Collaboration and
+              recommendations remain advisory; mission admission, approval and execution
+              are separate governed transitions.
+            </span>
+          </div>
+        </div>
+
+        <aside className="dc-model" aria-label="Director cognitive operating model">
+          <div className="dc-model__head">
+            <div>
+              <div className="dc-model__eyebrow">HOW THE DIRECTOR THINKS</div>
+              <h3>One coordinating intelligence</h3>
+            </div>
+            <span className="dc-model__reference">ARCHITECTURE REFERENCE</span>
+          </div>
+
+          <div className="dc-model__core" aria-label="Director cognitive core">
+            <div className="dc-model__core-icon"><BrainCircuit aria-hidden="true" /></div>
+            <span className="dc-model__core-label">DIRECTOR</span>
+          </div>
+
+          <div className="dc-model__nodes">
+            <div className="dc-model__node">
+              <span className="dc-model__node-icon"><Compass aria-hidden="true" /></span>
+              <span><strong>Context</strong><small>Understand organisational state</small></span>
+            </div>
+            <div className="dc-model__node">
+              <span className="dc-model__node-icon"><Database aria-hidden="true" /></span>
+              <span><strong>Evidence</strong><small>Trace sources and freshness</small></span>
+            </div>
+            <div className="dc-model__node">
+              <span className="dc-model__node-icon"><GitBranch aria-hidden="true" /></span>
+              <span><strong>Judgement</strong><small>Compare options and dissent</small></span>
+            </div>
+            <div className="dc-model__node">
+              <span className="dc-model__node-icon"><ShieldCheck aria-hidden="true" /></span>
+              <span><strong>Governance</strong><small>Respect policy and authority</small></span>
+            </div>
+          </div>
+
+          <div className="dc-model__loop" aria-label="Conceptual adaptive operating loop">
+            <span>OBSERVE</span><i />
+            <span>ORIENT</span><i />
+            <span>DECIDE</span><i />
+            <span>COORDINATE</span><i />
+            <span>LEARN</span>
+          </div>
+          <p className="dc-model__footnote">
+            Conceptual operating model · not a live activity or readiness indicator
+          </p>
+        </aside>
+      </section>
+
+      <section id="director-workspace" className="dc-workspace-section" aria-labelledby="dc-workspace-title">
+        <div className="dc-section-heading">
+          <div>
+            <div className="dc-section-heading__eyebrow">STRATEGIC OPERATING SURFACE</div>
+            <h2 id="dc-workspace-title">Mission workspace</h2>
+            <p>
+              Inspect organisational posture, coordinate specialist collaboration,
+              examine evidence, shape strategic plans and follow governed mission progress.
+            </p>
+          </div>
+          <div className="dc-section-heading__source">
+            SOURCE-DRIVEN<br />GOVERNED WORKFLOWS
+          </div>
+        </div>
+
+        <div className="dc-workspace-frame">
+          <DirectorWorkspace />
+        </div>
+      </section>
+
+      <details id="director-cognition-model" className="dc-architecture">
         <summary>
           <span>
-            <span className="dx-cognition-disclosure__eyebrow">COGNITIVE ARCHITECTURE</span>
-            <strong>Director intelligence model</strong>
+            <span className="dc-architecture__eyebrow">REFERENCE ARCHITECTURE</span>
+            <span className="dc-architecture__title">Director cognition and decision model</span>
           </span>
-          <span className="dx-cognition-disclosure__meta">DESIGN TARGET · REFERENCE</span>
+          <span className="dc-architecture__meta">CONCEPTUAL · NOT LIVE TELEMETRY</span>
         </summary>
-        <aside className="dx-cognition-map" aria-label="Director advanced cognition architecture map">
-          <div className="dx-cognition-map__header">
-            <div>
-              <span className="dx-cognition-map__overline">COGNITIVE ARCHITECTURE</span>
-              <strong>Director intelligence model</strong>
-            </div>
-            <span className="dx-cognition-map__status">DESIGN TARGET</span>
+        <div className="dc-architecture__body">
+          <p>
+            The intended Director combines organisational context, evidence evaluation,
+            causal reasoning and adaptive planning. These are architectural responsibilities;
+            only capabilities exposed by current backend contracts should be presented as operational.
+          </p>
+          <div className="dc-architecture__pillars">
+            <div className="dc-architecture__pillar"><Compass /> Organisational world model</div>
+            <div className="dc-architecture__pillar"><Database /> Decision memory</div>
+            <div className="dc-architecture__pillar"><Gauge /> Confidence and uncertainty</div>
+            <div className="dc-architecture__pillar"><Workflow /> Adaptive coordination</div>
           </div>
-
-          <div className="dx-cognition-map__core">
-            <div className="dx-cognition-map__core-orbit dx-cognition-map__core-orbit--outer" />
-            <div className="dx-cognition-map__core-orbit dx-cognition-map__core-orbit--inner" />
-            <div className="dx-cognition-map__core-icon"><BrainCircuit size={21} /></div>
-            <div className="dx-cognition-map__core-copy">
-              <strong>DIRECTOR</strong>
-              <span>Persistent cognitive core</span>
-            </div>
-            <span className="dx-cognition-map__core-index">KDO / 02</span>
-          </div>
-
-          <div className="dx-cognition-map__nodes">
-            <div className="dx-cognition-node">
-              <span className="dx-cognition-node__icon"><Compass size={14} /></span>
-              <span><strong>World model</strong><small>Organisational state</small></span>
-            </div>
-            <div className="dx-cognition-node">
-              <span className="dx-cognition-node__icon"><Orbit size={14} /></span>
-              <span><strong>Forecasting</strong><small>Trajectories & scenarios</small></span>
-            </div>
-            <div className="dx-cognition-node">
-              <span className="dx-cognition-node__icon"><Database size={14} /></span>
-              <span><strong>Decision memory</strong><small>Outcome-linked recall</small></span>
-            </div>
-            <div className="dx-cognition-node">
-              <span className="dx-cognition-node__icon"><Gauge size={14} /></span>
-              <span><strong>Confidence calibration</strong><small>Confidence & uncertainty</small></span>
-            </div>
-            <div className="dx-cognition-node">
-              <span className="dx-cognition-node__icon"><GitBranch size={14} /></span>
-              <span><strong>Causal attribution</strong><small>Cause, effect & impact</small></span>
-            </div>
-            <div className="dx-cognition-node">
-              <span className="dx-cognition-node__icon"><Workflow size={14} /></span>
-              <span><strong>Adaptive planning</strong><small>Dependency-aware priorities</small></span>
-            </div>
-          </div>
-          <div className="dx-cognition-node dx-cognition-node--wide">
-            <span className="dx-cognition-node__icon"><Sparkles size={14} /></span>
-            <span><strong>Meta-cognition</strong><small>Reasoning review & self-correction</small></span>
-          </div>
-
-          <div className="dx-cognition-map__ooda">
-            <div className="dx-cognition-map__ooda-label">CONTINUOUS ADAPTIVE LOOP</div>
-            <div className="dx-cognition-map__ooda-steps">
-              <span>OBSERVE</span><i />
-              <span>ORIENT</span><i />
-              <span>DECIDE</span><i />
-              <span>ACT</span><i />
-              <span>LEARN</span>
-            </div>
-          </div>
-
-          <div className="dx-cognition-map__note">
-            <Activity size={12} />
-            <span>Architecture reference · operational readiness is shown by source-backed workspace evidence below.</span>
-          </div>
-        </aside>
+        </div>
       </details>
-    </div>
+    </main>
   );
 }
 
