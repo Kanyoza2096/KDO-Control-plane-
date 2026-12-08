@@ -62,9 +62,7 @@ export function DirectorPage() {
           <p className="dc-hero__description">
             The Director provides source-backed decisions and governed operations:
             organisational objectives are translated into coordinated intelligence,
-            evidence-backed recommendations and governed mission proposals. Advanced
-            cognition capabilities remain design targets until their backend contracts
-            and runtime evidence are connected.
+            evidence-backed recommendations and governed mission proposals. Advanced cognition capabilities remain design targets until their backend contracts and runtime evidence are connected.
           </p>
 
           <div className="dc-hero__actions">
