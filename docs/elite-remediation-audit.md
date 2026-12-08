@@ -1,0 +1,175 @@
+# KDO Command Center — Elite Integration Remediation Audit
+
+Status: review evidence. This document does not authorize a merge or a deployment.
+
+- Base branch: `KDO` at `1260b398ce2bfbe53aeb47e06ef095c23d445527`
+- Integration branch: `integration/elite-phase1-5` (PR #200, draft)
+- Audited starting head: `50ff421456b7425345f1f5505d27fb446553b00e`
+- Final hardening head: recorded in PR #200 after the hardening commit is pushed
+- Scope: remediation and integration hardening after PRs #195–#199
+
+## 1. Reconciled PR state
+
+The following state was read from the GitHub API on 2026-12-08. No PR was merged or closed.
+
+| PR | State | Head | Base | Purpose |
+| --- | --- | --- | --- | --- |
+| #195 | open, ready | `audit/forensic-route-inventory@0dd353ba` | `KDO@1260b398` | Forensic route inventory, capability map, phased plan |
+| #196 | open, ready | `feat/elite-shell-phase1@d77d1c1d` | `KDO@1260b398` | Shell route truth, token layer, navigation consolidation |
+| #197 | open, ready | `feat/elite-command-intake@9a6f1155` | `KDO@1260b398` | Governed command intake with admission gates |
+| #198 | open, ready | `feat/elite-mission-control@5cac148d` | `KDO@1260b398` | Authoritative timeline, organism graph, Director link |
+| #199 | open, ready | `feat/elite-organism-intelligence@76475b4f` | `KDO@1260b398` | Verified readiness intelligence surface |
+| #200 | open, draft | `integration/elite-phase1-5@50ff4214` | `KDO@1260b398` | Integration of #195–#199 plus truth-semantics remediation |
+
+#196, #197 and #199 overlap `Sidebar.tsx`, `registry.tsx` and `pageContractAlignment.ts`. The integration branch resolves them semantically: one route entry per page, no duplicate aliases, and one contract row per page. The older PRs remain open and are not superseded automatically.
+
+## 2. Route inventory and classification basis
+
+`audit/route-inventory.json` freezes 117 baseline routes at `1260b398`:
+
+| Classification | Count |
+| --- | --- |
+| REAL | 47 |
+| PARTIAL | 33 |
+| STUB | 21 |
+| DUPLICATE | 16 |
+| **Total** | **117** |
+
+Two post-audit routes are recorded separately and are not folded into the frozen baseline:
+
+- `command-intake` — PR #197, `feat/elite-command-intake`
+- `organism-intelligence` — PR #199, `feat/elite-organism-intelligence`
+
+Current registry totals: **119 routes**, **51 aliases**, **103 canonical + 16 legacy**. Registry contract posture: **15 authoritative**, **96 backend-bound**, **4 local-tool**, **4 unbound**, **0 legacy-mutation**. The separate alignment metadata covers **65 routes**: 2 authoritative, 61 backend-bound, 2 local-tool, 0 unbound, 0 legacy-mutation. The 65 alignment records are a subset of the 119 registered routes, not a count of all routes.
+
+Important limit: a route registry, alias map or manually authored contract row does **not** prove a backend endpoint is live. These classifications describe the intended contract posture. Live gateway advertisement, authorization, tenant/workspace isolation and endpoint behaviour are checked at runtime by the governed surfaces and must remain UNKNOWN or UNAVAILABLE when evidence is absent.
+
+## 3. Remediation delivered in this hardening pass
+
+### A. Mission Timeline truth states
+
+Files: `src/components/mission/MissionTimeline.tsx`, `src/lib/missionContext.ts`.
+
+- Explicit `LOADING`, confirmed `EMPTY`, `UNAVAILABLE`, `ERROR`, `STALE` and `UNKNOWN` source states. Loading never renders as an empty feed or a healthy state.
+- While any source is loading, counts render as `…` and the footer says `event count pending` instead of `0 observed event(s)`.
+- `parseMissionTimestamp` validates timestamps. Invalid or missing timestamps render `TIME UNKNOWN` and sort after dated events.
+- The timeline is projected from the shared `buildMissionContext` contract, not a second mission state. Identifiers, provenance, source path, lifecycle, timestamps and evidence links appear only when supplied.
+- `statusTone` reserves green for `verified` and `healthy`. `completed` and `active` are cyan (activity, not proof of health); `pending`, `executing` and `queued` are amber; failed, denied, blocked, cancelled and unhealthy states are rose; unknown states are restrained grey.
+- Director conversation transcript is explicitly `UNAVAILABLE`. The panel documents the missing read contract: `GET /director/conversations/{conversation_id}/messages`, workspace-scoped read-only authorization, and message fields `message_id`, `mission_id`, `role`, `content`, `created_at`, `provenance`. No transcript or mission state is fabricated.
+
+### B. Organism Intelligence workspace and freshness semantics
+
+File: `src/pages/OrganismIntelligence/index.tsx`, `src/lib/organismReadiness.ts`.
+
+- Every request is scoped to the authoritative workspace/session. A workspace change invalidates old observations immediately, shows loading, and ignores out-of-order responses from the previous workspace.
+- Overlapping polling is guarded; a new read cannot start while the previous read is unresolved.
+- Each source fails independently. A partial endpoint failure marks only that organism UNKNOWN/UNAVAILABLE and does not overwrite other observations or promote the whole surface to healthy.
+- States derive only from explicit backend evidence. Missing or unrecognized readiness stays `UNKNOWN`. `CONFIGURED` is not `READY`.
+- Hardcoded dependency lists are labelled **Static architecture metadata · declared dependencies**. They are not presented as live topology and carry no provenance claim.
+
+### C. Command Intake honesty and fail-closed preview
+
+Files: `src/pages/CommandIntake/index.tsx`, `src/lib/commandIntake.ts`.
+
+- The matching surface is described as deterministic interpretation over the governed command registry. It is not marketed as a general conversational agent.
+- Preview evaluates the same predicates as governed dispatch: relevant role, scopes, workspace, live gateway command advertisement, lifecycle/evidence, risk and policy. Missing safety-critical gateway metadata is UNKNOWN and fails closed.
+- Preview never dispatches and never claims `ADMITTED`. The interface separates `UNDERSTAND → PREVIEW → ADMIT → EXECUTE → VERIFY`.
+- Actual dispatch continues through the existing governed command pipeline. No direct API mutation or bypass was added.
+- Cancellation gates are explicit; cancellation is not presented as success or completion.
+
+### D. Shared Director mission context
+
+Files: `src/lib/missionContext.ts`, `src/components/mission/DirectorMissionContextView.tsx`, `src/pages/Dashboard/index.tsx`.
+
+- Timeline, Director conversation context and organism graph consume one authoritative mission-context projection.
+- The Director surface links to the authoritative Director page and shows the exact missing transcript contract. It does not synthesize a conversation or duplicate mission state.
+
+### E. Shell, navigation and route contract integration
+
+Files: `src/pages/registry.tsx`, `src/components/Sidebar.tsx`, `src/lib/pageContractAlignment.ts`, `src/styles/kdo-tokens.css`, `src/styles/kdo-shell.css`.
+
+- 119 routes and 51 aliases resolve without duplicate IDs. Shell truth posture is wired to the registry.
+- Engineering repository-binding UI and the existing Engineering console remain present. `test:engineering-repository-binding` and `test:engineering-workspace-ux` pass.
+- `settings` alignment metadata was corrected from the stale placeholder `example` to the observed `getSystemHealth` and `switchWorkspace` calls.
+
+## 4. Module audit and decisions
+
+Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICATE`, `UNAVAILABLE`). Decisions are `KEEP`, `REBUILD`, `CONSOLIDATE` or `DELETE`. “Phase” refers to the roadmap in `docs/elite-module-roadmap.md`.
+
+| Module | Route / component | Actual dependency evidence | Class | Decision | Provenance, actions and responsive notes | Phase |
+| --- | --- | --- | --- | --- | --- | --- |
+| Overview | `dashboard` / `DashboardPage` | `getCommandCenterSituation`, `getDashboardLive`, `getGatewayObservability`, `getGatewaySlo` | REAL | KEEP | Authoritative aggregate. Read-only. Explicit loading, empty, unavailable and stale states. Responsive command deck verified by P121/P127/P129. | 1 |
+| Scheduler | `scheduler` / `SchedulerPage` | `getSchedule`, `triggerBrandPost` | PARTIAL | REBUILD | Schedule reads are real; per-brand immediate trigger is workspace-guarded. Create/edit/pause/resume have no complete governed contract and remain unavailable. P147 covers evidence integrity. | 3 |
+| Brands | `brands` / `BrandsPage` | `getBrands`, `brand.create` | REAL | KEEP | Workspace-scoped inventory plus governed create. No brand deletion or silent promotion. P94/P118 cover brand truth and accessibility. | 2 |
+| Content / Publishing | `content`, `posts`, `quality`, `social`, `predictions` | `getBotStatus`, `getContentCandidates`, `getContentQueue`, `getPosts`, `getPostsPerformance`, `getQualityHistory`, `getQualityPosts`, `getSocialAccounts`, `getTwitterProviderStatus`, `getEngagementForecast` | REAL / PARTIAL | KEEP / CONSOLIDATE | Candidate staging, draft creation, deletion and failed-post retry are governed. Live publication remains a separate Action Kernel workflow. Analytics confidence and unknown values stay explicit. P93/P117/P108 cover post, draft and prediction truth. | 2 |
+| Campaigns | No dedicated route. Campaign outcome attribution appears only as a `social_campaign_outcomes` source in Director publishing operations. | No campaign CRUD, launch or attribution contract is registered. | UNAVAILABLE | REBUILD | Do not present campaign management as available. The only observed campaign evidence is an outcome-attribution source inside Director publishing operations. A workspace-scoped campaign contract is required before any UI is promoted. | 6 |
+| Mission Control | `dashboard`, `system-situation`, `system-command-center`, `control-plane-convergence`, `operational-command-surface`, `organism-intelligence` | Authoritative situation plus `getDirectorStatus`, `getDirectorTasks`, `getEvents`, `getDirectorOodaState`, and per-engine readiness methods | REAL / PARTIAL | KEEP / REBUILD | Shared mission context, source cards, explicit loading/error/stale states and organism graph. P158/P162/P163 cover Director projection, timeline states and readiness. | 1 |
+| AI Software Engineering | `software-engineering` / `SoftwareEngineeringPage` | Existing engineering repository-binding APIs and workspace UX | PARTIAL | KEEP / REBUILD | Repository binding UI is preserved. Paused binding authority boundary and no auto-start behaviour are certified. No merge, deploy or repository mutation bypass was added. | 3 |
+| Governance | `governance-operations` (legacy), `security-governance`, `autonomous`, `approval-workbench`, `audit` | `getGovernanceOperationsSources`, `getAutonomy*`, `getDirectorApprovals`, `getAuditLogs` | DUPLICATE / PARTIAL | CONSOLIDATE | Governance Operations duplicates surfaces already present in Approvals, Autonomy and Audit. Consolidate rather than duplicate state. P109/P133 cover boundary and workspace behaviour. | 4 |
+| Approvals | `approval-workbench` / `ApprovalWorkbenchPage` | `getDirectorApprovals`, governed `director.task.approve`, `director.task.reject` | PARTIAL | REBUILD | Real governed approve/reject with explicit confirmation. No bulk approval or silent admission. P145 covers Director task evidence. | 4 |
+| Audit | `audit` / `AuditLogsPage` | `getAuditLogs` | REAL | KEEP | Read-only audit projection. Workspace scope is required. No client-side audit fabrication. P133 covers governance workspace behaviour. | 4 |
+| Integrations | `integrations` / `IntegrationsPage` | `getIntegrations`, `getPlugins` | REAL | KEEP | Read-only inventory. Connector mutation, webhook setup and manual sync remain unavailable without dedicated governed contracts. P150 covers the GitHub connector contract. | 5 |
+| Health | No standalone route. Health is embedded in `security` (`getDeepHealth`, `getSystemHealth`) and `reliability-operations`. | `getDeepHealth`, `getSystemHealth`, `getMonitoringStats` | PARTIAL | CONSOLIDATE | Configuration is not readiness. Health must remain UNKNOWN or UNAVAILABLE when telemetry is absent. Consolidate under Reliability & Operations rather than add another health route. P5/P104 cover reliability and missing telemetry. | 4 |
+| Intelligence | `intelligence-learning-operations` / `IntelligenceLearningOperationsPage` | `getIntelligenceLearningSources` | PARTIAL | REBUILD | Read-only knowledge, learning, experiment and memory inspection. No mutation authority. P131 covers intelligence workspace truth. | 5 |
+| Memory | No dedicated route. The Knowledge & Memory panel inside `intelligence-learning-operations` reads `snapshot.memory`. | `getIntelligenceLearningSources`; memory records render `NOT EXPOSED` when absent. | PARTIAL / UNAVAILABLE | REBUILD | Durable memory is backend-owned. The UI can inspect records and provenance but cannot write, promote or silently consolidate memory. A dedicated authoritative memory contract is required before this becomes a first-class module. | 5 |
+| Analytics | `analytics`, `apianalytics`, `predictions` | `getAnalyticsPerformance`, `getMetrics`, `getEngagementForecast`, `getOptimalPostingTimes`, `getPredictionConfidence` | REAL / PARTIAL | KEEP | Read-only. Forecast confidence and unknown samples stay explicit. P108 covers prediction confidence. | 5 |
+| Workspace | `workspaces` (legacy), `customer-settings` (local-tool), global workspace context | `getWorkspaces`, `switchWorkspace`, governed `workspace.create` | DUPLICATE | CONSOLIDATE | Workspace switching is an authoritative session re-bind, not a local preference. The legacy route duplicates the shell context. Preserve session isolation and tenant/workspace scope. P82/P87/P163 cover workspace authority and mobile positioning. | 1 |
+| Settings | `settings` / `SettingsPage` | `getSystemHealth`, `switchWorkspace`; local display preferences | PARTIAL | REBUILD | The prior alignment row said `example`; it was corrected to observed calls. Connection and system-health panels are real; server-side settings mutation is not claimed. | 1 |
+| AI Brain | `brain` / `AIBrainPage` | `getOrganismMind` | PARTIAL | REBUILD | Observational. Warmup and cache-prune controls are intentionally unavailable because no live contract is registered. P105 covers intelligence operations. | 5 |
+| Director | `director` / `DirectorPage` | `getDirectorBriefing`, `getDirectorStatus`, `getDirectorTasks`; OODA endpoints; mission context | REAL | KEEP | Shared mission context, Director tasks and governed task decisions. Conversation transcript remains UNAVAILABLE with the exact missing contract. P91/P97/P138/P139/P158 cover Director truth, evidence, workspace and projection. | 3 |
+| OODA | No standalone route. Director cognition tab and `autonomous` OODA visualizer. | `getDirectorOodaState`, `getDirectorOodaWorldModel`, `getDirectorOodaPriorities`, `getDirectorOodaActionPreferences`, `getDirectorOodaCausalInsights`, `getDirectorOodaLearnerReport`, `getDirectorOodaIntelligenceReport` | PARTIAL | CONSOLIDATE | Embedded in Director and Autonomy. Unrecognized phases render UNKNOWN. No standalone OODA route is claimed. | 5 |
+| Content Engine | `content` / `ContentEnginePage` | `getBotStatus`, `getContentCandidates`, `getContentQueue`; `content.candidate.stage`, `posts.create_draft` | REAL | KEEP | Candidate staging and draft creation are governed. Publishing is not performed here. P93/P117 cover post and draft truth. | 2 |
+| Meta Engine | `metaengine` / `MetaEnginePage` | `getMetaEngines`, `getMetaIncidents`, `getMetaStatus`; `meta.diagnose`, `meta.heal` | REAL | KEEP | Diagnosis and healing dispatch through governed KCPG commands. Read-only incidents remain observational. P102 covers Meta status truth. | 4 |
+| Condition Engine | `condition` / `ConditionEnginePage` | `evaluateConditionProbe`, `getConditionBaselines`, `getConditionDecisions`, `getConditionExperiments`, `getConditionHealth` | REAL | KEEP | Workspace-authorized read-only sample evaluation. It never runs actions or changes experiments. P107/P146 cover refresh and evidence integrity. | 4 |
+| Guardian | `guardian` / `GuardianPage` | `getGuardianStatus`, `getGuardianIssues`, `getGuardianBlocklist`, `getRecentLogs`; governed `guardian.scan`, `guardian.lockdown`, blocklist commands | REAL | KEEP | Reads are backend-bound; mutations use governed KCPG commands. P101/P141 cover incident evidence and Guardian authority. | 4 |
+| Council | `council` / `CouncilDecisionCenterPage` | `getCouncilHistory`, `getCouncilMembers`, `getCouncilStats`; governed `council.vote` | REAL | KEEP | Votes are governed. Proposal creation remains unavailable without a create contract. P106 covers Council evidence. | 4 |
+| Swarm Runtime | No standalone route. Director Swarm operations tab plus `getWorkforceExecutionStatus`. | `getWorkforceExecutionStatus`; Director swarm assessment/execution endpoints already exist behind Director controls. | PARTIAL | CONSOLIDATE | Specialist orchestration is not a separate top-level module. Assessment does not start execution or admit a mission. No new execution bypass was introduced. | 5 |
+| Agent / workforce records | `workforce` (legacy), `workforce-operations`, `ai-fabric` | `getWorkforceExecutionStatus`, `getAutonomousWorkforceBridgeStatus`, `getCommandCenterReadModel`, `getWorkforceOperationsSources`, `getAIProfiles` | PARTIAL / DUPLICATE | CONSOLIDATE | Read-only rosters, runtime projections and profile inventory. No agent mutation, budget mutation or silent takeover. P163 covers workforce readiness. | 5 |
+
+## 5. Tests and observed results
+
+All commands below were run from the repository root against the hardening head. Results are observed, not projected.
+
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` | exit 0 |
+| `npm run test:p72` | PASS — 5/5 mobile-first invariants |
+| `npm run test:p124` | PASS — responsive and accessibility safeguards present |
+| `npm run test:p158` | PASS — Director Mission Control projection is read-only and wired to the control endpoint |
+| `npm run test:p159` | PASS — 119 routes, 51 aliases, 65 aligned contracts, 65 summary records; summary `{authoritative:2, backend-bound:61, legacy-mutation:0, local-tool:2, unbound:0}` |
+| `npm run test:p160` | PASS — 119 routes, 51 aliases, truth bar wired |
+| `npm run test:p161` | PASS — 44 governed commands, 5 guardian candidates, fail-closed preview parity, explicit admission and cancellation gates |
+| `npm run test:p162` | PASS — LOADING/EMPTY/STALE/UNAVAILABLE/ERROR/UNKNOWN states, shared context, Director contract and evidence actions |
+| `npm run test:p163` | PASS — explicit state mapping, configuration-not-readiness, workspace switching, overlap guards, per-source isolation and route wiring |
+| `npm run test:engineering-repository-binding` | PASS — paused binding handler authority boundary |
+| `npm run test:engineering-workspace-ux` | PASS — no auto-start behaviour |
+| `npm run test:transport` | PASS — realtime freshness and canonical URL cases |
+| `npm run build` | exit 0 |
+
+## 6. Visual evidence
+
+Screenshots were captured from the real `MissionTimeline` and `DirectorMissionContextView` components rendered with fixture data. The fixture is labelled as not live telemetry. The responsive harness measured rendered content width against the device width.
+
+| View | Evidence | Observed measurement |
+| --- | --- | --- |
+| Desktop 1440 | `docs/visual-evidence/mission-context-desktop.png` | viewport 1440, content 1440, no horizontal overflow |
+| Tablet 768 | `docs/visual-evidence/mission-context-tablet.png` | viewport 768, content 762, no horizontal overflow |
+| Mobile 390 | `docs/visual-evidence/mission-context-mobile.png` | viewport 390, content 384, no horizontal overflow |
+| Loading state | `docs/visual-evidence/mission-context-loading.png` | counts `…`, footer `event count pending`, no empty/healthy assertion |
+
+## 7. Limitations and unknowns
+
+- No live KCPG gateway or production backend was available in this environment. The audit proves frontend contract posture, component behaviour and static wiring. It does not prove live endpoint availability, live command advertisement or production data freshness.
+- The visual harness uses fixture data. It demonstrates state rendering and responsive layout, not production telemetry.
+- Responsive checks used iframe rendering at 390, 768 and 1440 CSS pixels. Playwright/Puppeteer were not installed, so there was no full device emulation, touch testing or mobile Safari run.
+- CI checks on GitHub were not re-run by this local session. Local typecheck, targeted certifications, transport checks and production build passed. PR checks must be read from GitHub after the push.
+- `Campaigns` and a first-class `Memory` module remain UNAVAILABLE or PARTIAL. No backend contract was invented to make them appear complete.
+- The `settings` alignment metadata drift was corrected, but the Settings page still mixes local display preferences with authoritative session and health reads. A future pass should split those concerns explicitly.
+- No merge, deployment, repository mutation, approval bypass or direct execution path was added.
+
+## 8. Integration order and PR handling
+
+1. Keep `integration/elite-phase1-5` as the reviewable integration branch and update PR #200 with this hardening commit.
+2. Do not close #195–#199 automatically. They remain the provenance for the individual phases.
+3. Resolve overlapping shell, registry and contract rows only in the integration branch; do not rewrite the individual PR branches.
+4. Merge and deploy remain owner decisions. This branch is review-only.

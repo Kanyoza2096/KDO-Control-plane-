@@ -39,7 +39,37 @@
   --kdo-radius-sm: 0.5rem;
   --kdo-radius-md: 0.75rem;
   --kdo-radius-lg: 1rem;
+  --kdo-radius-xl: 1.25rem;
   --kdo-focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.16);
   --kdo-motion-fast: 120ms;
   --kdo-motion-normal: 180ms;
+
+  /* Spacing scale: prefer these over page-specific pixel values. */
+  --kdo-space-1: 0.25rem;
+  --kdo-space-2: 0.5rem;
+  --kdo-space-3: 0.75rem;
+  --kdo-space-4: 1rem;
+  --kdo-space-5: 1.25rem;
+  --kdo-space-6: 1.5rem;
+  --kdo-space-8: 2rem;
+
+  /* Type scale: compact operator density, not marketing display type. */
+  --kdo-text-micro: 0.5625rem;
+  --kdo-text-xs: 0.625rem;
+  --kdo-text-sm: 0.6875rem;
+  --kdo-text-body: 0.8125rem;
+  --kdo-text-lg: 1.125rem;
+
+  /* Elevation: restrained depth on the midnight surface. */
+  --kdo-elev-1: 0 1px 0 rgba(255, 255, 255, 0.025), 0 8px 24px rgba(0, 0, 0, 0.18);
+  --kdo-elev-2: 0 1px 0 rgba(255, 255, 255, 0.035), 0 18px 44px rgba(0, 0, 0, 0.24);
+
+  /* Observation and readiness semantics. Green is reserved for verified positive outcomes. */
+  --kdo-state-ready: var(--kdo-emerald);
+  --kdo-state-running: var(--kdo-cyan);
+  --kdo-state-configured: var(--kdo-amber);
+  --kdo-state-stale: var(--kdo-amber);
+  --kdo-state-loading: var(--kdo-cyan);
+  --kdo-state-error: var(--kdo-rose);
+  --kdo-state-neutral: var(--kdo-text-subtle);
 }

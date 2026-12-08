@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -52,7 +52,7 @@ const STAGES: Array<{ id: Stage; label: string; detail: string }> = [
 function riskTone(risk: ControlCommandDefinition['risk']) {
   if (risk === 'dangerous') return 'border-rose-400/30 bg-rose-400/[0.06] text-rose-200';
   if (risk === 'caution') return 'border-amber-400/30 bg-amber-400/[0.06] text-amber-200';
-  return 'border-emerald-400/25 bg-emerald-400/[0.06] text-emerald-200';
+  return 'border-cyan-400/25 bg-cyan-400/[0.06] text-cyan-200';
 }
 
 function gateTone(status: IntakeGate['status']) {
@@ -138,6 +138,7 @@ export function CommandIntakePage() {
   const workspaceId = useStore((state) => state.workspaceId);
   const commandReady = useStore((state) => state.authorityState.commandReady);
   const commandAuthority = useStore((state) => state.authorityState.commandAuthority);
+  const autonomyLevel = useStore((state) => state.autonomyLevel);
 
   const commands = useMemo(() => listGovernedCommands(), []);
   const commandIds = useMemo(() => new Set(commands.map((command) => command.id)), [commands]);
@@ -146,6 +147,7 @@ export function CommandIntakePage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [paramsText, setParamsText] = useState('{}');
   const [acknowledged, setAcknowledged] = useState(false);
+  const [admitted, setAdmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<CommandRunResult | null>(null);
   const [stopBusy, setStopBusy] = useState(false);
@@ -206,18 +208,37 @@ export function CommandIntakePage() {
         commandReady,
         commandAuthority,
         guardianPosture,
+        autonomyLevel,
         advertisementState,
         advertised: advertised.get(selected.id) ?? null,
         acknowledged,
+        now: Date.now(),
       })
     : null;
 
-  const stage: Stage = result ? 'verify' : busy ? 'execute' : !selected ? 'understand' : admission?.eligible ? 'admit' : 'preview';
+  const stage: Stage = result
+    ? 'verify'
+    : busy
+      ? 'execute'
+      : admitted && admission?.eligible
+        ? 'execute'
+        : !selected
+          ? 'understand'
+          : admission?.eligible
+            ? 'admit'
+            : 'preview';
+
+  // A registry refresh, role change or Guardian change can invalidate a local
+  // admission. The operator must review and re-admit; nothing is dispatched.
+  useEffect(() => {
+    if (admitted && !admission?.eligible) setAdmitted(false);
+  }, [admitted, admission?.eligible]);
 
   const interpret = () => {
     setResult(null);
     setSelectedId(null);
     setAcknowledged(false);
+    setAdmitted(false);
     setParamsText('{}');
     setStopMessage(null);
     setCandidates(interpretObjective(objective, commands));
@@ -226,6 +247,7 @@ export function CommandIntakePage() {
   const select = (candidate: IntakeCandidate) => {
     setSelectedId(candidate.command.id);
     setAcknowledged(false);
+    setAdmitted(false);
     setParamsText('{}');
     setResult(null);
     setStopMessage(null);
@@ -236,13 +258,19 @@ export function CommandIntakePage() {
     setCandidates(null);
     setSelectedId(null);
     setAcknowledged(false);
+    setAdmitted(false);
     setParamsText('{}');
     setResult(null);
     setStopMessage(null);
   };
 
-  const execute = async () => {
+  const recordAdmission = () => {
     if (!selected || !admission?.eligible || paramsError) return;
+    setAdmitted(true);
+  };
+
+  const execute = async () => {
+    if (!selected || !admission?.eligible || !admitted || paramsError) return;
     setBusy(true);
     setResult(null);
     try {
@@ -288,7 +316,7 @@ export function CommandIntakePage() {
               </div>
               <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">State the objective. Inspect the gates. Admit explicitly.</h1>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
-                Interpretation is deterministic keyword matching over the registered governed command registry. No model is called, no command is invented, and nothing is dispatched before every admission gate passes.
+                This is a deterministic intake surface, not a conversational agent. Interpretation is keyword matching over the registered governed command registry. No model is called, no command is invented, and nothing is dispatched before every admission gate passes.
               </p>
             </div>
             <div className="flex flex-wrap gap-2 font-mono text-[9px] uppercase tracking-[0.12em]">
@@ -296,7 +324,7 @@ export function CommandIntakePage() {
               <span className="rounded-full border border-cyan-400/20 bg-cyan-400/[0.05] px-2.5 py-1 text-cyan-200">KCPG authority</span>
               <span className={cn(
                 'rounded-full border px-2.5 py-1',
-                guardianPosture === 'unlocked' ? 'border-emerald-400/20 bg-emerald-400/[0.05] text-emerald-200'
+                guardianPosture === 'unlocked' ? 'border-cyan-400/20 bg-cyan-400/[0.05] text-cyan-200'
                   : guardianPosture === 'locked' ? 'border-rose-400/25 bg-rose-400/[0.05] text-rose-200'
                     : 'border-amber-400/25 bg-amber-400/[0.05] text-amber-200'
               )}>
@@ -403,17 +431,24 @@ export function CommandIntakePage() {
                   )}
                 </label>
 
-                <div className="space-y-1.5">
-                  <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">Admission gates</div>
+                <div className="space-y-1.5" aria-live="polite">
+                  <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">Admission gates · preview parity with governed dispatch</div>
                   {admission?.gates.map((gate) => (
                     <div key={gate.id} className={cn('flex items-start gap-2 rounded-lg border px-2.5 py-2', gateTone(gate.status))}>
                       <GateIcon status={gate.status} />
                       <div className="min-w-0">
-                        <div className="text-[10px] font-semibold">{gate.label}</div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[10px] font-semibold">{gate.label}</span>
+                          {gate.blocking && gate.status === 'unknown' && <span className="rounded border border-current/30 px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em]">fail closed</span>}
+                        </div>
                         <div className="text-[10px] leading-4 opacity-80">{gate.detail}</div>
                       </div>
                     </div>
                   ))}
+                </div>
+
+                <div className="rounded-xl border border-cyan-400/15 bg-cyan-400/[0.03] px-2.5 py-2 text-[10px] leading-4 text-cyan-100/80">
+                  Preview and admission are local. Dispatch is executed only by <code className="font-mono">runGovernedCommand</code>, which revalidates the authoritative session, role, scopes, workspace, Guardian posture, live KCPG advertisement and autonomy policy before sending anything.
                 </div>
 
                 {selected.risk !== 'safe' && (
@@ -423,17 +458,38 @@ export function CommandIntakePage() {
                   </label>
                 )}
 
+                {admitted && (
+                  <div className="rounded-lg border border-cyan-400/20 bg-cyan-400/[0.04] px-2.5 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-cyan-200" role="status">
+                    Admission recorded locally · NOT DISPATCHED
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant={selected.risk === 'dangerous' ? 'danger' : 'primary'}
-                    onClick={execute}
-                    disabled={!admission?.eligible || Boolean(paramsError) || busy}
-                    loading={busy}
-                    leftIcon={<Play className="h-3.5 w-3.5" />}
-                  >
-                    {busy ? 'Dispatching…' : admission?.eligible ? 'Admit & execute' : 'Admission blocked'}
-                  </Button>
+                  {!admitted ? (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={recordAdmission}
+                      disabled={!admission?.eligible || Boolean(paramsError) || busy}
+                      leftIcon={<ShieldCheck className="h-3.5 w-3.5" />}
+                    >
+                      {admission?.eligible ? 'Admit for dispatch' : 'Admission blocked'}
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        size="sm"
+                        variant={selected.risk === 'dangerous' ? 'danger' : 'primary'}
+                        onClick={execute}
+                        disabled={!admission?.eligible || Boolean(paramsError) || busy}
+                        loading={busy}
+                        leftIcon={<Play className="h-3.5 w-3.5" />}
+                      >
+                        {busy ? 'Dispatching…' : 'Execute through KCPG'}
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setAdmitted(false)} disabled={busy} leftIcon={<RotateCcw className="h-3.5 w-3.5" />}>Re-admit</Button>
+                    </>
+                  )}
                   <Button
                     size="sm"
                     variant="secondary"
@@ -463,13 +519,15 @@ export function CommandIntakePage() {
               <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">3 · Verify</h2>
               <span className={cn(
                 'rounded-full border px-2 py-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.12em]',
-                result.lifecycle === 'completed' ? 'border-emerald-400/25 bg-emerald-400/[0.05] text-emerald-200' :
+                result.verification === 'verified' ? 'border-emerald-400/25 bg-emerald-400/[0.05] text-emerald-200' :
+                result.lifecycle === 'completed' ? 'border-cyan-400/25 bg-cyan-400/[0.05] text-cyan-200' :
                 result.lifecycle === 'cancelled' ? 'border-slate-500/30 bg-slate-500/[0.05] text-slate-300' :
                 'border-rose-400/25 bg-rose-400/[0.05] text-rose-200'
               )}>
                 {result.lifecycle}
               </span>
               <span className="font-mono text-[9px] text-slate-500">verification: {result.verification || 'not_supported'}</span>
+              <span className="font-mono text-[9px] text-slate-600">green is reserved for verified outcomes</span>
             </div>
             <div className="mt-3 grid gap-3 md:grid-cols-[1.2fr_0.8fr]">
               <div className="rounded-2xl border border-white/8 bg-black/20 p-3">

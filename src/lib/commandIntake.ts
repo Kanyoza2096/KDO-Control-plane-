@@ -1,4 +1,6 @@
 import type { ControlCommandDefinition } from './controlPlaneCommands';
+import { evaluateAutonomy, type AutonomyLevel } from './autonomyPolicy';
+import { classifyFreshness } from './frontendResilience';
 
 const ROLE_RANK: Record<string, number> = { viewer: 10, operator: 20, admin: 30, owner: 40 };
 const roleRank = (role: string) => ROLE_RANK[String(role || '').toLowerCase()] || 0;
@@ -138,9 +140,12 @@ export interface IntakeAuthoritySnapshot {
   commandReady: boolean;
   commandAuthority?: string;
   guardianPosture: GuardianPosture;
+  autonomyLevel: AutonomyLevel;
   advertisementState: 'loading' | 'ready' | 'error';
   advertised: AdvertisedCommand | null;
   acknowledged: boolean;
+  /** Injected clock for deterministic freshness tests. */
+  now?: number;
 }
 
 // KCPG descriptors accept both the severity vocabulary (low/medium/high) and
@@ -166,6 +171,7 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
   const gates: IntakeGate[] = [];
   const risky = def.risk !== 'safe';
   const hasAllScopes = snapshot.scopes.includes('*') || def.scopes.every((scope) => snapshot.scopes.includes(scope));
+  const now = snapshot.now ?? Date.now();
 
   gates.push(gate(
     'authority',
@@ -176,7 +182,7 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
 
   gates.push(gate(
     'role',
-    `Role ≥ ${def.requiredRole}`,
+    `Role \u2265 ${def.requiredRole}`,
     roleRank(snapshot.role) >= roleRank(def.requiredRole) ? 'pass' : 'fail',
     `Session role is ${snapshot.role || 'unknown'}.`,
   ));
@@ -226,8 +232,26 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
     ));
   }
 
+  const autonomy = evaluateAutonomy({
+    level: snapshot.autonomyLevel || 'L1',
+    guardianLocked: snapshot.guardianPosture === 'locked',
+    commandRisk: def.risk,
+    humanApproval: snapshot.acknowledged,
+    actionBounded: def.risk !== 'dangerous',
+    dryRunSupported: def.id === 'publish.dry_run',
+    verificationSupported: Boolean(def.expectedEvent),
+  });
+  const autonomyBlocked = !autonomy.allowed && !autonomy.requiresHumanApproval;
+  gates.push(gate(
+    'autonomy',
+    'Autonomy policy',
+    autonomyBlocked ? 'fail' : autonomy.requiresHumanApproval && risky && !snapshot.acknowledged ? 'unknown' : 'pass',
+    `${autonomy.reason}.${autonomy.requiresHumanApproval ? ' The governed pipeline still requires explicit confirmation before dispatch.' : ''}`,
+    autonomyBlocked,
+  ));
+
   if (snapshot.advertisementState === 'loading') {
-    gates.push(gate('registration', 'KCPG registration', 'unknown', 'Live command registry is still loading.'));
+    gates.push(gate('registration', 'KCPG registration', 'unknown', 'Live command registry is still loading. Admission fails closed until the gateway advertises the command.'));
   } else if (snapshot.advertisementState === 'error') {
     gates.push(gate('registration', 'KCPG registration', 'fail', 'Live command registry could not be read. Dispatch is blocked.'));
   } else if (!snapshot.advertised) {
@@ -235,48 +259,75 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
   } else {
     const live = snapshot.advertised;
     const mismatches: string[] = [];
+    const missing: string[] = [];
+
     if (live.id !== def.id) mismatches.push(`id ${live.id}`);
     if (!live.minRole) mismatches.push('minRole not advertised (required by descriptor contract)');
     else if (live.minRole !== def.requiredRole) mismatches.push(`role ${live.minRole}`);
-    if (live.risk && !RISK_EQUIVALENTS[def.risk].has(live.risk)) mismatches.push(`risk ${live.risk}`);
-    if (live.lifecycle && !ACCEPTED_LIFECYCLES.has(live.lifecycle)) mismatches.push(`lifecycle ${live.lifecycle}`);
+
+    if (!live.risk) missing.push('risk');
+    else if (!RISK_EQUIVALENTS[def.risk].has(live.risk)) mismatches.push(`risk ${live.risk}`);
+
+    if (!live.lifecycle) missing.push('lifecycle');
+    else if (!ACCEPTED_LIFECYCLES.has(live.lifecycle)) mismatches.push(`lifecycle ${live.lifecycle}`);
+
     if (def.scopes.length > 0) {
-      if (!Array.isArray(live.scopes)) mismatches.push('scopes not advertised');
+      if (!Array.isArray(live.scopes)) missing.push('scopes');
       else {
         const gatewayScopes = new Set(live.scopes);
         const missingScopes = def.scopes.filter((scope) => !gatewayScopes.has(scope));
         if (missingScopes.length) mismatches.push(`scopes missing ${missingScopes.join(', ')}`);
       }
     }
-    if (def.workspaceRequired && live.workspaceRequired === false) mismatches.push('workspace requirement contradicted');
-    if (live.observedAt && !Number.isFinite(Date.parse(live.observedAt))) mismatches.push(`observedAt invalid (${live.observedAt})`);
-    if ((live.lifecycle === 'CERTIFIED' || live.lifecycle === 'ACTIVE') && Array.isArray(live.evidence) && live.evidence.length === 0) {
-      mismatches.push(`lifecycle ${live.lifecycle} without evidence`);
+
+    if (typeof live.workspaceRequired !== 'boolean') missing.push('workspaceRequired');
+    else if (def.workspaceRequired && live.workspaceRequired === false) mismatches.push('workspace requirement contradicted');
+
+    if (live.lifecycle === 'CERTIFIED' || live.lifecycle === 'ACTIVE') {
+      if (!Array.isArray(live.evidence)) missing.push('evidence');
+      else if (live.evidence.length === 0) mismatches.push(`lifecycle ${live.lifecycle} without evidence`);
     }
 
-    gates.push(gate(
-      'registration',
-      'KCPG registration',
-      mismatches.length ? 'fail' : 'pass',
-      mismatches.length
-        ? `Contract mismatch: ${mismatches.join('; ')}.`
-        : `Gateway advertises ${live.id} with matching required role and scope parity.`,
-    ));
+    const registrationStatus: IntakeGateStatus = mismatches.length ? 'fail' : missing.length ? 'unknown' : 'pass';
+    const registrationDetail = mismatches.length
+      ? `Contract mismatch: ${mismatches.join('; ')}.`
+      : missing.length
+        ? `Safety-critical gateway metadata is UNKNOWN: ${missing.join(', ')}. Admission fails closed until the gateway advertises it.`
+        : `Gateway advertises ${live.id} with matching required role, risk, lifecycle, scope and workspace parity.`;
+    gates.push(gate('registration', 'KCPG registration', registrationStatus, registrationDetail));
+
+    const observedAt = live.observedAt;
+    if (!observedAt) {
+      gates.push(gate('freshness', 'Gateway evidence freshness', 'unknown', 'The gateway did not advertise an observation time. Freshness is UNKNOWN, so admission fails closed.'));
+    } else {
+      const observedMs = Date.parse(observedAt);
+      if (!Number.isFinite(observedMs)) {
+        gates.push(gate('freshness', 'Gateway evidence freshness', 'fail', `Gateway observedAt is invalid (${observedAt}). Admission is blocked.`));
+      } else {
+        const maxAgeMs = def.risk === 'dangerous' ? 60_000 : 300_000;
+        const freshness = classifyFreshness(observedMs, now, maxAgeMs);
+        gates.push(gate(
+          'freshness',
+          'Gateway evidence freshness',
+          freshness === 'fresh' ? 'pass' : 'fail',
+          freshness === 'fresh'
+            ? `Gateway evidence observed ${Math.max(0, now - observedMs)}ms ago within the ${maxAgeMs}ms budget.`
+            : `Gateway evidence is ${freshness} (observed ${observedAt}); re-observation is required before admission.`,
+        ));
+      }
+    }
 
     const optionalMissing: string[] = [];
-    if (!live.risk) optionalMissing.push('risk');
-    if (!live.lifecycle) optionalMissing.push('lifecycle');
-    if (typeof live.workspaceRequired !== 'boolean') optionalMissing.push('workspaceRequired');
-    if (!live.observedAt) optionalMissing.push('observedAt');
-    gates.push(gate(
-      'contract-parity',
-      'Optional contract metadata',
-      optionalMissing.length ? 'unknown' : 'pass',
-      optionalMissing.length
-        ? `Not advertised by KCPG: ${optionalMissing.join(', ')}. Contract parity is not verified; the authoritative pipeline still revalidates before dispatch.`
-        : 'All advertised optional metadata is present and consistent.',
-      false,
-    ));
+    if (live.lifecycle === 'BOUND' && !Array.isArray(live.evidence)) optionalMissing.push('evidence');
+    if (optionalMissing.length) {
+      gates.push(gate(
+        'contract-parity',
+        'Optional verification metadata',
+        'unknown',
+        `Not advertised by KCPG: ${optionalMissing.join(', ')}. Positive verification remains unproven; the authoritative pipeline still revalidates before dispatch.`,
+        false,
+      ));
+    }
   }
 
   if (risky) {

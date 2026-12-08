@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * Phase 163 — organism readiness certification.
- * Verifies that readiness is derived only from explicit backend fields and that
- * configuration, counts or absence are never promoted to healthy/running.
+ * Verifies that readiness is derived only from explicit backend fields, that
+ * configuration/counts/absence are never promoted to healthy, and that
+ * workspace switching, out-of-order responses and overlapping polls are guarded.
  */
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { deriveReadiness, ObservationSequence, readinessTone } from '../src/lib/organismReadiness.ts';
+import { deriveReadiness, ObservationCoordinator, ObservationSequence, readinessTone } from '../src/lib/organismReadiness.ts';
 import { ORGANISM_SOURCES } from '../src/lib/organismSources.ts';
 import { PAGE_BY_ID, resolvePageId } from '../src/pages/registry.tsx';
 import { getPageContractAlignment } from '../src/lib/pageContractAlignment.ts';
@@ -42,7 +43,6 @@ check(deriveReadiness([]).state === 'UNKNOWN', 'empty collection must stay UNKNO
 check(deriveReadiness([{ id: 1 }, { id: 2 }]).activity[0]?.value === 2, 'collection size may be reported as activity without implying health');
 check(deriveReadiness({ status: 'healthy', profiles: [{}, {}] }).activity.some((item) => item.label === 'profiles' && item.value === 2), 'observed collection sizes must be reported');
 
-
 // Regression C1 — positive readiness must not stay green with stale or invalid evidence.
 const staleReady = deriveReadiness({ status: 'healthy', observedAt }, { now: staleNow });
 check(staleReady.state === 'STALE', `stale READY evidence must become STALE, got ${staleReady.state}`);
@@ -76,32 +76,67 @@ check(!sequence.isCurrent(second, 'ws-2'), 'an observation from another workspac
 sequence.invalidate();
 check(!sequence.isCurrent(second, 'ws-1'), 'workspace invalidation must reject in-flight observations');
 
+// Regression C3 — coordinator prevents overlapping polls and workspace-crossing publishes.
+const coordinator = new ObservationCoordinator();
+coordinator.switchWorkspace('ws-1');
+const poll = coordinator.begin('ws-1');
+check(Boolean(poll), 'the first poll in a workspace must start');
+check(coordinator.begin('ws-1') === null, 'a second poll must not overlap an in-flight poll');
+check(coordinator.busy === true, 'the coordinator must report an in-flight poll');
+check(coordinator.canPublish(poll, 'ws-1') === true, 'the current workspace poll may publish');
+check(coordinator.canPublish(poll, 'ws-2') === false, 'a poll must not publish into another workspace');
+coordinator.finish(poll, 'ws-1');
+check(coordinator.busy === false, 'finishing the current poll must release the in-flight guard');
+const nextPoll = coordinator.begin('ws-1');
+check(Boolean(nextPoll), 'a new poll may start after the previous poll finishes');
+check(coordinator.canPublish(poll, 'ws-1') === false, 'an older poll must not publish after a newer poll starts');
+
+coordinator.switchWorkspace('ws-2');
+check(coordinator.canPublish(nextPoll, 'ws-1') === false, 'a workspace switch must invalidate the old workspace poll');
+check(coordinator.begin('ws-1') === null, 'a poll for the old workspace must not start after a switch');
+const newWorkspacePoll = coordinator.begin('ws-2');
+check(Boolean(newWorkspacePoll), 'the new workspace may start a poll');
+coordinator.finish(nextPoll, 'ws-1');
+check(coordinator.busy === true, 'finishing a stale poll must not release the new workspace in-flight guard');
+coordinator.finish(newWorkspacePoll, 'ws-2');
+check(coordinator.busy === false, 'finishing the current workspace poll must release the guard');
+
 check(readinessTone('READY').includes('emerald'), 'READY must use a positive tone');
+check(readinessTone('RUNNING').includes('cyan'), 'RUNNING is activity, not verified health; it must use cyan');
+check(!readinessTone('RUNNING').includes('emerald'), 'RUNNING must not use the verified-green tone');
 check(readinessTone('FAILED').includes('rose'), 'FAILED must use a danger tone');
+check(readinessTone('UNAVAILABLE').includes('rose'), 'UNAVAILABLE must use a danger tone');
 check(readinessTone('UNKNOWN').includes('slate'), 'UNKNOWN must use a neutral tone');
 
 const page = read('src/pages/OrganismIntelligence/index.tsx');
 const sources = read('src/lib/organismSources.ts');
+const apiSource = read('src/lib/apiClient.ts');
 for (const label of ['Director', 'AI Brain', 'OODA', 'Content Engine', 'Meta Engine', 'Condition Engine', 'Guardian', 'Council', 'Swarm Runtime', 'Specialist Agents', 'Connected Tools']) {
   check(sources.includes(label), `organism source descriptor missing: ${label}`);
 }
 check(page.includes('ORGANISM_SOURCES'), 'organism page must render the verified source descriptors');
-check(page.includes('ObservationSequence'), 'organism page must use the observation sequence guard');
-check(page.includes('sequence.current.isCurrent'), 'organism page must reject stale or out-of-order responses');
+check(page.includes('ObservationCoordinator'), 'organism page must use the observation coordinator guard');
+check(page.includes('coordinator.current.canPublish'), 'organism page must reject stale or out-of-order responses');
+check(page.includes('coordinator.current.switchWorkspace'), 'organism page must invalidate in-flight reads on workspace change');
 check(page.includes('workspaceRef'), 'organism page must track the current workspace for response validation');
 check(page.includes('mounted.current'), 'organism page must avoid state updates after unmount');
-check(page.includes('inFlight.current'), 'organism page must prevent overlapping refreshes');
 check(page.includes('setObservations({})'), 'organism page must clear prior workspace observations on workspace change');
 check(page.includes('invalid observedAt'), 'organism page must label invalid observation times');
 check(page.includes('Promise.allSettled'), 'organism page must isolate per-source failures');
 check(page.includes('deriveReadiness'), 'organism page must use the shared readiness derivation');
+check(page.includes('LOADING'), 'organism page must render an explicit loading state');
+check(page.includes('UNAVAILABLE'), 'organism page must render unavailable sources distinctly');
+check(page.includes('Static architecture metadata'), 'hardcoded dependencies must be labelled static architecture metadata');
+check(page.includes('Not live topology'), 'hardcoded dependencies must not be presented as live topology');
+check(page.includes('api.getAIProfiles(workspaceId)'), 'workspace-scoped AI profiles must be requested with the captured workspace');
 check(!page.includes('Math.random'), 'organism page must not fabricate readiness');
 check(!page.includes('fetch('), 'organism page must not bypass the API client');
 check(!page.includes("state: 'READY'"), 'organism page must not hardcode READY');
 check(page.includes('Configuration is not readiness'), 'organism page must disclose the readiness rule');
+check(apiSource.includes('getAIProfiles: (workspaceIdOverride?: string)'), 'apiClient must accept an explicit workspace for AI profiles');
+check(apiSource.includes('workspaceIdOverride ?? useStore.getState().workspaceId'), 'apiClient must prefer the captured workspace over mutable store state');
 
-// Regression C3 — every displayed path must match the apiClient wrapper.
-const apiSource = read('src/lib/apiClient.ts');
+// Regression C4 — every displayed path must match the apiClient wrapper.
 const pathEvidence = {
   '/director/status': "directorUrl('/status')",
   '/ai-control-plane/snapshot': "'/ai-control-plane/snapshot'",
@@ -133,4 +168,4 @@ if (failures.length) {
   for (const failure of failures) console.error(` - ${failure}`);
   process.exit(1);
 }
-console.log('PASS phase163 organism readiness certification: explicit state mapping, configuration-not-readiness, per-source isolation and route wiring verified');
+console.log('PASS phase163 organism readiness certification: explicit state mapping, configuration-not-readiness, workspace switching, overlap guards, per-source isolation and route wiring verified');

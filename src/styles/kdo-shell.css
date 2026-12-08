@@ -31,3 +31,33 @@
     position: static;
   }
 }
+
+/* Mission context and source evidence use the shared semantic tokens. */
+.kdo-mission-source {
+  border: 1px solid var(--kdo-line-subtle);
+  border-radius: var(--kdo-radius-md);
+  background: var(--kdo-surface-inset);
+  padding: var(--kdo-space-2) var(--kdo-space-3);
+}
+
+.kdo-mission-source[data-state="OBSERVED"] { border-color: rgba(34, 211, 238, 0.25); }
+.kdo-mission-source[data-state="EMPTY"],
+.kdo-mission-source[data-state="UNKNOWN"] { border-color: var(--kdo-line); }
+.kdo-mission-source[data-state="STALE"] { border-color: rgba(251, 191, 36, 0.28); }
+.kdo-mission-source[data-state="UNAVAILABLE"],
+.kdo-mission-source[data-state="ERROR"] { border-color: rgba(251, 113, 133, 0.28); }
+.kdo-mission-source[data-state="LOADING"] { border-color: rgba(34, 211, 238, 0.20); }
+
+.kdo-focusable:focus-visible {
+  outline: none;
+  box-shadow: var(--kdo-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kdo-nav-contract-dot,
+  .kdo-route-truth,
+  .kdo-mission-source {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,6 +1,6 @@
 import { classifyFreshness } from './frontendResilience';
 
-export type OrganismReadiness = 'CONFIGURED' | 'READY' | 'RUNNING' | 'STALE' | 'DEGRADED' | 'FAILED' | 'DISABLED' | 'UNKNOWN';
+export type OrganismReadiness = 'CONFIGURED' | 'READY' | 'RUNNING' | 'STALE' | 'DEGRADED' | 'FAILED' | 'DISABLED' | 'UNAVAILABLE' | 'UNKNOWN';
 
 export interface OrganismActivity {
   label: string;
@@ -239,11 +239,54 @@ export function deriveReadiness(payload: unknown, options?: ObservationOptions):
 }
 
 export function readinessTone(state: OrganismReadiness): string {
-  if (state === 'READY' || state === 'RUNNING') return 'border-emerald-400/25 bg-emerald-400/[0.05] text-emerald-200';
+  if (state === 'READY') return 'border-emerald-400/25 bg-emerald-400/[0.05] text-emerald-200';
+  if (state === 'RUNNING') return 'border-cyan-400/25 bg-cyan-400/[0.05] text-cyan-200';
   if (state === 'DEGRADED' || state === 'CONFIGURED' || state === 'STALE') return 'border-amber-400/25 bg-amber-400/[0.05] text-amber-200';
   if (state === 'FAILED') return 'border-rose-400/25 bg-rose-400/[0.05] text-rose-200';
+  if (state === 'UNAVAILABLE') return 'border-rose-400/20 bg-slate-500/[0.04] text-rose-200';
   if (state === 'DISABLED') return 'border-slate-500/35 bg-slate-500/[0.05] text-slate-300';
   return 'border-slate-600/40 bg-slate-500/[0.05] text-slate-300';
+}
+
+/**
+ * Coordinates workspace-scoped observations. It prevents overlapping polls,
+ * rejects out-of-order responses, and invalidates every in-flight read when the
+ * authoritative workspace changes. It is deliberately transport-agnostic.
+ */
+export class ObservationCoordinator {
+  private sequence = new ObservationSequence();
+  private workspaceId: string | null = null;
+  private inFlight = false;
+
+  switchWorkspace(workspaceId: string | null): void {
+    this.workspaceId = workspaceId;
+    this.inFlight = false;
+    this.sequence.invalidate();
+  }
+
+  begin(workspaceId: string): ObservationToken | null {
+    if (this.inFlight) return null;
+    if (this.workspaceId !== workspaceId) return null;
+    this.inFlight = true;
+    return this.sequence.begin(workspaceId);
+  }
+
+  canPublish(token: ObservationToken, workspaceId: string): boolean {
+    return this.workspaceId === workspaceId && this.sequence.isCurrent(token, workspaceId);
+  }
+
+  finish(token: ObservationToken, workspaceId: string): void {
+    if (this.canPublish(token, workspaceId)) this.inFlight = false;
+  }
+
+  reset(): void {
+    this.inFlight = false;
+    this.sequence.invalidate();
+  }
+
+  get busy(): boolean {
+    return this.inFlight;
+  }
 }
 
 export interface ObservationToken {

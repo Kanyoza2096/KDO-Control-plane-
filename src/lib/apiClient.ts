@@ -703,8 +703,8 @@ export const api = {
   },
   createWorkspace: (body: { name: string; slug?: string; description?: string; plan?: string }) =>
     dispatchGovernedCommand('workspace.create', body),
-  getAIProfiles: () => {
-    const workspaceId = useStore.getState().workspaceId;
+  getAIProfiles: (workspaceIdOverride?: string) => {
+    const workspaceId = workspaceIdOverride ?? useStore.getState().workspaceId;
     if (!workspaceId) return Promise.reject(new Error('Workspace context required for AI profiles'));
     return request(`/workspaces/${encodeURIComponent(workspaceId)}/ai-profiles`);
   },
