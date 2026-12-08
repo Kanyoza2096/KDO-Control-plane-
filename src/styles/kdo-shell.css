@@ -1,0 +1,33 @@
+.kdo-nav-contract-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--kdo-state-unknown);
+  box-shadow: 0 0 0 2px rgba(3, 6, 13, 0.9);
+}
+
+.kdo-nav-contract-dot[data-contract="authoritative"] { background: var(--kdo-state-authoritative); }
+.kdo-nav-contract-dot[data-contract="backend-bound"] { background: var(--kdo-state-backend); }
+.kdo-nav-contract-dot[data-contract="legacy-mutation"] { background: var(--kdo-state-legacy); }
+.kdo-nav-contract-dot[data-contract="local-tool"] { background: var(--kdo-state-local); }
+.kdo-nav-contract-dot[data-contract="unbound"] { background: var(--kdo-state-unbound); }
+
+.kdo-nav-section-count {
+  margin-left: 0.35rem;
+  border: 1px solid var(--kdo-line-subtle);
+  border-radius: 999px;
+  padding: 0 0.35rem;
+  color: var(--kdo-text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 767px) {
+  .kdo-route-truth {
+    position: static;
+  }
+}
