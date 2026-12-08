@@ -32,7 +32,11 @@ export function SchedulerTimeline({
         <span>12:00</span>
         <span>23:00</span>
       </div>
-      <div className="grid grid-cols-24 gap-[2px]">
+      <div
+        className="grid grid-cols-24 gap-[2px]"
+        role="img"
+        aria-label={`24-hour declared schedule for ${zoneLabel}: ${contentHours.length} content slots and ${newsHours.length} news slots. This is a temporal projection, not a health or execution claim.`}
+      >
         {Array.from({ length: 24 }, (_, h) => {
           const isContent = content.has(h);
           const isNews = news.has(h);
@@ -48,13 +52,13 @@ export function SchedulerTimeline({
                 // Fire-type base color
                 isContent && !isPast && 'bg-cyan-500/70',
                 isContent && isPast && 'bg-cyan-500/25',
-                isNews && !isPast && 'bg-violet-500/70',
-                isNews && isPast && 'bg-violet-500/25',
+                isNews && !isPast && 'bg-teal-500/70',
+                isNews && isPast && 'bg-teal-500/25',
                 !isContent && !isNews && 'bg-slate-800/50',
                 // Current hour ring
                 isCurrent && 'ring-1 ring-cyan-400/80',
-                // Fired marker
-                isFired && 'outline outline-1 outline-emerald-400',
+                // Fired marker: evidence that the slot fired, not a health claim.
+                isFired && 'outline outline-1 outline-slate-300',
               )}
               title={
                 isContent
@@ -73,7 +77,7 @@ export function SchedulerTimeline({
           Content
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-sm bg-violet-500/70" />
+          <span className="inline-block h-2 w-2 rounded-sm bg-teal-500/70" />
           News
         </span>
         <span className="flex items-center gap-1">
@@ -85,7 +89,7 @@ export function SchedulerTimeline({
           Current
         </span>
         {fired.size > 0 && <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-sm outline outline-1 outline-emerald-400" />
+          <span className="inline-block h-2 w-2 rounded-sm outline outline-1 outline-slate-300" />
           Fired
         </span>}
       </div>

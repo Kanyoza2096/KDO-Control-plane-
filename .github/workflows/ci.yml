@@ -28,6 +28,11 @@ jobs:
       - run: npm run test:p156
       - run: npm run test:p157
       - run: npm run test:p158
+      - run: npm run test:p159
+      - run: npm run test:p160
+      - run: npm run test:p161
+      - run: npm run test:p162
+      - run: npm run test:p163
       - run: npm run typecheck
       - run: npm run build
 

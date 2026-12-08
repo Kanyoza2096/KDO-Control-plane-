@@ -32,11 +32,6 @@ export function SettingsPage() {
   const [testMessage, setTestMessage] = useState('');
   const [activeTab, setActiveTab] = useState<'connection' | 'system' | 'enterprise' | 'security'>('security');
 
-  // Additional cluster parameters
-  const [clusterName, setClusterName] = useState('');
-  const [region, setRegion] = useState('');
-  const [rateLimitPerSec, setRateLimitPerSec] = useState('');
-  const [zeroTrust, setZeroTrust] = useState<boolean | null>(null);
 
   const systemInfo = {
     version: (backendConfig as any)?.version || '—',

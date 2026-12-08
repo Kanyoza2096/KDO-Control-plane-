@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @import "tailwindcss";
+@import "./styles/kdo-tokens.css";
 @import "./styles/command-center-v2.css";
 
 @import "./styles/base.css";
@@ -34,6 +35,10 @@
 @import "./styles/command-execution-approval-visual-refinement.css";
 @import "./styles/command-center-elite-visual-layer.css";
 @import "./styles/operator-foundation.css";
+@import "./styles/route-truth.css";
+@import "./styles/kdo-shell.css";
+@import "./styles/scheduler-calendar.css";
+@import "./styles/schedule-composer.css";
 
 
 /* P87: mobile navigation is a viewport-anchored drawer, not an in-flow page section.

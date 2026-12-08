@@ -44,9 +44,12 @@ import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { normalizeHealth } from '../../lib/observability';
 import { useOperatorWorkspaceStore, type OwnerWorkspaceMode } from '../../store/useOperatorWorkspaceStore';
+import { getPageContractAlignment } from '../../lib/pageContractAlignment';
 
 const PAGE_ICONS: Record<string, ReactNode> = {
   dashboard: <LayoutDashboard />,
+  'command-intake': <Command />,
+  'organism-intelligence': <Network />,
   'system-command-center': <Command />,
   'system-situation': <Activity />,
   'reliability-operations': <AlertOctagon />,
@@ -98,11 +101,23 @@ const LEVEL_ORDER: PageLevel[] = ['command', 'intelligence', 'organism', 'operat
 
 const SECTION_META: Record<string, { code: string; tone: string }> = {
   command: { code: '01', tone: 'text-cyan-300' },
-  intelligence: { code: '02', tone: 'text-violet-300' },
+  intelligence: { code: '02', tone: 'text-cyan-200' },
   organism: { code: '03', tone: 'text-emerald-300' },
   operations: { code: '04', tone: 'text-amber-300' },
-  governance: { code: '05', tone: 'text-rose-300' },
+  governance: { code: '05', tone: 'text-slate-300' },
 };
+
+function ContractDot({ pageId }: { pageId: string }) {
+  const contract = getPageContractAlignment(pageId);
+  return (
+    <span
+      className="kdo-nav-contract-dot"
+      data-contract={contract.status}
+      title={`Contract: ${contract.status}${contract.status === 'unbound' ? ' — no aligned backend route recorded' : ''}`}
+      aria-label={`Contract ${contract.status}`}
+    />
+  );
+}
 
 function NeuralSyncIndicator({ online }: { online: boolean }) {
   return (
@@ -123,8 +138,8 @@ export function Sidebar() {
   const systemStatus = useStore((s) => s.systemStatus);
   const [navQuery, setNavQuery] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
-    command: true,
-    intelligence: true,
+    command: false,
+    intelligence: false,
     organism: false,
     operations: false,
     governance: false,
@@ -290,6 +305,7 @@ export function Sidebar() {
           <div className="kdo-nav-scroll">
             {!navQuery && workspaceMode !== 'product' && (() => {
               const corePageIds = [
+                'command-intake',
                 'system-command-center',
                 'system-situation',
                 'director',
@@ -317,6 +333,7 @@ export function Sidebar() {
                         <button key={`core-${item.id}`} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
                           <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
                           <span>{item.label}</span>
+                          <ContractDot pageId={item.id} />
                           {active && <i className="kdo-nav-active-line" />}
                         </button>
                       );
@@ -335,7 +352,7 @@ export function Sidebar() {
               return (
                 <section key={section.id} className="kdo-nav-section">
                   <button type="button" className="kdo-nav-section-head" disabled={Boolean(navQuery)} aria-expanded={open} aria-controls={`kdo-nav-group-${section.id}`} onClick={() => setExpanded((prev) => ({ ...prev, [section.id]: !open }))}>
-                    <span><b>{meta.code}</b><i className={meta.tone}>{section.title}</i></span>
+                    <span><b>{meta.code}</b><i className={meta.tone}>{section.title}</i><span className="kdo-nav-section-count">{section.items.length}</span></span>
                     {open ? <ChevronDown /> : <ChevronRight />}
                   </button>
                   {open && <div id={`kdo-nav-group-${section.id}`} className="kdo-nav-items">
@@ -345,6 +362,7 @@ export function Sidebar() {
                         <button key={item.id} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
                           <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
                           <span>{item.label}</span>
+                          <ContractDot pageId={item.id} />
                           {active && <i className="kdo-nav-active-line" />}
                         </button>
                       );
@@ -373,6 +391,7 @@ export function Sidebar() {
                         <button key={item.id} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
                           <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
                           <span>{item.label}</span>
+                          <ContractDot pageId={item.id} />
                           {active && <i className="kdo-nav-active-line" />}
                         </button>
                       );

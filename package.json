@@ -175,7 +175,16 @@
     "test:p156": "node scripts/phase156-director-cognitive-overview-certify.mjs",
     "test:director-swarm-ui": "node scripts/phase153-director-swarm-mission-control-certify.mjs && node scripts/phase146-director-worker-wave-scope-guard.mjs && node scripts/phase154-director-collaboration-recovery-certify.mjs",
     "test:p157": "node scripts/phase157-director-strategy-studio-certify.mjs",
-    "test:p158": "node scripts/phase158-director-mission-control-projection-certify.mjs"
+    "test:p158": "node scripts/phase158-director-mission-control-projection-certify.mjs",
+    "test:p159": "node --import tsx scripts/phase159-route-inventory-certify.mjs",
+    "test:p160": "node --import tsx scripts/phase160-shell-truth-certify.mjs",
+    "test:p161": "node --import tsx scripts/phase161-command-intake-certify.mjs",
+    "test:p162": "node --import tsx scripts/phase162-mission-timeline-certify.mjs",
+    "test:p163": "node --import tsx scripts/phase163-organism-readiness-certify.mjs",
+    "test:p164": "node scripts/phase164-scheduler-truth-certify.mjs",
+    "test:p165": "node --import tsx scripts/phase165-scheduler-calendar-certify.mjs",
+    "test:p166": "node scripts/phase166-director-mission-context-certify.mjs",
+    "test:p167": "node --import tsx scripts/phase167-schedule-composer-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

@@ -1,0 +1,63 @@
+.kdo-nav-contract-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--kdo-state-unknown);
+  box-shadow: 0 0 0 2px rgba(3, 6, 13, 0.9);
+}
+
+.kdo-nav-contract-dot[data-contract="authoritative"] { background: var(--kdo-state-authoritative); }
+.kdo-nav-contract-dot[data-contract="backend-bound"] { background: var(--kdo-state-backend); }
+.kdo-nav-contract-dot[data-contract="legacy-mutation"] { background: var(--kdo-state-legacy); }
+.kdo-nav-contract-dot[data-contract="local-tool"] { background: var(--kdo-state-local); }
+.kdo-nav-contract-dot[data-contract="unbound"] { background: var(--kdo-state-unbound); }
+
+.kdo-nav-section-count {
+  margin-left: 0.35rem;
+  border: 1px solid var(--kdo-line-subtle);
+  border-radius: 999px;
+  padding: 0 0.35rem;
+  color: var(--kdo-text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 767px) {
+  .kdo-route-truth {
+    position: static;
+  }
+}
+
+/* Mission context and source evidence use the shared semantic tokens. */
+.kdo-mission-source {
+  border: 1px solid var(--kdo-line-subtle);
+  border-radius: var(--kdo-radius-md);
+  background: var(--kdo-surface-inset);
+  padding: var(--kdo-space-2) var(--kdo-space-3);
+}
+
+.kdo-mission-source[data-state="OBSERVED"] { border-color: rgba(34, 211, 238, 0.25); }
+.kdo-mission-source[data-state="EMPTY"],
+.kdo-mission-source[data-state="UNKNOWN"] { border-color: var(--kdo-line); }
+.kdo-mission-source[data-state="STALE"] { border-color: rgba(251, 191, 36, 0.28); }
+.kdo-mission-source[data-state="UNAVAILABLE"],
+.kdo-mission-source[data-state="ERROR"] { border-color: rgba(251, 113, 133, 0.28); }
+.kdo-mission-source[data-state="LOADING"] { border-color: rgba(34, 211, 238, 0.20); }
+
+.kdo-focusable:focus-visible {
+  outline: none;
+  box-shadow: var(--kdo-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kdo-nav-contract-dot,
+  .kdo-route-truth,
+  .kdo-mission-source {
+    transition: none !important;
+    animation: none !important;
+  }
+}

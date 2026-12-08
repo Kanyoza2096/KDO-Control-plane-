@@ -44,6 +44,7 @@ function L(loader: () => Promise<{ [k: string]: ComponentType<any> }>, exportNam
 export const PAGE_REGISTRY: PageDef[] = [
   // ─── LEVEL 1 — COMMAND ───
   { id: 'application-coverage', label: 'Unified Application Coverage', tier: 'critical', level: 'command', component: L(() => import('./ApplicationCoverage'), 'ApplicationCoveragePage'), contractStatus: 'local-tool' },
+  { id: 'command-intake', label: 'Command Intake', tier: 'critical', level: 'command', component: L(() => import('./CommandIntake'), 'CommandIntakePage'), contractStatus: 'backend-bound' },
   { id: 'system-command-center', label: 'System Command Center', tier: 'critical', level: 'command', component: L(() => import('./SystemCommandCenter'), 'SystemCommandCenterPage') , contractStatus: 'authoritative' },
   { id: 'system-situation', label: 'System Situation', tier: 'critical', level: 'command', component: L(() => import('./SystemSituation'), 'SystemSituationPage'), contractStatus: 'authoritative' },
   { id: 'control-plane-convergence', label: 'Control Plane Convergence', tier: 'critical', level: 'command', component: L(() => import('./ControlPlaneConvergence'), 'ControlPlaneConvergencePage'), contractStatus: 'authoritative' },
@@ -80,6 +81,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'surface-authority', label: 'Surface Authority', tier: 'critical', level: 'governance', component: L(() => import('./SurfaceAuthority'), 'SurfaceAuthorityPage'), contractStatus: 'authoritative' },
   { id: 'ai-control-plane', label: 'AI Control Plane', tier: 'critical', level: 'intelligence', component: L(() => import('./AIControlPlane'), 'AIControlPlanePage'), contractStatus: 'backend-bound' },
   { id: 'tool-governance', label: 'Tool Governance', tier: 'critical', level: 'intelligence', component: L(() => import('./ToolGovernance'), 'ToolGovernancePage'), contractStatus: 'backend-bound' },
+  { id: 'organism-intelligence', label: 'Organism Intelligence', tier: 'critical', level: 'intelligence', component: L(() => import('./OrganismIntelligence'), 'OrganismIntelligencePage'), contractStatus: 'backend-bound' },
   { id: 'brain', label: 'AI Brain', tier: 'critical', level: 'intelligence', component: L(() => import('./AIBrain'), 'AIBrainPage') , contractStatus: getPageContractAlignment('brain').status },
   { id: 'council', label: 'Council', tier: 'critical', level: 'intelligence', component: L(() => import('./Council'), 'CouncilDecisionCenterPage') , contractStatus: getPageContractAlignment('council').status },
   { id: 'director', label: 'Director', tier: 'critical', level: 'intelligence', component: L(() => import('./Director'), 'DirectorPage') , contractStatus: getPageContractAlignment('director').status },
@@ -202,6 +204,10 @@ export const PAGE_ALIASES: Record<string, string> = {
   contentengine: 'content',
   autonomousloop: 'autonomous',
   // Elite+ aliases from review
+  intake: 'command-intake',
+  commandintake: 'command-intake',
+  organismintel: 'organism-intelligence',
+  readiness: 'organism-intelligence',
   missioncontrol: 'system-command-center',
   commandcenter: 'system-command-center',
   systemcommandcenter: 'system-command-center',

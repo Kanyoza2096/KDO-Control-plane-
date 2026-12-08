@@ -15,6 +15,8 @@ export interface PageContractAlignment {
 
 export const PAGE_CONTRACT_ALIGNMENT: Record<string, PageContractAlignment> = {
   "customer-settings": { status: "local-tool", apiMethods: [], mutationMethods: [], notes: "Browser-local personal preferences plus read-only authoritative session context; no server-side profile/workspace mutation is claimed." },
+  "command-intake": { status: "backend-bound", apiMethods: ["getControlCommands"], mutationMethods: [], notes: "Local deterministic intent interpretation over the governed command registry. Preview never dispatches. Execution uses the existing governed command pipeline and still requires live KCPG advertisement, role/scope/workspace authority and explicit operator confirmation." },
+  "organism-intelligence": { status: "backend-bound", apiMethods: ["getDirectorStatus", "getAIControlPlaneSnapshot", "getDirectorOodaState", "getContentQueue", "getMetaStatus", "getConditionHealth", "getGuardianStatus", "getCouncilStats", "getWorkforceExecutionStatus", "getAIProfiles", "getConnectorFabricReadModel"], mutationMethods: [], notes: "Read-only readiness projection. Each card derives its state only from explicit backend fields; missing or unrecognized readiness stays UNKNOWN. Configuration is never promoted to READY." },
   "dashboard": { status: "authoritative", apiMethods: ["getCommandCenterSituation", "getDashboardLive", "getGatewayObservability", "getGatewaySlo"], mutationMethods: [], notes: "Uses the command-center authoritative aggregate." },
   "resource-catalog": { status: "backend-bound", apiMethods: ["getProviderCatalog", "getConnectorFabricReadModel", "getCapabilities", "getWorkspaces"], mutationMethods: [], notes: "Read-only resource inventory projection. Runtime records remain authoritative-backend observations; contract vocabulary does not imply live existence." },
   "brain": { status: "backend-bound", apiMethods: ["getOrganismMind"], mutationMethods: [], notes: "Observational surface is backend-bound. Warmup/cache-prune controls are intentionally unavailable because no live backend contract is registered." },
@@ -51,7 +53,7 @@ export const PAGE_CONTRACT_ALIGNMENT: Record<string, PageContractAlignment> = {
   "autonomous": { status: "backend-bound", apiMethods: ["getAutonomousLoop", "getAutonomyStatus", "getCircuitBreakers", "getLearnedPatterns", "resetCircuitBreaker", "setAutonomyMode"], mutationMethods: ["autonomy.circuit_breaker.reset", "autonomy.mode.set"], notes: "Reads are backend-bound; one or more UI mutations still use named API mutations and should converge on KCPG/Action Kernel governance." },
   "security": { status: "backend-bound", apiMethods: ["getAlerts", "getDeepHealth", "getKeys", "getRateLimits", "getSystemHealth"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
   "audit": { status: "backend-bound", apiMethods: ["getAuditLogs"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
-  "settings": { status: "backend-bound", apiMethods: ["example"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
+  "settings": { status: "backend-bound", apiMethods: ["getSystemHealth", "switchWorkspace"], mutationMethods: [], notes: "Reads system health and re-binds the workspace session. Local display preferences remain browser-local; no server-side settings mutation is claimed." },
   "workspaces": { status: "backend-bound", apiMethods: ["getWorkspaces", "switchWorkspace"], mutationMethods: ["workspace.create"], notes: "Workspace creation now dispatches through governed KCPG; session switching remains a client/session binding operation." },
   "users": { status: "backend-bound", apiMethods: ["getUsers"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
   "tenants": { status: "backend-bound", apiMethods: ["getTenants"], mutationMethods: [], notes: "Page reads through the centralized KCPG API client; verify route provenance and payload semantics." },
@@ -83,10 +85,14 @@ export function getPageContractAlignment(pageId: string): PageContractAlignment 
   return PAGE_CONTRACT_ALIGNMENT[pageId] || { status: 'unbound', apiMethods: [], mutationMethods: [], notes: 'No alignment record.' };
 }
 
-export function getPageContractSummary() {
-  const values = Object.values(PAGE_CONTRACT_ALIGNMENT);
-  return values.reduce((acc, item) => {
-    acc[item.status] += 1;
-    return acc;
-  }, { authoritative: 0, 'backend-bound': 0, 'legacy-mutation': 0, unbound: 0 } as Record<PageContractStatus, number>);
+export function getPageContractSummary(): Record<PageContractStatus, number> {
+  const summary: Record<PageContractStatus, number> = {
+    authoritative: 0,
+    'backend-bound': 0,
+    'legacy-mutation': 0,
+    'local-tool': 0,
+    unbound: 0,
+  };
+  for (const item of Object.values(PAGE_CONTRACT_ALIGNMENT)) summary[item.status] += 1;
+  return summary;
 }
