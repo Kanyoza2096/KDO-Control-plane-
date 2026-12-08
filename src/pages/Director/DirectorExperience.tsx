@@ -60,9 +60,11 @@ export function DirectorPage() {
             <span>Direct the next move.</span>
           </h2>
           <p className="dc-hero__description">
-            The Director turns organisational objectives into coordinated intelligence,
-            evidence-backed recommendations and governed mission proposals. It connects
-            specialist perspectives without confusing advice with authority.
+            The Director provides source-backed decisions and governed operations:
+            organisational objectives are translated into coordinated intelligence,
+            evidence-backed recommendations and governed mission proposals. Advanced
+            cognition capabilities remain design targets until their backend contracts
+            and runtime evidence are connected.
           </p>
 
           <div className="dc-hero__actions">
@@ -156,7 +158,7 @@ export function DirectorPage() {
             <span className="dc-architecture__eyebrow">REFERENCE ARCHITECTURE</span>
             <span className="dc-architecture__title">Director cognition and decision model</span>
           </span>
-          <span className="dc-architecture__meta">CONCEPTUAL · NOT LIVE TELEMETRY</span>
+          <span className="dc-architecture__meta">DESIGN TARGET · CONCEPTUAL · NOT LIVE TELEMETRY</span>
         </summary>
         <div className="dc-architecture__body">
           <p>
@@ -164,11 +166,14 @@ export function DirectorPage() {
             causal reasoning and adaptive planning. These are architectural responsibilities;
             only capabilities exposed by current backend contracts should be presented as operational.
           </p>
+          <div className="dc-architecture__eyebrow">CAPABILITY DIRECTION · DESIGN TARGETS</div>
           <div className="dc-architecture__pillars">
-            <div className="dc-architecture__pillar"><Compass /> Organisational world model</div>
+            <div className="dc-architecture__pillar"><Compass /> World model</div>
             <div className="dc-architecture__pillar"><Database /> Decision memory</div>
-            <div className="dc-architecture__pillar"><Gauge /> Confidence and uncertainty</div>
-            <div className="dc-architecture__pillar"><Workflow /> Adaptive coordination</div>
+            <div className="dc-architecture__pillar"><Gauge /> Confidence calibration</div>
+            <div className="dc-architecture__pillar"><GitBranch /> Causal attribution</div>
+            <div className="dc-architecture__pillar"><Workflow /> Adaptive planning</div>
+            <div className="dc-architecture__pillar"><BrainCircuit /> Meta-cognition</div>
           </div>
         </div>
       </details>
