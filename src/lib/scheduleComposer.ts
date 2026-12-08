@@ -62,8 +62,6 @@ export interface SchedulePreview {
 export interface ScheduleCommandPayload {
   workspace_id: string;
   brand_id: string;
-  state: 'publish';
-  risk_level: 'low';
   scheduled_for: string;
   caption: '';
   topic: '';
@@ -88,8 +86,6 @@ export function buildScheduleCommandPayload(
   return {
     workspace_id: scopedWorkspace,
     brand_id: preview.brandId,
-    state: 'publish',
-    risk_level: 'low',
     scheduled_for: preview.instant.toISOString(),
     caption: '',
     topic: '',

@@ -135,7 +135,7 @@ const payload = buildScheduleCommandPayload(validAdvertised, 'ws-1');
 check(payload?.scheduled_for === '2026-12-24T09:00:00.000Z', 'command payload must use the preview UTC instant');
 check(payload?.brand_id === 'brand-1', 'command payload must carry the preview brand');
 check(payload?.workspace_id === 'ws-1', 'command payload must carry the active workspace');
-check(payload?.state === 'publish' && payload?.risk_level === 'low', 'scheduled post command must be a low-risk durable publish intent');
+check(payload?.state === undefined && payload?.risk_level === undefined, 'payload must not override gateway state or risk defaults');
 check(buildScheduleCommandPayload(valid, 'ws-1') === null, 'payload must not be built without a live advertised command');
 check(buildScheduleCommandPayload(validAdvertised, '') === null, 'payload must not be built without a workspace');
 check(buildScheduleCommandPayload(dstGap, 'ws-1') === null, 'payload must not be built from an invalid preview');
