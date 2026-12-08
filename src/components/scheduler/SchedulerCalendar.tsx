@@ -8,6 +8,7 @@ import {
   asCalendarList,
   parseAdvisoryWindows,
   type CalendarLayerState,
+  type SchedulerCalendarEvent,
 } from '../../lib/schedulerCalendar';
 import { SchedulerCalendarView } from './SchedulerCalendarView';
 
@@ -16,6 +17,7 @@ export interface SchedulerCalendarProps {
   scheduleState: CalendarLayerState;
   scheduleObservedAt: number | null;
   scheduleError?: string | null;
+  previewEvents?: SchedulerCalendarEvent[];
 }
 
 export { SchedulerCalendarView, CalendarEventChip, ScheduleDetailDrawer } from './SchedulerCalendarView';
@@ -26,6 +28,7 @@ export function SchedulerCalendar({
   scheduleState,
   scheduleObservedAt,
   scheduleError,
+  previewEvents,
 }: SchedulerCalendarProps) {
   const workspaceId = useStore((s) => s.workspaceId);
   const showToast = useStore((s) => s.showToast);
@@ -96,6 +99,7 @@ export function SchedulerCalendar({
       optimalObservedAt={optimalQuery.dataUpdatedAt || null}
       optimalError={optimalQuery.error?.message || null}
       workspaceId={workspaceId}
+      previewEvents={previewEvents}
       onExported={showToast}
     />
   );

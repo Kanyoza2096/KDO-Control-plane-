@@ -34,9 +34,10 @@ export type CalendarEventStatus =
   | 'PENDING'
   | 'PUBLISHED'
   | 'FAILED'
-  | 'UNKNOWN';
+  | 'UNKNOWN'
+  | 'PREVIEW';
 
-export type CalendarEventTone = 'content' | 'news' | 'post' | 'published' | 'failed' | 'warning';
+export type CalendarEventTone = 'content' | 'news' | 'post' | 'published' | 'failed' | 'warning' | 'preview';
 
 export interface CadenceBrand {
   brand_id: string;
@@ -58,13 +59,13 @@ export interface CalendarPost {
 
 export interface SchedulerCalendarEvent {
   id: string;
-  kind: 'cadence' | 'post';
+  kind: 'cadence' | 'post' | 'preview';
   brandId: string | null;
   brandName: string | null;
   title: string;
   type: 'content' | 'news' | 'post';
   status: CalendarEventStatus;
-  provenance: 'CADENCE_PROJECTION' | 'OBSERVED_POST';
+  provenance: 'CADENCE_PROJECTION' | 'OBSERVED_POST' | 'PREVIEW_ONLY';
   instant: Date | null;
   dateKey: string;
   displayTime: string | null;
@@ -751,6 +752,7 @@ export function hasOptimalAdvisory(windows: AdvisoryWindow[]): boolean {
 }
 
 export function eventTone(event: SchedulerCalendarEvent): CalendarEventTone {
+  if (event.kind === 'preview') return 'preview';
   if (event.kind === 'cadence') return event.type === 'news' ? 'news' : 'content';
   if (event.status === 'PUBLISHED') return 'published';
   if (event.status === 'FAILED') return 'failed';
@@ -759,6 +761,7 @@ export function eventTone(event: SchedulerCalendarEvent): CalendarEventTone {
 }
 
 export function eventStatusLabel(event: SchedulerCalendarEvent): string {
+  if (event.status === 'PREVIEW') return 'PREVIEW · NOT SCHEDULED';
   if (event.status === 'INVALID_TIME') return 'INVALID';
   if (event.status === 'TIMEZONE_UNKNOWN') return 'TZ UNKNOWN';
   if (event.status === 'AMBIGUOUS') return 'AMBIGUOUS';
@@ -786,6 +789,20 @@ export function warningLabel(code: string): string {
       return 'Status is published but the timestamp is in the future.';
     case 'SCHEDULED_TIME_IN_PAST':
       return 'Status is scheduled or queued but the timestamp is in the past.';
+    case 'BRAND_REQUIRED':
+      return 'Select an observed brand before previewing a schedule.';
+    case 'DATE_INVALID':
+      return 'Enter a valid calendar date.';
+    case 'TIME_INVALID':
+      return 'Enter a valid 24-hour time.';
+    case 'BRAND_CAP_REACHED':
+      return 'The brand daily cap reference is already reached for the current day.';
+    case 'EXISTING_CADENCE_SLOT':
+      return 'The selected brand already has a declared cadence slot at this date and time.';
+    case 'PREVIEW_ONLY':
+      return 'Preview only. No schedule is created or changed.';
+    case 'NO_GOVERNED_SCHEDULE_COMMAND':
+      return 'No governed scheduling command is advertised by the gateway.';
     default:
       return code;
   }
@@ -831,6 +848,7 @@ export function buildICS(
   const stamp = icsDate(options.now || new Date());
 
   for (const event of events) {
+    if (event.kind === 'preview' || event.provenance === 'PREVIEW_ONLY') continue;
     if (!event.instant) continue;
     const end = new Date(event.instant.getTime() + 15 * 60 * 1000);
     const status = event.kind === 'cadence'

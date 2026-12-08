@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -8,13 +8,17 @@ import { CalendarClock, Plus, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { BrandSchedulerCard, type BrandSchedulerStatus } from '../../components/scheduler/BrandSchedulerCard';
 import { SchedulerCalendar } from '../../components/scheduler/SchedulerCalendar';
+import { ScheduleComposerPanel } from '../../components/scheduler/ScheduleComposerPanel';
 import { api } from '../../lib/apiClient';
+import type { SchedulerCalendarEvent } from '../../lib/schedulerCalendar';
 import { confirmAction } from '../../store/useConfirmStore';
 import { useStore } from '../../store/useStore';
 
 export function SchedulerPage() {
   const query = useBackendQuery(['schedule', 'live'], () => api.getSchedule());
   const [triggeringBrandId, setTriggeringBrandId] = useState<string | null>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [previewEvent, setPreviewEvent] = useState<SchedulerCalendarEvent | null>(null);
   const { showToast, workspaceId } = useStore();
   const data = query.data as any;
   // Accept only collection envelopes the scheduler explicitly understands.
@@ -52,6 +56,10 @@ export function SchedulerPage() {
   const totalDeadLetters = totalDeadLettersKnown ? brands.reduce((n, b) => n + (b.dead_letter_count as number), 0) : null;
   const runningCount = brands.filter((b) => b.running === true).length;
   const unknownRunning = brands.filter((b) => typeof b.running !== 'boolean').length;
+
+  useEffect(() => {
+    setPreviewEvent(null);
+  }, [workspaceId]);
 
   const handleTriggerPost = async (brand: BrandSchedulerStatus) => {
     if (!workspaceId) {
@@ -103,7 +111,8 @@ export function SchedulerPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">PER-BRAND TRIGGER AVAILABLE</Badge><Badge variant="warning">SCHEDULE CONFIGURATION UNAVAILABLE</Badge>
-            <Button disabled variant="secondary" icon={<Plus className="h-4 w-4" />}>Create schedule</Button>
+            <Button onClick={() => setComposerOpen((open) => !open)} variant="secondary" size="sm" icon={<CalendarClock className="h-3.5 w-3.5" />}>{composerOpen ? 'Hide preview' : 'Preview schedule'}</Button>
+            <Button disabled variant="secondary" size="sm" icon={<Plus className="h-3.5 w-3.5" />}>Create schedule</Button>
             <Button onClick={() => void query.refetch()} disabled={query.isFetching} variant="outline" size="sm" icon={<RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />}>Refresh</Button>
           </div>
         </div>
@@ -113,7 +122,22 @@ export function SchedulerPage() {
           scheduleState={schedulerState}
           scheduleObservedAt={query.dataUpdatedAt || null}
           scheduleError={query.error?.message || null}
+          previewEvents={previewEvent ? [previewEvent] : []}
         />
+
+        {composerOpen && (
+          <ScheduleComposerPanel
+            brands={brands}
+            scheduleState={schedulerState}
+            scheduleObservedAt={query.dataUpdatedAt || null}
+            scheduleError={query.error?.message || null}
+            onPreviewChange={setPreviewEvent}
+            onClose={() => {
+              setComposerOpen(false);
+              setPreviewEvent(null);
+            }}
+          />
+        )}
 
         {!hasUsableSnapshot && query.isError ? (
           <p role="alert" className="mt-3 rounded-lg border border-rose-400/20 bg-rose-400/[.04] px-3 py-2 text-[10px] leading-5 text-rose-200/85">

@@ -133,6 +133,18 @@ Files: `src/components/scheduler/SchedulerCalendar.tsx`, `src/components/schedul
 - ICS export is explicitly “current view”, provenance-labelled (`CADENCE_PROJECTION` / `OBSERVED_POST`), and skips events without a valid instant. It does not export an invented time.
 - `test:p165` passes 32 checks covering timezone conversion, DST gap/ambiguity, timestamp parsing, workspace-scoped container wiring, no-mutation source checks, responsive CSS, advisory labelling, conflict consolidation and ICS escaping.
 
+### I. Scheduler schedule preview composer (read-only, P167)
+
+Files: `src/components/scheduler/ScheduleComposer.tsx`, `src/components/scheduler/ScheduleComposerPanel.tsx`, `src/lib/scheduleComposer.ts`, `src/styles/schedule-composer.css`, `src/pages/Scheduler/index.tsx`, `scripts/phase167-schedule-composer-certify.mjs`.
+
+- Added a read-only schedule composer that previews a candidate slot for an observed brand, local date, local time and content/news type. It is reachable from the Scheduler page as **Preview schedule**; the existing **Create schedule** control remains disabled.
+- The composer validates the brand timezone with the same `zonedTimeToUtc` rules as the calendar. DST spring-forward gaps are blockers; DST fall-back repeats are warnings resolved to the earlier occurrence; a missing or invalid brand timezone is a blocker. No invalid local time is silently shifted.
+- The preview checks the selected brand's declared cadence for the same date and same local time. A different time on the same day is not reported as a conflict. A reached current-day cap is disclosed as a warning with a current-day-only reference; it is not presented as a future-day guarantee.
+- The preview event is `kind: 'preview'`, `status: 'PREVIEW'`, `provenance: 'PREVIEW_ONLY'` and renders as a dashed cyan calendar candidate labelled **PREVIEW · NOT SCHEDULED**. It is excluded from ICS export and is never persisted as a post or schedule.
+- The composer evaluates the canonical `CONTROL_COMMANDS` registry through the container. No scheduling command is advertised. The UI therefore keeps **ADMIT**, **EXECUTE** and **VERIFY** locked and displays the exact missing contract. A direct `PUT /schedule` mutation is not used; the static route manifest shows `PUT /api/v1/schedule` with `HANDLER_NOT_FOUND`, and it is not a governed command.
+- The preview does not dispatch, does not call `runGovernedCommand` or `dispatchGovernedCommand`, does not call a mutation API and does not claim admission. The calendar day drawer states that the candidate is not a schedule, admission, approval or execution claim.
+- `test:p167` passes 48 checks covering valid conversion, DST gap/repeat, missing timezone, missing brand, same-slot conflict, false-conflict avoidance, current-day cap, canonical-registry gate, composer rendering, no-mutation source checks, page wiring, preview labelling, ICS exclusion and package registration.
+
 ## 4. Module audit and decisions
 
 Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICATE`, `UNAVAILABLE`). Decisions are `KEEP`, `REBUILD`, `CONSOLIDATE` or `DELETE`. “Phase” refers to the roadmap in `docs/elite-module-roadmap.md`.
@@ -140,7 +152,7 @@ Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICAT
 | Module | Route / component | Actual dependency evidence | Class | Decision | Provenance, actions and responsive notes | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
 | Overview | `dashboard` / `DashboardPage` | `getCommandCenterSituation`, `getDashboardLive`, `getGatewayObservability`, `getGatewaySlo` | REAL | KEEP | Authoritative aggregate. Read-only. Explicit loading, empty, unavailable and stale states. Responsive command deck verified by P121/P127/P129. | 1 |
-| Scheduler | `scheduler` / `SchedulerPage` | `getSchedule`, `getPosts`, `getOptimalPostingTimes`, `triggerBrandPost` | PARTIAL | REBUILD | Schedule reads are real; per-brand immediate trigger is workspace-guarded. Create/edit/pause/resume have no complete governed contract and remain unavailable. P147 covers evidence integrity; P164 covers state provenance, activity language and responsive controls; P165 covers the read-only Month/Week/Agenda calendar, timezone/DST truth, post-record projection, advisory layer and ICS export. | 3 |
+| Scheduler | `scheduler` / `SchedulerPage` | `getSchedule`, `getPosts`, `getOptimalPostingTimes`, `triggerBrandPost` | PARTIAL | REBUILD | Schedule reads are real; per-brand immediate trigger is workspace-guarded. Create/edit/pause/resume have no complete governed contract and remain unavailable. P147 covers evidence integrity; P164 covers state provenance, activity language and responsive controls; P165 covers the read-only Month/Week/Agenda calendar, timezone/DST truth, post-record projection, advisory layer and ICS export; P167 covers the read-only preview composer, same-slot conflict checks, command-gate fail-closed state and ICS exclusion. | 3 |
 | Brands | `brands` / `BrandsPage` | `getBrands`, `brand.create` | REAL | KEEP | Workspace-scoped inventory plus governed create. No brand deletion or silent promotion. P94/P118 cover brand truth and accessibility. | 2 |
 | Content / Publishing | `content`, `posts`, `quality`, `social`, `predictions` | `getBotStatus`, `getContentCandidates`, `getContentQueue`, `getPosts`, `getPostsPerformance`, `getQualityHistory`, `getQualityPosts`, `getSocialAccounts`, `getTwitterProviderStatus`, `getEngagementForecast` | REAL / PARTIAL | KEEP / CONSOLIDATE | Candidate staging, draft creation, deletion and failed-post retry are governed. Live publication remains a separate Action Kernel workflow. Analytics confidence and unknown values stay explicit. P93/P117/P108 cover post, draft and prediction truth. | 2 |
 | Campaigns | No dedicated route. Campaign outcome attribution appears only as a `social_campaign_outcomes` source in Director publishing operations. | No campaign CRUD, launch or attribution contract is registered. | UNAVAILABLE | REBUILD | Do not present campaign management as available. The only observed campaign evidence is an outcome-attribution source inside Director publishing operations. A workspace-scoped campaign contract is required before any UI is promoted. | 6 |
@@ -185,6 +197,7 @@ All commands below were run from the repository root against the hardening head.
 | `npm run test:p164` | PASS — 18 checks: scheduler state provenance, activity language, timezone wrapping and mobile trigger |
 | `npm run test:p165` | PASS — 32 checks: calendar timezone/DST truth, post projection, no-mutation boundary, ICS export and responsive semantics |
 | `npm run test:p166` | PASS — 14 checks: one mission-context builder, Director-page shared tab, shared timeline/graph and explicit transcript contract |
+| `npm run test:p167` | PASS — 48 checks: schedule preview conversion, DST, conflicts, command gate, no-mutation boundary and ICS exclusion |
 | `npm run test:engineering-repository-binding` | PASS — paused binding handler authority boundary |
 | `npm run test:engineering-workspace-ux` | PASS — no auto-start behaviour |
 | `npm run test:transport` | PASS — realtime freshness and canonical URL cases |
@@ -204,6 +217,8 @@ Screenshots were captured from the real `MissionTimeline` and `DirectorMissionCo
 | Scheduler mobile 390 | `docs/visual-evidence/scheduler-brand-states-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
 | Calendar desktop 1440 | `docs/visual-evidence/scheduler-calendar-desktop.png` | viewport 1440, `scrollWidth` 1440, `clientWidth` 1440, calendar height 1149, no horizontal overflow |
 | Calendar mobile 390 | `docs/visual-evidence/scheduler-calendar-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, calendar height 1185, no horizontal overflow |
+| Scheduler composer desktop 1200 | `docs/visual-evidence/scheduler-composer-preview-desktop.png` | viewport 1200, calendar and composer rendered from fixture data, no horizontal overflow observed |
+| Scheduler composer mobile 390 | `docs/visual-evidence/scheduler-composer-preview-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
 | Day detail desktop 600 | `docs/visual-evidence/scheduler-calendar-detail-desktop.png` | viewport 600, `scrollWidth` 600, `clientWidth` 600, drawer height 1358, no horizontal overflow |
 | Day detail mobile 390 | `docs/visual-evidence/scheduler-calendar-detail-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, drawer height 1793, no horizontal overflow |
 
@@ -219,6 +234,8 @@ Screenshots were captured from the real `MissionTimeline` and `DirectorMissionCo
 - The calendar's advisory layer depends on the shape of `GET /predictions/optimal-times`. A non-empty payload with no recognised day/hour/score windows is marked `UNAVAILABLE`, not “no optimal times”. The layer never schedules or dispatches.
 - The calendar's ICS export is a projection of the current view. Events without a valid instant are excluded and the UI reports the count. The ICS is not a governed publication record.
 - No live KCPG gateway was available, so the calendar was visually exercised with fixture data and component-level rendering. Page-level live-backend screenshots, live post records and live advisory payloads remain unverified.
+- Scheduler Phase B is preview-only. Phase C/D — governed admission, execution and lifecycle management — remain blocked. The static route manifest contains `PUT /api/v1/schedule` with `HANDLER_NOT_FOUND`, and the canonical command registry has no scheduling command. The preview does not use that route.
+- The composer's capacity reference is a current-day brand cap, not a future-date capacity guarantee. Conflict checks are limited to the returned `GET /schedule` snapshot and are advisory, not an admission decision.
 - No merge, deployment, repository mutation, approval bypass or direct execution path was added.
 
 ## 8. Integration order and PR handling

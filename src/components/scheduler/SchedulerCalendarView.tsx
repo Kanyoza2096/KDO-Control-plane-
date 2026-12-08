@@ -63,6 +63,7 @@ export interface SchedulerCalendarViewProps {
   optimalObservedAt: number | null;
   optimalError?: string | null;
   workspaceId: string | null;
+  previewEvents?: SchedulerCalendarEvent[];
   initialView?: CalendarView;
   initialDateKey?: string;
   initialTimeZone?: string;
@@ -121,6 +122,7 @@ export function SchedulerCalendarView({
   optimalObservedAt,
   optimalError,
   workspaceId,
+  previewEvents = [],
   initialView = 'month',
   initialDateKey,
   initialTimeZone,
@@ -204,11 +206,12 @@ export function SchedulerCalendarView({
     [posts, displayTimeZone],
   );
   const allEvents = useMemo(
-    () => [...cadenceEvents, ...postProjection.events],
-    [cadenceEvents, postProjection.events],
+    () => [...cadenceEvents, ...postProjection.events, ...previewEvents],
+    [cadenceEvents, postProjection.events, previewEvents],
   );
 
   const filteredEvents = useMemo(() => allEvents.filter((event) => {
+    if (event.kind === 'preview') return true;
     if (layerFilter === 'cadence' && event.kind !== 'cadence') return false;
     if (layerFilter === 'posts' && event.kind !== 'post') return false;
     if (event.kind === 'cadence' && brandFilter !== 'all' && event.brandId !== brandFilter) return false;
@@ -250,11 +253,11 @@ export function SchedulerCalendarView({
   }, [cadenceEvents]);
 
   const exportableEvents = useMemo(
-    () => filteredEvents.filter((event) => event.instant && visibleDates.includes(event.dateKey)),
+    () => filteredEvents.filter((event) => event.kind !== 'preview' && event.instant && visibleDates.includes(event.dateKey)),
     [filteredEvents, visibleDates],
   );
   const unexportableCount = filteredEvents.filter(
-    (event) => !event.instant && visibleDates.includes(event.dateKey),
+    (event) => event.kind !== 'preview' && !event.instant && visibleDates.includes(event.dateKey),
   ).length;
   const visibleEventCount = visibleDates.reduce(
     (total, dateKey) => total + (eventsByDate.get(dateKey)?.length ?? 0),
@@ -355,6 +358,9 @@ export function SchedulerCalendarView({
             <h2 id="kdo-calendar-title" className="kdo-calendar-title">Schedule calendar</h2>
             <Badge variant="cyan" size="sm">READ-ONLY</Badge>
             <Badge variant="outline" size="sm">NO MUTATION</Badge>
+            {previewEvents.length > 0 && (
+              <Badge variant="cyan" size="sm">PREVIEW · NOT SCHEDULED</Badge>
+            )}
             {(postsState === 'OBSERVED' || postsState === 'STALE') && (
               <Badge variant="warning" size="sm">POSTS PARTIAL · NO DATE RANGE</Badge>
             )}
@@ -367,6 +373,7 @@ export function SchedulerCalendarView({
             <span>CADENCE <b>{scheduleState}</b> · GET /schedule · {formatObserved(scheduleObservedAt)}</span>
             <span>POSTS <b>{postsState}</b> · GET /posts · {formatObserved(postsObservedAt)}</span>
             <span>ADVISORY <b>{optimalState}</b> · GET /predictions/optimal-times · {formatObserved(optimalObservedAt)}</span>
+            {previewEvents.length > 0 && <span>PREVIEW <b>NOT SCHEDULED</b> · {previewEvents.length} candidate slot{previewEvents.length === 1 ? '' : 's'}</span>}
             <span>WORKSPACE <b>{workspaceId || 'UNBOUND'}</b></span>
           </div>
         </div>
@@ -451,12 +458,14 @@ export function SchedulerCalendarView({
           <span><i className="kdo-calendar-swatch is-post" /> Post</span>
           <span><i className="kdo-calendar-swatch is-advisory" /> Advisory</span>
           <span><i className="kdo-calendar-swatch is-warning" /> Invalid / unknown</span>
+          <span><i className="kdo-calendar-swatch is-preview" /> Preview · not scheduled</span>
         </div>
       </div>
 
       <p className="sr-only" aria-live="polite">
         Showing {periodLabel}. {visibleEventCount} events in view.
         {' '}{cadenceEvents.length} declared cadence slots and {postProjection.events.length} observed post records.
+        {previewEvents.length > 0 ? ` ${previewEvents.length} preview candidate${previewEvents.length === 1 ? '' : 's'} not scheduled.` : ''}
       </p>
 
       {(scheduleState === 'STALE' || postsState === 'STALE') && (
@@ -761,9 +770,11 @@ export function CalendarEventChip({
     : event.status === 'INVALID_TIME'
       ? 'INVALID'
       : 'TIME ?';
-  const label = event.kind === 'cadence'
-    ? (event.brandName || event.brandId || 'brand')
-    : (showTitle ? event.title : (event.channel || 'post'));
+  const label = event.kind === 'preview'
+    ? `PREVIEW · ${event.brandName || event.brandId || 'brand'}`
+    : event.kind === 'cadence'
+      ? (event.brandName || event.brandId || 'brand')
+      : (showTitle ? event.title : (event.channel || 'post'));
   const visibleWarnings = event.warnings.filter((code) => code !== 'DUPLICATE_CONTENT_AND_NEWS_SLOT');
   const hasVisibleWarnings = visibleWarnings.length > 0;
   const title = `${formatLongDateKey(event.dateKey)} · ${time} · ${label} · ${eventStatusLabel(event)} · ${event.provenance}`;
@@ -849,6 +860,7 @@ export function ScheduleDetailPanel({
 }) {
   const cadenceEvents = events.filter((event) => event.kind === 'cadence');
   const postEvents = events.filter((event) => event.kind === 'post');
+  const previewEvents = events.filter((event) => event.kind === 'preview');
   const warnings = events.flatMap((event) => event.warnings.map((code) => ({
     key: `${event.id}:${code}`,
     code,
@@ -911,6 +923,31 @@ export function ScheduleDetailPanel({
               )) : <p className="kdo-calendar-drawer-note">No brand scheduler records observed.</p>}
             </div>
           </DrawerSection>
+
+          {previewEvents.length > 0 && (
+            <DrawerSection title="Preview · not scheduled" meta={`${previewEvents.length} candidate slot${previewEvents.length === 1 ? '' : 's'}`}>
+              <div className="kdo-calendar-detail-list">
+                {previewEvents.map((event) => (
+                  <div key={event.id} className="kdo-calendar-detail-row">
+                    <div className="kdo-calendar-detail-main">
+                      <span className={cn('kdo-calendar-swatch', `is-${eventTone(event)}`)} />
+                      <div>
+                        <strong>{event.brandName}</strong>
+                        <span>{event.type === 'news' ? 'News' : 'Content'} preview · {event.brandLocalTime} {event.brandTimeZone || 'timezone unknown'} · NOT SCHEDULED</span>
+                      </div>
+                    </div>
+                    <div className="kdo-calendar-detail-meta">
+                      <span>{event.displayTime ? `${event.displayTime} ${displayTimeZone}` : eventStatusLabel(event)}</span>
+                      <span>{event.instant ? `${event.instant.toISOString()} UTC` : 'NO VALID INSTANT'}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="kdo-calendar-drawer-note is-advisory">
+                PREVIEW ONLY — this candidate is not a schedule, admission, approval or execution claim.
+              </p>
+            </DrawerSection>
+          )}
 
           <DrawerSection title="Declared cadence projection" meta={`${cadenceEvents.length} slot${cadenceEvents.length === 1 ? '' : 's'}`}>
             {cadenceEvents.length ? (

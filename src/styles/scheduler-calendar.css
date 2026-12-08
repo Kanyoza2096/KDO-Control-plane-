@@ -266,6 +266,7 @@
 .kdo-calendar-swatch.is-published { background: var(--kc-emerald); }
 .kdo-calendar-swatch.is-failed { background: var(--kc-rose); }
 .kdo-calendar-swatch.is-warning { background: var(--kc-amber); }
+.kdo-calendar-swatch.is-preview { background: var(--kc-cyan); box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35); }
 .kdo-calendar-swatch.is-advisory {
   background: transparent;
   border: 1px dashed var(--kc-cyan);
@@ -504,6 +505,13 @@
   color: #fecdd3;
 }
 
+.kdo-calendar-chip.is-preview {
+  border-style: dashed;
+  border-color: rgba(34, 211, 238, 0.38);
+  background: rgba(34, 211, 238, 0.06);
+  color: #a5f3fc;
+}
+
 .kdo-calendar-chip.is-warning {
   border-color: rgba(251, 191, 36, 0.24);
   background: rgba(251, 191, 36, 0.07);
@@ -552,6 +560,7 @@
 .kdo-calendar-dot.is-published { background: var(--kc-emerald); }
 .kdo-calendar-dot.is-failed { background: var(--kc-rose); }
 .kdo-calendar-dot.is-warning { background: var(--kc-amber); }
+.kdo-calendar-dot.is-preview { background: var(--kc-cyan); }
 
 .kdo-calendar-more {
   margin-top: auto;
