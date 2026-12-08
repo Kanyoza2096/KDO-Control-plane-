@@ -4,10 +4,10 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
-import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { CalendarClock, Plus, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { BrandSchedulerCard, type BrandSchedulerStatus } from '../../components/scheduler/BrandSchedulerCard';
+import { SchedulerCalendar } from '../../components/scheduler/SchedulerCalendar';
 import { api } from '../../lib/apiClient';
 import { confirmAction } from '../../store/useConfirmStore';
 import { useStore } from '../../store/useStore';
@@ -108,11 +108,28 @@ export function SchedulerPage() {
           </div>
         </div>
 
-        {query.isError && !hasUsableSnapshot ? <div className="mt-4"><AwaitingTelemetry error={query.error?.message || 'Scheduler endpoint unreachable'} /></div>
-          : query.isLoading && !hasUsableSnapshot ? <div className="mt-4"><AwaitingTelemetry label="Loading scheduler state…" /></div>
-          : scheduleUnavailable ? <div className="mt-4"><AwaitingTelemetry label="Scheduler response shape unavailable" detail="The endpoint responded, but did not provide a recognised schedule collection. This is not being reported as an empty schedule list." /></div>
-          : !brands.length ? <div className="mt-4"><AwaitingTelemetry label="No scheduler records observed" detail="The backend returned a valid, empty per-brand scheduler collection. No schedules are generated locally." /></div>
-          : <>
+        <SchedulerCalendar
+          brands={brands}
+          scheduleState={schedulerState}
+          scheduleObservedAt={query.dataUpdatedAt || null}
+          scheduleError={query.error?.message || null}
+        />
+
+        {!hasUsableSnapshot && query.isError ? (
+          <p role="alert" className="mt-3 rounded-lg border border-rose-400/20 bg-rose-400/[.04] px-3 py-2 text-[10px] leading-5 text-rose-200/85">
+            Scheduler endpoint unreachable — {query.error?.message || 'no response was received'}. No schedule state is being inferred.
+          </p>
+        ) : scheduleUnavailable && !hasUsableSnapshot ? (
+          <p role="alert" className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/[.04] px-3 py-2 text-[10px] leading-5 text-amber-200/85">
+            Scheduler response shape unavailable — the endpoint responded without a recognised schedule collection. This is not an empty schedule.
+          </p>
+        ) : hasUsableSnapshot && brands.length === 0 ? (
+          <p role="status" className="mt-3 rounded-lg border border-slate-700/60 bg-slate-950/40 px-3 py-2 text-[10px] leading-5 text-slate-500">
+            The backend returned a valid, empty per-brand scheduler collection. No schedules are generated locally.
+          </p>
+        ) : null}
+
+        {hasUsableSnapshot && brands.length > 0 ? <>
             {scheduleStale && <div role="alert" className="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/[.05] p-3 text-xs text-amber-200">
               <div className="font-semibold">Showing last successful scheduler snapshot · not current</div>
               <p className="mt-1 text-amber-100/75">{query.error?.message || 'The latest refresh failed.'} Previously observed records remain visible until a refresh succeeds.</p>
@@ -128,10 +145,10 @@ export function SchedulerPage() {
               {brands.map((b) => <BrandSchedulerCard key={b.brand_id} sched={b} currentHourUtc={currentHourUtc} firedHoursToday={firedHoursToday} onTriggerPost={() => void handleTriggerPost(b)} triggering={triggeringBrandId === b.brand_id} />)}
             </div>
             <div className="mt-3 flex items-center justify-between text-[10px] text-slate-600">
-              <span>{brands.length} brand{brands.length === 1 ? '' : 's'} · live backend state · per-brand trigger controls</span>
+              <span>{brands.length} brand{brands.length === 1 ? '' : 's'} · observed backend state · per-brand trigger controls</span>
               <span>Each brand timeline and next-fire estimate uses its declared timezone</span>
             </div>
-          </>}
+          </> : null}
 
         <Card variant="glass" className="mt-6 p-4">
           <div className="flex items-start gap-3">

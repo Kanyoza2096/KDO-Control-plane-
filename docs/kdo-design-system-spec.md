@@ -177,6 +177,19 @@ Use `missionSourceTone(state)` and show:
 - Estimated or forecast series must be labelled; do not merge measured and estimated lines without a legend distinction.
 - No decorative 3D, glow or gradient fills.
 
+### Calendar projection
+
+`src/components/scheduler/SchedulerCalendarView.tsx` and `src/lib/schedulerCalendar.ts` implement the read-only schedule calendar.
+
+- Layers stay separate: declared cadence (`CADENCE_PROJECTION`), observed post records (`OBSERVED_POST`) and advisory optimal-time evidence. Never merge advisory evidence into a schedule claim.
+- Month is the default; Week and Agenda are peer views. The month grid is a six-week civil grid with `role="grid"`, roving focus, arrow-key movement and `aria-current="date"`.
+- Chips: content cyan, news turquoise, observed post slate, published emerald, failed rose, warning amber. Green is only for a verified published record, never for cadence or activity.
+- Invalid local times are `INVALID`; DST fall-back is `AMBIGUOUS`; missing timezone is `TZ UNKNOWN`; missing time-of-day is `TIME UNKNOWN`. Unknown and invalid values sort last.
+- Recurring content/news conflicts use one banner. Date-specific warnings stay on the affected day and in the day drawer.
+- Mobile: 56px day cells, three colour dots plus `+N`, two-column controls, full-width ICS action and a bottom-sheet day drawer. No horizontal overflow.
+- The day drawer is a labelled modal with focus trapping, Escape dismissal, focus restoration and body scroll lock.
+- Every surface states that no schedule is created or changed. The only export is a provenance-labelled ICS of the current view; events without a valid instant are excluded.
+
 ### Command composer
 
 The sequence is explicit:

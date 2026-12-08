@@ -115,6 +115,21 @@ Files: `src/pages/Scheduler/index.tsx`, `src/components/scheduler/BrandScheduler
 - The manual trigger is 40px and full-width on mobile. Brand identifiers wrap without splitting the timezone arbitrarily.
 - `test:p164` passes 18 checks. Lifecycle create/edit/pause/resume remain disabled.
 
+### H. Scheduler calendar projection (read-only)
+
+Files: `src/components/scheduler/SchedulerCalendar.tsx`, `src/components/scheduler/SchedulerCalendarView.tsx`, `src/lib/schedulerCalendar.ts`, `src/styles/scheduler-calendar.css`, `scripts/phase165-scheduler-calendar-certify.mjs`.
+
+- Added a read-only Month / Week / Agenda calendar over two independent layers: declared cadence from `GET /schedule` and observed post records from `GET /posts`. Advisory optimal-time evidence from `GET /predictions/optimal-times` is a third, separate layer.
+- The calendar does not call any mutation endpoint. It has no API import in the presentational view, no `triggerBrandPost`, no `createPost`, no governed-command dispatch and no scheduling bypass. The day drawer states the mutation boundary explicitly.
+- Timezone handling is explicit. Brand-local cadence hours are converted to UTC instants and then to the selected display timezone. DST spring-forward gaps are `INVALID_TIME`, not silently shifted. DST fall-back ambiguity is marked `AMBIGUOUS` and resolves to the earlier occurrence with a warning. Missing brand timezones are `TIMEZONE_UNKNOWN`, not UTC.
+- Post timestamps distinguish absolute instants (`Z` / offset), offset-less local timestamps (`TIMEZONE_UNKNOWN`), date-only values (`TIME UNKNOWN`) and unparseable values. Scheduled/queued/pending records with unparseable timestamps are listed in a warning banner and are not placed on the calendar. No synthetic timestamp is generated.
+- `GET /posts` has no date-range contract in the current gateway. The calendar filters the returned collection client-side and labels the layer `POSTS PARTIAL · NO DATE RANGE`. It does not claim the visible month is a complete backend query.
+- Per-brand daily caps are shown as an aggregate reference and marked `PARTIAL` when any brand cap is unknown. Post records do not carry brand attribution, so the calendar does not make a per-brand over-cap claim.
+- Recurring content/news conflicts are consolidated into one banner instead of marking every day. Date-specific warnings (DST, timezone unknown, timestamp issues) remain on the affected day.
+- Month view is an accessible grid with roving focus, arrow-key movement, `aria-current="date"`, per-day labels, a 40px mobile target, and a compact dot treatment on narrow screens. Week and Agenda views are available at every breakpoint. The day drawer is a labelled modal with focus trapping, Escape dismissal, focus restoration and body scroll lock.
+- ICS export is explicitly “current view”, provenance-labelled (`CADENCE_PROJECTION` / `OBSERVED_POST`), and skips events without a valid instant. It does not export an invented time.
+- `test:p165` passes 32 checks covering timezone conversion, DST gap/ambiguity, timestamp parsing, workspace-scoped container wiring, no-mutation source checks, responsive CSS, advisory labelling, conflict consolidation and ICS escaping.
+
 ## 4. Module audit and decisions
 
 Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICATE`, `UNAVAILABLE`). Decisions are `KEEP`, `REBUILD`, `CONSOLIDATE` or `DELETE`. “Phase” refers to the roadmap in `docs/elite-module-roadmap.md`.
@@ -122,7 +137,7 @@ Classifications use the forensic inventory (`REAL`, `PARTIAL`, `STUB`, `DUPLICAT
 | Module | Route / component | Actual dependency evidence | Class | Decision | Provenance, actions and responsive notes | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
 | Overview | `dashboard` / `DashboardPage` | `getCommandCenterSituation`, `getDashboardLive`, `getGatewayObservability`, `getGatewaySlo` | REAL | KEEP | Authoritative aggregate. Read-only. Explicit loading, empty, unavailable and stale states. Responsive command deck verified by P121/P127/P129. | 1 |
-| Scheduler | `scheduler` / `SchedulerPage` | `getSchedule`, `triggerBrandPost` | PARTIAL | REBUILD | Schedule reads are real; per-brand immediate trigger is workspace-guarded. Create/edit/pause/resume have no complete governed contract and remain unavailable. P147 covers evidence integrity; P164 covers state provenance, activity language and responsive controls. | 3 |
+| Scheduler | `scheduler` / `SchedulerPage` | `getSchedule`, `getPosts`, `getOptimalPostingTimes`, `triggerBrandPost` | PARTIAL | REBUILD | Schedule reads are real; per-brand immediate trigger is workspace-guarded. Create/edit/pause/resume have no complete governed contract and remain unavailable. P147 covers evidence integrity; P164 covers state provenance, activity language and responsive controls; P165 covers the read-only Month/Week/Agenda calendar, timezone/DST truth, post-record projection, advisory layer and ICS export. | 3 |
 | Brands | `brands` / `BrandsPage` | `getBrands`, `brand.create` | REAL | KEEP | Workspace-scoped inventory plus governed create. No brand deletion or silent promotion. P94/P118 cover brand truth and accessibility. | 2 |
 | Content / Publishing | `content`, `posts`, `quality`, `social`, `predictions` | `getBotStatus`, `getContentCandidates`, `getContentQueue`, `getPosts`, `getPostsPerformance`, `getQualityHistory`, `getQualityPosts`, `getSocialAccounts`, `getTwitterProviderStatus`, `getEngagementForecast` | REAL / PARTIAL | KEEP / CONSOLIDATE | Candidate staging, draft creation, deletion and failed-post retry are governed. Live publication remains a separate Action Kernel workflow. Analytics confidence and unknown values stay explicit. P93/P117/P108 cover post, draft and prediction truth. | 2 |
 | Campaigns | No dedicated route. Campaign outcome attribution appears only as a `social_campaign_outcomes` source in Director publishing operations. | No campaign CRUD, launch or attribution contract is registered. | UNAVAILABLE | REBUILD | Do not present campaign management as available. The only observed campaign evidence is an outcome-attribution source inside Director publishing operations. A workspace-scoped campaign contract is required before any UI is promoted. | 6 |
@@ -164,6 +179,8 @@ All commands below were run from the repository root against the hardening head.
 | `npm run test:p161` | PASS — 44 governed commands, 5 guardian candidates, fail-closed preview parity, explicit admission and cancellation gates |
 | `npm run test:p162` | PASS — LOADING/EMPTY/STALE/UNAVAILABLE/ERROR/UNKNOWN states, shared context, Director contract and evidence actions |
 | `npm run test:p163` | PASS — explicit state mapping, configuration-not-readiness, workspace switching, overlap guards, per-source isolation and route wiring |
+| `npm run test:p164` | PASS — 18 checks: scheduler state provenance, activity language, timezone wrapping and mobile trigger |
+| `npm run test:p165` | PASS — 32 checks: calendar timezone/DST truth, post projection, no-mutation boundary, ICS export and responsive semantics |
 | `npm run test:engineering-repository-binding` | PASS — paused binding handler authority boundary |
 | `npm run test:engineering-workspace-ux` | PASS — no auto-start behaviour |
 | `npm run test:transport` | PASS — realtime freshness and canonical URL cases |
@@ -181,6 +198,10 @@ Screenshots were captured from the real `MissionTimeline` and `DirectorMissionCo
 | Loading state | `docs/visual-evidence/mission-context-loading.png` | counts `…`, footer `event count pending`, no empty/healthy assertion |
 | Scheduler desktop 1200 | `docs/visual-evidence/scheduler-brand-states-desktop.png` | viewport 1200, `scrollWidth` 1200, `clientWidth` 1200, no horizontal overflow |
 | Scheduler mobile 390 | `docs/visual-evidence/scheduler-brand-states-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, no horizontal overflow |
+| Calendar desktop 1440 | `docs/visual-evidence/scheduler-calendar-desktop.png` | viewport 1440, `scrollWidth` 1440, `clientWidth` 1440, calendar height 1149, no horizontal overflow |
+| Calendar mobile 390 | `docs/visual-evidence/scheduler-calendar-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, calendar height 1185, no horizontal overflow |
+| Day detail desktop 600 | `docs/visual-evidence/scheduler-calendar-detail-desktop.png` | viewport 600, `scrollWidth` 600, `clientWidth` 600, drawer height 1358, no horizontal overflow |
+| Day detail mobile 390 | `docs/visual-evidence/scheduler-calendar-detail-mobile.png` | viewport 390, `scrollWidth` 390, `clientWidth` 390, drawer height 1793, no horizontal overflow |
 
 ## 7. Limitations and unknowns
 
@@ -190,6 +211,10 @@ Screenshots were captured from the real `MissionTimeline` and `DirectorMissionCo
 - CI checks on GitHub were not re-run by this local session. Local typecheck, targeted certifications, transport checks and production build passed. PR checks must be read from GitHub after the push.
 - `Campaigns` and a first-class `Memory` module remain UNAVAILABLE or PARTIAL. No backend contract was invented to make them appear complete.
 - The `settings` alignment metadata drift was corrected, but the Settings page still mixes local display preferences with authoritative session and health reads. A future pass should split those concerns explicitly.
+- The calendar's post layer is a client-side filter of `GET /posts`; the gateway does not expose a date-range post query. A month with no returned post records is therefore “no observed records in the returned collection”, not proof that the backend has no posts for that month. The UI labels this limitation.
+- The calendar's advisory layer depends on the shape of `GET /predictions/optimal-times`. A non-empty payload with no recognised day/hour/score windows is marked `UNAVAILABLE`, not “no optimal times”. The layer never schedules or dispatches.
+- The calendar's ICS export is a projection of the current view. Events without a valid instant are excluded and the UI reports the count. The ICS is not a governed publication record.
+- No live KCPG gateway was available, so the calendar was visually exercised with fixture data and component-level rendering. Page-level live-backend screenshots, live post records and live advisory payloads remain unverified.
 - No merge, deployment, repository mutation, approval bypass or direct execution path was added.
 
 ## 8. Integration order and PR handling
