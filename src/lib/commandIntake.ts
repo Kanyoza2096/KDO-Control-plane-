@@ -143,10 +143,12 @@ export interface IntakeAuthoritySnapshot {
   acknowledged: boolean;
 }
 
-const RISK_MAP: Record<ControlCommandDefinition['risk'], string> = {
-  safe: 'low',
-  caution: 'medium',
-  dangerous: 'high',
+// KCPG descriptors accept both the severity vocabulary (low/medium/high) and
+// the command vocabulary (safe/caution/dangerous). Treat them as equivalents.
+const RISK_EQUIVALENTS: Record<ControlCommandDefinition['risk'], Set<string>> = {
+  safe: new Set(['low', 'safe']),
+  caution: new Set(['medium', 'caution']),
+  dangerous: new Set(['high', 'dangerous']),
 };
 
 const ACCEPTED_LIFECYCLES = new Set(['BOUND', 'CERTIFIED', 'ACTIVE']);
@@ -236,7 +238,7 @@ export function assessAdmission(def: ControlCommandDefinition, snapshot: IntakeA
     if (live.id !== def.id) mismatches.push(`id ${live.id}`);
     if (!live.minRole) mismatches.push('minRole not advertised (required by descriptor contract)');
     else if (live.minRole !== def.requiredRole) mismatches.push(`role ${live.minRole}`);
-    if (live.risk && live.risk !== RISK_MAP[def.risk]) mismatches.push(`risk ${live.risk}`);
+    if (live.risk && !RISK_EQUIVALENTS[def.risk].has(live.risk)) mismatches.push(`risk ${live.risk}`);
     if (live.lifecycle && !ACCEPTED_LIFECYCLES.has(live.lifecycle)) mismatches.push(`lifecycle ${live.lifecycle}`);
     if (def.scopes.length > 0) {
       if (!Array.isArray(live.scopes)) mismatches.push('scopes not advertised');

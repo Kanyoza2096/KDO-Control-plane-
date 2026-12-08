@@ -65,6 +65,10 @@ const passing = assessAdmission(draftDef, passSnapshot);
 check(passing.eligible, `safe draft command should be eligible: ${passing.gates.filter((gate) => gate.status !== 'pass').map((gate) => gate.detail).join(' | ')}`);
 check(passing.gates.every((gate) => gate.status === 'pass'), 'fully advertised command must have all gates pass');
 
+const commandRiskVocabulary = assessAdmission(draftDef, { ...passSnapshot, advertised: { ...passSnapshot.advertised, risk: 'safe' } });
+check(commandRiskVocabulary.eligible, 'the KCPG command risk vocabulary (safe/caution/dangerous) must be accepted alongside low/medium/high');
+
+
 const missingRole = assessAdmission(draftDef, { ...passSnapshot, role: 'viewer' });
 check(!missingRole.eligible && missingRole.gates.find((gate) => gate.id === 'role')?.status === 'fail', 'missing role must fail admission');
 
