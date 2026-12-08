@@ -248,5 +248,6 @@ This inventory reflects `KDO` at commit `1260b39` (117 registered routes).
 - **Phase 1 (shell truth)** adds no routes.
 - **Phase 2 (governed command intake)** adds `command-intake` with aliases `intake` and `commandintake`, bringing the registry to **118 routes and 49 aliases**. It is a new primary OWNER CORE route, not a replacement for any existing route.
 - **Phase 3 (Mission Control hierarchy)** adds no routes.
+- **Phase 4 (organism intelligence)** adds `organism-intelligence` with aliases `organismintel` and `readiness`, bringing the final registry to **119 routes and 51 aliases**.
 
-After Phase 2 merges, regenerate the inventory with `node scripts/forensic-route-inventory.mjs` and rerun `npm run test:p159`. The 117-route figures in this document remain the accurate baseline for the audited commit and are not silently rewritten.
+After Phases 2 and 4 merge, regenerate the inventory with `node scripts/forensic-route-inventory.mjs` and rerun `npm run test:p159`. The 117-route figures in this document remain the accurate baseline for the audited commit and are not silently rewritten.
