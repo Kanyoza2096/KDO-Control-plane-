@@ -30,7 +30,7 @@ Evidence: KCPG `contracts/control-plane-command-registry.v1.json`; KCPG `tests/s
 - `posts.schedule` is a KCPG governed command: low risk, `operator` minimum role, scopes `control.write` and `posts.write`, workspace required, `http_success` verification.
 - It maps to the existing `POST /api/v1/posts` durable `scheduled_for` path. That path creates a queued `scheduled_posts` record and audit entry; it does not publish immediately. The scheduler later drives the canonical publish/outbox pipeline.
 - The Python route rejects a `brand_id` that does not belong to the authenticated workspace before creating the scheduled post.
-- KCPG enforces role, scopes, workspace authorization, idempotency and a durable command transaction. The composer dispatches only through `runGovernedCommand` and reports the authoritative `scheduled_post_id`, transaction id, lifecycle and verification state.
+- KCPG enforces role, scopes, workspace authorization, idempotency and a durable command transaction. The command body allowlist excludes `state`, `risk_level`, `decision_id` and `idempotency_key`; KCPG applies `state=publish` and `risk_level=low`, so the command cannot be turned into immediate publication. The composer dispatches only through `runGovernedCommand` and reports the authoritative `scheduled_post_id`, transaction id, lifecycle and verification state.
 - The composer distinguishes queued, uncertain and failed outcomes. A queued post is not a publication claim.
 - The static `PUT /api/v1/schedule` route still returns 501 / `HANDLER_NOT_FOUND`. It is not a governed command and is not used.
 - One-off news scheduling is not represented by the backend contract; the composer is content-only.
