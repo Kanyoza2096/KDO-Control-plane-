@@ -1,98 +1,117 @@
 import { useMemo } from 'react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Badge } from '../../components/ui/Badge';
-import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
+import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { SourceReadout } from '../../components/system/SourceReadout';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
-import {
-  deriveTelemetryLink,
-  formatAge,
-  observeNumber,
-  telemetryLabel,
-  displayMetric,
-} from '../../lib/observability';
 import { BestPostingTimesMatrix } from './BestPostingTimesMatrix';
 import { EngagementPredictionsChart } from './EngagementPredictionsChart';
 import { ConfidenceRadarCard } from './ConfidenceRadarCard';
 import { EnterpriseFilterBar } from '../../components/ui/EnterpriseFilterBar';
-import { Beaker } from 'lucide-react';
+import { Beaker, AlertTriangle } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
+import { deriveSourceState, readCollection } from '../../lib/sourceState';
+
+function numberOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
 
 /**
  * Experiments / Predictions — backend forecasts only.
- * Never invents channel reach numbers when confidence payload is partial.
+ * Each endpoint is an independent source. A missing endpoint is UNAVAILABLE,
+ * never an empty chart, and optimal-time evidence is never substituted with a
+ * different forecast endpoint.
  */
 export function PredictionsPage() {
-  const isLive = useStore((s) => s.isUsingLiveBackendData);
-  const lastSyncAt = useStore((s) => s.lastSyncAt);
-  const wsConnected = useStore((s) => s.wsConnected);
-
-  const link = deriveTelemetryLink({
-    isConnected: Boolean(wsConnected ?? isLive),
-    isUsingLiveBackendData: isLive,
-    lastSyncAt,
-  });
+  const workspaceId = useStore((state) => state.workspaceId);
 
   const forecastQ = useBackendQuery(['engagement-forecast'], () => api.getEngagementForecast(), {
+    enabled: Boolean(workspaceId),
     refetchInterval: 20_000,
   });
   const confidenceQ = useBackendQuery(['prediction-confidence'], () => api.getPredictionConfidence(), {
+    enabled: Boolean(workspaceId),
     refetchInterval: 20_000,
   });
-  const timesQ = useBackendQuery(['optimal-times'], () => api.getOptimalPostingTimes?.() ?? api.getEngagementForecast(), {
+  const timesQ = useBackendQuery(['optimal-times'], () => api.getOptimalPostingTimes(), {
+    enabled: Boolean(workspaceId),
     refetchInterval: 30_000,
   });
 
-  const predictions = useMemo(() => {
-    const list = asList(forecastQ.data, ['items', 'data', 'forecast', 'predictions', 'channels']);
-    if (list.length) {
-      return list.map((row: any) => ({
-        channel: String(row.channel ?? row.name ?? row.platform ?? '—'),
-        timeframe: String(row.timeframe ?? row.window ?? '—'),
-        predictedReach:
-          typeof row.predictedReach === 'number'
-            ? row.predictedReach
-            : typeof row.reach === 'number'
-              ? row.reach
-              : typeof row.predicted_reach === 'number'
-                ? row.predicted_reach
-                : null,
-        confidence:
-          typeof row.confidence === 'number'
-            ? row.confidence
-            : typeof row.score === 'number'
-              ? row.score
-              : null,
-      }));
-    }
-    // confidence-only payload: show channels with confidence, reach = null (—)
-    const conf = confidenceQ.data as any;
-    if (conf?.confidence && typeof conf.confidence === 'object') {
-      return Object.entries(conf.confidence).map(([channel, score]) => ({
+  const forecastRows = useMemo(
+    () => readCollection(forecastQ.data, ['items', 'data', 'forecast', 'predictions', 'channels']),
+    [forecastQ.data]
+  );
+  const timesRows = useMemo(
+    () => readCollection(timesQ.data, ['items', 'data', 'slots', 'cells', 'times']),
+    [timesQ.data]
+  );
+  const confidenceRows = useMemo(() => {
+    const payload = confidenceQ.data as any;
+    if (payload?.confidence && typeof payload.confidence === 'object' && !Array.isArray(payload.confidence)) {
+      return Object.entries(payload.confidence).map(([channel, score]) => ({
         channel,
         timeframe: '—',
         predictedReach: null as number | null,
-        confidence: typeof score === 'number' ? score : null,
+        confidence: numberOrNull(score),
       }));
     }
-    return [];
-  }, [forecastQ.data, confidenceQ.data]);
+    const rows = readCollection(confidenceQ.data, ['confidence', 'channels', 'items', 'data']);
+    if (!rows) return null;
+    return rows.map((row: any) => ({
+      channel: String(row.channel ?? row.name ?? row.platform ?? '—'),
+      timeframe: String(row.timeframe ?? row.window ?? '—'),
+      predictedReach: numberOrNull(row.predictedReach ?? row.reach ?? row.predicted_reach),
+      confidence: numberOrNull(row.confidence ?? row.score),
+    }));
+  }, [confidenceQ.data]);
 
-  const cells = useMemo(() => {
-    const list = asList(timesQ.data, ['items', 'data', 'slots', 'cells', 'times']);
-    return list;
-  }, [timesQ.data]);
+  const predictions = useMemo(() => {
+    if (forecastRows && forecastRows.length) {
+      return forecastRows.map((row: any) => ({
+        channel: String(row.channel ?? row.name ?? row.platform ?? '—'),
+        timeframe: String(row.timeframe ?? row.window ?? '—'),
+        predictedReach: numberOrNull(row.predictedReach ?? row.reach ?? row.predicted_reach),
+        confidence: numberOrNull(row.confidence ?? row.score),
+      }));
+    }
+    return confidenceRows ?? [];
+  }, [forecastRows, confidenceRows]);
 
-  const accuracyObs = observeNumber(
-    (confidenceQ.data as any)?.overallScore ??
-      (confidenceQ.data as any)?.accuracy ??
-      (confidenceQ.data as any)?.overall,
-    confidenceQ.data ? 'backend' : 'none'
+  const forecastState = deriveSourceState({
+    enabled: Boolean(workspaceId),
+    isLoading: forecastQ.isLoading,
+    isError: forecastQ.isError,
+    hasData: forecastQ.data != null,
+    count: forecastRows?.length ?? null,
+    shapeValid: forecastQ.data == null ? undefined : forecastRows !== null,
+  });
+  const confidenceState = deriveSourceState({
+    enabled: Boolean(workspaceId),
+    isLoading: confidenceQ.isLoading,
+    isError: confidenceQ.isError,
+    hasData: confidenceQ.data != null,
+    count: confidenceRows?.length ?? null,
+    shapeValid: confidenceQ.data == null ? undefined : confidenceRows !== null,
+  });
+  const timesState = deriveSourceState({
+    enabled: Boolean(workspaceId),
+    isLoading: timesQ.isLoading,
+    isError: timesQ.isError,
+    hasData: timesQ.data != null,
+    count: timesRows?.length ?? null,
+    shapeValid: timesQ.data == null ? undefined : timesRows !== null,
+  });
+
+  const confidencePayload = confidenceQ.data as any;
+  const accuracyValue = confidenceState === 'OBSERVED'
+    ? numberOrNull(confidencePayload?.overallScore ?? confidencePayload?.accuracy ?? confidencePayload?.overall)
+    : null;
+  const sourceIssue = [forecastState, confidenceState, timesState].some(
+    (state) => state === 'ERROR' || state === 'UNAVAILABLE' || state === 'STALE'
   );
-
-  const loading = forecastQ.isLoading && confidenceQ.isLoading;
-  const errored = forecastQ.isError && confidenceQ.isError;
 
   return (
     <PageContainer>
@@ -100,82 +119,73 @@ export function PredictionsPage() {
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-mono">
-              <Beaker className="w-5 h-5 text-emerald-400" />
+              <Beaker className="w-5 h-5 text-cyan-400" />
               EXPERIMENTS / PREDICTIONS
             </h1>
-            <Badge
-              variant={
-                link === 'live' ? 'success' : link === 'stale' || link === 'degraded' ? 'warning' : 'default'
-              }
-              liveDot={link === 'live'}
-            >
-              {link === 'live' ? `LIVE · ${formatAge(lastSyncAt)}` : telemetryLabel(link)}
+            <Badge variant={workspaceId ? 'cyan' : 'warning'}>
+              {workspaceId ? 'WORKSPACE BOUND' : 'WORKSPACE REQUIRED'}
             </Badge>
-            {accuracyObs.value != null && (
+            {accuracyValue != null && (
               <Badge variant="cyan" size="sm">
-                Accuracy {displayMetric(accuracyObs, { digits: 1 })}%
+                Reported accuracy {accuracyValue}%
               </Badge>
             )}
           </div>
           <p className="text-xs text-slate-400 font-mono mt-0.5">
-            Controlled forecasts from backend — missing reach stays —
+            Controlled forecasts from independent backend sources — missing values stay unavailable
           </p>
         </div>
       </div>
 
+      <div className="grid gap-2 lg:grid-cols-3">
+        <SourceReadout label="Engagement forecast" path="GET /predictions/forecast" state={forecastState} observedAt={forecastQ.dataUpdatedAt || null} detail={forecastState === 'ERROR' ? forecastQ.error?.message : forecastState === 'STALE' ? 'Refresh failed; the last successful forecast is retained and may be stale.' : forecastState === 'EMPTY' ? 'Backend returned an empty forecast collection.' : undefined} />
+        <SourceReadout label="Prediction confidence" path="GET /predictions/confidence" state={confidenceState} observedAt={confidenceQ.dataUpdatedAt || null} detail={confidenceState === 'ERROR' ? confidenceQ.error?.message : confidenceState === 'STALE' ? 'Refresh failed; the last successful confidence snapshot is retained and may be stale.' : confidenceState === 'EMPTY' ? 'Backend returned no confidence rows.' : undefined} />
+        <SourceReadout label="Optimal posting times" path="GET /predictions/optimal-times" state={timesState} observedAt={timesQ.dataUpdatedAt || null} detail={timesState === 'ERROR' ? timesQ.error?.message : timesState === 'STALE' ? 'Refresh failed; the last successful optimal-time snapshot is retained and may be stale.' : timesState === 'EMPTY' ? 'Backend returned no optimal-time cells.' : undefined} />
+      </div>
+
+      {sourceIssue && (
+        <Card variant="glass" className="flex items-start gap-3 border border-amber-500/20 p-4">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+          <div>
+            <p className="font-semibold text-amber-200">One or more prediction sources need attention</p>
+            <p className="mt-1 text-sm text-slate-400">Each source fails independently. A missing endpoint is never rendered as an empty forecast, and optimal-time evidence is not substituted with another endpoint.</p>
+          </div>
+        </Card>
+      )}
+
       <EnterpriseFilterBar searchPlaceholder="Filter models, slots, channels…" />
 
-      {loading && (
-        <div className="mt-4">
-          <AwaitingTelemetry label="Loading predictions" />
-        </div>
-      )}
-      {errored && (
-        <div className="mt-4">
-          <AwaitingTelemetry
-            error={
-              forecastQ.error?.message ||
-              confidenceQ.error?.message ||
-              'Prediction endpoints unreachable'
-            }
-          />
-        </div>
-      )}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-4">
+        <div className="lg:col-span-2 space-y-5">
+          {timesState === 'LOADING' ? (
+            <Card variant="glass" className="p-6"><AwaitingTelemetry label="Loading optimal-time matrix" /></Card>
+          ) : timesState === 'ERROR' || timesState === 'UNAVAILABLE' ? (
+            <Card variant="glass" className="p-6"><AwaitingTelemetry error={timesState === 'ERROR' ? timesQ.error?.message : 'Optimal-time source unavailable for this workspace.'} /></Card>
+          ) : timesRows && timesRows.length > 0 ? (
+            <BestPostingTimesMatrix cells={timesRows as any} />
+          ) : (
+            <Card variant="glass" className="p-6"><AwaitingTelemetry label="No optimal-time matrix" detail="Backend returned an empty optimal-time collection — not simulated" /></Card>
+          )}
 
-      {!loading && !errored && predictions.length === 0 && cells.length === 0 && (
-        <div className="mt-4">
-          <AwaitingTelemetry
-            label="No prediction data"
-            detail="Backend returned empty forecast/confidence — not simulated"
-          />
-        </div>
-      )}
-
-      {(predictions.length > 0 || cells.length > 0) && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-4">
-          <div className="lg:col-span-2 space-y-5">
-            {cells.length > 0 ? (
-              <BestPostingTimesMatrix cells={cells as any} />
-            ) : (
-              <Card variant="glass" className="p-6">
-                <AwaitingTelemetry
-                  label="No optimal-time matrix"
-                  detail="Endpoint empty"
-                  className="border-0 bg-transparent py-6"
-                />
-              </Card>
-            )}
+          {forecastState === 'ERROR' || forecastState === 'UNAVAILABLE' ? (
+            <Card variant="glass" className="p-6"><AwaitingTelemetry error={forecastState === 'ERROR' ? forecastQ.error?.message : 'Engagement forecast unavailable for this workspace.'} /></Card>
+          ) : (
             <EngagementPredictionsChart />
-          </div>
-          <div>
-            {predictions.length > 0 ? (
-              <ConfidenceRadarCard predictions={predictions as any} />
-            ) : (
-              <AwaitingTelemetry label="No channel confidence rows" />
-            )}
-          </div>
+          )}
         </div>
-      )}
+
+        <div>
+          {confidenceState === 'LOADING' ? (
+            <Card variant="glass" className="p-6"><AwaitingTelemetry label="Loading channel confidence" /></Card>
+          ) : confidenceState === 'ERROR' || confidenceState === 'UNAVAILABLE' ? (
+            <Card variant="glass" className="p-6"><AwaitingTelemetry error={confidenceState === 'ERROR' ? confidenceQ.error?.message : 'Prediction confidence unavailable for this workspace.'} /></Card>
+          ) : predictions.length > 0 ? (
+            <ConfidenceRadarCard predictions={predictions} />
+          ) : (
+            <Card variant="glass" className="p-6"><AwaitingTelemetry label="No channel confidence rows" detail="Backend returned no forecast or confidence rows — not simulated" /></Card>
+          )}
+        </div>
+      </div>
     </PageContainer>
   );
 }

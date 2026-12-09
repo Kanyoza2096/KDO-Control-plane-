@@ -46,7 +46,7 @@ export function TopicCandidatesList({ candidates, onCreateDraft, busyCandidateId
               <div className="flex items-center gap-2">
                 <span className="font-bold text-slate-100">{cand.topic}</span>
                 {cand.suggestedByAI && (
-                  <Badge variant="purple" size="sm">
+                  <Badge variant="cyan" size="sm">
                     AI GENERATED
                   </Badge>
                 )}
@@ -54,7 +54,7 @@ export function TopicCandidatesList({ candidates, onCreateDraft, busyCandidateId
               <div className="flex items-center gap-4 text-[11px] text-slate-400">
                 <span>
                   Backend engagement prediction:{' '}
-                  <span className="text-emerald-400 font-bold">{cand.predictedEngagement == null ? 'Not provided' : cand.predictedEngagement}</span>
+                  <span className="text-cyan-300 font-bold">{cand.predictedEngagement == null ? 'Not provided' : cand.predictedEngagement}</span>
                 </span>
                 <span>
                   Quality Score:{' '}

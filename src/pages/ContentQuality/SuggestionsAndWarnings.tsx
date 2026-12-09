@@ -33,7 +33,7 @@ export function SuggestionsAndWarnings({ suggestions, warnings }: SuggestionsAnd
         </h2>
         <div className="space-y-2">
           {warnings.length === 0 ? (
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px]">
+            <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-[11px]">
               No warnings flagged for this post.
             </div>
           ) : (

@@ -49,9 +49,9 @@ export function PostQualityTable({ posts, selectedPostId, onSelectPost }: PostQu
                     <span
                       className={`font-bold ${
                         (post.overallScore ?? -1) >= 90
-                          ? 'text-emerald-400'
-                          : (post.overallScore ?? -1) >= 75
                           ? 'text-cyan-300'
+                          : (post.overallScore ?? -1) >= 75
+                          ? 'text-teal-300'
                           : 'text-amber-400'
                       }`}
                     >

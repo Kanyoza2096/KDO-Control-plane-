@@ -199,7 +199,7 @@ export function BrandsPage() {
                         <div className="font-semibold text-base text-slate-100 break-words">{String(row.name ?? row.label ?? id)}</div>
                         <div className="mt-1 text-[10px] text-slate-500 font-mono break-all">{id}</div>
                       </div>
-                      <Badge variant={active ? 'success' : 'secondary'} size="sm">{String(row.status ?? row.state ?? 'STATUS UNKNOWN')}</Badge>
+                      <Badge variant={active ? 'cyan' : 'secondary'} size="sm">{String(row.status ?? row.state ?? 'STATUS UNKNOWN')}</Badge>
                     </div>
                     <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div className="flex items-start gap-2 min-w-0">
@@ -207,7 +207,7 @@ export function BrandsPage() {
                         <div className="min-w-0"><div className="text-[9px] uppercase tracking-wider text-slate-500">Domain</div><div className="mt-1 text-slate-300 break-all">{String(row.domain ?? 'Not reported')}</div></div>
                       </div>
                       <div className="flex items-start gap-2 min-w-0">
-                        <Mic2 className="w-3.5 h-3.5 text-violet-400 shrink-0 mt-0.5" />
+                        <Mic2 className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
                         <div className="min-w-0"><div className="text-[9px] uppercase tracking-wider text-slate-500">Voice profile</div><div className="mt-1 text-slate-300 break-words">{String(row.voice_tone ?? row.voiceTone ?? 'Not reported')}</div></div>
                       </div>
                     </div>

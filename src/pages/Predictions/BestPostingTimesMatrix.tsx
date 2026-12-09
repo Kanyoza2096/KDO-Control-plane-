@@ -20,7 +20,7 @@ export function BestPostingTimesMatrix({ cells }: BestPostingTimesMatrixProps) {
         </h2>
         <div className="flex items-center gap-3 text-[10px] text-slate-400">
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded bg-emerald-500/80 border border-emerald-400" /> Peak
+            <span className="w-2.5 h-2.5 rounded bg-cyan-500/80 border border-cyan-400" /> Peak
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded bg-cyan-500/40 border border-cyan-400/40" /> Moderate
@@ -47,7 +47,7 @@ export function BestPostingTimesMatrix({ cells }: BestPostingTimesMatrixProps) {
                       key={hour}
                       className={`p-2 rounded-xl text-center border transition-all ${
                         isPeak
-                          ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold shadow-[0_0_12px_rgba(16,185,129,0.2)]'
+                          ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200 font-bold'
                           : score !== null && score > 60
                           ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300'
                           : 'bg-slate-950/60 border-white/5 text-slate-500'

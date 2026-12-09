@@ -9,11 +9,11 @@ interface DimensionBreakdownCardProps {
 
 export function DimensionBreakdownCard({ breakdown, postTitle }: DimensionBreakdownCardProps) {
   const dimensions = [
-    { label: 'Clarity & Readability', score: breakdown.clarity, color: 'bg-emerald-400' },
-    { label: 'Predictive Engagement', score: breakdown.engagement, color: 'bg-cyan-400' },
-    { label: 'Technical Accuracy', score: breakdown.accuracy, color: 'bg-purple-400' },
-    { label: 'SEO & Search Optimization', score: breakdown.seoScore, color: 'bg-amber-400' },
-    { label: 'Brand Tone Alignment', score: breakdown.toneAlignment, color: 'bg-emerald-400' },
+    { label: 'Clarity & Readability', score: breakdown.clarity, color: 'bg-cyan-400' },
+    { label: 'Predictive Engagement', score: breakdown.engagement, color: 'bg-teal-400' },
+    { label: 'Technical Accuracy', score: breakdown.accuracy, color: 'bg-amber-400' },
+    { label: 'SEO & Search Optimization', score: breakdown.seoScore, color: 'bg-cyan-300' },
+    { label: 'Brand Tone Alignment', score: breakdown.toneAlignment, color: 'bg-cyan-500' },
   ];
 
   return (
