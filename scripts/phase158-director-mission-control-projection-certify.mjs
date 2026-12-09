@@ -15,7 +15,9 @@ for (const field of ['objective', 'task_graph', 'consultations', 'recommendation
 
 assert.ok(panel.includes('NO EXECUTION AUTHORITY'), 'projection states no execution authority');
 assert.ok(panel.includes('READ-ONLY'), 'projection labels read-only state');
-assert.ok(panel.includes('Recommendation → strategic plan → mission admission'), 'admission transition is explicit');
+assert.ok(panel.includes('workspacePolicyAutoAdmitted') && panel.includes('POLICY AUTO-ADMITTED'), 'workspace policy auto-admission is distinguished from the legacy approval path');
+assert.ok(panel.includes("'NOT REQUIRED'") && panel.includes('tasks remain planned'), 'automatic admission does not imply human approval or execution authority');
+assert.ok(panel.includes('Approval mode') && panel.includes('External actions'), 'approval mode and external-action authority remain separately visible');
 assert.ok(!panel.includes('dispatchGovernedCommand'), 'projection never dispatches governed commands');
 assert.ok(!panel.includes('runGovernedCommand'), 'projection never runs governed commands');
 assert.ok(!panel.includes("method: 'POST'"), 'projection performs no POST');
