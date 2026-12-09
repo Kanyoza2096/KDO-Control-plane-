@@ -246,6 +246,15 @@ export function DirectorSituationView({ core, onOpenMission, onOpenMode }: {
         )}
       </Panel>
 
+      <div className="kdo-dd-design-targets">
+        <span className="kdo-dd-eyebrow">CAPABILITY DIRECTION · DESIGN TARGETS</span>
+        <p>
+          World model, Confidence calibration, Causal attribution and Meta-cognition remain design
+          targets until their authoritative backend contracts and runtime evidence are connected.
+          They are not live capabilities on this page.
+        </p>
+      </div>
+
       <GovernanceBoundary />
     </div>
   );

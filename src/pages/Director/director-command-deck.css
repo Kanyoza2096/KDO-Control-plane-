@@ -445,6 +445,9 @@
 .kdo-dd-empty.is-danger { border-color: rgba(251, 113, 133, 0.24); background: rgba(251, 113, 133, 0.035); }
 .kdo-dd-empty.is-loading { border-style: solid; border-color: rgba(34, 211, 238, 0.18); background: rgba(34, 211, 238, 0.025); }
 
+.kdo-dd-design-targets { border: 1px solid var(--dd-line); border-radius: var(--dd-radius); padding: 14px 16px; background: rgba(8, 20, 36, 0.42); }
+.kdo-dd-design-targets p { margin: 6px 0 0; color: var(--dd-muted); font-size: 12px; line-height: 1.65; max-width: 92ch; }
+
 .kdo-dd-governance { display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px; border: 1px solid rgba(45, 212, 191, 0.18); border-radius: var(--dd-radius); background: rgba(45, 212, 191, 0.035); }
 .kdo-dd-governance__icon { flex: none; width: 17px; height: 17px; margin-top: 1px; color: var(--dd-turquoise); }
 .kdo-dd-governance strong { display: block; color: #ccfbf1; font-size: 10px; font-weight: 700; }

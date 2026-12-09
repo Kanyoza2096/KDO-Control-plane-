@@ -5,6 +5,8 @@ const workspace = fs.readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'u
 const experience = fs.readFileSync('src/pages/Director/DirectorExperience.tsx', 'utf8');
 const panel = fs.readFileSync('src/pages/Director/DirectorCognitionPanel.tsx', 'utf8');
 const styles = fs.readFileSync('src/pages/Director/director-experience.css', 'utf8');
+const situation = fs.readFileSync('src/pages/Director/DirectorSituationView.tsx', 'utf8').replace(/\s+/g, ' ');
+const deckStyles = fs.readFileSync('src/pages/Director/director-command-deck.css', 'utf8');
 
 const checks = [
   [
@@ -105,10 +107,11 @@ const checks = [
       workspace.includes('<CollaborationExchangeTopology consultations='),
   ],
   [
-    'hero clearly separates current source-backed operations from advanced cognition design targets',
-    experience.includes('source-backed decisions and governed operations') &&
-      experience.includes('remain design targets until their backend contracts and runtime evidence are connected') &&
-      experience.includes('CAPABILITY DIRECTION · DESIGN TARGETS'),
+    'command deck clearly separates source-bound operations from advanced cognition design targets',
+    situation.includes('source-bound picture') &&
+      situation.includes('remain design targets until their authoritative backend contracts and runtime evidence are connected') &&
+      situation.includes('CAPABILITY DIRECTION · DESIGN TARGETS') &&
+      situation.includes('Intelligence is advisory'),
   ],
   [
     'Mission Control avoids claiming a continuously live picture when it is based on refreshed source snapshots',
@@ -117,17 +120,20 @@ const checks = [
   ],
   [
     'architectural cognition map is clearly marked as a design target',
-    experience.includes('DESIGN TARGET') &&
-      experience.includes('World model') &&
-      experience.includes('Confidence calibration') &&
-      experience.includes('Causal attribution') &&
-      experience.includes('Meta-cognition'),
+    situation.includes('CAPABILITY DIRECTION · DESIGN TARGETS') &&
+      situation.includes('World model') &&
+      situation.includes('Confidence calibration') &&
+      situation.includes('Causal attribution') &&
+      situation.includes('Meta-cognition'),
   ],
   [
     'new situation and cognition workspaces have responsive and reduced-motion styles',
     styles.includes('.dx-situation-board') &&
       styles.includes('@media(max-width:400px)') &&
-      styles.includes('.dx-ooda-workspace *{animation:none!important'),
+      styles.includes('.dx-ooda-workspace *{animation:none!important') &&
+      deckStyles.includes('@media (max-width: 700px)') &&
+      deckStyles.includes('@media (prefers-reduced-motion: reduce)') &&
+      deckStyles.includes('.kdo-dd-design-targets'),
   ],
 ];
 
