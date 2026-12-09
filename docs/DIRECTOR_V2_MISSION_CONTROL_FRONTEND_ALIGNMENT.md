@@ -61,17 +61,18 @@ The current backend exposes:
 - `GET /missions/{mission_id}/orchestration/timeline` for a known mission's durable event journal.
 - Governed admission and runtime mutation endpoints.
 
-The audited Director API does **not** expose a workspace-scoped mission index/list endpoint. The graph is task-centric, and the timeline requires a known `mission_id`. Consequently, the frontend cannot reliably render all admitted missions (including missions with no currently returned task rows) or offer an authoritative mission selector from these contracts alone.
+The backend mission-index contract is now authored in backend PR #618: `GET /missions` derives workspace scope from the authenticated request context, reads canonical workspace missions, and uses bounded pagination. Backend PR #621 adds the read-only Mission Control projection for workspace-native plan objectives and policy admission evidence. Both PRs remain separate from this frontend change and must be merged, migrated, and verified before the UI can observe the new workspace-native path in a live environment.
 
-Do not manufacture mission identities from task labels, query the production database directly from the browser, or add an unscoped list query. A follow-up backend contract should add an authenticated, trusted-workspace-scoped read such as `GET /missions`, backed by `director_missions`, with bounded pagination and minimal mission metadata. The frontend can then select a mission first and load its timeline and tasks independently. This is a backend contract dependency, not something a frontend-only patch should fake.
+The frontend must not manufacture mission identities from task labels, query the database directly from the browser, or add an unscoped list query. It selects a mission from the authenticated backend index, then loads that mission's control projection, timeline, and task data independently. Until backend migrations 215-216 are applied, workspace-native plan/admission evidence is not expected to exist.
 
 ## Required UI invariants
 
 - Collaboration and recommendations are advisory and must visibly show that they grant no execution authority.
 - Strategic plan creation and verification do not admit missions or execute tasks.
-- Mission admission is a separate governed command; never emulate it with direct database writes.
-- Admission creates tasks in the contractually required approval state. Assignment is not approval.
-- Only separately approved, dependency-ready tasks may be executed through governed commands.
+- Mission admission is policy/risk based, not a universal human-approval gate. A workspace may explicitly pre-authorise bounded routine work for automatic admission; missing policy fails closed, and single/dual human approval applies only where policy requires it.
+- The legacy strategic-plan path retains its existing separate approval scopes. Do not reuse or weaken that path for workspace-native policy admission.
+- Workspace-native auto-admission creates `planned`, non-executable tasks. It does not grant execution authority, spawn agents, dispatch worker waves, or authorise external actions.
+- Assignment, task execution, and external actions remain separate governed transitions. Until signed Director workload identity exists, mutating mission-runtime endpoints require a verified human workspace operator.
 - External side effects (including Facebook publishing) remain behind their existing authorization and Action Kernel boundaries.
 - Preserve uncertain command outcomes. Never offer a blind retry when a dispatch may have persisted.
 - Unknown, stale, partial, or unavailable evidence must not be rendered as healthy or as an observed zero.

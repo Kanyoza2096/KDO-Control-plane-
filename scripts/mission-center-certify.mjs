@@ -21,6 +21,7 @@ const consoleSource = fs.readFileSync('src/components/system/CommandConsole.tsx'
 const missionSource = fs.readFileSync('src/components/system/OperatorMissionCenter.tsx', 'utf8');
 const deckSource = fs.readFileSync('src/pages/Dashboard/CommandDeck.tsx', 'utf8');
 const wallSource = fs.readFileSync('src/pages/Dashboard/ObservabilityWall.tsx', 'utf8');
+const missionControlSource = fs.readFileSync('src/pages/Director/MissionControlProjectionPanel.tsx', 'utf8');
 const uiChecks = [
   [!consoleSource.includes('?? CONTROL_COMMANDS[0]'), 'unknown command IDs cannot fall back to first registered command'],
   [consoleSource.includes('if (!commandSupported || !canReview) return;'), 'unsupported command dispatch is blocked'],
@@ -33,6 +34,10 @@ const uiChecks = [
   [deckSource.includes('healthMatrix.slice(0, 4)') && deckSource.includes('No backend service inventory reported'), 'constellation uses observed backend service inventory and explicit unknown state'],
   [deckSource.includes('cd-node-state') && deckSource.includes('item.status'), 'constellation shows per-service reported status'],
   [!wallSource.includes('setWindow') && wallSource.includes('CURRENT SNAPSHOT'), 'observability scope does not pretend to filter historical telemetry'],
+  [missionControlSource.includes('workspacePolicyAutoAdmitted') && missionControlSource.includes('POLICY AUTO-ADMITTED'), 'workspace policy auto-admission is distinguished from legacy approval path'],
+  [missionControlSource.includes("'NOT REQUIRED'") && missionControlSource.includes('tasks remain planned'), 'policy auto-admission does not display universal human approval or execution authority'],
+  [!missionControlSource.includes('projection never auto-admits or auto-executes'), 'Mission Control does not make a false universal no-auto-admission claim'],
+  [missionControlSource.includes('projection.workspace_plan_id') && missionControlSource.includes("objective.plan_type === 'workspace_native'"), 'workspace-native plan identity and objective are presented separately from strategic plans'],
 ];
 for (const [passed, label] of uiChecks) {
   console.log(`${passed ? 'PASS' : 'FAIL'} ${label}`);

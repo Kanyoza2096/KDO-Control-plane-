@@ -127,7 +127,29 @@ export function MissionControlProjectionPanel() {
   const recoveryHistory = asRecord(projection.recovery_history);
   const admission = asRecord(projection.admission);
   const health = asRecord(projection.health);
+  const workspacePolicyAutoAdmitted = admission.admission_type === 'workspace_policy'
+    && admission.decision === 'auto_admit'
+    && admission.approval_mode === 'none'
+    && admission.requires_human_approval === false;
+  const admissionPathLabel = workspacePolicyAutoAdmitted
+    ? 'POLICY AUTO-ADMITTED'
+    : admission.admission_type === 'legacy_or_unclassified'
+      ? 'LEGACY APPROVAL PATH'
+      : 'UNKNOWN';
+  const approvalModeLabel = workspacePolicyAutoAdmitted
+    ? 'NONE'
+    : asText(admission.approval_mode, 'UNKNOWN').toUpperCase().replaceAll('_', ' ');
+  const planApprovalLabel = workspacePolicyAutoAdmitted
+    ? 'NOT REQUIRED'
+    : admission.strategic_plan_approval_required === true ? 'REQUIRED' : 'UNKNOWN';
+  const missionAdmissionLabel = workspacePolicyAutoAdmitted
+    ? 'NOT REQUIRED'
+    : admission.mission_admission_approval_required === true ? 'REQUIRED' : 'UNKNOWN';
   const selectedMission = rows.find((row) => String(row.mission_id) === selectedMissionId) ?? null;
+  const planReference = asText(
+    projection.workspace_plan_id,
+    asText(projection.plan_id, asText(selectedMission?.workspace_plan_id, asText(selectedMission?.plan_id, 'NOT RECORDED'))),
+  );
   const nodes = asList(taskGraph.nodes);
   const edges = asList(taskGraph.edges);
   const engines = asList(consultations.engines);
@@ -161,14 +183,14 @@ export function MissionControlProjectionPanel() {
         </select>
       </label>
       <Metric label="Mission status" value={asText(projection.mission_status, asText(selectedMission?.status, 'UNKNOWN')).toUpperCase()} detail={`Phase ${asText(projection.mission_phase, asText(selectedMission?.phase, 'unknown'))}`} />
-      <Metric label="Plan" value={asText(projection.plan_id, asText(selectedMission?.plan_id, 'NOT RECORDED'))} detail={objective.status === 'available' ? 'Approved plan objective available' : 'Objective unavailable'} />
+      <Metric label="Plan" value={planReference} detail={objective.status === 'available' ? (objective.plan_type === 'workspace_native' ? 'Workspace plan objective available' : 'Strategic plan objective available') : 'Objective unavailable'} />
     </div>
 
     {(missions.isError || control.isError) && (rows.length > 0 || hasProjection) && <div className="rounded-lg border border-amber-500/20 bg-amber-500/[.06] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">Refresh failed. Showing the last successful {hasProjection ? 'projection' : 'mission list'} and its original observation state.</div>}
 
     {missions.isError && !rows.length ? <AwaitingTelemetry error={missions.error?.message} label="Mission index unavailable"/> : missions.isLoading && !rows.length ? <AwaitingTelemetry label="Loading workspace missions"/> : !rows.length ? <AwaitingTelemetry label="No workspace missions returned" detail="The mission index responded without any workspace-scoped missions. This is not treated as an empty successful mission."/> : !selectedMissionId ? <AwaitingTelemetry label="No mission selected"/> : control.isError && !hasProjection ? <AwaitingTelemetry error={control.error?.message} label="Mission Control projection unavailable"/> : !hasProjection ? <AwaitingTelemetry label="Loading Mission Control projection"/> : <>
       <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
-        <ProjectionCard title="Mission objective" subtitle="Approved strategic-plan context for this mission" icon={ListChecks} badge={<Badge variant={statusTone(objective.status)}>{asText(objective.status, 'UNKNOWN').toUpperCase()}</Badge>}>
+        <ProjectionCard title="Mission objective" subtitle="Persisted strategic or workspace-native plan context for this mission" icon={ListChecks} badge={<Badge variant={statusTone(objective.status)}>{asText(objective.status, 'UNKNOWN').toUpperCase()}</Badge>}>
           {objective.status === 'available' ? <>
             <p className="text-xs leading-relaxed text-slate-300">{asText(objective.description, 'No objective description supplied.')}</p>
             {objective.summary && <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{String(objective.summary)}</p>}
@@ -181,14 +203,23 @@ export function MissionControlProjectionPanel() {
           </> : <p className="text-xs leading-relaxed text-slate-400">{asText(objective.reason, 'The approved plan objective is not available for this mission.')}</p>}
         </ProjectionCard>
 
-        <ProjectionCard title="Governed admission boundary" subtitle="A recommendation is not a mission admission" icon={ShieldCheck} badge={<Badge variant="cyan">NO EXECUTION AUTHORITY</Badge>}>
+        <ProjectionCard title="Governed admission boundary" subtitle="Admission policy, human approval and execution authority are separate facts" icon={ShieldCheck} badge={<Badge variant="cyan">NO EXECUTION AUTHORITY</Badge>}>
           <div className="grid grid-cols-2 gap-2">
-            <Metric label="Recommendation" value={admission.recommendation_is_not_admission === true ? 'ADVISORY ONLY' : 'UNKNOWN'} />
-            <Metric label="Plan approval" value={admission.strategic_plan_approval_required === true ? 'SEPARATE' : 'UNKNOWN'} />
-            <Metric label="Mission admission" value={admission.mission_admission_approval_required === true ? 'SEPARATE' : 'UNKNOWN'} />
-            <Metric label="Execution authority" value={projection.execution_authority_granted === false ? 'NONE' : 'UNKNOWN'} />
+            <Metric label="Admission path" value={admissionPathLabel} />
+            <Metric label="Approval mode" value={approvalModeLabel} />
+            <Metric label="Plan approval" value={planApprovalLabel} />
+            <Metric label="Mission admission" value={missionAdmissionLabel} />
+            <Metric label="Execution authority" value={projection.execution_authority_granted === false || admission.execution_authority_granted === false ? 'NONE' : 'UNKNOWN'} />
+            <Metric label="External actions" value={admission.external_action_authority_granted === false ? 'NOT AUTHORISED' : 'UNKNOWN'} />
+            <Metric label="Policy revision" value={asNumber(admission.policy_revision) ?? '—'} />
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">Recommendations flow to a strategic plan, then to mission admission, as separate governed actions. The projection never auto-admits or auto-executes.</p>
+          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            {workspacePolicyAutoAdmitted
+              ? 'The current workspace policy pre-authorised this routine research mission without human admission approval. Its tasks remain planned; execution authority and external-action authority are still not granted.'
+              : admission.admission_type === 'legacy_or_unclassified'
+                ? 'This mission is on the legacy approval-ledger path. Its separate approval requirements remain in force; admission does not itself grant external-action authority.'
+                : 'Admission evidence is incomplete. Do not infer that human approvals are either required or satisfied.'}
+          </p>
         </ProjectionCard>
       </div>
 
