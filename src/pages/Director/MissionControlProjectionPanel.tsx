@@ -203,8 +203,9 @@ export function MissionControlProjectionPanel() {
           </> : <p className="text-xs leading-relaxed text-slate-400">{asText(objective.reason, 'The approved plan objective is not available for this mission.')}</p>}
         </ProjectionCard>
 
-        <ProjectionCard title="Governed admission boundary" subtitle="Admission policy, human approval and execution authority are separate facts" icon={ShieldCheck} badge={<Badge variant="cyan">{admissionPathLabel}</Badge>}>
+        <ProjectionCard title="Governed admission boundary" subtitle="Admission policy, human approval and execution authority are separate facts" icon={ShieldCheck} badge={<Badge variant="cyan">NO EXECUTION AUTHORITY</Badge>}>
           <div className="grid grid-cols-2 gap-2">
+            <Metric label="Admission path" value={admissionPathLabel} />
             <Metric label="Approval mode" value={approvalModeLabel} />
             <Metric label="Plan approval" value={planApprovalLabel} />
             <Metric label="Mission admission" value={missionAdmissionLabel} />
