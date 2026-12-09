@@ -4,13 +4,13 @@ import { cn } from '../../lib/utils';
 
 export type DirectorMode = 'situation' | 'missions' | 'decisions' | 'engines' | 'memory' | 'governance';
 
-const MODE_ITEMS: Array<{ id: DirectorMode; label: string; detail: string; icon: typeof Compass }> = [
-  { id: 'situation', label: 'Situation', detail: 'Truth, attention and recent signals', icon: Compass },
-  { id: 'missions', label: 'Missions', detail: 'Mission threads, graphs and timeline', icon: GitBranch },
-  { id: 'decisions', label: 'Decisions', detail: 'Decision room and evidence context', icon: BrainCircuit },
-  { id: 'engines', label: 'Engines & workforce', detail: 'Actual engine and capability records', icon: Cpu },
-  { id: 'memory', label: 'Memory & learning', detail: 'Learning evidence and advisory plans', icon: Database },
-  { id: 'governance', label: 'Governance', detail: 'Approvals, authority and audit', icon: ShieldCheck },
+const MODE_ITEMS: Array<{ id: DirectorMode; label: string; detail: string; icon: typeof Compass; shortcut: string }> = [
+  { id: 'situation', label: 'Situation', detail: 'Truth, attention and recent signals', icon: Compass, shortcut: '1' },
+  { id: 'missions', label: 'Missions', detail: 'Mission threads, graphs and timeline', icon: GitBranch, shortcut: '2' },
+  { id: 'decisions', label: 'Decisions', detail: 'Decision room and evidence context', icon: BrainCircuit, shortcut: '3' },
+  { id: 'engines', label: 'Engines & workforce', detail: 'Actual engine and capability records', icon: Cpu, shortcut: '4' },
+  { id: 'memory', label: 'Memory & learning', detail: 'Learning evidence and advisory plans', icon: Database, shortcut: '5' },
+  { id: 'governance', label: 'Governance', detail: 'Approvals, authority and audit', icon: ShieldCheck, shortcut: '6' },
 ];
 
 export function DirectorCommandPalette({ open, onClose, onSelectMode, onRefresh, onOpenOperations }: {
@@ -25,8 +25,8 @@ export function DirectorCommandPalette({ open, onClose, onSelectMode, onRefresh,
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  const items = useMemo(() => [
-    ...MODE_ITEMS.map((item) => ({ id: item.id, label: item.label, detail: item.detail, icon: item.icon, action: () => onSelectMode(item.id) })),
+  const items = useMemo<Array<{ id: string; label: string; detail: string; icon: typeof Compass; shortcut?: string; action: () => void }>>(() => [
+    ...MODE_ITEMS.map((item) => ({ id: item.id, label: item.label, detail: item.detail, icon: item.icon, shortcut: item.shortcut, action: () => onSelectMode(item.id) })),
     { id: 'refresh', label: 'Refresh evidence', detail: 'Re-read every Director source', icon: RefreshCw, action: onRefresh },
     { id: 'operations', label: 'Detailed operations', detail: 'Open the existing governed operations workspace', icon: TerminalSquare, action: onOpenOperations },
   ], [onOpenOperations, onRefresh, onSelectMode]);
@@ -92,6 +92,7 @@ export function DirectorCommandPalette({ open, onClose, onSelectMode, onRefresh,
               >
                 <span className="kdo-dd-palette__icon"><Icon size={15} /></span>
                 <span><strong>{item.label}</strong><small>{item.detail}</small></span>
+                {item.shortcut && <kbd className="kdo-dd-palette__key" aria-hidden="true">{item.shortcut}</kbd>}
                 <span className="kdo-dd-palette__hint">↵</span>
               </button>
             );

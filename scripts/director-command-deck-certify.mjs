@@ -153,11 +153,48 @@ try {
     assert.match(memory, /GET \/director\/memory\/search/);
   });
 
+  const deck = readFileSync('src/pages/Director/DirectorDeck.tsx', 'utf8');
+  check('source rail is derived from authoritative source health', () => {
+    assert.match(deck, /core\.sourceHealth\.map/);
+    assert.match(deck, /sourceTone\(source\.state\)/);
+    assert.match(deck, /Source observation states/);
+  });
+
+  check('mode shortcuts are guarded and never intercept text entry', () => {
+    assert.match(deck, /aria-keyshortcuts/);
+    assert.match(deck, /paletteOpen \|\| event\.metaKey \|\| event\.ctrlKey \|\| event\.altKey/);
+    assert.match(deck, /closest\('input, textarea, select, \[contenteditable="true"\]'\)/);
+  });
+
+  check('deck itself never dispatches a governed command or direct API mutation', () => {
+    assert.equal(deck.includes('runGovernedCommand'), false);
+    assert.equal(deck.includes('fetch('), false);
+  });
+
+  check('density preference is local presentation state only', () => {
+    assert.match(deck, /kdo\.director\.density/);
+    assert.match(deck, /aria-pressed=\{density === 'compact'\}/);
+  });
+
+  const missionView = readFileSync('src/pages/Director/DirectorMissionsView.tsx', 'utf8');
+  check('mission index filter is local and does not fabricate records', () => {
+    assert.match(missionView, /filteredMissions/);
+    assert.match(missionView, /No missions match the filter/);
+    assert.match(missionView, /aria-label="Filter missions by identifier, status or phase"/);
+  });
+
   const deckCss = readFileSync('src/pages/Director/director-command-deck.css', 'utf8');
   check('new deck styles preserve the midnight/cyan palette without purple', () => {
     assert.equal(/purple|violet/i.test(deckCss), false);
     assert.match(deckCss, /--dd-cyan: #22d3ee/);
     assert.match(deckCss, /--dd-amber: #fbbf24/);
+  });
+
+  check('motion is choreographed and respects reduced motion', () => {
+    assert.match(deckCss, /@keyframes kdo-dd-view-in/);
+    assert.match(deckCss, /@keyframes kdo-dd-rise/);
+    assert.match(deckCss, /prefers-reduced-motion: reduce/);
+    assert.match(deckCss, /animation: none !important/);
   });
 
   console.log(`\n${passed} Director command deck checks passed.`);

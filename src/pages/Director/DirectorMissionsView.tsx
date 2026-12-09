@@ -1,4 +1,5 @@
-import { ArrowUpRight, RefreshCw, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { asRecord, num, text, type DirectorCore } from './useDirectorCore';
 import { useDirectorMissionDetail } from './useDirectorMissionDetail';
@@ -20,6 +21,10 @@ export function DirectorMissionsView({ core, selectedMissionId, onSelectMission,
   onOpenOperations: () => void;
 }) {
   const missions = core.missions ?? [];
+  const [query, setQuery] = useState('');
+  const filteredMissions = query.trim()
+    ? missions.filter((mission) => `${mission.id} ${mission.status ?? ''} ${mission.phase ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))
+    : missions;
   const selected = missions.find((mission) => mission.id === selectedMissionId) ?? missions[0] ?? null;
   const missionId = selected?.id ?? '';
   const detail = useDirectorMissionDetail(missionId);
@@ -58,24 +63,39 @@ export function DirectorMissionsView({ core, selectedMissionId, onSelectMission,
         ) : missions.length === 0 ? (
           <EmptyState title="No missions returned" detail="The mission index responded without workspace missions. No mission state is inferred." />
         ) : (
-          <ul className="kdo-dd-mission-index__list">
-            {missions.map((mission) => (
-              <li key={mission.id}>
-                <button
-                  type="button"
-                  className={cn('kdo-dd-mission-index__item', mission.id === missionId && 'is-active')}
-                  onClick={() => onSelectMission(mission.id)}
-                  aria-current={mission.id === missionId ? 'true' : undefined}
-                >
-                  <span className="kdo-dd-mission-index__id">{mission.id}</span>
-                  <span className="kdo-dd-mission-index__meta">
-                    <Badge tone={toneForStatus(mission.status)}>{mission.status ?? 'UNKNOWN'}</Badge>
-                    <span>{mission.phase ?? 'phase unknown'}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <label className="kdo-dd-index-search">
+              <Search size={13} aria-hidden="true" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Filter missions…"
+                aria-label="Filter missions by identifier, status or phase"
+              />
+            </label>
+            {filteredMissions.length === 0 ? (
+              <EmptyState title="No missions match the filter" detail="The authoritative index returned missions, but none match this local filter." />
+            ) : (
+              <ul className="kdo-dd-mission-index__list">
+                {filteredMissions.map((mission) => (
+                  <li key={mission.id}>
+                    <button
+                      type="button"
+                      className={cn('kdo-dd-mission-index__item', mission.id === missionId && 'is-active')}
+                      onClick={() => onSelectMission(mission.id)}
+                      aria-current={mission.id === missionId ? 'true' : undefined}
+                    >
+                      <span className="kdo-dd-mission-index__id">{mission.id}</span>
+                      <span className="kdo-dd-mission-index__meta">
+                        <Badge tone={toneForStatus(mission.status)}>{mission.status ?? 'UNKNOWN'}</Badge>
+                        <span>{mission.phase ?? 'phase unknown'}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
         <div className="kdo-dd-mission-index__foot">
           <button type="button" className="kdo-dd-textbutton" onClick={onOpenOperations}>Detailed operations <ArrowUpRight size={13} /></button>

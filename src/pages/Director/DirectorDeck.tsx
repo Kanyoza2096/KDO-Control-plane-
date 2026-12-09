@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { BrainCircuit, Compass, Cpu, Database, GitBranch, RefreshCw, ShieldCheck, TerminalSquare, X } from 'lucide-react';
+import { BrainCircuit, Compass, Cpu, Database, GitBranch, RefreshCw, Rows2, Rows3, ShieldCheck, TerminalSquare, X } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { cn } from '../../lib/utils';
 import type { DirectorCore } from './useDirectorCore';
@@ -10,7 +10,7 @@ import { DirectorEnginesView } from './DirectorEnginesView';
 import { DirectorMemoryView } from './DirectorMemoryView';
 import { DirectorGovernanceView } from './DirectorGovernanceView';
 import { DirectorCommandPalette, type DirectorMode } from './DirectorCommandPalette';
-import { Badge, formatDateTime, formatRelative, isSourcePending } from './DirectorDeckPrimitives';
+import { Badge, formatDateTime, formatRelative, isSourcePending, sourceTone } from './DirectorDeckPrimitives';
 
 const DirectorWorkspace = lazy(() => import('./DirectorWorkspace').then((module) => ({ default: module.DirectorWorkspace })));
 
@@ -29,6 +29,21 @@ export function DirectorDeck({ core, initialMode = 'situation' }: { core: Direct
   const [selectedDecisionId, setSelectedDecisionId] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [operationsOpen, setOperationsOpen] = useState(false);
+  const [density, setDensity] = useState<'comfortable' | 'compact'>(() => {
+    try {
+      return window.localStorage.getItem('kdo.director.density') === 'compact' ? 'compact' : 'comfortable';
+    } catch {
+      return 'comfortable';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kdo.director.density', density);
+    } catch {
+      // Storage can be unavailable in a hardened browser context.
+    }
+  }, [density]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -40,6 +55,21 @@ export function DirectorDeck({ core, initialMode = 'situation' }: { core: Direct
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, []);
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (paletteOpen || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const index = Number(event.key);
+      if (Number.isInteger(index) && index >= 1 && index <= MODES.length) {
+        event.preventDefault();
+        setMode(MODES[index - 1].id);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [paletteOpen]);
 
   useEffect(() => {
     setSelectedMissionId('');
@@ -97,10 +127,11 @@ export function DirectorDeck({ core, initialMode = 'situation' }: { core: Direct
     if (source.readAt === null) return latest;
     return latest === null ? source.readAt : Math.max(latest, source.readAt);
   }, null);
+  const sourceRailLabel = core.sourceHealth.map(({ label, source }) => `${label}: ${source.state}`).join(' · ');
 
   return (
     <PageContainer className="kdo-dd-page">
-      <div className="kdo-dd">
+      <div className={cn('kdo-dd', density === 'compact' && 'is-compact')}>
         <header className="kdo-dd-topbar">
           <div className="kdo-dd-brand">
             <span className="kdo-dd-brand__mark"><BrainCircuit size={20} /></span>
@@ -118,20 +149,41 @@ export function DirectorDeck({ core, initialMode = 'situation' }: { core: Direct
               <span>AUTHORITY</span><strong>{core.role}</strong>
             </span>
             <span className="kdo-dd-chip">
-              <span>OBSERVED</span><strong>{core.observedAt ? formatDateTime(core.observedAt) : 'TIME UNKNOWN'}</strong>
+              <span>LAST READ</span><strong>{core.observedAt ? formatDateTime(core.observedAt) : 'TIME UNKNOWN'}</strong>
             </span>
             <Badge tone={observationTone} dot>{observationLabel}</Badge>
+            <div className="kdo-dd-source-rail" role="img" aria-label={`Source observation states — ${sourceRailLabel}`}>
+              <span className="kdo-dd-source-rail__label" aria-hidden="true">SOURCES</span>
+              {core.sourceHealth.map(({ key, label, source }) => (
+                <span
+                  key={key}
+                  className={cn('kdo-dd-source-rail__segment', `is-${sourceTone(source.state)}`)}
+                  title={`${label}: ${source.state}`}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="kdo-dd-topbar__actions">
             <button type="button" className="kdo-dd-command-button" onClick={() => setPaletteOpen(true)}>
               <TerminalSquare size={14} /> <span>Commands</span> <kbd>⌘K</kbd>
             </button>
-            <button type="button" className="kdo-dd-iconbutton" onClick={core.refreshAll} aria-label="Refresh Director evidence">
+            <button type="button" className="kdo-dd-iconbutton" onClick={core.refreshAll} aria-label="Refresh Director evidence" title="Refresh Director evidence">
               <RefreshCw size={15} className={core.refreshing ? 'is-spinning' : ''} />
+            </button>
+            <button
+              type="button"
+              className="kdo-dd-iconbutton"
+              onClick={() => setDensity((current) => current === 'compact' ? 'comfortable' : 'compact')}
+              aria-label="Compact density"
+              aria-pressed={density === 'compact'}
+              title={density === 'compact' ? 'Use comfortable density' : 'Use compact density'}
+            >
+              {density === 'compact' ? <Rows3 size={15} /> : <Rows2 size={15} />}
             </button>
             <button type="button" className="kdo-dd-textbutton" onClick={() => setOperationsOpen(true)}>Operations</button>
           </div>
+          <span className={cn('kdo-dd-refresh-line', core.refreshing && 'is-active')} aria-hidden="true" />
         </header>
 
         {!core.enabled && (
@@ -148,13 +200,15 @@ export function DirectorDeck({ core, initialMode = 'situation' }: { core: Direct
         )}
 
         <nav className="kdo-dd-modes" aria-label="Director modes">
-          {MODES.map(({ id, label, icon: Icon }) => (
+          {MODES.map(({ id, label, icon: Icon }, index) => (
             <button
               key={id}
               type="button"
               className={cn('kdo-dd-mode', mode === id && 'is-active')}
               onClick={() => setMode(id)}
               aria-current={mode === id ? 'page' : undefined}
+              aria-keyshortcuts={String(index + 1)}
+              title={`${label} · press ${index + 1}`}
             >
               <Icon size={15} />
               <span>{label}</span>
@@ -164,7 +218,8 @@ export function DirectorDeck({ core, initialMode = 'situation' }: { core: Direct
           ))}
         </nav>
 
-        <main className="kdo-dd-main">
+        <main className="kdo-dd-main" aria-busy={core.refreshing}>
+          <p className="kdo-dd-sr-only" aria-live="polite">Director mode: {MODES.find(({ id }) => id === mode)?.label ?? mode}</p>
           {mode === 'situation' && (
             <DirectorSituationView
               core={core}
@@ -195,6 +250,14 @@ export function DirectorDeck({ core, initialMode = 'situation' }: { core: Direct
 
         <footer className="kdo-dd-footer">
           <span>Read-only observation unless a governed command is explicitly confirmed.</span>
+          <span className="kdo-dd-keyhint">1–6 switch modes · ⌘K commands</span>
+          <div className="kdo-dd-legend" aria-label="Status legend">
+            <span><i className="is-verified" aria-hidden="true" />Verified</span>
+            <span><i className="is-active" aria-hidden="true" />Observed</span>
+            <span><i className="is-caution" aria-hidden="true" />Caution</span>
+            <span><i className="is-danger" aria-hidden="true" />Unavailable</span>
+            <span><i className="is-advisory" aria-hidden="true" />Advisory</span>
+          </div>
           <span>Last read {formatRelative(lastRead)}</span>
         </footer>
       </div>
