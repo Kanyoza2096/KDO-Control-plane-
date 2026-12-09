@@ -145,11 +145,11 @@ export function MissionControlProjectionPanel() {
   const missionAdmissionLabel = workspacePolicyAutoAdmitted
     ? 'NOT REQUIRED'
     : admission.mission_admission_approval_required === true ? 'REQUIRED' : 'UNKNOWN';
+  const selectedMission = rows.find((row) => String(row.mission_id) === selectedMissionId) ?? null;
   const planReference = asText(
     projection.workspace_plan_id,
     asText(projection.plan_id, asText(selectedMission?.workspace_plan_id, asText(selectedMission?.plan_id, 'NOT RECORDED'))),
   );
-  const selectedMission = rows.find((row) => String(row.mission_id) === selectedMissionId) ?? null;
   const nodes = asList(taskGraph.nodes);
   const edges = asList(taskGraph.edges);
   const engines = asList(consultations.engines);
