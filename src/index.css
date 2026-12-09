@@ -37,6 +37,8 @@
 @import "./styles/operator-foundation.css";
 @import "./styles/route-truth.css";
 @import "./styles/kdo-shell.css";
+@import "./styles/scheduler-calendar.css";
+@import "./styles/schedule-composer.css";
 
 
 /* P87: mobile navigation is a viewport-anchored drawer, not an in-flow page section.
