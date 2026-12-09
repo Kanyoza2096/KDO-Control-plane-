@@ -116,11 +116,12 @@ export function DirectorSituationView({ core, onOpenMission, onOpenMode }: {
       </section>
 
       <div className="kdo-dd-situation__grid">
-        <Panel
-          title="Attention"
-          eyebrow="WHAT NEEDS THE DIRECTOR"
-          actions={<Badge tone={core.attention && core.attention.length ? 'caution' : 'neutral'}>{core.attention === null ? 'UNAVAILABLE' : `${core.attention.length} ITEMS`}</Badge>}
-        >
+        <div className="kdo-dd-situation__stack">
+          <Panel
+            title="Attention"
+            eyebrow="WHAT NEEDS THE DIRECTOR"
+            actions={<Badge tone={core.attention && core.attention.length ? 'caution' : 'neutral'}>{core.attention === null ? 'UNAVAILABLE' : `${core.attention.length} ITEMS`}</Badge>}
+          >
           {core.attention === null && core.sourceHealth.some(({ source }) => isSourcePending(source.state)) ? (
             <LoadingState label="Reading attention sources" />
           ) : core.attention === null ? (
@@ -155,13 +156,13 @@ export function DirectorSituationView({ core, onOpenMission, onOpenMode }: {
               ))}
             </ol>
           )}
-        </Panel>
+          </Panel>
 
-        <Panel
-          title="Mission pulse"
-          eyebrow="AUTHORITATIVE MISSION INDEX"
-          actions={<><SourceBadge state={core.sources.missions.state} /><button type="button" className="kdo-dd-textbutton" onClick={() => onOpenMode('missions')}>Open missions <ArrowUpRight size={13} /></button></>}
-        >
+          <Panel
+            title="Mission pulse"
+            eyebrow="AUTHORITATIVE MISSION INDEX"
+            actions={<><SourceBadge state={core.sources.missions.state} /><button type="button" className="kdo-dd-textbutton" onClick={() => onOpenMode('missions')}>Open missions <ArrowUpRight size={13} /></button></>}
+          >
           {isSourcePending(core.sources.missions.state) ? <LoadingState label="Reading the mission index" /> : core.sources.missions.state === 'UNAVAILABLE' || core.sources.missions.state === 'ERROR' ? (
             <EmptyState title="Mission index unavailable" detail={core.sources.missions.error ?? 'The authoritative mission index did not respond.'} tone="caution" icon="warning" />
           ) : !core.missions || core.missions.length === 0 ? (
@@ -183,7 +184,8 @@ export function DirectorSituationView({ core, onOpenMission, onOpenMode }: {
               ))}
             </ul>
           )}
-        </Panel>
+          </Panel>
+        </div>
 
         <Panel
           title="Source truth"
@@ -202,6 +204,11 @@ export function DirectorSituationView({ core, onOpenMission, onOpenMode }: {
                 error={source.error}
               />
             ))}
+          </div>
+          <div className="kdo-dd-source-foot">
+            <span><strong>{core.observedSources}</strong> of {core.sourceHealth.length} observed</span>
+            <span className={core.degradedSources ? 'is-caution' : ''}>{core.degradedSources} degraded</span>
+            <span>State is not health</span>
           </div>
         </Panel>
       </div>
