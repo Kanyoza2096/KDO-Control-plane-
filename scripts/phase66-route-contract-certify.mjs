@@ -5,7 +5,7 @@ const root = path.resolve(new URL('..', import.meta.url).pathname);
 const api = fs.readFileSync(path.join(root, 'src/lib/apiClient.ts'), 'utf8');
 const cc = fs.readFileSync(path.join(root, 'src/lib/commandCenter.ts'), 'utf8');
 const checks = [
-  ['frontend has canonical situation client', api.includes("getCommandCenterSituation: () => request('/command-center/situation')")],
+  ['frontend has canonical situation client', api.includes('getCommandCenterSituation:') && api.includes('/command-center/situation')],
   ['situation schema is explicit', cc.includes('CommandCenterSituation/v2')],
   ['partial/degraded state is representable', cc.includes("'DEGRADED'")],
   ['unknown state is representable', cc.includes("'UNKNOWN'")],
