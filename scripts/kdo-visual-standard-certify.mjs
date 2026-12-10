@@ -5,6 +5,7 @@ const css = readFileSync(new URL('../src/styles/kdo-visual-standard.css', import
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 const dashboard = readFileSync(new URL('../src/pages/Dashboard/index.tsx', import.meta.url), 'utf8');
 const missionBrief = readFileSync(new URL('../src/components/mission/MissionSituationBrief.tsx', import.meta.url), 'utf8');
+const workforceOperations = readFileSync(new URL('../src/pages/WorkforceOperations/index.tsx', import.meta.url), 'utf8');
 
 const requirements = [
   ['readable operational labels', /\.mc-page \.mc-label[\s\S]*?font-size:\s*10px/],
@@ -31,5 +32,9 @@ for (const field of ['identity.missionId', 'identity.status', 'graph.nodes.lengt
 }
 assert.match(missionBrief, /type \{ MissionContext, MissionSourceEvidence, MissionSourceState \}/, 'Situation brief must use the shared mission context contract.');
 assert.doesNotMatch(missionBrief, /fetch\(|axios\.|api\./, 'Situation brief must not create an independent data path.');
+assert.match(workforceOperations, /workersExposed \? workers\.length : 'NOT EXPOSED'/, 'Agent roster must distinguish an exposed empty roster from an unavailable roster.');
+assert.match(workforceOperations, /coordinationCoverage\.map/, 'Agent workspace must expose coordination contract coverage.');
+assert.match(workforceOperations, /An exposed empty collection means zero records were returned/, 'Agent workspace must explain empty versus unavailable evidence.');
+assert.match(workforceOperations, /No workers are fabricated here/, 'Agent workspace must explicitly prohibit synthetic worker records.');
 
 console.log(`KDO visual standard certified: ${requirements.length} presentation contracts plus Mission Overview evidence projection, source contract reuse, import order, responsive layouts, accessibility and theme support.`);
