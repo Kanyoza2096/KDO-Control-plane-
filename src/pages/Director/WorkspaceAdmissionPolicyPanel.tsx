@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, LockKeyhole, RefreshCw, Save, ShieldCheck } from 'lucide-react';
 import { api } from '../../lib/apiClient';
+import { createDirectorPossessionProof, deriveDirectorAgentId, loadOrCreateDirectorWorkloadKey, saveDirectorWorkloadKey } from '../../lib/directorWorkloadKeyStore';
 import { useStore } from '../../store/useStore';
 
 type ApprovalMode = 'none' | 'single' | 'dual';
@@ -67,6 +68,11 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [identityError, setIdentityError] = useState<string | null>(null);
   const [identityMessage, setIdentityMessage] = useState<string | null>(null);
   const [identityReason, setIdentityReason] = useState('Provision the workspace-bound Director identity for governed mission reads and plan staging.');
+  const [keyEnrollment, setKeyEnrollment] = useState(false);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [keyMessage, setKeyMessage] = useState<string | null>(null);
+  const [keyReason, setKeyReason] = useState('Enroll the Director client-held Ed25519 key and verify the Vault-backed signer.');
+
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -179,6 +185,96 @@ export function WorkspaceAdmissionPolicyPanel() {
     }
   };
 
+  const enrollDirectorWorkloadKey = async () => {
+    if (!canEdit || !workspaceId || keyEnrollment || keyReason.trim().length < 8) return;
+    setKeyEnrollment(true);
+    setKeyError(null);
+    setKeyMessage(null);
+    try {
+      const agentId = await deriveDirectorAgentId(workspaceId);
+      const key = await loadOrCreateDirectorWorkloadKey(workspaceId, agentId);
+
+      if (!key.keyId) {
+        const enrolled: any = await api.enrollDirectorWorkloadKey({
+          agent_id: agentId,
+          public_jwk: key.publicJwk,
+          key_ttl_seconds: 2592000,
+          session_ttl_seconds: 28800,
+          reason: keyReason.trim(),
+        });
+        const data = enrolled?.data ?? enrolled;
+        if (
+          data?.agent_id !== agentId
+          || data?.status !== 'active'
+          || typeof data?.key_id !== 'string'
+          || typeof data?.session_id !== 'string'
+          || data?.key_thumbprint !== key.thumbprint
+          || typeof data?.environment !== 'string'
+          || !data.environment
+        ) {
+          throw new Error('The backend did not confirm the expected workspace-bound production key and session binding.');
+        }
+        key.keyId = data.key_id;
+        key.sessionId = data.session_id;
+        key.keyExpiresAt = data.key_expires_at;
+        key.sessionExpiresAt = data.session_expires_at;
+        await saveDirectorWorkloadKey(key);
+      }
+
+      const nonceResponse: any = await api.getDirectorWorkloadIssuanceNonce({
+        workspace_id: workspaceId,
+        agent_id: agentId,
+        public_jwk: key.publicJwk,
+      });
+      const nonceData = nonceResponse?.data ?? nonceResponse;
+      if (
+        nonceData?.purpose !== 'issuance'
+        || typeof nonceData?.nonce !== 'string'
+        || typeof nonceData?.token_endpoint_uri !== 'string'
+        || !nonceData.token_endpoint_uri.startsWith('https://')
+      ) {
+        throw new Error('The backend did not return a valid one-time workload issuance challenge.');
+      }
+
+      const possessionProof = await createDirectorPossessionProof(
+        key,
+        nonceData.nonce,
+        nonceData.token_endpoint_uri,
+      );
+      const tokenResponse: any = await api.issueDirectorWorkloadToken({
+        workspace_id: workspaceId,
+        agent_id: agentId,
+        public_jwk: key.publicJwk,
+        requested_scopes: ['director:read', 'director:dispatch'],
+        possession_proof: possessionProof,
+      });
+      const tokenData = tokenResponse?.data ?? tokenResponse;
+      const scopes = Array.isArray(tokenData?.scope) ? tokenData.scope : [];
+      if (
+        tokenData?.token_type !== 'DPoP'
+        || typeof tokenData?.access_token !== 'string'
+        || !Number.isInteger(tokenData?.expires_in)
+        || tokenData.expires_in < 1
+        || tokenData.expires_in > 300
+        || scopes.length !== 2
+        || !['director:read', 'director:dispatch'].every((scope) => scopes.includes(scope))
+        || scopes.includes('director:swarm')
+      ) {
+        throw new Error('Token issuance did not confirm the exact read/dispatch-only, short-lived workload grant.');
+      }
+      // Deliberately do not persist or use the access token. Successful issuance
+      // also exercises the Vault signer and the backend's signature self-check.
+      setKeyMessage(
+        `Key ${key.keyId} and its 8-hour session are active. Vault-backed signing and token verification succeeded; the short-lived token was discarded. Granted scopes: director:read, director:dispatch. No Swarm, execution or publishing authority was added.`,
+      );
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : 'Director key enrollment or signer verification failed.';
+      setKeyError(detail + ' The private key, if generated, remains in this browser. Do not clear browser data or generate another key until the registry state is reconciled.');
+    } finally {
+      setKeyEnrollment(false);
+    }
+  };
+
   const setAutoAdmission = (enabled: boolean) => setPolicy((current) => ({
     ...current,
     enabled,
@@ -286,6 +382,23 @@ export function WorkspaceAdmissionPolicyPanel() {
         <button type="button" onClick={() => void provisionDirectorIdentity()} disabled={!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{identityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{identityProvisioning ? 'Provisioning identity…' : 'Provision Director identity'}</button>
       </div>
       {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
+    </div>
+
+    <div className="mt-4 rounded-xl border border-cyan-400/20 bg-cyan-500/[.025] p-3">
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Director client key · Vault signer verification</div>
+      <div className="mt-1 text-xs font-semibold text-slate-100">Enroll a browser-held Ed25519 key and verify token signing</div>
+      <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Generates a non-extractable private key in this browser and stores it in IndexedDB. Only the public key is sent to KDO. The flow enrolls one 30-day key and an 8-hour session, requests a one-time proof nonce, then issues and verifies a short-lived read/dispatch token. The token is discarded and never used for a mission.</p>
+      <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.035] p-2 text-[9px] leading-relaxed text-amber-100">Use only this trusted device and browser profile. Do not clear this site's data while the key is active. The private key is not recoverable by KDO if browser storage is lost.</div>
+      <label className="mt-3 block text-[10px] text-slate-300">Key enrollment audit reason
+        <input value={keyReason} onChange={(event) => setKeyReason(event.target.value)} minLength={8} maxLength={500} disabled={!canEdit || keyEnrollment} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/40 disabled:opacity-50"/>
+      </label>
+      {keyError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] leading-relaxed text-rose-200">{keyError}</div>}
+      {keyMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{keyMessage}</div>}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9px] text-slate-500">Workspace-bound · server-selected environment · no Swarm scope</span>
+        <button type="button" onClick={() => void enrollDirectorWorkloadKey()} disabled={!canEdit || !workspaceId || keyEnrollment || keyReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-4 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{keyEnrollment ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{keyEnrollment ? 'Enrolling and verifying…' : 'Enroll key & verify Vault signer'}</button>
+      </div>
+      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
     </div>
   </section>;
 }
