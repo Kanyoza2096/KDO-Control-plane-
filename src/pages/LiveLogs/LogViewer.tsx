@@ -56,27 +56,31 @@ export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogV
   };
 
   return (
-    <Card variant="glass" className="flex flex-col h-[480px] overflow-hidden">
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-800/80">
-        <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
-          <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-          LOG RECORDS
-          <Badge size="sm" variant={isPolling ? 'cyan' : 'default'}>
+    <Card variant="glass" className="flex min-w-0 flex-col h-[480px] overflow-hidden p-0">
+      <div className="flex flex-col gap-2 border-b border-slate-800/80 px-3 py-2 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-slate-300">
+          <span className="flex shrink-0 items-center gap-2">
+            <Terminal className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="whitespace-nowrap">LOG RECORDS</span>
+          </span>
+          <Badge size="sm" variant={isPolling ? 'cyan' : 'default'} className="shrink-0">
             {isPolling ? 'AUTO-REFRESH' : 'IDLE'}
           </Badge>
           {sourceLabel && (
-            <span className="text-[10px] text-slate-600">{sourceLabel}</span>
+            <span className="min-w-0 max-w-full basis-full truncate text-[10px] text-slate-400 xl:basis-auto" title={sourceLabel}>
+              {sourceLabel}
+            </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 xl:shrink-0 xl:justify-end">
           {(['ALL', 'ERROR', 'WARN', 'INFO', 'DEBUG'] as const).map((lv) => (
             <button
               key={lv}
               type="button"
               onClick={() => setLevelFilter(lv)}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+              className={`min-h-8 shrink-0 rounded border px-2 py-1 text-[10px] font-mono xl:min-h-0 xl:px-1.5 xl:py-0.5 ${
                 levelFilter === lv
-                  ? 'border-cyan-500/40 text-cyan-300 bg-cyan-500/10'
+                  ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
                   : 'border-slate-800 text-slate-500 hover:text-slate-300'
               }`}
             >
@@ -88,7 +92,7 @@ export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogV
             variant="outline"
             onClick={() => setAutoScroll((v) => !v)}
             leftIcon={<ArrowDown className="w-3 h-3" />}
-            className="text-[10px]"
+            className="min-h-8 shrink-0 text-[10px] xl:min-h-0"
           >
             {autoScroll ? 'Auto' : 'Pinned'}
           </Button>
@@ -112,26 +116,32 @@ export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogV
             return (
               <div
                 key={id}
-                className="group flex items-start gap-2 rounded px-1.5 py-0.5 hover:bg-white/[0.03]"
+                className="group flex flex-col gap-1 rounded px-1.5 py-1 hover:bg-white/[0.03] lg:flex-row lg:items-start lg:gap-2 lg:py-0.5"
               >
-                <span className="text-slate-600 shrink-0 whitespace-nowrap w-[70px] truncate">
-                  {ts ? new Date(ts).toLocaleTimeString() : '—'}
-                </span>
-                <Badge size="sm" variant={levelTone(level)} className="shrink-0">
-                  {level}
-                </Badge>
-                <span className="text-slate-300 break-all flex-1">{msg}</span>
-                <button
-                  type="button"
-                  className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-slate-300"
-                  onClick={() => copyLine(id, line)}
-                >
-                  {copiedId === id ? (
-                    <Check className="w-3 h-3 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3 h-3" />
-                  )}
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="w-[70px] shrink-0 whitespace-nowrap text-slate-500">
+                    {ts ? new Date(ts).toLocaleTimeString() : '—'}
+                  </span>
+                  <Badge size="sm" variant={levelTone(level)} className="shrink-0">
+                    {level}
+                  </Badge>
+                </div>
+                <div className="flex min-w-0 items-start gap-2 lg:flex-1">
+                  <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-slate-300">{msg}</span>
+                  <button
+                    type="button"
+                    aria-label={`Copy log line ${id}`}
+                    title="Copy log line"
+                    className="inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded p-1 text-slate-500 opacity-100 hover:text-slate-300 focus-visible:opacity-100 lg:min-h-0 lg:min-w-0 lg:p-0 lg:opacity-0 lg:group-hover:opacity-100"
+                    onClick={() => copyLine(id, line)}
+                  >
+                    {copiedId === id ? (
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                  </button>
+                </div>
               </div>
             );
           })

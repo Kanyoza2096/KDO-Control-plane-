@@ -13,6 +13,11 @@ const checks = [
   ['non-functional pause, export and clear controls are absent from the header', !/Pause|Resume|Export|Clear/.test(liveHeader)],
   ['guardian log panel identifies its ten-second REST polling cadence', /refetchInterval: 10_000/.test(guardianLogs) && /REST POLLING · 10s/.test(guardianLogs)],
   ['log viewer uses polling terminology rather than streaming terminology', /isPolling/.test(logViewer) && /AUTO-REFRESH/.test(logViewer) && !/STREAMING ACTIVE/.test(logViewer)],
+  ['log viewer header stacks on narrow screens instead of compressing labels', logViewer.includes('flex flex-col gap-2 border-b') && logViewer.includes('xl:flex-row xl:items-center xl:justify-between') && logViewer.includes('whitespace-nowrap">LOG RECORDS')],
+  ['log viewer filter controls wrap and retain touch-sized padding', logViewer.includes('flex flex-wrap items-center gap-1.5') && logViewer.includes('px-2 py-1 text-[10px] font-mono')],
+  ['log rows stack metadata above the message on narrow screens', logViewer.includes('group flex flex-col gap-1') && logViewer.includes('lg:flex-row lg:items-start') && logViewer.includes('[overflow-wrap:anywhere]')],
+  ['copy action is touch reachable and has an accessible name', logViewer.includes('aria-label={`Copy log line ${id}`}') && logViewer.includes('lg:opacity-0') && logViewer.includes('lg:group-hover:opacity-100')],
+  ['log console uses edge-to-edge padding instead of the generic card inset', logViewer.includes('overflow-hidden p-0')],
 ];
 
 for (const [name, passed] of checks) {
