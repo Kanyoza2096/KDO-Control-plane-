@@ -134,9 +134,12 @@ function MiniStat({ label, value }: { label: string; value: unknown }) {
 /* ─── Fabric Read Model Panel ─── */
 function FabricReadModelPanel({ data }: { data: any }) {
   if (!data) return null;
-  const providers = Array.isArray(data?.providers) ? data.providers : [];
-  const adapters = Array.isArray(data?.adapters) ? data.adapters : [];
-  const contracts = Array.isArray(data?.contracts) ? data.contracts : [];
+  const providersExposed = Array.isArray(data?.providers);
+  const adaptersExposed = Array.isArray(data?.adapters);
+  const contractsExposed = Array.isArray(data?.contracts);
+  const providers = providersExposed ? data.providers : [];
+  const adapters = adaptersExposed ? data.adapters : [];
+  const contracts = contractsExposed ? data.contracts : [];
 
   return (
     <Card variant="glass" className="col-span-full">
@@ -149,15 +152,15 @@ function FabricReadModelPanel({ data }: { data: any }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <FabricColumn title="Providers" count={providers.length} items={providers} color="cyan" />
-        <FabricColumn title="Adapters" count={adapters.length} items={adapters} color="emerald" />
-        <FabricColumn title="Contracts" count={contracts.length} items={contracts} color="amber" />
+        <FabricColumn title="Providers" count={providers.length} items={providers} color="cyan" exposed={providersExposed} />
+        <FabricColumn title="Adapters" count={adapters.length} items={adapters} color="emerald" exposed={adaptersExposed} />
+        <FabricColumn title="Contracts" count={contracts.length} items={contracts} color="amber" exposed={contractsExposed} />
       </div>
     </Card>
   );
 }
 
-function FabricColumn({ title, count, items, color }: { title: string; count: number; items: any[]; color: string }) {
+function FabricColumn({ title, count, items, color, exposed }: { title: string; count: number; items: any[]; color: string; exposed: boolean }) {
   const colorMap: Record<string, string> = {
     cyan: 'text-cyan-300 border-cyan-500/20',
     emerald: 'text-emerald-300 border-emerald-500/20',
@@ -168,7 +171,7 @@ function FabricColumn({ title, count, items, color }: { title: string; count: nu
     <div className={cn('rounded-xl border p-3', colorMap[color] || 'border-white/10')}>
       <div className="flex items-center justify-between mb-3">
         <span className="text-[10px] font-mono uppercase tracking-widest">{title}</span>
-        <Badge variant="outline" size="sm">{count}</Badge>
+        <Badge variant="outline" size="sm">{exposed ? count : 'NOT EXPOSED'}</Badge>
       </div>
       <div className="space-y-1.5 max-h-48 overflow-y-auto">
         {items.length ? items.map((item: any, i: number) => (
@@ -176,7 +179,7 @@ function FabricColumn({ title, count, items, color }: { title: string; count: nu
             {typeof item === 'string' ? item : val(item?.name ?? item?.id ?? item?.key)}
           </div>
         )) : (
-          <div className="text-[10px] text-slate-600 italic">Not reported</div>
+          <div className="text-[10px] text-slate-600 italic">{exposed ? 'No records returned' : 'Collection not exposed by contract'}</div>
         )}
       </div>
     </div>
@@ -200,13 +203,15 @@ function EvidenceCoveragePanel({ data }: { data: any }) {
 
       <div className="space-y-2">
         {stages.map(stage => {
-          const covered = data?.[stage]?.covered ?? data?.[`${stage}_covered`] ?? false;
+          const nested = data?.[stage];
+          const flat = data?.[`${stage}_covered`];
+          const covered = typeof nested === 'boolean' ? nested : typeof nested?.covered === 'boolean' ? nested.covered : typeof flat === 'boolean' ? flat : null;
           return (
             <div key={stage} className="flex items-center justify-between rounded-lg bg-white/[.02] border border-white/[.04] px-3 py-2">
               <span className="text-xs font-mono uppercase tracking-wider text-slate-400">{stage}</span>
-              <Badge variant={covered ? 'success' : 'outline'} size="sm">
-                {covered ? <CheckCircle2 className="h-3 w-3 mr-1" /> : <XCircle className="h-3 w-3 mr-1" />}
-                {covered ? 'COVERED' : 'NOT COVERED'}
+              <Badge variant={covered === true ? 'success' : 'outline'} size="sm">
+                {covered === true ? <CheckCircle2 className="h-3 w-3 mr-1" /> : covered === false ? <XCircle className="h-3 w-3 mr-1" /> : <AlertTriangle className="h-3 w-3 mr-1" />}
+                {covered === true ? 'COVERED' : covered === false ? 'NOT COVERED' : 'NOT REPORTED'}
               </Badge>
             </div>
           );
