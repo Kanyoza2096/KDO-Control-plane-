@@ -98,3 +98,4 @@
 @media (min-width: 768px) {
   .kdo-mobile-nav-backdrop { display: none !important; }
 }
+@import "./styles/kdo-visual-standard.css";
