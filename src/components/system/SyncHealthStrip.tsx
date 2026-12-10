@@ -5,7 +5,7 @@ import { formatUptime } from '../../utils/formatters';
 import { deriveTelemetryLink, formatAge, telemetryLabel } from '../../lib/observability';
 import type { TelemetryLinkState } from '../../types';
 
-/** Always-visible operator strip: sync health, versions, last success. Never lies. */
+/** Detailed sync evidence for the expandable global diagnostics disclosure. Never infers backend health. */
 export function SyncHealthStrip() {
   const isLive = useStore((s) => s.isUsingLiveBackendData);
   const backendConfig = useStore((s) => s.backendConfig);
