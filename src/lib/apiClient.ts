@@ -623,6 +623,10 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+  provisionEngineeringWorkerIdentity: (body: { worker_id: string; reason: string }) => request(directorUrl('/workload/identities/engineering-worker'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   enrollDirectorWorkloadKey: (body: {
     agent_id: string;
     public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
