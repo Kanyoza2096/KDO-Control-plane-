@@ -42,20 +42,33 @@ export function WorkforceOperationsPage() {
 
   const readModel = snapshot?.readModel as Record<string, any> | null;
   const workforce = readModel?.sections?.workforce?.data ?? readModel?.sources?.workforce ?? readModel?.workforce ?? {};
+  const workersExposed = Array.isArray(workforce?.workers) || Array.isArray(workforce?.worker_roster);
   const workers = Array.isArray(workforce?.workers) ? workforce.workers : Array.isArray(workforce?.worker_roster) ? workforce.worker_roster : [];
-  const delegations = Array.isArray(workforce?.delegations) ? workforce.delegations : [];
-  const plans = Array.isArray(workforce?.plans) ? workforce.plans : [];
-  const decisions = Array.isArray(workforce?.decisions) ? workforce.decisions : [];
+  const delegationsExposed = Array.isArray(workforce?.delegations);
+  const delegations = delegationsExposed ? workforce.delegations : [];
+  const plansExposed = Array.isArray(workforce?.plans);
+  const plans = plansExposed ? workforce.plans : [];
+  const decisionsExposed = Array.isArray(workforce?.decisions);
+  const decisions = decisionsExposed ? workforce.decisions : [];
+  const budgetsExposed = Array.isArray(workforce?.budgets);
+  const workerSourceLabel = workersExposed ? `${workers.length} RECORDS` : 'NOT EXPOSED';
+  const coordinationCoverage = [
+    { label: 'Worker roster', exposed: workersExposed, count: workers.length },
+    { label: 'Plans', exposed: plansExposed, count: plans.length },
+    { label: 'Decisions', exposed: decisionsExposed, count: decisions.length },
+    { label: 'Delegations', exposed: delegationsExposed, count: delegations.length },
+    { label: 'Budgets', exposed: budgetsExposed, count: Array.isArray(workforce?.budgets) ? workforce.budgets.length : 0 },
+  ];
   const layers = snapshot?.layers ?? [];
   const bridge = snapshot?.bridge ?? {};
 
   const metrics = useMemo(() => [
     ['STATE', error ? (snapshot ? 'STALE' : 'UNKNOWN') : snapshot?.state ?? (loading ? 'LOADING' : 'UNKNOWN')],
     ['ACTIVE RUNS', snapshot?.activeRuns ?? 'UNKNOWN'],
-    ['WORKERS', workers.length || 'NOT EXPOSED'],
-    ['DELEGATIONS', delegations.length || 'NOT EXPOSED'],
+    ['WORKERS', workersExposed ? workers.length : 'NOT EXPOSED'],
+    ['DELEGATIONS', delegationsExposed ? delegations.length : 'NOT EXPOSED'],
     ['CERTIFICATION', snapshot?.certification ?? 'NOT PROVEN'],
-  ], [snapshot, loading, workers.length, delegations.length]);
+  ], [snapshot, loading, workers.length, delegations.length, workersExposed, delegationsExposed]);
 
   return <PageContainer>
     <div className="kdo-ops-page">
@@ -92,7 +105,17 @@ export function WorkforceOperationsPage() {
         </Panel>
 
         <Panel title="Workers & Teams" eyebrow="WORKFORCE ROSTER" icon={<Users size={17} />}>
-          {workers.length ? <div className="kdo-op-worker-list">{workers.map((worker: any, i: number) => <div className="kdo-op-worker" key={i}><div className="kdo-op-worker-mark"><Users size={14} /></div><div className="min-w-0"><strong>{value(worker.name ?? worker.worker_id ?? worker.id)}</strong><span>{value(worker.role ?? worker.specialization ?? worker.capability)}</span></div><em>{value(worker.status ?? worker.state)}</em></div>)}</div> : <div className="kdo-op-empty">The authoritative read model does not expose a worker roster. No workers are fabricated here.</div>}
+          {workers.length ? <div className="kdo-op-worker-list">{workers.map((worker: any, i: number) => <div className="kdo-op-worker" key={i}><div className="kdo-op-worker-mark"><Users size={14} /></div><div className="min-w-0"><strong>{value(worker.name ?? worker.worker_id ?? worker.id)}</strong><span>{value(worker.role ?? worker.specialization ?? worker.capability)}</span></div><em>{value(worker.status ?? worker.state)}</em></div>)}</div> : <div className="kdo-op-empty">{workersExposed ? 'The authoritative read model returned an empty worker roster.' : 'The authoritative read model does not expose a worker roster.'} No workers are fabricated here.</div>}
+        </Panel>
+
+        <Panel title="Agent & Coordination Coverage" eyebrow="CONTRACT AVAILABILITY" icon={<Users size={17} />}>
+          <div className="kdo-op-list">
+            {coordinationCoverage.map((item) => <div className="kdo-op-list-row" key={item.label}>
+              <span>{item.label}</span>
+              <b>{item.exposed ? `${item.count} RECORDS` : 'NOT EXPOSED'}</b>
+            </div>)}
+          </div>
+          <div className="kdo-op-empty">An exposed empty collection means zero records were returned. NOT EXPOSED means the backend contract did not provide that collection. These states are intentionally different.</div>
         </Panel>
 
         <Panel title="Plans, Decisions & Delegation" eyebrow="COORDINATION GRAPH" icon={<GitBranch size={17} />}>
