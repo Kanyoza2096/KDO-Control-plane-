@@ -5,10 +5,12 @@ interface LiveHeartbeatPulseProps {
   beatCount: number | null;
   lastBeatTime: string | null;
   bpm: number | null;
+  freshnessState: 'not-observed' | 'observed' | 'stale' | 'unavailable' | 'not-exposed';
 }
 
-export function LiveHeartbeatPulse({ beatCount, lastBeatTime, bpm }: LiveHeartbeatPulseProps) {
+export function LiveHeartbeatPulse({ beatCount, lastBeatTime, bpm, freshnessState }: LiveHeartbeatPulseProps) {
   const hasHeartbeatEvidence = bpm !== null;
+  const isFresh = freshnessState === 'observed';
 
   return (
     <Card variant="glass" className="p-5 flex flex-col justify-between space-y-4 font-mono">
@@ -18,15 +20,15 @@ export function LiveHeartbeatPulse({ beatCount, lastBeatTime, bpm }: LiveHeartbe
           Live Heartbeat Monitor
         </h2>
         <span className="text-xs text-rose-400 font-bold flex items-center gap-1">
-          {hasHeartbeatEvidence && <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />}
-          {bpm === null ? 'UNKNOWN' : `${bpm} BPM`}
+          {hasHeartbeatEvidence && isFresh && <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />}
+          {bpm === null ? 'UNKNOWN' : freshnessState === 'stale' ? `STALE · ${bpm} BPM` : `${bpm} BPM`}
         </span>
       </div>
 
       <div className="flex flex-col items-center justify-center py-4 relative">
         <div className="relative flex items-center justify-center w-36 h-36">
-          {hasHeartbeatEvidence && <div className="absolute inset-0 rounded-full bg-rose-500/10 animate-ping" />}
-          {hasHeartbeatEvidence && <div className="absolute inset-2 rounded-full bg-rose-500/20 animate-pulse" />}
+          {hasHeartbeatEvidence && isFresh && <div className="absolute inset-0 rounded-full bg-rose-500/10 animate-ping" />}
+          {hasHeartbeatEvidence && isFresh && <div className="absolute inset-2 rounded-full bg-rose-500/20 animate-pulse" />}
           <div className="relative z-10 p-6 rounded-full bg-slate-950 border border-rose-500/40 shadow-[0_0_30px_rgba(244,63,94,0.3)] flex flex-col items-center justify-center text-center">
             <Heart className="w-8 h-8 text-rose-500 fill-rose-500/50" />
             <div className="text-lg font-black text-slate-100 mt-1">{bpm === null ? '—' : bpm}</div>
