@@ -56,6 +56,7 @@ export function WorkspaceAdmissionPolicyPanel() {
   const operatorRole = useStore((state) => state.operatorRole);
   const role = String(operatorRole ?? '').toLowerCase();
   const canEdit = ['owner', 'admin', 'superuser'].includes(role);
+  const canRegisterEngineeringIdentity = ['owner', 'admin'].includes(role);
   const [policy, setPolicy] = useState<AdmissionPolicy>(DEFAULT_POLICY);
   const [revision, setRevision] = useState(0);
   const [configured, setConfigured] = useState(false);
@@ -191,7 +192,7 @@ export function WorkspaceAdmissionPolicyPanel() {
 
   const provisionEngineeringWorkerIdentity = async () => {
     const workerId = 'kdo-engineering-worker-primary-01';
-    if (!canEdit || !workspaceId || engineeringIdentityProvisioning || engineeringIdentityReason.trim().length < 8) return;
+    if (!canRegisterEngineeringIdentity || !workspaceId || engineeringIdentityProvisioning || engineeringIdentityReason.trim().length < 8) return;
     setEngineeringIdentityProvisioning(true);
     setEngineeringIdentityError(null);
     setEngineeringIdentityMessage(null);
@@ -425,7 +426,7 @@ export function WorkspaceAdmissionPolicyPanel() {
         <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · environment · server-configured</span>
         <button type="button" onClick={() => void provisionDirectorIdentity()} disabled={!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{identityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{identityProvisioning ? 'Provisioning identity…' : 'Provision Director identity'}</button>
       </div>
-      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
+      {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
     </div>
 
     <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/[.025] p-3">
@@ -438,13 +439,13 @@ export function WorkspaceAdmissionPolicyPanel() {
         <span className="rounded-full border border-amber-400/20 px-2 py-1 text-[9px] text-amber-200">PROPOSED · NO AUTHORITY</span>
       </div>
       <label className="mt-3 block text-[10px] text-slate-300">Identity registration audit reason
-        <input value={engineeringIdentityReason} onChange={(event) => setEngineeringIdentityReason(event.target.value)} minLength={8} maxLength={500} disabled={!canEdit || engineeringIdentityProvisioning} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-400/40 disabled:opacity-50"/>
+        <input value={engineeringIdentityReason} onChange={(event) => setEngineeringIdentityReason(event.target.value)} minLength={8} maxLength={500} disabled={!canRegisterEngineeringIdentity || engineeringIdentityProvisioning} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-400/40 disabled:opacity-50"/>
       </label>
       {engineeringIdentityError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{engineeringIdentityError}</div>}
       {engineeringIdentityMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{engineeringIdentityMessage}</div>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · worker process remains disabled</span>
-        <button type="button" onClick={() => void provisionEngineeringWorkerIdentity()} disabled={!canEdit || !workspaceId || engineeringIdentityProvisioning || engineeringIdentityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300/25 bg-amber-400/10 px-4 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-400/15 disabled:cursor-not-allowed disabled:opacity-40">{engineeringIdentityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{engineeringIdentityProvisioning ? 'Registering proposed identity…' : 'Register Engineering Worker identity'}</button>
+        <button type="button" onClick={() => void provisionEngineeringWorkerIdentity()} disabled={!canRegisterEngineeringIdentity || !workspaceId || engineeringIdentityProvisioning || engineeringIdentityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300/25 bg-amber-400/10 px-4 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-400/15 disabled:cursor-not-allowed disabled:opacity-40">{engineeringIdentityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{engineeringIdentityProvisioning ? 'Registering proposed identity…' : 'Register Engineering Worker identity'}</button>
       </div>
       {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
     </div>
