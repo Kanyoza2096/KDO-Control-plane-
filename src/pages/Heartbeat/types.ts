@@ -9,6 +9,6 @@ export interface ServiceHeartbeat {
 
 export interface BeatDataPoint {
   time: string;
-  bpm: number;
-  latencyMs: number;
+  bpm: number | null;
+  latencyMs: number | null;
 }
