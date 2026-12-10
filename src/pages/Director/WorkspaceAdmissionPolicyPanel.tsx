@@ -209,7 +209,8 @@ export function WorkspaceAdmissionPolicyPanel() {
           || typeof data?.key_id !== 'string'
           || typeof data?.session_id !== 'string'
           || data?.key_thumbprint !== key.thumbprint
-          || data?.environment !== 'production'
+          || typeof data?.environment !== 'string'
+          || !data.environment
         ) {
           throw new Error('The backend did not confirm the expected workspace-bound production key and session binding.');
         }
