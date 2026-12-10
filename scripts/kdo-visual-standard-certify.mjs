@@ -7,6 +7,7 @@ const dashboard = readFileSync(new URL('../src/pages/Dashboard/index.tsx', impor
 const missionBrief = readFileSync(new URL('../src/components/mission/MissionSituationBrief.tsx', import.meta.url), 'utf8');
 const workforceOperations = readFileSync(new URL('../src/pages/WorkforceOperations/index.tsx', import.meta.url), 'utf8');
 const deploymentTopology = readFileSync(new URL('../src/pages/DeploymentTopology/index.tsx', import.meta.url), 'utf8');
+const connectorFabric = readFileSync(new URL('../src/pages/ConnectorFabric/index.tsx', import.meta.url), 'utf8');
 
 const requirements = [
   ['readable operational labels', /\.mc-page \.mc-label[\s\S]*?font-size:\s*10px/],
@@ -46,5 +47,13 @@ assert.match(deploymentTopology, /EMPTY · 0/, 'Infrastructure workspace must di
 assert.match(deploymentTopology, /NOT EXPOSED/, 'Infrastructure workspace must not infer a zero count from an absent collection contract.');
 assert.match(deploymentTopology, /No valid topology snapshot has been observed/, 'Infrastructure workspace must distinguish an unavailable snapshot from an empty inventory.');
 assert.match(deploymentTopology, /Zero nodes were returned in the exposed collection/, 'Infrastructure workspace must describe a genuine empty node collection accurately.');
+
+assert.match(connectorFabric, /providersExposed/, 'Connector fabric must track whether provider collections are exposed.');
+assert.match(connectorFabric, /adaptersExposed/, 'Connector fabric must track whether adapter collections are exposed.');
+assert.match(connectorFabric, /contractsExposed/, 'Connector fabric must track whether contract collections are exposed.');
+assert.match(connectorFabric, /Collection not exposed by contract/, 'Connector fabric must distinguish missing collections from empty collections.');
+assert.match(connectorFabric, /No records returned/, 'Connector fabric must explicitly label exposed empty collections.');
+assert.match(connectorFabric, /NOT REPORTED/, 'Connector evidence coverage must distinguish missing coverage fields from an explicit negative result.');
+assert.match(connectorFabric, /typeof flat === 'boolean' \? flat : null/, 'Connector evidence coverage must preserve unknown when the backend omits a coverage field.');
 
 console.log(`KDO visual standard certified: ${requirements.length} presentation contracts plus Mission Overview evidence projection, source contract reuse, import order, responsive layouts, accessibility and theme support.`);
