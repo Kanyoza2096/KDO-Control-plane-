@@ -426,7 +426,7 @@ export function WorkspaceAdmissionPolicyPanel() {
         <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · environment · server-configured</span>
         <button type="button" onClick={() => void provisionDirectorIdentity()} disabled={!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{identityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{identityProvisioning ? 'Provisioning identity…' : 'Provision Director identity'}</button>
       </div>
-      {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
+      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
     </div>
 
     <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/[.025] p-3">
@@ -447,7 +447,7 @@ export function WorkspaceAdmissionPolicyPanel() {
         <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · worker process remains disabled</span>
         <button type="button" onClick={() => void provisionEngineeringWorkerIdentity()} disabled={!canRegisterEngineeringIdentity || !workspaceId || engineeringIdentityProvisioning || engineeringIdentityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300/25 bg-amber-400/10 px-4 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-400/15 disabled:cursor-not-allowed disabled:opacity-40">{engineeringIdentityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{engineeringIdentityProvisioning ? 'Registering proposed identity…' : 'Register Engineering Worker identity'}</button>
       </div>
-      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
+      {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
     </div>
 
     <div className="mt-4 rounded-xl border border-cyan-400/20 bg-cyan-500/[.025] p-3">
