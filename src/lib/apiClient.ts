@@ -623,6 +623,34 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+  enrollDirectorWorkloadKey: (body: {
+    agent_id: string;
+    public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
+    key_ttl_seconds: number;
+    session_ttl_seconds: number;
+    reason: string;
+  }) => request(directorUrl('/workload/keys'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
+  getDirectorWorkloadIssuanceNonce: (body: {
+    workspace_id: string;
+    agent_id: string;
+    public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
+  }) => request(directorUrl('/workload/nonce'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
+  issueDirectorWorkloadToken: (body: {
+    workspace_id: string;
+    agent_id: string;
+    public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
+    requested_scopes: string[];
+    possession_proof: string;
+  }) => request(directorUrl('/workload/token'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   getDirectorStrategicPlanVerification: (planId: string, maxAgeSeconds = 300) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/verification?max_age_seconds=${maxAgeSeconds}`)),
   reviseDirectorStrategicPlan: (planId: string, body: {
     success_criteria: string[];
