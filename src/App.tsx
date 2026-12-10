@@ -490,15 +490,15 @@ export default function App() {
       <details className="kdo-global-diagnostics">
         <summary>
           <span className="kdo-global-diagnostics__title">Operational diagnostics</span>
-          <span className="kdo-global-diagnostics__description">Sync health · frontend signal summary · authority evidence</span>
+          <span className="kdo-global-diagnostics__description">Sync health · frontend signal summary</span>
           <span className="kdo-global-diagnostics__action">Toggle details</span>
         </summary>
         <div className="kdo-global-diagnostics__content">
           <SyncHealthStrip />
           <SystemPulse />
-          <AuthorityStateBar />
         </div>
       </details>
+      <AuthorityStateBar />
       {/* Global floating diagnostics/payload launchers intentionally omitted: they obscured mobile page content. */}
       <CommandAuthorityStatus />
       <OperatorContextBar />
