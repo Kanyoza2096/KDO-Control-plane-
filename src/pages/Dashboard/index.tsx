@@ -21,6 +21,7 @@ import { GovernanceCockpit } from '../../components/system/GovernanceCockpit';
 import { OperatorPriorityBand } from './OperatorPriorityBand';
 import { MissionTimeline, type MissionTimelineEvent } from '../../components/mission/MissionTimeline';
 import { DirectorMissionContextView } from '../../components/mission/DirectorMissionContextView';
+import { MissionSituationBrief } from '../../components/mission/MissionSituationBrief';
 import { buildMissionContext } from '../../lib/missionContext';
 
 const CRITICAL = new Set(['systemHealth', 'deepHealth', 'status', 'topology', 'organismVitals']);
@@ -297,6 +298,8 @@ export function DashboardPage() {
       </header>
 
       <OperatorPriorityBand situation={situation} onNavigate={setCurrentPage} />
+
+      <MissionSituationBrief context={missionContext} onOpenDirector={() => setCurrentPage('director')} />
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_.55fr]">
         <MissionTimeline context={missionContext} onInspect={inspectTimelineEvent} />
