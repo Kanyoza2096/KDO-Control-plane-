@@ -399,6 +399,5 @@ export function WorkspaceAdmissionPolicyPanel() {
       </div>
       {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
     </div>
-    </div>
   </section>;
 }
