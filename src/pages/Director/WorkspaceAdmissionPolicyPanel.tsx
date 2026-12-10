@@ -68,6 +68,10 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [identityError, setIdentityError] = useState<string | null>(null);
   const [identityMessage, setIdentityMessage] = useState<string | null>(null);
   const [identityReason, setIdentityReason] = useState('Provision the workspace-bound Director identity for governed mission reads and plan staging.');
+  const [engineeringIdentityProvisioning, setEngineeringIdentityProvisioning] = useState(false);
+  const [engineeringIdentityError, setEngineeringIdentityError] = useState<string | null>(null);
+  const [engineeringIdentityMessage, setEngineeringIdentityMessage] = useState<string | null>(null);
+  const [engineeringIdentityReason, setEngineeringIdentityReason] = useState('Register the dedicated isolated Engineering Worker as a proposed workspace identity; grant no permissions or execution authority.');
   const [keyEnrollment, setKeyEnrollment] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [keyMessage, setKeyMessage] = useState<string | null>(null);
@@ -182,6 +186,46 @@ export function WorkspaceAdmissionPolicyPanel() {
       setIdentityError(status === 409 ? 'A Director identity already exists or the request conflicts. No existing identity was replaced.' : detail);
     } finally {
       setIdentityProvisioning(false);
+    }
+  };
+
+  const provisionEngineeringWorkerIdentity = async () => {
+    const workerId = 'kdo-engineering-worker-primary-01';
+    if (!canEdit || !workspaceId || engineeringIdentityProvisioning || engineeringIdentityReason.trim().length < 8) return;
+    setEngineeringIdentityProvisioning(true);
+    setEngineeringIdentityError(null);
+    setEngineeringIdentityMessage(null);
+    try {
+      const result: any = await api.provisionEngineeringWorkerIdentity({
+        worker_id: workerId,
+        reason: engineeringIdentityReason.trim(),
+      });
+      const data = result?.data ?? result;
+      if (
+        data?.workspace_id !== workspaceId
+        || data?.worker_id !== workerId
+        || data?.status !== 'proposed'
+        || typeof data?.agent_id !== 'string'
+        || !Array.isArray(data?.declared_capabilities)
+        || data.declared_capabilities.length !== 0
+        || data?.permission_grants_created !== 0
+        || data?.workload_keys_created !== 0
+        || data?.workload_sessions_created !== 0
+        || data?.execution_authority !== false
+        || data?.publishing_authority !== false
+        || data?.director_authority !== false
+      ) {
+        throw new Error('The backend response did not confirm a proposed, workspace-bound identity with zero grants, keys, sessions or authority.');
+      }
+      setEngineeringIdentityMessage(`Proposed identity registered. Agent ID: ${data.agent_id}. Worker ID: ${data.worker_id}. No permissions, workload key, session, execution, publishing or Director authority was created. The worker remains disabled.`);
+    } catch (err) {
+      const status = (err as any)?.status;
+      const detail = err instanceof Error ? err.message : 'Engineering Worker identity registration failed.';
+      setEngineeringIdentityError(status === 409
+        ? 'An Engineering Worker identity already exists for this workspace. Nothing was replaced; inspect the Agent Registry before proceeding.'
+        : detail);
+    } finally {
+      setEngineeringIdentityProvisioning(false);
     }
   };
 
@@ -380,6 +424,27 @@ export function WorkspaceAdmissionPolicyPanel() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · environment · server-configured</span>
         <button type="button" onClick={() => void provisionDirectorIdentity()} disabled={!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{identityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{identityProvisioning ? 'Provisioning identity…' : 'Provision Director identity'}</button>
+      </div>
+      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
+    </div>
+
+    <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/[.025] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-200/80">Engineering Worker identity</div>
+          <div className="mt-1 text-xs font-semibold text-slate-100">Register the dedicated worker as a proposed identity</div>
+          <p className="mt-1 max-w-3xl text-[10px] leading-relaxed text-slate-400">Creates a workspace-bound Agent Registry identity in PROPOSED status for <code>kdo-engineering-worker-primary-01</code>. This action creates no capability grants, workload keys or sessions. It does not enable the worker or authorize Daytona execution, publishing or Director actions.</p>
+        </div>
+        <span className="rounded-full border border-amber-400/20 px-2 py-1 text-[9px] text-amber-200">PROPOSED · NO AUTHORITY</span>
+      </div>
+      <label className="mt-3 block text-[10px] text-slate-300">Identity registration audit reason
+        <input value={engineeringIdentityReason} onChange={(event) => setEngineeringIdentityReason(event.target.value)} minLength={8} maxLength={500} disabled={!canEdit || engineeringIdentityProvisioning} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-400/40 disabled:opacity-50"/>
+      </label>
+      {engineeringIdentityError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{engineeringIdentityError}</div>}
+      {engineeringIdentityMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{engineeringIdentityMessage}</div>}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · worker process remains disabled</span>
+        <button type="button" onClick={() => void provisionEngineeringWorkerIdentity()} disabled={!canEdit || !workspaceId || engineeringIdentityProvisioning || engineeringIdentityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300/25 bg-amber-400/10 px-4 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-400/15 disabled:cursor-not-allowed disabled:opacity-40">{engineeringIdentityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{engineeringIdentityProvisioning ? 'Registering proposed identity…' : 'Register Engineering Worker identity'}</button>
       </div>
       {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
     </div>
