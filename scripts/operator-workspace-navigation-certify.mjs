@@ -90,9 +90,10 @@ check(diagnosticsStart >= 0 && diagnosticsEnd > diagnosticsStart, 'global diagno
 const diagnosticsBlock = diagnosticsStart >= 0 && diagnosticsEnd > diagnosticsStart
   ? app.slice(diagnosticsStart, diagnosticsEnd)
   : '';
-for (const component of ['<SyncHealthStrip />', '<SystemPulse />', '<AuthorityStateBar />']) {
+for (const component of ['<SyncHealthStrip />', '<SystemPulse />']) {
   check(diagnosticsBlock.includes(component), `global diagnostics disclosure must preserve ${component}`);
 }
+check(app.indexOf('<AuthorityStateBar />') > diagnosticsEnd, 'command authority, workspace and scope state must remain visible outside the diagnostics disclosure');
 check(app.includes('<CommandAuthorityStatus />'), 'last governed-command status must remain visible outside the disclosure');
 
 const shellCss = read('src/styles/kdo-shell.css');
