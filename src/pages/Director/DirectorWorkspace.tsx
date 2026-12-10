@@ -16,6 +16,7 @@ import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
 import { PublishingOperationsPanel } from './PublishingOperationsPanel';
 import { DirectorCognitionPanel } from './DirectorCognitionPanel';
+import { WorkspaceAdmissionPolicyPanel } from './WorkspaceAdmissionPolicyPanel';
 import { Activity, AlertTriangle, BrainCircuit, CircleHelp, GitBranch, ListChecks, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Sparkles, Square, Workflow } from 'lucide-react';
 
 type FeedState = { value: any; error: string | null; observed: boolean; observedAt?: number | null; attemptedAt?: number | null };
@@ -1321,6 +1322,8 @@ export function DirectorWorkspace() {
             <FeedSource label="Decision context" route="GET /director/decision-context?max_age_seconds=300" feed={feeds.decisionContext}/>
           </div>
         </section>
+
+        <WorkspaceAdmissionPolicyPanel />
 
         <section className="rounded-2xl border border-white/10 bg-slate-950/55 p-3 sm:p-4" aria-label="Governed planning lifecycle">
           <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[9px] font-bold uppercase tracking-[.18em] text-cyan-200/70">LIFECYCLE CONTROL</div><h3 className="mt-1 text-sm font-semibold text-white">Each transition has its own evidence and authority boundary</h3></div><span className="rounded-full border border-amber-400/20 px-2 py-1 text-[9px] text-amber-100">NO IMPLICIT AUTHORITY</span></div>
