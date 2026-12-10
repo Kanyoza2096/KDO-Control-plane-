@@ -7,6 +7,13 @@ assert.ok(audit.includes('elite-audit-logs-page') && audit.includes('elite-page-
 assert.ok(audit.includes('refetchIntervalInBackground: false'), 'audit polling must pause when the page is in the background');
 assert.ok(audit.includes('response did not expose a recognized audit collection'), 'audit refresh must distinguish unknown payload shape from an empty list');
 assert.ok(audit.includes('auditCollectionObserved') || audit.includes('collectionObserved'), 'audit collection observability must remain explicit');
+assert.ok(!audit.includes('deriveTelemetryLink'), 'audit freshness must not be derived from global telemetry state');
+assert.ok(audit.includes('dataUpdatedAt') && audit.includes('query.isFetching') && audit.includes('STALE ·'), 'audit badge must expose query freshness, refreshing and stale states');
+assert.ok(audit.includes('UNAVAILABLE') && audit.includes('Audit refresh failed'), 'audit failures must remain explicit without hiding retained rows');
+assert.ok(audit.includes('hidden overflow-hidden xl:block') && audit.includes('xl:hidden'), 'audit must switch from the desktop table to mobile event cards');
+assert.ok(audit.includes("timestampLabel: 'INVALID TIMESTAMP'") && audit.includes('timestampValid'), 'invalid audit timestamps must be marked rather than rendered as Invalid Date');
+assert.ok(audit.includes('aria-expanded') && audit.includes('CopyControl') && audit.includes('Copy ${label}'), 'audit details and copy controls must be keyboard accessible');
+assert.ok(audit.includes("r.outcome || 'UNKNOWN'") && audit.includes("r.target || 'UNKNOWN'"), 'missing audit fields must render UNKNOWN rather than plausible values');
 const workspaces = read('src/pages/Workspaces/index.tsx');
 assert.ok(workspaces.includes('elite-workspaces-page') && workspaces.includes('elite-page-heading'), 'Workspaces must use the shared elite page frame');
 assert.ok(workspaces.includes('authoritative session re-bind failed'), 'workspace activation must remain gateway-authoritative');
