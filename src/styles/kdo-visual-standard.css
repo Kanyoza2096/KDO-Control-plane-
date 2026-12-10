@@ -197,3 +197,35 @@
 :root[data-kdo-theme="light"] .mc-page .mc-history-card {
   background: linear-gradient(145deg, #ffffff, #f3f7fa);
 }
+
+
+/* Mission Overview situation brief — data-bound, read-only presentation. */
+.mc-page .mission-brief { border:1px solid var(--kdo-visual-border); border-radius:20px; padding:clamp(16px,2vw,24px); background:radial-gradient(ellipse at 95% 0,rgba(37,150,181,.10),transparent 42%),linear-gradient(145deg,rgba(13,29,46,.98),rgba(7,17,29,.99)); box-shadow:0 18px 42px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035); }
+.mc-page .mission-brief-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.mc-page .mission-brief-heading h2 { margin-top:5px; color:var(--kdo-visual-text); font-size:clamp(18px,1.7vw,23px); font-weight:650; letter-spacing:-.035em; }
+.mc-page .mission-brief-heading p { margin-top:5px; color:var(--kdo-visual-muted); font-size:12px; line-height:1.55; }
+.mc-page .mission-brief-open { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 12px; border:1px solid var(--kdo-visual-border-strong); border-radius:10px; color:#a8e9f2; background:rgba(41,151,174,.09); font-size:11px; font-weight:650; white-space:nowrap; }
+.mc-page .mission-brief-open:hover { background:rgba(41,151,174,.16); }
+.mc-page .mission-brief-open:focus-visible { outline:2px solid #70d8e9; outline-offset:3px; }
+.mc-page .mission-brief-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+.mc-page .mission-brief-card { min-width:0; padding:15px; border:1px solid rgba(139,177,204,.15); border-radius:14px; background:linear-gradient(145deg,rgba(18,39,59,.92),rgba(9,23,37,.96)); }
+.mc-page .mission-brief-card-top { display:flex; align-items:center; gap:8px; color:#8fcbd8; font-size:9px; font-weight:700; letter-spacing:.12em; }
+.mc-page .mission-brief-primary { display:block; margin-top:13px; overflow-wrap:anywhere; color:var(--kdo-visual-text); font-size:clamp(19px,2vw,27px); font-weight:650; letter-spacing:-.045em; }
+.mc-page .mission-brief-primary small { color:var(--kdo-visual-muted); font-size:12px; font-weight:500; letter-spacing:0; }
+.mc-page .mission-brief-meta { display:flex; flex-wrap:wrap; gap:5px 12px; min-height:30px; margin-top:5px; color:var(--kdo-visual-muted); font-size:10px; }
+.mc-page .mission-brief-foot { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; color:var(--kdo-visual-subtle); font-size:9px; }
+.mc-page .mission-brief-state { display:inline-flex; align-items:center; min-height:21px; padding:3px 7px; border:1px solid transparent; border-radius:6px; font-size:8px; font-weight:750; letter-spacing:.08em; white-space:nowrap; }
+.mc-page .mission-brief-state-observed { color:#79d9c0; border-color:rgba(71,191,157,.25); background:rgba(71,191,157,.08); }
+.mc-page .mission-brief-state-empty,.mc-page .mission-brief-state-unknown { color:#a8c3d3; border-color:rgba(139,177,204,.2); background:rgba(139,177,204,.06); }
+.mc-page .mission-brief-state-stale,.mc-page .mission-brief-state-loading { color:#f3c879; border-color:rgba(231,174,77,.25); background:rgba(231,174,77,.08); }
+.mc-page .mission-brief-state-error { color:#f49a9a; border-color:rgba(231,105,105,.25); background:rgba(231,105,105,.08); }
+.mc-page .mission-brief-bottom { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr); gap:18px; margin-top:14px; padding-top:15px; border-top:1px solid rgba(139,177,204,.14); }
+.mc-page .mission-brief-source-list,.mc-page .mission-brief-attention { min-width:0; }
+.mc-page .mission-brief-source-list>.mc-label,.mc-page .mission-brief-attention>.mc-label { display:block; margin-bottom:9px; }
+.mc-page .mission-brief-source,.mc-page .mission-brief-attention-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(139,177,204,.09); }
+.mc-page .mission-brief-source-name,.mc-page .mission-brief-attention-row b { overflow:hidden; color:var(--kdo-visual-muted); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.mc-page .mission-brief-attention p,.mc-page .mission-brief-attention>small { color:var(--kdo-visual-muted); font-size:10px; line-height:1.6; }
+@media(max-width:900px) { .mc-page .mission-brief-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .mc-page .mission-brief-bottom { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:560px) { .mc-page .mission-brief-heading { flex-direction:column; } .mc-page .mission-brief-open { width:100%; justify-content:center; } .mc-page .mission-brief-grid { grid-template-columns:minmax(0,1fr); } .mc-page .mission-brief-card { padding:13px; } }
+:root[data-kdo-theme="light"] .mc-page .mission-brief,:root[data-kdo-theme="light"] .mc-page .mission-brief-card { background:linear-gradient(145deg,#fff,#f3f7fa); }
+:root[data-kdo-theme="light"] .mc-page .mission-brief-open { color:#176176; }
