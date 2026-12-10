@@ -10,6 +10,8 @@ const deploymentTopology = readFileSync(new URL('../src/pages/DeploymentTopology
 const connectorFabric = readFileSync(new URL('../src/pages/ConnectorFabric/index.tsx', import.meta.url), 'utf8');
 const heartbeatTable = readFileSync(new URL('../src/pages/Heartbeat/ServicesRespondingTable.tsx', import.meta.url), 'utf8');
 const heartbeatTypes = readFileSync(new URL('../src/pages/Heartbeat/types.ts', import.meta.url), 'utf8');
+const heartbeatPage = readFileSync(new URL('../src/pages/Heartbeat/index.tsx', import.meta.url), 'utf8');
+const heartbeatPulse = readFileSync(new URL('../src/pages/Heartbeat/LiveHeartbeatPulse.tsx', import.meta.url), 'utf8');
 
 const requirements = [
   ['readable operational labels', /\.mc-page \.mc-label[\s\S]*?font-size:\s*10px/],
@@ -65,5 +67,15 @@ assert.match(heartbeatTable, /latencyMs == null \? '—'/, 'Heartbeat must not r
 assert.match(heartbeatTable, /No service is assumed to be responding/, 'Heartbeat must explain an empty service list without implying service health.');
 assert.match(heartbeatTypes, /latencyMs: number \| null/, 'Heartbeat contract must allow latency to be unavailable.');
 assert.match(heartbeatTypes, /'unresponsive' \| 'unknown'/, 'Heartbeat contract must preserve unresponsive and unknown states.');
+
+assert.match(heartbeatPage, /Promise\.allSettled/, 'Heartbeat feeds must refresh independently so one endpoint failure cannot block the others.');
+assert.match(heartbeatPage, /refreshInFlight/, 'Heartbeat polling must prevent overlapping refresh cycles.');
+assert.match(heartbeatPage, /SOURCE FRESHNESS/, 'Heartbeat page must expose per-source freshness.');
+assert.match(heartbeatPage, /Last successful observation/, 'Heartbeat freshness must show the last successful observation time.');
+assert.match(heartbeatPage, /sourceFailure/, 'Heartbeat refresh failures must preserve and label prior observations as stale.');
+assert.match(heartbeatPage, /state: 'not-exposed'/, 'Heartbeat must distinguish an absent response collection from an exposed empty one.');
+assert.match(heartbeatPage, /services: \{ state: 'observed'/, 'An exposed empty service array must count as an observed backend response.');
+assert.match(heartbeatPulse, /freshnessState === 'observed'/, 'Heartbeat pulse animation must only run for a fresh observation.');
+assert.match(heartbeatPulse, /STALE ·/, 'A retained stale BPM value must be labelled stale.');
 
 console.log(`KDO visual standard certified: ${requirements.length} presentation contracts plus Mission Overview evidence projection, source contract reuse, import order, responsive layouts, accessibility and theme support.`);
