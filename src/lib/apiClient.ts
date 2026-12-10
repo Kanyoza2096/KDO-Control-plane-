@@ -602,6 +602,23 @@ export const api = {
   getDirectorSummary: () => request(directorUrl('/summary')),
   getDirectorInitiatives: () => request(directorUrl('/initiatives')),
   getDirectorStrategicPlans: (limit = 50) => request(directorUrl(`/strategic-plans?limit=${limit}`)),
+  getDirectorWorkspaceAdmissionPolicy: () => request(directorUrl('/workspace/admission-policy')),
+  saveDirectorWorkspaceAdmissionPolicy: (body: {
+    policy: {
+      schema_version: 'kdo.director.mission-admission-policy.v1';
+      enabled: boolean;
+      auto_admit_actions: string[];
+      approval_modes: Record<string, 'none' | 'single' | 'dual'>;
+      max_estimated_tokens: number;
+      max_tasks: number;
+      allowed_specialists: Array<{ engine_id: string; capability: string }>;
+    };
+    expected_revision: number;
+    reason: string;
+  }) => request(directorUrl('/workspace/admission-policy'), {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  }),
   getDirectorStrategicPlanVerification: (planId: string, maxAgeSeconds = 300) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/verification?max_age_seconds=${maxAgeSeconds}`)),
   reviseDirectorStrategicPlan: (planId: string, body: {
     success_criteria: string[];
