@@ -63,6 +63,10 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [reason, setReason] = useState('Authorize bounded scheduled research and text drafting for this workspace; publishing remains separately governed.');
+  const [identityProvisioning, setIdentityProvisioning] = useState(false);
+  const [identityError, setIdentityError] = useState<string | null>(null);
+  const [identityMessage, setIdentityMessage] = useState<string | null>(null);
+  const [identityReason, setIdentityReason] = useState('Provision the workspace-bound Director identity for governed mission reads and plan staging.');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -139,6 +143,39 @@ export function WorkspaceAdmissionPolicyPanel() {
       setError(status === 409 ? 'The policy changed in another session. Reload the current revision before saving again.' : detail);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const provisionDirectorIdentity = async () => {
+    if (!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8) return;
+    setIdentityProvisioning(true);
+    setIdentityError(null);
+    setIdentityMessage(null);
+    try {
+      const result: any = await api.provisionDirectorWorkloadIdentity({ reason: identityReason.trim() });
+      const data = result?.data ?? result;
+      if (
+        data?.workspace_id !== workspaceId
+        || data?.status !== 'active'
+        || typeof data?.agent_id !== 'string'
+        || data?.key_enrolled !== false
+        || data?.session_created !== false
+        || data?.swarm_scope_granted !== false
+        || data?.execution_authority !== false
+        || data?.publishing_authority !== false
+        || !Array.isArray(data?.granted_scopes)
+        || data.granted_scopes.length !== 2
+        || !['director:read', 'director:dispatch'].every((scope) => data.granted_scopes.includes(scope))
+      ) {
+        throw new Error('The backend response did not confirm the expected workspace-bound, no-execution identity contract.');
+      }
+      setIdentityMessage(`Director identity ${data.agent_id} is active for this workspace. No key or session is enrolled; no Swarm, execution or publishing authority was granted.`);
+    } catch (err) {
+      const status = (err as any)?.status;
+      const detail = err instanceof Error ? err.message : 'Director identity provisioning failed.';
+      setIdentityError(status === 409 ? 'A Director identity already exists or the request conflicts. No existing identity was replaced.' : detail);
+    } finally {
+      setIdentityProvisioning(false);
     }
   };
 
@@ -229,5 +266,26 @@ export function WorkspaceAdmissionPolicyPanel() {
         <button type="submit" disabled={!canEdit || !workspaceId || saving || loading || reason.trim().length < 8 || !policy.allowed_specialists.length} className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-4 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{saving ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <Save className="h-3.5 w-3.5"/>}{saving ? 'Saving policy…' : 'Save workspace policy'}</button>
       </div>
     </form>}
+
+    <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-500/[.035] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-violet-200/80">Director workload identity</div>
+          <div className="mt-1 text-xs font-semibold text-slate-100">Provision the workspace-bound Director principal</div>
+          <p className="mt-1 max-w-3xl text-[10px] leading-relaxed text-slate-400">Owner/admin-only and audit-recorded. This creates only the Director identity with <code>director:read</code> and <code>director:dispatch</code> grants. It does not enroll a key or session, grant Swarm access, approve tasks, execute work or publish content.</p>
+        </div>
+        <span className="rounded-full border border-amber-400/20 px-2 py-1 text-[9px] text-amber-200">NO EXECUTION AUTHORITY</span>
+      </div>
+      <label className="mt-3 block text-[10px] text-slate-300">Identity provisioning audit reason
+        <input value={identityReason} onChange={(event) => setIdentityReason(event.target.value)} minLength={8} maxLength={500} disabled={!canEdit || identityProvisioning} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-violet-400/40 disabled:opacity-50"/>
+      </label>
+      {identityError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{identityError}</div>}
+      {identityMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{identityMessage}</div>}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · environment · server-configured</span>
+        <button type="button" onClick={() => void provisionDirectorIdentity()} disabled={!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{identityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{identityProvisioning ? 'Provisioning identity…' : 'Provision Director identity'}</button>
+      </div>
+      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
+    </div>
   </section>;
 }

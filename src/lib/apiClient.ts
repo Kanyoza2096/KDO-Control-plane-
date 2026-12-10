@@ -619,6 +619,10 @@ export const api = {
     method: 'PUT',
     body: JSON.stringify(body),
   }),
+  provisionDirectorWorkloadIdentity: (body: { reason: string }) => request(directorUrl('/workload/identities/director'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   getDirectorStrategicPlanVerification: (planId: string, maxAgeSeconds = 300) => request(directorUrl(`/strategic-plans/${encodeURIComponent(planId)}/verification?max_age_seconds=${maxAgeSeconds}`)),
   reviseDirectorStrategicPlan: (planId: string, body: {
     success_criteria: string[];
