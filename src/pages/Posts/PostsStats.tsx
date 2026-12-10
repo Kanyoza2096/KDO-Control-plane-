@@ -49,7 +49,7 @@ export function PostsStats() {
         value={waiting && publishedToday == null ? '—' : displayMetric(publishedToday)}
         delta={isLive ? 'live counter' : 'from list'}
         deltaType="neutral"
-        icon={<CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+        icon={<CheckCircle2 className="w-4 h-4 text-cyan-400" />}
         live={isLive}
       />
       <StatCard
@@ -64,7 +64,7 @@ export function PostsStats() {
         value={isLive ? displayMetric(liveStats.messagesToday) : '—'}
         delta={isLive ? 'live counter' : 'awaiting telemetry'}
         deltaType="neutral"
-        icon={<Share2 className="w-4 h-4 text-purple-400" />}
+        icon={<Share2 className="w-4 h-4 text-cyan-400" />}
         live={isLive}
       />
     </>

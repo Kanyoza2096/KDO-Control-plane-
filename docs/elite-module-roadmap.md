@@ -115,6 +115,8 @@ Delivered increment (P167): the Scheduler page now includes a scheduled-post pre
 
 Delivered increment (P166): the Director page now consumes the same `buildMissionContext` projection as the Mission Timeline. A dedicated Mission context tab feeds the builder from situation, Director tasks, mission index and mission graph, and renders the shared timeline summary, organism/mission graph and explicit transcript contract. The transcript remains UNAVAILABLE with the exact missing read contract; no frontend conversation or duplicate mission state is created.
 
+Delivered increment (P168): Content Engine, Content Quality and Predictions now expose independent workspace-scoped source states. Candidate/queue reads no longer clear each other; Content Quality no longer uses manual polling or silent error handling; Predictions no longer substitutes forecast data for optimal-time evidence or collapses partial endpoint failure into one all-or-nothing error. Publishing surfaces use cyan for observed activity and do not use purple/violet. See `docs/KDO-P168-Publishing-Source-Truth.md`.
+
 Exit criteria:
 
 - Scheduler one-off scheduled-post commands are advertised, authorized and audited. Recurring cadence lifecycle commands remain disabled until contracted.
@@ -123,7 +125,7 @@ Exit criteria:
 - Director timeline, Director context and organism graph share one mission projection.
 - Director transcript is either implemented against the contract or explicitly UNAVAILABLE.
 
-Tests: `test:p147`, `test:p164`, `test:p165`, `test:p166`, `test:p167`, `test:engineering-repository-binding`, `test:engineering-workspace-ux`, `test:p158`, `test:p162`.
+Tests: `test:p147`, `test:p164`, `test:p165`, `test:p166`, `test:p167`, `test:p168`, `test:engineering-repository-binding`, `test:engineering-workspace-ux`, `test:p158`, `test:p162`.
 
 ## Phase 4 — Governance and operational assurance
 

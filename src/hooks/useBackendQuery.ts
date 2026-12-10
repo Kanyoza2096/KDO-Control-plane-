@@ -16,6 +16,7 @@ export function useBackendQuery<T = any>(
   const workspaceId = useStore((s) => s.workspaceId);
   const queryClient = useQueryClient();
   const previousWorkspace = useRef(workspaceId || null);
+  const { enabled: callerEnabled, ...queryOptions } = options ?? {};
   const baseKey: readonly unknown[] = typeof key === 'string' ? [key] : key;
   // Keep the caller's key prefix first so existing prefix invalidations still work.
   const queryKey = [...baseKey, '__workspace', workspaceId || '__unbound__'] as const;
@@ -38,11 +39,11 @@ export function useBackendQuery<T = any>(
   return useQuery<T, Error>({
     queryKey,
     queryFn: fetcher,
-    enabled: isAuthenticated && (options?.enabled !== false),
     retry: 1,
     staleTime: 8_000,
-    refetchInterval: options?.refetchInterval ?? 15_000,
-    ...options,
+    refetchInterval: 15_000,
+    ...queryOptions,
+    enabled: isAuthenticated && callerEnabled !== false,
   });
 }
 

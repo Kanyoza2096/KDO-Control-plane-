@@ -16,7 +16,7 @@ export function AITopicGeneratorCard({ onGenerate, isGenerating, initialPrompt =
   return (
     <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">
       <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2 border-b border-white/5 pb-2">
-        <Wand2 className="w-4 h-4 text-purple-400" />
+        <Wand2 className="w-4 h-4 text-cyan-400" />
         AI Topic Synthesizer
       </h2>
 

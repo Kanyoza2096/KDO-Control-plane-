@@ -38,7 +38,7 @@ export function PublishingQueueTable({ queue }: PublishingQueueTableProps) {
                 <td className="py-2.5 font-bold text-slate-200">{item.title}</td>
                 <td className="py-2.5 text-cyan-300 font-semibold">{item.channel}</td>
                 <td className="py-2.5 text-slate-400 text-[11px]">{item.scheduledTime || 'Not provided'}</td>
-                <td className="py-2.5 text-emerald-400 font-bold">{item.qualityScore == null ? '—' : `${item.qualityScore}/100`}</td>
+                <td className="py-2.5 text-cyan-300 font-bold">{item.qualityScore == null ? '—' : `${item.qualityScore}/100`}</td>
                 <td className="py-2.5 text-right">
                   {item.status === 'published' ? (
                     <Badge variant="success" size="sm">

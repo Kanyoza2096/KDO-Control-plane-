@@ -17,12 +17,12 @@ export function ChannelPerformance() {
     <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
         <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-emerald-400" />
+          <TrendingUp className="w-4 h-4 text-cyan-400" />
           <span className="font-bold text-slate-200 uppercase tracking-wider">
             Channel performance
           </span>
         </div>
-        <Badge variant={rows.length ? 'emerald' : 'secondary'} size="sm">
+        <Badge variant={rows.length ? 'cyan' : 'secondary'} size="sm">
           {isLoading ? '…' : rows.length ? `${rows.length}` : 'NO DATA'}
         </Badge>
       </div>

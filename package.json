@@ -184,7 +184,8 @@
     "test:p164": "node scripts/phase164-scheduler-truth-certify.mjs",
     "test:p165": "node --import tsx scripts/phase165-scheduler-calendar-certify.mjs",
     "test:p166": "node scripts/phase166-director-mission-context-certify.mjs",
-    "test:p167": "node --import tsx scripts/phase167-schedule-composer-certify.mjs"
+    "test:p167": "node --import tsx scripts/phase167-schedule-composer-certify.mjs",
+    "test:p168": "node --import tsx scripts/phase168-publishing-source-truth-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

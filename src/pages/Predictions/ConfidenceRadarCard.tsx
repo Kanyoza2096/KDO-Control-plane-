@@ -18,10 +18,10 @@ export function ConfidenceRadarCard({ predictions }: ConfidenceRadarCardProps) {
     <Card variant="glass" className="p-4 space-y-3 font-mono text-xs">
       <div className="flex items-center justify-between pb-2 border-b border-white/5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-          <Target className="w-4 h-4 text-purple-400" />
+          <Target className="w-4 h-4 text-cyan-400" />
           Channel confidence
         </h2>
-        <Badge variant="purple" size="sm">
+        <Badge variant="cyan" size="sm">
           {predictions.length} CHANNELS
         </Badge>
       </div>
@@ -37,7 +37,7 @@ export function ConfidenceRadarCard({ predictions }: ConfidenceRadarCardProps) {
             </div>
             <div className="flex justify-between text-[11px] text-slate-400">
               <span>Timeframe: {p.timeframe || '—'}</span>
-              <span className="text-emerald-400 font-semibold">
+              <span className="text-cyan-300 font-semibold">
                 {p.predictedReach != null
                   ? `${p.predictedReach.toLocaleString()} views`
                   : '— views'}
@@ -45,7 +45,7 @@ export function ConfidenceRadarCard({ predictions }: ConfidenceRadarCardProps) {
             </div>
             {p.confidence != null ? (
               <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden" aria-label={`Confidence ${p.confidence}%`}>
-                <div className="bg-purple-400 h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, p.confidence))}%` }} />
+                <div className="bg-cyan-400 h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, p.confidence))}%` }} />
               </div>
             ) : (
               <div className="text-[10px] text-slate-500">Confidence telemetry unavailable</div>

@@ -88,7 +88,7 @@ export function PostList({ posts, loading = false, error = null, onRefresh, onDe
       {loading && posts.length === 0 ? (
         <p className="py-8 text-center text-slate-500">Loading posts from backend…</p>
       ) : filteredPosts.length === 0 ? (
-        <p className="py-8 text-center text-slate-600">{posts.length === 0 ? (error ? 'No successful post snapshot is available.' : 'No posts were returned by the backend for this workspace.') : 'No posts match the current search and status filters.'}</p>
+        <p className="py-8 text-center text-slate-600">{posts.length === 0 ? (error ? 'Posts could not be loaded. No successful post snapshot is available.' : 'No posts were returned by the backend for this workspace.') : 'No posts match the current search and status filters.'}</p>
       ) : (
         <div className="space-y-3">
           {filteredPosts.map((post) => (
