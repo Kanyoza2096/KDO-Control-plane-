@@ -282,7 +282,7 @@ export function Sidebar() {
                 </button>
               ))}
             </div>
-            <p className="mt-2 px-1 text-[9px] leading-4 text-slate-600">Personal command center · test capabilities stay isolated · server permissions remain authoritative.</p>
+            <p className="mt-2 px-1 text-[9px] leading-4 text-slate-600">Internal operator navigation · product test surfaces remain isolated · server permissions remain authoritative.</p>
           </div>
 
           <div className="kdo-nav-search">
