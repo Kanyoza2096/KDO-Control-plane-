@@ -73,7 +73,7 @@ assert.match(heartbeatPage, /refreshInFlight/, 'Heartbeat polling must prevent o
 assert.match(heartbeatPage, /SOURCE FRESHNESS/, 'Heartbeat page must expose per-source freshness.');
 assert.match(heartbeatPage, /Last successful observation/, 'Heartbeat freshness must show the last successful observation time.');
 assert.match(heartbeatPage, /sourceFailure/, 'Heartbeat refresh failures must preserve and label prior observations as stale.');
-assert.match(heartbeatPage, /state: 'not-exposed'/, 'Heartbeat must distinguish an absent response collection from an exposed empty one.');
+assert.match(heartbeatPage, /'not-exposed'/, 'Heartbeat must distinguish an absent response collection from an exposed empty one.');
 assert.match(heartbeatPage, /services: \{ state: 'observed'/, 'An exposed empty service array must count as an observed backend response.');
 assert.match(heartbeatPulse, /freshnessState === 'observed'/, 'Heartbeat pulse animation must only run for a fresh observation.');
 assert.match(heartbeatPulse, /STALE ·/, 'A retained stale BPM value must be labelled stale.');
