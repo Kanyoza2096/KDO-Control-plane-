@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, LockKeyhole, RefreshCw, Save, ShieldCheck } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
@@ -95,16 +96,27 @@ export function WorkspaceAdmissionPolicyPanel() {
     }));
   };
 
-  const save = async (event: React.FormEvent) => {
+  const save = async (event: FormEvent) => {
     event.preventDefault();
     if (!canEdit || !workspaceId || saving) return;
     if (reason.trim().length < 8) {
       setError('Provide an audit reason of at least 8 characters.');
       return;
     }
-    if (!policy.allowed_specialists.length) {
-      setError('At least one specialist capability must be explicitly allowed.');
+    if (!Number.isInteger(policy.max_estimated_tokens) || policy.max_estimated_tokens < 100 || policy.max_estimated_tokens > 12000) {
+      setError('Maximum estimated tokens must be a whole number between 100 and 12,000.');
       return;
+    }
+    if (!Number.isInteger(policy.max_tasks) || policy.max_tasks < 1 || policy.max_tasks > 6) {
+      setError('Maximum tasks must be a whole number between 1 and 6.');
+      return;
+    }
+    if (policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research')) {
+      const requiredPairs = SPECIALISTS.map((item) => item.engine_id + ':' + item.capability);
+      if (!requiredPairs.every((pair) => allowed.has(pair))) {
+        setError('The scheduled research pilot requires both the Content Intelligence research and Content Drafting text capabilities.');
+        return;
+      }
     }
     setSaving(true);
     setError(null);
@@ -119,8 +131,8 @@ export function WorkspaceAdmissionPolicyPanel() {
       if (data?.saved !== true) throw new Error('The backend did not confirm a durable policy save.');
       setRevision(Number.isInteger(data.revision) ? data.revision : revision + 1);
       setConfigured(true);
-      setMessage('Policy saved with a durable revision and audit record. Mission admission still does not grant execution or publishing authority.');
       await load();
+      setMessage('Policy saved with a durable revision and audit record. Mission admission still does not grant execution or publishing authority.');
     } catch (err) {
       const status = (err as any)?.status;
       const detail = err instanceof Error ? err.message : 'Workspace admission policy could not be saved.';
