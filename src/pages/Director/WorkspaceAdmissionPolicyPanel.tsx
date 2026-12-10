@@ -206,7 +206,13 @@ export function WorkspaceAdmissionPolicyPanel() {
         <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Approval modes</div>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div><div className="text-[10px] text-slate-300">Scheduled research admission</div><div className="mt-1 rounded-lg border border-white/5 bg-slate-950 px-3 py-2 text-[10px] text-emerald-200">{policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research') ? 'No additional admission approval · policy-limited' : 'Single approval required'}</div></div>
-          <div><div className="text-[10px] text-slate-300">Content publishing</div><div className="mt-1 rounded-lg border border-white/5 bg-slate-950 px-3 py-2 text-[10px] text-amber-100">Dual approval · separately governed</div></div>
+          <label className="block text-[10px] text-slate-300">Content publishing approval mode
+            <select value={policy.approval_modes.content_publish === 'single' ? 'single' : 'dual'} onChange={(event) => setPolicy((current) => ({ ...current, approval_modes: { ...current.approval_modes, content_publish: event.target.value as 'single' | 'dual' } }))} disabled={!canEdit} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-[10px] text-amber-100 outline-none focus:border-cyan-400/40 disabled:opacity-50">
+              <option value="dual">Dual approval</option>
+              <option value="single">Single approval</option>
+            </select>
+            <span className="mt-1 block text-[9px] text-slate-500">Publishing can never be set to automatic admission here.</span>
+          </label>
         </div>
         <p className="mt-2 text-[9px] leading-relaxed text-slate-500">Publishing remains outside automatic admission. Guardian policy and Action Kernel authorization are still required for every external publish action.</p>
       </div>
