@@ -160,8 +160,12 @@ export function WorkspaceAdmissionPolicyPanel() {
         || typeof data?.agent_id !== 'string'
         || data?.key_enrolled !== false
         || data?.session_created !== false
+        || data?.swarm_scope_granted !== false
         || data?.execution_authority !== false
         || data?.publishing_authority !== false
+        || !Array.isArray(data?.granted_scopes)
+        || data.granted_scopes.length !== 2
+        || !['director:read', 'director:dispatch'].every((scope) => data.granted_scopes.includes(scope))
       ) {
         throw new Error('The backend response did not confirm the expected workspace-bound, no-execution identity contract.');
       }
@@ -278,7 +282,7 @@ export function WorkspaceAdmissionPolicyPanel() {
       {identityError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{identityError}</div>}
       {identityMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{identityMessage}</div>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · environment · production</span>
+        <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · environment · server-configured</span>
         <button type="button" onClick={() => void provisionDirectorIdentity()} disabled={!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{identityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{identityProvisioning ? 'Provisioning identity…' : 'Provision Director identity'}</button>
       </div>
       {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
