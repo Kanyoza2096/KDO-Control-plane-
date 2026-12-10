@@ -107,7 +107,7 @@ export function HeartbeatPage() {
       if (servicesResult.status === 'fulfilled') {
         const payload = servicesResult.value?.data ?? servicesResult.value;
         if (isRecord(payload) && Array.isArray(payload.services)) {
-          setServices(payload.services.map((service: any) => {
+          setServices(payload.services.filter(isRecord).map((service: any) => {
             const latency = service.latency == null ? null : Number(service.latency);
             const normalizedStatus = String(service.status ?? '').toLowerCase();
             return {
@@ -222,7 +222,7 @@ export function HeartbeatPage() {
         </Card>
         <EnterpriseFilterBar searchPlaceholder="Filter microservice heartbeats, gRPC channels, or latency histograms..." />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <LiveHeartbeatPulse beatCount={beatCount} lastBeatTime={lastBeatTime} bpm={bpm} />
+          <LiveHeartbeatPulse beatCount={beatCount} lastBeatTime={lastBeatTime} bpm={bpm} freshnessState={sources.heartbeat.state} />
           <div className="lg:col-span-2 space-y-5">
             <ServicesRespondingTable services={services} />
             <HeartbeatHistoryGraph data={graphData} />
