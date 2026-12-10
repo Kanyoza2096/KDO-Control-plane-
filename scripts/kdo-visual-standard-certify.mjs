@@ -12,6 +12,7 @@ const heartbeatTable = readFileSync(new URL('../src/pages/Heartbeat/ServicesResp
 const heartbeatTypes = readFileSync(new URL('../src/pages/Heartbeat/types.ts', import.meta.url), 'utf8');
 const heartbeatPage = readFileSync(new URL('../src/pages/Heartbeat/index.tsx', import.meta.url), 'utf8');
 const heartbeatPulse = readFileSync(new URL('../src/pages/Heartbeat/LiveHeartbeatPulse.tsx', import.meta.url), 'utf8');
+const heartbeatHeader = readFileSync(new URL('../src/pages/Heartbeat/HeartbeatHeader.tsx', import.meta.url), 'utf8');
 
 const requirements = [
   ['readable operational labels', /\.mc-page \.mc-label[\s\S]*?font-size:\s*10px/],
@@ -77,5 +78,7 @@ assert.match(heartbeatPage, /'not-exposed'/, 'Heartbeat must distinguish an abse
 assert.match(heartbeatPage, /services: \{ state: 'observed'/, 'An exposed empty service array must count as an observed backend response.');
 assert.match(heartbeatPulse, /freshnessState === 'observed'/, 'Heartbeat pulse animation must only run for a fresh observation.');
 assert.match(heartbeatPulse, /STALE ·/, 'A retained stale BPM value must be labelled stale.');
+assert.match(heartbeatHeader, /freshnessState === 'stale' \? 'warning'/, 'Heartbeat header must not present a stale last-beat timestamp as healthy.');
+assert.match(heartbeatPage, /freshnessState=\{sources\.heartbeat\.state\}/, 'Heartbeat page must pass source freshness into the header.');
 
 console.log(`KDO visual standard certified: ${requirements.length} presentation contracts plus Mission Overview evidence projection, source contract reuse, import order, responsive layouts, accessibility and theme support.`);
