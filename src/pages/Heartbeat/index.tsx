@@ -184,7 +184,7 @@ export function HeartbeatPage() {
           columns={['Name / id', 'Status']}
           emptyHint="Connected endpoint returned no rows — not simulated"
         />
-        <HeartbeatHeader beatCount={beatCount} lastBeatTime={lastBeatTime} />
+        <HeartbeatHeader beatCount={beatCount} lastBeatTime={lastBeatTime} freshnessState={sources.heartbeat.state} />
         <Card variant="glass" className="p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
