@@ -8,6 +8,8 @@ const missionBrief = readFileSync(new URL('../src/components/mission/MissionSitu
 const workforceOperations = readFileSync(new URL('../src/pages/WorkforceOperations/index.tsx', import.meta.url), 'utf8');
 const deploymentTopology = readFileSync(new URL('../src/pages/DeploymentTopology/index.tsx', import.meta.url), 'utf8');
 const connectorFabric = readFileSync(new URL('../src/pages/ConnectorFabric/index.tsx', import.meta.url), 'utf8');
+const heartbeatTable = readFileSync(new URL('../src/pages/Heartbeat/ServicesRespondingTable.tsx', import.meta.url), 'utf8');
+const heartbeatTypes = readFileSync(new URL('../src/pages/Heartbeat/types.ts', import.meta.url), 'utf8');
 
 const requirements = [
   ['readable operational labels', /\.mc-page \.mc-label[\s\S]*?font-size:\s*10px/],
@@ -55,5 +57,13 @@ assert.match(connectorFabric, /Collection not exposed by contract/, 'Connector f
 assert.match(connectorFabric, /No records returned/, 'Connector fabric must explicitly label exposed empty collections.');
 assert.match(connectorFabric, /NOT REPORTED/, 'Connector evidence coverage must distinguish missing coverage fields from an explicit negative result.');
 assert.match(connectorFabric, /typeof flat === 'boolean' \? flat : null/, 'Connector evidence coverage must preserve unknown when the backend omits a coverage field.');
+
+assert.match(heartbeatTable, /svc\.status === 'responding'[\s\S]*?CheckCircle2/, 'Heartbeat must reserve the positive status icon for responding services.');
+assert.match(heartbeatTable, /svc\.status === 'slow'[\s\S]*?AlertTriangle/, 'Heartbeat must use a warning indicator for slow services.');
+assert.match(heartbeatTable, /CircleHelp/, 'Heartbeat must use a neutral indicator for unknown or unresponsive services.');
+assert.match(heartbeatTable, /latencyMs == null \? '—'/, 'Heartbeat must not render missing latency as a numeric value.');
+assert.match(heartbeatTable, /No service is assumed to be responding/, 'Heartbeat must explain an empty service list without implying service health.');
+assert.match(heartbeatTypes, /latencyMs: number \| null/, 'Heartbeat contract must allow latency to be unavailable.');
+assert.match(heartbeatTypes, /'unresponsive' \| 'unknown'/, 'Heartbeat contract must preserve unresponsive and unknown states.');
 
 console.log(`KDO visual standard certified: ${requirements.length} presentation contracts plus Mission Overview evidence projection, source contract reuse, import order, responsive layouts, accessibility and theme support.`);
