@@ -96,6 +96,18 @@ for (const component of ['<SyncHealthStrip />', '<SystemPulse />']) {
 check(app.indexOf('<AuthorityStateBar />') > diagnosticsEnd, 'command authority, workspace and scope state must remain visible outside the diagnostics disclosure');
 check(app.includes('<CommandAuthorityStatus />'), 'last governed-command status must remain visible outside the disclosure');
 
+const engineering = read('src/pages/SoftwareEngineering/index.tsx');
+check(
+  engineering.includes('xl:grid-cols-[minmax(230px,.72fr)_minmax(0,1.75fr)_minmax(260px,.83fr)]'),
+  'Engineering Workbench must use the three-region queue, work area, and inspector layout',
+);
+check(engineering.includes('aria-label="Engineering work area"'), 'Engineering Workbench must expose a named central work area');
+check(engineering.includes('eyebrow="PERSISTED WORK"'), 'Engineering queue must be identified as persisted work');
+check(engineering.includes('eyebrow="EVIDENCE INSPECTOR"'), 'Engineering inspector must expose selected-task evidence');
+check(engineering.includes('repositoryBindingReady ? \'available\' : \'not exposed\''), 'Inspector must preserve explicit repository gateway readiness truth');
+check(engineering.includes('Review required') && engineering.includes('Advanced / Governance'), 'Inspector must distinguish pending review from governed approval controls');
+check(engineering.includes('No execution admission is implied.'), 'Inspector must not imply execution while repository binding is blocked');
+
 const shellCss = read('src/styles/kdo-shell.css');
 for (const selector of [
   '.kdo-nav-workspace-head',
