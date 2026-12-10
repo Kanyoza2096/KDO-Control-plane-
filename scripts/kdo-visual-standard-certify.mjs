@@ -6,6 +6,7 @@ const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf
 const dashboard = readFileSync(new URL('../src/pages/Dashboard/index.tsx', import.meta.url), 'utf8');
 const missionBrief = readFileSync(new URL('../src/components/mission/MissionSituationBrief.tsx', import.meta.url), 'utf8');
 const workforceOperations = readFileSync(new URL('../src/pages/WorkforceOperations/index.tsx', import.meta.url), 'utf8');
+const deploymentTopology = readFileSync(new URL('../src/pages/DeploymentTopology/index.tsx', import.meta.url), 'utf8');
 
 const requirements = [
   ['readable operational labels', /\.mc-page \.mc-label[\s\S]*?font-size:\s*10px/],
@@ -36,5 +37,14 @@ assert.match(workforceOperations, /workersExposed \? workers\.length : 'NOT EXPO
 assert.match(workforceOperations, /coordinationCoverage\.map/, 'Agent workspace must expose coordination contract coverage.');
 assert.match(workforceOperations, /An exposed empty collection means zero records were returned/, 'Agent workspace must explain empty versus unavailable evidence.');
 assert.match(workforceOperations, /No workers are fabricated here/, 'Agent workspace must explicitly prohibit synthetic worker records.');
+
+assert.match(deploymentTopology, /topologyNodesExposed/, 'Infrastructure topology must track whether the node collection was actually exposed.');
+assert.match(deploymentTopology, /topologyEdgesExposed/, 'Infrastructure topology must track whether the dependency collection was actually exposed.');
+assert.match(deploymentTopology, /deepHealthObservedAt/, 'Infrastructure topology must retain a per-source deep-health observation timestamp.');
+assert.match(deploymentTopology, /TOPOLOGY EVIDENCE COVERAGE/, 'Infrastructure workspace must render explicit topology evidence coverage.');
+assert.match(deploymentTopology, /EMPTY · 0/, 'Infrastructure workspace must distinguish an exposed empty collection from a missing collection.');
+assert.match(deploymentTopology, /NOT EXPOSED/, 'Infrastructure workspace must not infer a zero count from an absent collection contract.');
+assert.match(deploymentTopology, /No valid topology snapshot has been observed/, 'Infrastructure workspace must distinguish an unavailable snapshot from an empty inventory.');
+assert.match(deploymentTopology, /Zero nodes were returned in the exposed collection/, 'Infrastructure workspace must describe a genuine empty node collection accurately.');
 
 console.log(`KDO visual standard certified: ${requirements.length} presentation contracts plus Mission Overview evidence projection, source contract reuse, import order, responsive layouts, accessibility and theme support.`);
