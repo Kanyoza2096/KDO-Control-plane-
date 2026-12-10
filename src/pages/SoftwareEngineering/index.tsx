@@ -363,6 +363,42 @@ export function SoftwareEngineeringPage() {
 
       </main>
       <aside className="min-w-0 xl:sticky xl:top-4">
+        <Panel title="Selected task" eyebrow="EVIDENCE INSPECTOR" action={id ? <Badge value={taskState} /> : undefined}>
+          <div className="space-y-3 text-[10px]">
+            <div>
+              <div className="font-mono uppercase tracking-[.14em] text-slate-500">Task identifier</div>
+              <div className="mt-1 break-all font-mono text-[10px] text-cyan-100">{id || 'No task selected'}</div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Revision</div>
+                <div className="mt-1 font-mono text-slate-200">{Number.isInteger(taskRevision) ? taskRevision : 'UNKNOWN'}</div>
+              </div>
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Active agents</div>
+                <div className="mt-1 font-mono text-slate-200">{asText(agentCount)}</div>
+              </div>
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Repository</div>
+                <div className="mt-1 break-words text-slate-200">{repositoryBound ? pinnedLabel : 'Not bound'}</div>
+              </div>
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Approval</div>
+                <div className="mt-1 text-slate-200">{waitingApproval ? 'Review required' : 'Not reported as pending'}</div>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-white/[.07] pt-3">
+              <span className="text-slate-400">Last observed activity</span>
+              <span className="max-w-[60%] text-right text-slate-300">{lastActivity}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-slate-400">Repository binding gateway</span>
+              <Badge value={repositoryBindingReady ? 'available' : 'not exposed'} />
+            </div>
+            {waitingApproval && <p className="rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-2 leading-5 text-amber-100/80">The backend reports a pending review state. Approval decisions remain governed by backend role, revision, policy and reviewer-independence checks in Advanced / Governance.</p>}
+            {!repositoryBindingReady && <p className="rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-2 leading-5 text-amber-100/80">Repository pinning is unavailable through the current Control Plane gateway. No execution admission is implied.</p>}
+          </div>
+        </Panel>
         <Panel title="Runtime & authority" eyebrow="INSPECTOR">
           <div className="space-y-2 text-[10px]">
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Task creation</span><Badge value={capabilities ? 'API wired' : 'unavailable'} /></div>
