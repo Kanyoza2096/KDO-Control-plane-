@@ -32,7 +32,7 @@ function SignalIcon({ state }: { state: PulseState }) {
   return <CircleHelp aria-hidden="true" />;
 }
 
-/** Compact, frontend-only ambient status strip. It reflects existing client state and never probes or invents backend health. */
+/** Frontend-only signal summary shown inside diagnostics. It reflects client state and never probes or invents backend health. */
 export function SystemPulse() {
   const [now, setNow] = useState(() => Date.now());
   const [expanded, setExpanded] = useState(false);
