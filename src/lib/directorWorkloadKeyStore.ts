@@ -105,23 +105,16 @@ export async function loadOrCreateDirectorWorkloadKey(
 
   let generated: CryptoKeyPair;
   try {
-    generated = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']) as CryptoKeyPair;
+    generated = await crypto.subtle.generateKey({ name: 'Ed25519' }, false, ['sign', 'verify']) as CryptoKeyPair;
   } catch {
     throw new Error('This browser does not support Ed25519 WebCrypto key generation. No key was enrolled.');
   }
   const publicExport = await crypto.subtle.exportKey('jwk', generated.publicKey);
-  const privateExport = await crypto.subtle.exportKey('jwk', generated.privateKey);
-  if (!publicExport.x || !privateExport.d) {
+  if (!publicExport.x) {
     throw new Error('The browser did not return a valid Ed25519 key pair.');
   }
   const publicJwk: DirectorPublicJwk = { kty: 'OKP', crv: 'Ed25519', x: publicExport.x };
-  const privateKey = await crypto.subtle.importKey(
-    'jwk',
-    privateExport,
-    { name: 'Ed25519' },
-    false,
-    ['sign'],
-  );
+  const privateKey = generated.privateKey;
   const canonical = JSON.stringify({ crv: 'Ed25519', kty: 'OKP', x: publicJwk.x });
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
   const record: DirectorWorkloadKeyRecord = {
@@ -135,7 +128,6 @@ export async function loadOrCreateDirectorWorkloadKey(
   // Persist the non-extractable CryptoKey before making the network request so
   // a timeout cannot leave a server-side binding without its client key.
   await saveDirectorWorkloadKey(record);
-  delete privateExport.d;
   return record;
 }
 
