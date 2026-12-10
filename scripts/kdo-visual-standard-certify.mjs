@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../src/styles/kdo-visual-standard.css', import.meta.url), 'utf8');
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+const dashboard = readFileSync(new URL('../src/pages/Dashboard/index.tsx', import.meta.url), 'utf8');
+const missionBrief = readFileSync(new URL('../src/components/mission/MissionSituationBrief.tsx', import.meta.url), 'utf8');
 
 const requirements = [
   ['readable operational labels', /\.mc-page \.mc-label[\s\S]*?font-size:\s*10px/],
@@ -22,4 +24,12 @@ for (const [name, pattern] of requirements) {
 assert.match(indexCss, /@import\s+"\.\/styles\/kdo-visual-standard\.css";/, 'Visual standard must be imported into the application stylesheet.');
 assert.ok(indexCss.indexOf('kdo-visual-standard.css') > indexCss.indexOf('schedule-composer.css'), 'Visual standard must load after legacy refinement layers.');
 
-console.log(`KDO visual standard certified: ${requirements.length} presentation contracts, import order, responsive layouts, accessibility and theme support.`);
+assert.match(dashboard, /<MissionSituationBrief context={missionContext}/, 'Mission Overview must render the evidence-led situation brief.');
+assert.ok(dashboard.indexOf('<MissionSituationBrief') < dashboard.indexOf('<MissionTimeline'), 'Situation brief must precede detailed mission activity.');
+for (const field of ['identity.missionId', 'identity.status', 'graph.nodes.length', 'graph.edges.length', 'timelineSources', 'context.sources']) {
+  assert.ok(missionBrief.includes(field), `Mission situation brief must project existing evidence field: ${field}`);
+}
+assert.match(missionBrief, /type \{ MissionContext, MissionSourceEvidence, MissionSourceState \}/, 'Situation brief must use the shared mission context contract.');
+assert.doesNotMatch(missionBrief, /fetch\(|axios\.|api\./, 'Situation brief must not create an independent data path.');
+
+console.log(`KDO visual standard certified: ${requirements.length} presentation contracts plus Mission Overview evidence projection, source contract reuse, import order, responsive layouts, accessibility and theme support.`);
