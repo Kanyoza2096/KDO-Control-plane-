@@ -51,7 +51,6 @@ export function WorkforceOperationsPage() {
   const decisionsExposed = Array.isArray(workforce?.decisions);
   const decisions = decisionsExposed ? workforce.decisions : [];
   const budgetsExposed = Array.isArray(workforce?.budgets);
-  const workerSourceLabel = workersExposed ? `${workers.length} RECORDS` : 'NOT EXPOSED';
   const coordinationCoverage = [
     { label: 'Worker roster', exposed: workersExposed, count: workers.length },
     { label: 'Plans', exposed: plansExposed, count: plans.length },
