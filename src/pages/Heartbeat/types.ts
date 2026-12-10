@@ -1,8 +1,8 @@
 export interface ServiceHeartbeat {
   serviceName: string;
   endpoint: string;
-  latencyMs: number;
-  status: 'responding' | 'slow' | 'unresponsive';
+  latencyMs: number | null;
+  status: 'responding' | 'slow' | 'unresponsive' | 'unknown';
   lastBeat: string;
   version: string;
 }
