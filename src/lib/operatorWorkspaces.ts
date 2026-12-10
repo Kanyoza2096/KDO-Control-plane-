@@ -165,10 +165,18 @@ export const OPERATOR_WORKSPACES = [
       'customer-workflow-preview',
     ],
   },
-];
+] as const;
 
-export function getOperatorWorkspaceId(pageId) {
-  return OPERATOR_WORKSPACES.find((workspace) => workspace.pageIds.includes(pageId))?.id ?? null;
+export type OperatorWorkspaceId = (typeof OPERATOR_WORKSPACES)[number]['id'];
+
+export interface OperatorWorkspacePage {
+  id: string;
+  label: string;
+  tier: string;
+}
+
+export function getOperatorWorkspaceId(pageId: string): OperatorWorkspaceId | null {
+  return OPERATOR_WORKSPACES.find((workspace) => (workspace.pageIds as readonly string[]).includes(pageId))?.id ?? null;
 }
 
 /**
@@ -176,12 +184,15 @@ export function getOperatorWorkspaceId(pageId) {
  * Experimental pages remain hidden here; the existing feature-flagged test
  * navigation continues to control whether those pages are shown.
  */
-export function getOperatorWorkspaceSections(pages, searchQuery = '') {
+export function getOperatorWorkspaceSections<T extends OperatorWorkspacePage>(
+  pages: readonly T[],
+  searchQuery = '',
+) {
   const query = String(searchQuery || '').trim().toLocaleLowerCase();
 
   return OPERATOR_WORKSPACES.map((workspace) => {
     const items = pages.filter((page) => {
-      if (!workspace.pageIds.includes(page.id) || page.tier === 'experimental') return false;
+      if (!(workspace.pageIds as readonly string[]).includes(page.id) || page.tier === 'experimental') return false;
       if (!query) return true;
       return `${page.label} ${page.id} ${workspace.title} ${workspace.description}`
         .toLocaleLowerCase()
