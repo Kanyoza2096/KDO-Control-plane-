@@ -76,7 +76,7 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [keyEnrollment, setKeyEnrollment] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [keyMessage, setKeyMessage] = useState<string | null>(null);
-  const [keyReason, setKeyReason] = useState('Enroll the Director client-held Ed25519 key and verify the Vault-backed signer.');
+  const [keyReason, setKeyReason] = useState('Enroll or renew the Director client-held Ed25519 key as a non-expiring binding and verify the Vault-backed signer.');
 
 
   const load = useCallback(async () => {
@@ -238,12 +238,13 @@ export function WorkspaceAdmissionPolicyPanel() {
     try {
       const agentId = await deriveDirectorAgentId(workspaceId);
       const key = await loadOrCreateDirectorWorkloadKey(workspaceId, agentId);
+      const alreadyEnrolled = Boolean(key.keyId);
 
       if (!key.keyId) {
         const enrolled: any = await api.enrollDirectorWorkloadKey({
           agent_id: agentId,
           public_jwk: key.publicJwk,
-          key_ttl_seconds: 2592000,
+          key_ttl_seconds: null,
           session_ttl_seconds: 28800,
           reason: keyReason.trim(),
         });
@@ -256,21 +257,97 @@ export function WorkspaceAdmissionPolicyPanel() {
           || data?.key_thumbprint !== key.thumbprint
           || typeof data?.environment !== 'string'
           || !data.environment
+          || data?.key_expires_at != null
         ) {
-          throw new Error('The backend did not confirm the expected workspace-bound production key and session binding.');
+          throw new Error('The backend did not confirm the expected non-expiring workspace-bound key and 8-hour session binding.');
         }
         key.keyId = data.key_id;
         key.sessionId = data.session_id;
-        key.keyExpiresAt = data.key_expires_at;
+        key.keyExpiresAt = null;
         key.sessionExpiresAt = data.session_expires_at;
         await saveDirectorWorkloadKey(key);
       }
 
-      const nonceResponse: any = await api.getDirectorWorkloadIssuanceNonce({
-        workspace_id: workspaceId,
-        agent_id: agentId,
-        public_jwk: key.publicJwk,
-      });
+      const renewExistingSession = async () => {
+        if (!key.keyId) throw new Error('The existing browser key has no registered key binding. Refusing to create a replacement automatically.');
+        // This endpoint promotes the same registered key to non-expiring and
+        // rotates only the bounded session; it never creates a new key.
+        const renewed: any = await api.renewDirectorWorkloadSession({
+          agent_id: agentId,
+          public_jwk: key.publicJwk,
+          session_ttl_seconds: 28800,
+          reason: keyReason.trim(),
+        });
+        const renewedData = renewed?.data ?? renewed;
+        if (
+          renewedData?.status !== 'active'
+          || renewedData?.workspace_id !== workspaceId
+          || renewedData?.agent_id !== agentId
+          || renewedData?.key_id !== key.keyId
+          || typeof renewedData?.session_id !== 'string'
+          || !renewedData.session_id
+          || typeof renewedData?.expires_at !== 'string'
+          || !Number.isFinite(Date.parse(renewedData.expires_at))
+          || renewedData?.key_expires_at != null
+          || renewedData?.authority_added !== false
+        ) {
+          throw new Error('The backend did not confirm non-expiring renewal for the existing workspace-bound key. No replacement key was created.');
+        }
+        key.keyExpiresAt = null;
+        key.sessionId = renewedData.session_id;
+        key.sessionExpiresAt = renewedData.expires_at;
+        await saveDirectorWorkloadKey(key);
+      };
+
+      const isLiveSessionConflict = (error: unknown) => {
+        const status = (error as any)?.status;
+        const detail = (error instanceof Error ? error.message : '').toLowerCase();
+        return status === 409 && (
+          detail.includes('valid workload session already exists')
+          || detail.includes('active workload session already exists')
+          || detail.includes('live workload session already exists')
+        );
+      };
+
+      if (alreadyEnrolled) {
+        try {
+          await renewExistingSession();
+        } catch (renewError) {
+          // A live server session is authoritative. Keep the existing key and
+          // let the one-time nonce flow prove and use that session; never
+          // rotate or re-enroll the browser key.
+          if (!isLiveSessionConflict(renewError)) throw renewError;
+        }
+      }
+
+      let nonceResponse: any;
+      try {
+        nonceResponse = await api.getDirectorWorkloadIssuanceNonce({
+          workspace_id: workspaceId,
+          agent_id: agentId,
+          public_jwk: key.publicJwk,
+        });
+      } catch (nonceError) {
+        const status = (nonceError as any)?.status;
+        const detail = nonceError instanceof Error ? nonceError.message : '';
+        if (
+          !key.keyId
+          || status !== 403
+          || !detail.toLowerCase().includes('no active registered workload grant')
+        ) {
+          throw nonceError;
+        }
+        try {
+          await renewExistingSession();
+        } catch (renewError) {
+          if (!isLiveSessionConflict(renewError)) throw renewError;
+        }
+        nonceResponse = await api.getDirectorWorkloadIssuanceNonce({
+          workspace_id: workspaceId,
+          agent_id: agentId,
+          public_jwk: key.publicJwk,
+        });
+      }
       const nonceData = nonceResponse?.data ?? nonceResponse;
       if (
         nonceData?.purpose !== 'issuance'
@@ -310,7 +387,7 @@ export function WorkspaceAdmissionPolicyPanel() {
       // Deliberately do not persist or use the access token. Successful issuance
       // also exercises the Vault signer and the backend's signature self-check.
       setKeyMessage(
-        `Key ${key.keyId} and its 8-hour session are active. Vault-backed signing and token verification succeeded; the short-lived token was discarded. Granted scopes: director:read, director:dispatch. No Swarm, execution or publishing authority was added.`,
+        `Key ${key.keyId} is registered as a non-expiring binding and its bounded 8-hour session is active. The browser key remains active until revoked. Vault-backed signing and token verification succeeded; the short-lived token was discarded. Granted scopes: director:read, director:dispatch. No Swarm, execution or publishing authority was added.`,
       );
     } catch (err) {
       const detail = err instanceof Error ? err.message : 'Director key enrollment or signer verification failed.';
@@ -452,17 +529,17 @@ export function WorkspaceAdmissionPolicyPanel() {
 
     <div className="mt-4 rounded-xl border border-cyan-400/20 bg-cyan-500/[.025] p-3">
       <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Director client key · Vault signer verification</div>
-      <div className="mt-1 text-xs font-semibold text-slate-100">Enroll a browser-held Ed25519 key and verify token signing</div>
-      <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Generates a non-extractable private key in this browser and stores it in IndexedDB. Only the public key is sent to KDO. The flow enrolls one 30-day key and an 8-hour session, requests a one-time proof nonce, then issues and verifies a short-lived read/dispatch token. The token is discarded and never used for a mission.</p>
-      <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.035] p-2 text-[9px] leading-relaxed text-amber-100">Use only this trusted device and browser profile. Do not clear this site's data while the key is active. The private key is not recoverable by KDO if browser storage is lost.</div>
-      <label className="mt-3 block text-[10px] text-slate-300">Key enrollment audit reason
+      <div className="mt-1 text-xs font-semibold text-slate-100">Enroll or renew a browser-held Ed25519 key and verify token signing</div>
+      <p className="mt-1 text-[10px] leading-relaxed text-slate-400">On first use, generates a non-extractable private key in this browser and stores it in IndexedDB; only the public key is sent to KDO. The browser key remains active until revoked. Later uses keep that same registered key and renew a bounded 8-hour workload session without re-enrollment; issued access tokens are short-lived. The flow requests a one-time proof nonce, then issues and verifies a short-lived read/dispatch token. The token is discarded and never used for a mission.</p>
+      <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.035] p-2 text-[9px] leading-relaxed text-amber-100">Use only this trusted device and browser profile. Do not clear this site's data or revoke the key unless you intend to retire it. The private key is not recoverable by KDO if browser storage is lost.</div>
+      <label className="mt-3 block text-[10px] text-slate-300">Key enrollment or renewal audit reason
         <input value={keyReason} onChange={(event) => setKeyReason(event.target.value)} minLength={8} maxLength={500} disabled={!canEdit || keyEnrollment} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/40 disabled:opacity-50"/>
       </label>
       {keyError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] leading-relaxed text-rose-200">{keyError}</div>}
       {keyMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{keyMessage}</div>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[9px] text-slate-500">Workspace-bound · server-selected environment · no Swarm scope</span>
-        <button type="button" onClick={() => void enrollDirectorWorkloadKey()} disabled={!canEdit || !workspaceId || keyEnrollment || keyReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-4 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{keyEnrollment ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{keyEnrollment ? 'Enrolling and verifying…' : 'Enroll key & verify Vault signer'}</button>
+        <button type="button" onClick={() => void enrollDirectorWorkloadKey()} disabled={!canEdit || !workspaceId || keyEnrollment || keyReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-4 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{keyEnrollment ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{keyEnrollment ? 'Enrolling and verifying…' : 'Enroll or renew key & verify signer'}</button>
       </div>
       {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
     </div>
