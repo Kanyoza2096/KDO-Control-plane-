@@ -4,9 +4,10 @@ import { Heart } from 'lucide-react';
 interface HeartbeatHeaderProps {
   beatCount: number | null;
   lastBeatTime: string | null;
+  freshnessState: 'not-observed' | 'observed' | 'stale' | 'unavailable' | 'not-exposed';
 }
 
-export function HeartbeatHeader({ beatCount, lastBeatTime }: HeartbeatHeaderProps) {
+export function HeartbeatHeader({ beatCount, lastBeatTime, freshnessState }: HeartbeatHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
@@ -20,8 +21,8 @@ export function HeartbeatHeader({ beatCount, lastBeatTime }: HeartbeatHeaderProp
       </div>
 
       <div className="flex items-center gap-3">
-        <Badge variant={lastBeatTime ? 'success' : 'default'} size="md">
-          LAST BEAT: {lastBeatTime || '—'}
+        <Badge variant={freshnessState === 'observed' ? 'success' : freshnessState === 'stale' ? 'warning' : 'default'} size="md">
+          {freshnessState === 'stale' ? 'LAST OBSERVED BEAT: ' : 'LAST BEAT: '}{lastBeatTime || '—'}
         </Badge>
         <Badge variant="cyan" size="md">
           {beatCount === null ? '—' : beatCount.toLocaleString()} TOTAL BEATS

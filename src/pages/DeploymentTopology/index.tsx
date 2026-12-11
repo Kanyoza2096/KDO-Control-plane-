@@ -102,7 +102,12 @@ export function DeploymentTopologyPage() {
   const requestVersion = useRef(0);
   const [topology, setTopology] = useState<any>(null);
   const [topologyObserved, setTopologyObserved] = useState(false);
+  const [topologyNodesExposed, setTopologyNodesExposed] = useState(false);
+  const [topologyEdgesExposed, setTopologyEdgesExposed] = useState(false);
+  const [topologyObservedAt, setTopologyObservedAt] = useState<string>();
   const [deepHealth, setDeepHealth] = useState<any>(null);
+  const [deepHealthObserved, setDeepHealthObserved] = useState(false);
+  const [deepHealthObservedAt, setDeepHealthObservedAt] = useState<string>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -118,11 +123,18 @@ export function DeploymentTopologyPage() {
     const valid = (value: any) => value != null && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
     const errors: string[] = [];
     if (results[0].status === 'fulfilled' && valid(results[0].value)) {
-      setTopology(results[0].value);
+      const snapshot = results[0].value;
+      setTopology(snapshot);
       setTopologyObserved(true);
+      setTopologyNodesExposed(Array.isArray(snapshot) || ['nodes', 'services', 'components'].some((key) => Array.isArray(snapshot?.[key])));
+      setTopologyEdgesExposed(['edges', 'links', 'dependencies'].some((key) => Array.isArray(snapshot?.[key])));
+      setTopologyObservedAt(new Date().toISOString());
     } else errors.push('system topology');
-    if (results[1].status === 'fulfilled' && valid(results[1].value)) setDeepHealth(results[1].value);
-    else errors.push('deep health');
+    if (results[1].status === 'fulfilled' && valid(results[1].value)) {
+      setDeepHealth(results[1].value);
+      setDeepHealthObserved(true);
+      setDeepHealthObservedAt(new Date().toISOString());
+    } else errors.push('deep health');
 
     const readAt = new Date().toISOString();
     if (errors.length === 0) {
@@ -142,19 +154,19 @@ export function DeploymentTopologyPage() {
   }, [load]);
 
   const nodes = useMemo(() => {
-    if (!topology) return [];
+    if (!topology || !topologyNodesExposed) return [];
     const raw = Array.isArray(topology) ? topology : topology?.nodes ?? topology?.services ?? topology?.components ?? [];
     return Array.isArray(raw) ? raw.map((n: any, i: number) => {
       if (typeof n === 'string') return { id: n, name: n };
       return { id: n?.id ?? i, ...n };
     }) : [];
-  }, [topology]);
+  }, [topology, topologyNodesExposed]);
 
   const edges = useMemo(() => {
-    if (!topology) return [];
+    if (!topology || !topologyEdgesExposed) return [];
     const raw = topology?.edges ?? topology?.links ?? topology?.dependencies ?? [];
     return Array.isArray(raw) ? raw : [];
-  }, [topology]);
+  }, [topology, topologyEdgesExposed]);
 
   const healthyNodes = nodes.filter(n => deriveHealth(n) === 'HEALTHY').length;
   const degradedNodes = nodes.filter(n => deriveHealth(n) === 'DEGRADED').length;
@@ -214,12 +226,28 @@ export function DeploymentTopologyPage() {
 
         {/* KPI Strip */}
         <BentoGrid className="grid-cols-2 sm:grid-cols-4 md:auto-rows-[130px]" aria-label="Deployment topology overview">
-          <BentoItem span="stat"><StatCard label="Total Nodes" value={topologyObserved ? nodes.length : 'UNKNOWN'} icon={<Network className="h-5 w-5" />} glow="cyan" subtext="observed services" /></BentoItem>
-          <BentoItem span="stat"><StatCard label="Healthy" value={topologyObserved ? healthyNodes : 'UNKNOWN'} icon={<CheckCircle2 className="h-5 w-5" />} glow="emerald" subtext="operational" live={healthyNodes > 0} /></BentoItem>
-          <BentoItem span="stat"><StatCard label="Degraded" value={topologyObserved ? degradedNodes : 'UNKNOWN'} icon={<Signal className="h-5 w-5" />} glow={degradedNodes > 0 ? 'amber' : 'none'} subtext="warning state" /></BentoItem>
-          <BentoItem span="stat"><StatCard label="Dependencies" value={topologyObserved ? edges.length : 'UNKNOWN'} icon={<GitBranch className="h-5 w-5" />} subtext="observed links" /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Total Nodes" value={topologyNodesExposed ? nodes.length : topologyObserved ? 'NOT EXPOSED' : 'UNKNOWN'} icon={<Network className="h-5 w-5" />} glow="cyan" subtext="observed services" /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Healthy" value={topologyNodesExposed ? healthyNodes : topologyObserved ? 'NOT EXPOSED' : 'UNKNOWN'} icon={<CheckCircle2 className="h-5 w-5" />} glow="emerald" subtext="operational" live={healthyNodes > 0} /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Degraded" value={topologyNodesExposed ? degradedNodes : topologyObserved ? 'NOT EXPOSED' : 'UNKNOWN'} icon={<Signal className="h-5 w-5" />} glow={degradedNodes > 0 ? 'amber' : 'none'} subtext="warning state" /></BentoItem>
+          <BentoItem span="stat"><StatCard label="Dependencies" value={topologyEdgesExposed ? edges.length : topologyObserved ? 'NOT EXPOSED' : 'UNKNOWN'} icon={<GitBranch className="h-5 w-5" />} subtext="observed links" /></BentoItem>
         </BentoGrid>
         {(lastCompleteRead || lastPartialRead) && <div className="text-[10px] font-mono text-slate-500">Last complete read: {lastCompleteRead ? new Date(lastCompleteRead).toLocaleString() : "NOT CONFIRMED"}{lastPartialRead ? " · Latest partial read: " + new Date(lastPartialRead).toLocaleString() : ""}</div>}
+
+        <Card variant="glass">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300">TOPOLOGY EVIDENCE COVERAGE</div>
+              <p className="mt-1 text-xs text-slate-500">Collection availability is evaluated separately from record count. A missing collection is not treated as an empty one.</p>
+            </div>
+            <Badge variant={topologyObserved ? 'success' : 'outline'} size="sm">{topologyObserved ? 'SNAPSHOT OBSERVED' : 'SNAPSHOT UNKNOWN'}</Badge>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-lg border border-white/[.06] bg-white/[.02] p-3"><div className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Node collection</div><div className="mt-1 text-sm font-semibold text-slate-200">{topologyNodesExposed ? (nodes.length === 0 ? 'EMPTY · 0' : `${nodes.length} RECORDS`) : topologyObserved ? 'NOT EXPOSED' : 'UNKNOWN'}</div></div>
+            <div className="rounded-lg border border-white/[.06] bg-white/[.02] p-3"><div className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Dependency collection</div><div className="mt-1 text-sm font-semibold text-slate-200">{topologyEdgesExposed ? (edges.length === 0 ? 'EMPTY · 0' : `${edges.length} RECORDS`) : topologyObserved ? 'NOT EXPOSED' : 'UNKNOWN'}</div></div>
+            <div className="rounded-lg border border-white/[.06] bg-white/[.02] p-3"><div className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Topology observation</div><div className="mt-1 text-sm font-semibold text-slate-200">{topologyObservedAt ? new Date(topologyObservedAt).toLocaleString() : 'NOT OBSERVED'}</div></div>
+            <div className="rounded-lg border border-white/[.06] bg-white/[.02] p-3"><div className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Deep health observation</div><div className="mt-1 text-sm font-semibold text-slate-200">{deepHealthObserved ? (deepHealthObservedAt ? new Date(deepHealthObservedAt).toLocaleString() : 'OBSERVED') : 'NOT OBSERVED'}</div></div>
+          </div>
+        </Card>
 
         {/* Node Grid / List */}
         {layerGroups.length > 0 ? layerGroups.map(([layer, layerNodes]) => (
@@ -240,8 +268,8 @@ export function DeploymentTopologyPage() {
           <Card variant="glass">
             <div className="text-center py-12">
               <Network className="h-10 w-10 text-slate-600 mx-auto mb-3" />
-              <div className="text-sm text-slate-400">No topology nodes reported by the backend.</div>
-              <div className="text-[10px] text-slate-600 mt-1">Awaiting authoritative topology snapshot.</div>
+              <div className="text-sm text-slate-400">{!topologyObserved ? 'No valid topology snapshot has been observed.' : !topologyNodesExposed ? 'The topology response did not expose a node collection.' : 'The backend returned an empty node collection.'}</div>
+              <div className="text-[10px] text-slate-600 mt-1">{!topologyObserved ? 'Node inventory is unknown until an authoritative snapshot is available.' : !topologyNodesExposed ? 'No node count is inferred from missing fields.' : 'Zero nodes were returned in the exposed collection.'}</div>
             </div>
           </Card>
         )}

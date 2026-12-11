@@ -66,10 +66,17 @@ check(indexCss.includes('./styles/kdo-shell.css'), 'kdo-shell.css must be import
 
 const sidebar = read('src/components/layout/Sidebar.tsx');
 check(sidebar.includes('ContractDot'), 'Sidebar must expose per-route contract posture');
-check(sidebar.includes('command: false') && sidebar.includes('intelligence: false'), 'Navigation sections must start collapsed');
+const operatorWorkspaceIds = ['overview', 'engineering', 'agents', 'services', 'incidents', 'governance', 'administration'];
+check(
+  operatorWorkspaceIds.every((id) => sidebar.includes(`${id}: false`)),
+  'Seven operator workspace sections must start collapsed',
+);
 
-// Regression D1 — active section must stay discoverable without reopening every section.
-check(sidebar.includes('activePage?.level'), 'Sidebar must detect the active page level for expansion');
+// Regression D1 — the active workspace must stay discoverable without reopening every section.
+check(
+  sidebar.includes('getOperatorWorkspaceId') && sidebar.includes('activeWorkspace'),
+  'Sidebar must detect the active operator workspace for expansion',
+);
 check(sidebar.includes('setExpanded'), 'Sidebar must be able to expand the active section');
 check(sidebar.includes('aria-expanded'), 'Sidebar section controls must expose aria-expanded');
 check(sidebar.includes('mobileNavOpen'), 'Sidebar must keep the mobile navigation state');

@@ -229,13 +229,13 @@ export function SoftwareEngineeringPage() {
     field?.focus();
   };
 
-  return <div className="mx-auto w-full max-w-[1500px] space-y-5 p-3 sm:p-5 lg:p-7">
+  return <div className="mx-auto w-full max-w-[1800px] space-y-5 p-3 sm:p-5 lg:p-7">
     <header className="relative overflow-hidden rounded-3xl border border-cyan-300/15 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,.14),transparent_48%),linear-gradient(135deg,rgba(15,23,42,.98),rgba(5,10,19,.98))] p-5 sm:p-7">
       <div className="absolute right-5 top-5 hidden rounded-2xl border border-cyan-200/10 bg-black/20 p-3 sm:block"><Code2 className="h-7 w-7 text-cyan-200" /></div>
-      <div className="font-mono text-[10px] uppercase tracking-[.2em] text-cyan-200/70">KDO / Engineering Workspace / Conversational</div>
+      <div className="font-mono text-[10px] uppercase tracking-[.2em] text-cyan-200/70">KDO / Engineering Workbench / Operator Console</div>
       <div className="mt-3 max-w-4xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Describe the outcome. KDO runs the engineering workflow.</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Start with a natural-language objective. KDO creates the task. Repository binding is paused until the Control Plane gateway exposes the governed route; no execution starts without binding, admission, and approval.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Engineering workbench</h1>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Plan and inspect engineering work in one place. Task creation, repository binding, execution admission and governed approval remain distinct transitions.</p>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Metric label="Workspace" value={workspaceId || 'Not resolved'} />
@@ -252,6 +252,13 @@ export function SoftwareEngineeringPage() {
     {error && <div role="alert" className="flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[.05] p-4 text-sm text-amber-100"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><div className="min-w-0"><div className="font-semibold">Engineering backend response</div><p className="mt-1 break-words text-xs leading-5 text-amber-100/80">{error}</p>{/engineering_runtime_not_connected|503|gateway|not found|404/i.test(error) && <p className="mt-2 text-xs leading-5 text-slate-400">The frontend uses the Control Plane gateway. The gateway must expose <code className="text-cyan-200">/engineering/console/*</code> and the backend must have its engineering provider wired. This view will not create demo tasks if either is missing.</p>}</div></div>}
     {notice && <div role="status" className="flex items-start gap-2 rounded-xl border border-emerald-300/15 bg-emerald-300/[.04] p-3 text-xs text-emerald-100"><CheckCircle2 className="h-4 w-4 shrink-0" />{notice}</div>}
 
+    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(230px,.72fr)_minmax(0,1.75fr)_minmax(260px,.83fr)] 2xl:gap-5">
+      <aside className="min-w-0 xl:sticky xl:top-4">
+        <Panel title="Task queue" eyebrow="PERSISTED WORK" action={<span className="text-[10px] font-mono text-slate-500">{tasks.length} records</span>}>
+          {loading && !tasks.length ? <div className="flex items-center gap-2 py-8 text-xs text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Reading workspace tasks…</div> : tasks.length ? <div className="max-h-[620px] space-y-2 overflow-auto pr-1">{tasks.map(task => { const tid = taskId(task); const active = tid === selectedId; return <button key={tid} type="button" onClick={() => setSelectedId(tid)} className={`w-full rounded-xl border p-3 text-left transition ${active ? 'border-cyan-200/25 bg-cyan-300/[.06]' : 'border-white/[.07] bg-white/[.015] hover:bg-white/[.035]'}`}><div className="flex flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-all font-mono text-[10px] text-slate-400">{tid || 'Task ID unavailable'}</span><Badge value={stateOf(task)} /></div><div className="mt-2 line-clamp-2 text-xs leading-5 text-slate-200">{asText(task.objective ?? task.title ?? task.summary, 'Objective not included in task list response')}</div><div className="mt-2 flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Revision {asText(task.revision, '—')}</span><span>{asText(task.updated_at ?? task.created_at ?? task.updatedAt, 'Timestamp unavailable')}</span></div></button>; })}</div> : <EmptyState icon={<GitBranch className="h-4 w-4" />} title="No persisted engineering tasks were returned." detail="This is not proof that the runtime is healthy; it may be an empty workspace or unavailable provider." />}
+        </Panel>
+      </aside>
+      <main className="min-w-0 space-y-5" aria-label="Engineering work area">
     <Panel title="What should KDO engineer?" eyebrow="OBJECTIVE COMPOSER" action={<span className="inline-flex items-center gap-1 text-[10px] text-cyan-200/80"><Sparkles className="h-3 w-3" />Natural language</span>}>
       <label className="sr-only" htmlFor="kdo-engineering-objective">Engineering objective</label>
       <textarea id="kdo-engineering-objective" value={objective} onChange={event => { setObjective(event.target.value); setStartError(null); }} maxLength={12000} rows={5} placeholder="Example: Fix the calculator history bug, add regression tests, and explain the root cause." className="w-full resize-y rounded-2xl border border-white/10 bg-black/25 p-4 text-base leading-7 text-slate-100 outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
@@ -284,10 +291,7 @@ export function SoftwareEngineeringPage() {
       </div>
       {!canBind && <p className="mt-2 text-[10px] text-slate-500">Repository binding is operator-only once the gateway route exists. The backend remains the final authority.</p>}
     </Panel>
-
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(340px,.6fr)]">
-      <div className="space-y-5">
-        <Panel title="Current engineering task" eyebrow="LIVE WORKSPACE" action={id ? <Badge value={taskState} /> : undefined}>
+        <Panel title="Selected engineering task" eyebrow="MISSION DETAIL" action={id ? <Badge value={taskState} /> : undefined}>
           {detail ? <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0"><div className="font-mono text-[9px] uppercase tracking-[.15em] text-slate-500">Task identifier</div><div className="mt-1 break-all font-mono text-xs text-cyan-100">{asText(id)}</div><h2 className="mt-3 whitespace-pre-wrap break-words text-lg font-semibold leading-7 text-slate-100">{asText(selectedTask.objective ?? detail.objective ?? detail.summary?.objective)}</h2></div>
@@ -356,13 +360,46 @@ export function SoftwareEngineeringPage() {
             </div>}
           </div> : <EmptyState icon={<TerminalSquare className="h-4 w-4" />} title="No task selected." detail="Describe an objective above and choose Start Engineering, or select a persisted task from the queue." />}
         </Panel>
-      </div>
 
-      <div className="space-y-5">
-        <Panel title="Recent tasks" eyebrow="PERSISTED QUEUE" action={<span className="text-[10px] font-mono text-slate-500">{tasks.length} records</span>}>
-          {loading && !tasks.length ? <div className="flex items-center gap-2 py-8 text-xs text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Reading workspace tasks…</div> : tasks.length ? <div className="max-h-[620px] space-y-2 overflow-auto pr-1">{tasks.map(task => { const tid = taskId(task); const active = tid === selectedId; return <button key={tid} type="button" onClick={() => setSelectedId(tid)} className={`w-full rounded-xl border p-3 text-left transition ${active ? 'border-cyan-200/25 bg-cyan-300/[.06]' : 'border-white/[.07] bg-white/[.015] hover:bg-white/[.035]'}`}><div className="flex flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-all font-mono text-[10px] text-slate-400">{tid || 'Task ID unavailable'}</span><Badge value={stateOf(task)} /></div><div className="mt-2 line-clamp-2 text-xs leading-5 text-slate-200">{asText(task.objective ?? task.title ?? task.summary, 'Objective not included in task list response')}</div><div className="mt-2 flex flex-wrap gap-3 text-[10px] text-slate-500"><span>Revision {asText(task.revision, '—')}</span><span>{asText(task.updated_at ?? task.created_at ?? task.updatedAt, 'Timestamp unavailable')}</span></div></button>; })}</div> : <EmptyState icon={<GitBranch className="h-4 w-4" />} title="No persisted engineering tasks were returned." detail="This is not proof that the runtime is healthy; it may be an empty workspace or unavailable provider." />}
+      </main>
+      <aside className="min-w-0 xl:sticky xl:top-4">
+        <Panel title="Selected task" eyebrow="EVIDENCE INSPECTOR" action={id ? <Badge value={taskState} /> : undefined}>
+          <div className="space-y-3 text-[10px]">
+            <div>
+              <div className="font-mono uppercase tracking-[.14em] text-slate-500">Task identifier</div>
+              <div className="mt-1 break-all font-mono text-[10px] text-cyan-100">{id || 'No task selected'}</div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Revision</div>
+                <div className="mt-1 font-mono text-slate-200">{Number.isInteger(taskRevision) ? taskRevision : 'UNKNOWN'}</div>
+              </div>
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Active agents</div>
+                <div className="mt-1 font-mono text-slate-200">{asText(agentCount)}</div>
+              </div>
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Repository</div>
+                <div className="mt-1 break-words text-slate-200">{repositoryBound ? pinnedLabel : 'Not bound'}</div>
+              </div>
+              <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-2">
+                <div className="text-slate-500">Approval</div>
+                <div className="mt-1 text-slate-200">{waitingApproval ? 'Review required' : 'Not reported as pending'}</div>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-white/[.07] pt-3">
+              <span className="text-slate-400">Last observed activity</span>
+              <span className="max-w-[60%] text-right text-slate-300">{lastActivity}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-slate-400">Repository binding gateway</span>
+              <Badge value={repositoryBindingReady ? 'available' : 'not exposed'} />
+            </div>
+            {waitingApproval && <p className="rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-2 leading-5 text-amber-100/80">The backend reports a pending review state. Approval decisions remain governed by backend role, revision, policy and reviewer-independence checks in Advanced / Governance.</p>}
+            {!repositoryBindingReady && <p className="rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-2 leading-5 text-amber-100/80">Repository pinning is unavailable through the current Control Plane gateway. No execution admission is implied.</p>}
+          </div>
         </Panel>
-        <Panel title="What is wired here" eyebrow="CONNECTION TRUTH">
+        <Panel title="Runtime & authority" eyebrow="INSPECTOR">
           <div className="space-y-2 text-[10px]">
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Task creation</span><Badge value={capabilities ? 'API wired' : 'unavailable'} /></div>
             <div className="flex items-start justify-between gap-3"><span className="text-slate-400">Repository pinning</span><Badge value={repositoryBindingReady ? (canBind ? 'operator action' : 'requires operator') : 'blocked: gateway route missing'} /></div>
@@ -373,7 +410,7 @@ export function SoftwareEngineeringPage() {
             <p className="flex items-start gap-2 border-t border-white/[.06] pt-3 text-[10px] leading-5 text-slate-500"><ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0" />A responding UI/API contract does not certify live dynamic agent execution, a secured sandbox, PostgreSQL durability, or production readiness.</p>
           </div>
         </Panel>
-      </div>
+      </aside>
     </div>
   </div>;
 }

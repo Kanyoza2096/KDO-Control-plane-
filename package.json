@@ -18,6 +18,7 @@
     "test:kcpg-contract": "node scripts/kcpg-contract-certify.mjs",
     "test:kcpg-domain": "node scripts/kcpg-domain-certify.mjs",
     "test:mission": "node scripts/mission-center-certify.mjs",
+    "test:operator-workspaces": "node --import tsx scripts/operator-workspace-navigation-certify.mjs",
     "test:contracts": "npm run test:contract",
     "test:auth": "node scripts/auth-config-certify.mjs && node scripts/auth-certify.mjs",
     "test:transport": "node scripts/kcpg-transport-certify.mjs",
@@ -184,7 +185,9 @@
     "test:p164": "node scripts/phase164-scheduler-truth-certify.mjs",
     "test:p165": "node --import tsx scripts/phase165-scheduler-calendar-certify.mjs",
     "test:p166": "node scripts/phase166-director-mission-context-certify.mjs",
-    "test:p167": "node --import tsx scripts/phase167-schedule-composer-certify.mjs"
+    "test:p167": "node --import tsx scripts/phase167-schedule-composer-certify.mjs",
+    "test:p168": "node scripts/phase168-director-natural-language-certify.mjs",
+    "test:visual-standard": "node scripts/kdo-visual-standard-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

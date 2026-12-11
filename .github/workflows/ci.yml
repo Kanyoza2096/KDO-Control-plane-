@@ -33,6 +33,9 @@ jobs:
       - run: npm run test:p161
       - run: npm run test:p162
       - run: npm run test:p163
+      - run: npm run test:p168
+      - run: npm run test:operator-workspaces
+      - run: npm run test:visual-standard
       - run: npm run typecheck
       - run: npm run build
 

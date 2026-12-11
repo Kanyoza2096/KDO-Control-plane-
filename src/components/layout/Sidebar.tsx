@@ -39,7 +39,8 @@ import {
 import { cn } from '../../lib/utils';
 import { formatUptime } from '../../utils/formatters';
 import { useStore } from '../../store/useStore';
-import { getVisiblePages, PAGE_BY_ID, LEVEL_LABELS, type PageLevel, type PageDef } from '../../pages/registry';
+import { getVisiblePages, PAGE_BY_ID, type PageDef } from '../../pages/registry';
+import { getOperatorWorkspaceId, getOperatorWorkspaceSections, type OperatorWorkspaceId } from '../../lib/operatorWorkspaces';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { normalizeHealth } from '../../lib/observability';
@@ -97,14 +98,14 @@ const PAGE_ICONS: Record<string, ReactNode> = {
   'customer-workflow-preview': <FlaskConical />,
 };
 
-const LEVEL_ORDER: PageLevel[] = ['command', 'intelligence', 'organism', 'operations', 'governance'];
-
-const SECTION_META: Record<string, { code: string; tone: string }> = {
-  command: { code: '01', tone: 'text-cyan-300' },
-  intelligence: { code: '02', tone: 'text-cyan-200' },
-  organism: { code: '03', tone: 'text-emerald-300' },
-  operations: { code: '04', tone: 'text-amber-300' },
-  governance: { code: '05', tone: 'text-slate-300' },
+const WORKSPACE_ICONS: Record<OperatorWorkspaceId, ReactNode> = {
+  overview: <Activity />,
+  engineering: <Code2 />,
+  agents: <Bot />,
+  services: <Boxes />,
+  incidents: <AlertOctagon />,
+  governance: <ShieldCheck />,
+  administration: <SettingsIcon />,
 };
 
 function ContractDot({ pageId }: { pageId: string }) {
@@ -138,11 +139,13 @@ export function Sidebar() {
   const systemStatus = useStore((s) => s.systemStatus);
   const [navQuery, setNavQuery] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
-    command: false,
-    intelligence: false,
-    organism: false,
-    operations: false,
+    overview: false,
+    engineering: false,
+    agents: false,
+    services: false,
+    incidents: false,
     governance: false,
+    administration: false,
   });
   const [testExpanded, setTestExpanded] = useState(false);
 
@@ -165,16 +168,10 @@ export function Sidebar() {
     () => (searching || workspaceMode !== 'unified' ? [] : pages.filter((page) => page.id.startsWith('customer-') && page.tier !== 'experimental')),
     [pages, searching, workspaceMode],
   );
-  const sections = useMemo(() => {
-    const query = navQuery.trim().toLocaleLowerCase();
-    return LEVEL_ORDER.map((level) => {
-      const allItems = operatorPages.filter((p) => p.level === level && p.tier !== 'experimental');
-      const items = query
-        ? allItems.filter((page) => `${page.label} ${page.id} ${page.level}`.toLocaleLowerCase().includes(query))
-        : allItems;
-      return { id: level, title: LEVEL_LABELS[level].toUpperCase(), items };
-    }).filter((section) => section.items.length);
-  }, [operatorPages, navQuery]);
+  const sections = useMemo(
+    () => getOperatorWorkspaceSections(operatorPages, navQuery),
+    [operatorPages, navQuery],
+  );
 
   const healthQuery = useBackendQuery(['system-health-sidebar'], () => api.getSystemHealth(), {
     refetchInterval: 20_000,
@@ -206,15 +203,15 @@ export function Sidebar() {
   };
 
   useEffect(() => {
-    // Keep the active page discoverable when its section was previously collapsed.
-    // Expansion is presentation state only; it does not affect access or authority.
+    // Keep the active destination visible in its operator workspace.
+    // Workspace selection is navigation state only; backend authority is unchanged.
     const activePage = pages.find((page) => page.id === currentPage);
-    if (activePage?.level) {
-      setExpanded((prev) => prev[activePage.level] ? prev : { ...prev, [activePage.level]: true });
+    const activeWorkspace = activePage ? getOperatorWorkspaceId(activePage.id) : null;
+    if (activeWorkspace) {
+      setExpanded((prev) => prev[activeWorkspace] ? prev : { ...prev, [activeWorkspace]: true });
     }
-    // Pages hidden from the sidebar (for example, legacy compatibility pages)
-    // may still be opened intentionally by an in-app workflow. Only reset truly
-    // unknown page IDs; do not override a valid registered destination.
+    // Legacy compatibility routes may still be opened by deep links or workflows.
+    // Only reset a genuinely unknown route; never override a registered destination.
     if (PAGE_BY_ID[currentPage]) return;
     const fallback = workspaceMode === 'product'
       ? (pages.find((page) => page.id === 'posts')?.id || pages[0]?.id)
@@ -264,7 +261,7 @@ export function Sidebar() {
             <div className="kdo-brand-mark"><span /><i /><b /></div>
             <div>
               <strong>KDO</strong>
-              <span>PERSONAL COMMAND CENTER</span>
+              <span>INTERNAL ENGINEERING CONTROL</span>
             </div>
             <span className="kdo-brand-live">OPS</span>
           </div>
@@ -285,7 +282,7 @@ export function Sidebar() {
                 </button>
               ))}
             </div>
-            <p className="mt-2 px-1 text-[9px] leading-4 text-slate-600">Personal command center · test capabilities stay isolated · server permissions remain authoritative.</p>
+            <p className="mt-2 px-1 text-[9px] leading-4 text-slate-600">Internal operator navigation · product test surfaces remain isolated · server permissions remain authoritative.</p>
           </div>
 
           <div className="kdo-nav-search">
@@ -303,71 +300,52 @@ export function Sidebar() {
           </div>
 
           <div className="kdo-nav-scroll">
-            {!navQuery && workspaceMode !== 'product' && (() => {
-              const corePageIds = [
-                'command-intake',
-                'system-command-center',
-                'system-situation',
-                'director',
-                'reliability-operations',
-                'approval-workbench',
-                'execution',
-                'reconciliation-desk',
-                'connector-fabric',
-                'livelogs',
-                'audit',
-              ];
-              const corePages = corePageIds
-                .map((id) => pages.find((page) => page.id === id))
-                .filter((page): page is PageDef => Boolean(page));
-              return corePages.length > 0 ? (
-                <section className="kdo-nav-section kdo-nav-core" aria-label="Operator core pages">
-                  <div className="kdo-nav-section-head">
-                    <span><b>★</b><i className="text-cyan-200">OWNER CORE</i></span>
-                    <span className="text-[9px] text-slate-500">PRIORITY</span>
-                  </div>
-                  <div className="kdo-nav-items">
-                    {corePages.map((item) => {
-                      const active = currentPage === item.id;
-                      return (
-                        <button key={`core-${item.id}`} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
-                          <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
-                          <span>{item.label}</span>
-                          <ContractDot pageId={item.id} />
-                          {active && <i className="kdo-nav-active-line" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null;
-            })()}
-            {!navQuery && <button type="button" className={cn('kdo-nav-item kdo-nav-home', currentPage === 'dashboard' && 'is-active')} aria-current={currentPage === 'dashboard' ? 'page' : undefined} onClick={() => navigate('dashboard')}>
-              <span className="kdo-nav-icon"><LayoutDashboard /></span><span>Mission Overview</span><em>↵</em>
-            </button>}
-
             {sections.map((section) => {
               const open = Boolean(navQuery) || expanded[section.id] !== false;
-              const meta = SECTION_META[section.id] || { code: '—', tone: 'text-slate-300' };
+              const workspaceId = section.id as OperatorWorkspaceId;
               return (
-                <section key={section.id} className="kdo-nav-section">
-                  <button type="button" className="kdo-nav-section-head" disabled={Boolean(navQuery)} aria-expanded={open} aria-controls={`kdo-nav-group-${section.id}`} onClick={() => setExpanded((prev) => ({ ...prev, [section.id]: !open }))}>
-                    <span><b>{meta.code}</b><i className={meta.tone}>{section.title}</i><span className="kdo-nav-section-count">{section.items.length}</span></span>
-                    {open ? <ChevronDown /> : <ChevronRight />}
+                <section key={section.id} className="kdo-nav-section kdo-nav-workspace">
+                  <button
+                    type="button"
+                    className="kdo-nav-workspace-head"
+                    disabled={Boolean(navQuery)}
+                    aria-expanded={open}
+                    aria-controls={`kdo-nav-group-${section.id}`}
+                    onClick={() => setExpanded((prev) => ({ ...prev, [section.id]: !open }))}
+                    title={section.description}
+                  >
+                    <span className="kdo-nav-workspace-main">
+                      <span className="kdo-nav-workspace-code">{section.code}</span>
+                      <span className="kdo-nav-workspace-icon">{WORKSPACE_ICONS[workspaceId]}</span>
+                      <span className="kdo-nav-workspace-copy">
+                        <strong>{section.title}</strong>
+                        <small>{section.description}</small>
+                      </span>
+                      <span className="kdo-nav-section-count">{section.items.length}</span>
+                    </span>
+                    {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
                   </button>
-                  {open && <div id={`kdo-nav-group-${section.id}`} className="kdo-nav-items">
-                    {section.items.map((item: PageDef) => {
-                      const active = currentPage === item.id;
-                      return (
-                        <button key={item.id} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
-                          <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
-                          <span>{item.label}</span>
-                          <ContractDot pageId={item.id} />
-                          {active && <i className="kdo-nav-active-line" />}
-                        </button>
-                      );
-                    })}
-                  </div>}
+                  {open && (
+                    <div id={`kdo-nav-group-${section.id}`} className="kdo-nav-items">
+                      {section.items.map((item: PageDef) => {
+                        const active = currentPage === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => navigate(item.id)}
+                            className={cn('kdo-nav-item', active && 'is-active')}
+                            aria-current={active ? 'page' : undefined}
+                          >
+                            <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
+                            <span>{item.label}</span>
+                            <ContractDot pageId={item.id} />
+                            {active && <i className="kdo-nav-active-line" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </section>
               );
             })}

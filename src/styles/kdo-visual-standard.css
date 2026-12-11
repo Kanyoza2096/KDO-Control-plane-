@@ -1,0 +1,231 @@
+/* KDO visual quality standard — Mission Overview foundation.
+   Presentation only: no telemetry, authority, routing, or action semantics are changed.
+   This file is intentionally imported last so the flagship workspace has one
+   predictable visual refinement layer instead of another accumulating override. */
+
+.mc-page {
+  --kdo-visual-bg: #07111d;
+  --kdo-visual-surface: rgba(12, 27, 43, .96);
+  --kdo-visual-surface-raised: rgba(17, 37, 57, .96);
+  --kdo-visual-border: rgba(139, 177, 204, .18);
+  --kdo-visual-border-strong: rgba(93, 207, 228, .38);
+  --kdo-visual-text: #edf5fb;
+  --kdo-visual-muted: #a4b7c7;
+  --kdo-visual-subtle: #879daf;
+  color: var(--kdo-visual-text);
+  color-scheme: dark;
+}
+
+/* Typography: operational labels remain technical, but readable at normal zoom. */
+.mc-page .mc-eyebrow,
+.mc-page .mc-label,
+.mc-page .mc-source-status,
+.mc-page .mc-source-latency,
+.mc-page .mc-evidence-key,
+.mc-page .mc-topology-meta,
+.mc-page .mc-fetching {
+  font-size: 10px;
+  letter-spacing: .11em;
+}
+
+.mc-page .mc-chip,
+.mc-page .mc-live-chip {
+  min-height: 28px;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.mc-page .mc-subtitle,
+.mc-page .mc-detail,
+.mc-page .mc-source-path,
+.mc-page .mc-event small,
+.mc-page .mc-authority small,
+.mc-page .mc-history-card small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.mc-page .mc-value {
+  font-size: clamp(24px, 2.1vw, 31px);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+
+/* Surfaces: clear hierarchy, restrained lighting, consistent edge treatment. */
+.mc-page .mc-hero,
+.mc-page .mc-panel,
+.mc-page .mc-evidence,
+.mc-page .mc-authority,
+.mc-page .mc-history-card {
+  border-color: var(--kdo-visual-border);
+}
+
+.mc-page .mc-panel {
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(14, 31, 49, .97), rgba(7, 17, 29, .985));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .17), inset 0 1px rgba(255, 255, 255, .035);
+}
+
+.mc-page .mc-evidence {
+  min-height: 132px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(45, 151, 175, .075), transparent 50%),
+    linear-gradient(145deg, rgba(17, 37, 57, .97), rgba(8, 20, 33, .98));
+}
+
+.mc-page .mc-evidence[role="button"]:focus-visible,
+.mc-page .mc-event[role="button"]:focus-visible,
+.mc-page .mc-node-live[role="button"]:focus-visible,
+.mc-page .mc-source-grid > div[role="button"]:focus-visible {
+  outline: 2px solid rgba(102, 222, 239, .85);
+  outline-offset: 3px;
+}
+
+.mc-page .mc-panel-head {
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+.mc-page .mc-panel-head h2 {
+  font-size: clamp(15px, 1.25vw, 18px);
+  letter-spacing: -.02em;
+}
+
+.mc-page .mc-source-grid > div {
+  border-color: rgba(139, 177, 204, .14);
+  border-radius: 12px;
+}
+
+.mc-page .mc-source-name,
+.mc-page .mc-event b {
+  font-size: 11px;
+}
+
+.mc-page .mc-source-path {
+  overflow-wrap: anywhere;
+}
+
+.mc-page .mc-event {
+  padding: 12px;
+}
+
+.mc-page .mc-node-live {
+  min-height: 68px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+/* Authority is a distinct instrument rail, not another generic KPI collection. */
+.mc-page .mc-authority {
+  border-radius: 17px;
+}
+
+.mc-page .mc-authority > div {
+  background: linear-gradient(145deg, rgba(15, 34, 53, .99), rgba(8, 20, 33, .99));
+}
+
+.mc-page .mc-authority strong {
+  font-size: clamp(16px, 1.45vw, 21px);
+}
+
+/* Responsive reading order: preserve evidence hierarchy on tablets and phones. */
+@media (max-width: 1023px) {
+  .mc-page .mc-authority {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .mc-page {
+    padding-inline: 2px;
+  }
+
+  .mc-page .mc-hero {
+    border-radius: 16px;
+    padding: 17px;
+  }
+
+  .mc-page .mc-title {
+    font-size: clamp(1.85rem, 8vw, 2.4rem);
+  }
+
+  .mc-page .mc-authority {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mc-page .mc-authority > div {
+    padding: 13px 15px;
+  }
+
+  .mc-page .mc-source-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mc-page .mc-event {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .mc-page .mc-event-time {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-page *,
+  .mc-page *::before,
+  .mc-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+:root[data-kdo-theme="light"] .mc-page {
+  color-scheme: light;
+  --kdo-visual-text: #172b3d;
+  --kdo-visual-muted: #526a7d;
+  --kdo-visual-subtle: #63798b;
+}
+
+:root[data-kdo-theme="light"] .mc-page .mc-panel,
+:root[data-kdo-theme="light"] .mc-page .mc-evidence,
+:root[data-kdo-theme="light"] .mc-page .mc-authority > div,
+:root[data-kdo-theme="light"] .mc-page .mc-history-card {
+  background: linear-gradient(145deg, #ffffff, #f3f7fa);
+}
+
+
+/* Mission Overview situation brief — data-bound, read-only presentation. */
+.mc-page .mission-brief { border:1px solid var(--kdo-visual-border); border-radius:20px; padding:clamp(16px,2vw,24px); background:radial-gradient(ellipse at 95% 0,rgba(37,150,181,.10),transparent 42%),linear-gradient(145deg,rgba(13,29,46,.98),rgba(7,17,29,.99)); box-shadow:0 18px 42px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035); }
+.mc-page .mission-brief-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.mc-page .mission-brief-heading h2 { margin-top:5px; color:var(--kdo-visual-text); font-size:clamp(18px,1.7vw,23px); font-weight:650; letter-spacing:-.035em; }
+.mc-page .mission-brief-heading p { margin-top:5px; color:var(--kdo-visual-muted); font-size:12px; line-height:1.55; }
+.mc-page .mission-brief-open { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 12px; border:1px solid var(--kdo-visual-border-strong); border-radius:10px; color:#a8e9f2; background:rgba(41,151,174,.09); font-size:11px; font-weight:650; white-space:nowrap; }
+.mc-page .mission-brief-open:hover { background:rgba(41,151,174,.16); }
+.mc-page .mission-brief-open:focus-visible { outline:2px solid #70d8e9; outline-offset:3px; }
+.mc-page .mission-brief-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+.mc-page .mission-brief-card { min-width:0; padding:15px; border:1px solid rgba(139,177,204,.15); border-radius:14px; background:linear-gradient(145deg,rgba(18,39,59,.92),rgba(9,23,37,.96)); }
+.mc-page .mission-brief-card-top { display:flex; align-items:center; gap:8px; color:#8fcbd8; font-size:9px; font-weight:700; letter-spacing:.12em; }
+.mc-page .mission-brief-primary { display:block; margin-top:13px; overflow-wrap:anywhere; color:var(--kdo-visual-text); font-size:clamp(19px,2vw,27px); font-weight:650; letter-spacing:-.045em; }
+.mc-page .mission-brief-primary small { color:var(--kdo-visual-muted); font-size:12px; font-weight:500; letter-spacing:0; }
+.mc-page .mission-brief-meta { display:flex; flex-wrap:wrap; gap:5px 12px; min-height:30px; margin-top:5px; color:var(--kdo-visual-muted); font-size:10px; }
+.mc-page .mission-brief-foot { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; color:var(--kdo-visual-subtle); font-size:9px; }
+.mc-page .mission-brief-state { display:inline-flex; align-items:center; min-height:21px; padding:3px 7px; border:1px solid transparent; border-radius:6px; font-size:8px; font-weight:750; letter-spacing:.08em; white-space:nowrap; }
+.mc-page .mission-brief-state-observed { color:#79d9c0; border-color:rgba(71,191,157,.25); background:rgba(71,191,157,.08); }
+.mc-page .mission-brief-state-empty,.mc-page .mission-brief-state-unknown { color:#a8c3d3; border-color:rgba(139,177,204,.2); background:rgba(139,177,204,.06); }
+.mc-page .mission-brief-state-stale,.mc-page .mission-brief-state-loading { color:#f3c879; border-color:rgba(231,174,77,.25); background:rgba(231,174,77,.08); }
+.mc-page .mission-brief-state-error { color:#f49a9a; border-color:rgba(231,105,105,.25); background:rgba(231,105,105,.08); }
+.mc-page .mission-brief-bottom { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr); gap:18px; margin-top:14px; padding-top:15px; border-top:1px solid rgba(139,177,204,.14); }
+.mc-page .mission-brief-source-list,.mc-page .mission-brief-attention { min-width:0; }
+.mc-page .mission-brief-source-list>.mc-label,.mc-page .mission-brief-attention>.mc-label { display:block; margin-bottom:9px; }
+.mc-page .mission-brief-source,.mc-page .mission-brief-attention-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(139,177,204,.09); }
+.mc-page .mission-brief-source-name,.mc-page .mission-brief-attention-row b { overflow:hidden; color:var(--kdo-visual-muted); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.mc-page .mission-brief-attention p,.mc-page .mission-brief-attention>small { color:var(--kdo-visual-muted); font-size:10px; line-height:1.6; }
+@media(max-width:900px) { .mc-page .mission-brief-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .mc-page .mission-brief-bottom { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:560px) { .mc-page .mission-brief-heading { flex-direction:column; } .mc-page .mission-brief-open { width:100%; justify-content:center; } .mc-page .mission-brief-grid { grid-template-columns:minmax(0,1fr); } .mc-page .mission-brief-card { padding:13px; } }
+:root[data-kdo-theme="light"] .mc-page .mission-brief,:root[data-kdo-theme="light"] .mc-page .mission-brief-card { background:linear-gradient(145deg,#fff,#f3f7fa); }
+:root[data-kdo-theme="light"] .mc-page .mission-brief-open { color:#176176; }

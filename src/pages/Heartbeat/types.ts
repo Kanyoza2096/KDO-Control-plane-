@@ -1,14 +1,14 @@
 export interface ServiceHeartbeat {
   serviceName: string;
   endpoint: string;
-  latencyMs: number;
-  status: 'responding' | 'slow' | 'unresponsive';
+  latencyMs: number | null;
+  status: 'responding' | 'slow' | 'unresponsive' | 'unknown';
   lastBeat: string;
   version: string;
 }
 
 export interface BeatDataPoint {
   time: string;
-  bpm: number;
-  latencyMs: number;
+  bpm: number | null;
+  latencyMs: number | null;
 }
