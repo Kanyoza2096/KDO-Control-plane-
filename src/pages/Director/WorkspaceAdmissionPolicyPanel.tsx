@@ -266,11 +266,75 @@ export function WorkspaceAdmissionPolicyPanel() {
         await saveDirectorWorkloadKey(key);
       }
 
-      const nonceResponse: any = await api.getDirectorWorkloadIssuanceNonce({
-        workspace_id: workspaceId,
-        agent_id: agentId,
-        public_jwk: key.publicJwk,
-      });
+      const renewExistingSession = async () => {
+        if (!key.keyId) throw new Error('The existing browser key has no registered key binding. Refusing to create a replacement automatically.');
+        const renewed: any = await api.renewDirectorWorkloadSession({
+          agent_id: agentId,
+          public_jwk: key.publicJwk,
+          session_ttl_seconds: 28800,
+          reason: keyReason.trim(),
+        });
+        const renewedData = renewed?.data ?? renewed;
+        if (
+          renewedData?.status !== 'active'
+          || renewedData?.workspace_id !== workspaceId
+          || renewedData?.agent_id !== agentId
+          || renewedData?.key_id !== key.keyId
+          || typeof renewedData?.session_id !== 'string'
+          || typeof renewedData?.expires_at !== 'string'
+          || renewedData?.authority_added !== false
+        ) {
+          throw new Error('The backend did not confirm renewal for the existing workspace-bound key. No replacement key was created.');
+        }
+        key.sessionId = renewedData.session_id;
+        key.sessionExpiresAt = renewedData.expires_at;
+        await saveDirectorWorkloadKey(key);
+      };
+
+      if (
+        key.keyId
+        && typeof key.sessionExpiresAt === 'string'
+        && Number.isFinite(Date.parse(key.sessionExpiresAt))
+        && Date.parse(key.sessionExpiresAt) <= Date.now()
+      ) {
+        try {
+          await renewExistingSession();
+        } catch (renewError) {
+          const status = (renewError as any)?.status;
+          const detail = renewError instanceof Error ? renewError.message : '';
+          // A stale local expiry can race a still-live server session. In that
+          // one case, keep the key and try the existing live session; never
+          // rotate or re-enroll the browser key.
+          if (status !== 409 || !detail.toLowerCase().includes('valid workload session already exists')) {
+            throw renewError;
+          }
+        }
+      }
+
+      let nonceResponse: any;
+      try {
+        nonceResponse = await api.getDirectorWorkloadIssuanceNonce({
+          workspace_id: workspaceId,
+          agent_id: agentId,
+          public_jwk: key.publicJwk,
+        });
+      } catch (nonceError) {
+        const status = (nonceError as any)?.status;
+        const detail = nonceError instanceof Error ? nonceError.message : '';
+        if (
+          !key.keyId
+          || status !== 403
+          || !detail.toLowerCase().includes('no active registered workload grant')
+        ) {
+          throw nonceError;
+        }
+        await renewExistingSession();
+        nonceResponse = await api.getDirectorWorkloadIssuanceNonce({
+          workspace_id: workspaceId,
+          agent_id: agentId,
+          public_jwk: key.publicJwk,
+        });
+      }
       const nonceData = nonceResponse?.data ?? nonceResponse;
       if (
         nonceData?.purpose !== 'issuance'
