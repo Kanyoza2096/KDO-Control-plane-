@@ -630,7 +630,7 @@ export const api = {
   enrollDirectorWorkloadKey: (body: {
     agent_id: string;
     public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
-    key_ttl_seconds: number;
+    key_ttl_seconds: number | null;
     session_ttl_seconds: number;
     reason: string;
   }) => request(directorUrl('/workload/keys'), {

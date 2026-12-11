@@ -13,7 +13,7 @@ export type DirectorWorkloadKeyRecord = {
   privateKey: CryptoKey;
   keyId?: string;
   sessionId?: string;
-  keyExpiresAt?: string;
+  keyExpiresAt?: string | null;
   sessionExpiresAt?: string;
 };
 
