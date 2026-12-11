@@ -627,6 +627,17 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+  activateEngineeringWorkerIdentity: (agentId: string, body: {
+    worker_id: string;
+    public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
+    environment?: string;
+    key_ttl_seconds?: number;
+    session_ttl_seconds?: number;
+    reason: string;
+  }) => request(directorUrl(`/workload/identities/engineering-worker/${encodeURIComponent(agentId)}/activate`), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   enrollDirectorWorkloadKey: (body: {
     agent_id: string;
     public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
