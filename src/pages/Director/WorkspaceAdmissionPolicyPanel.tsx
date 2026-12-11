@@ -44,7 +44,7 @@ async function deriveEd25519JwkThumbprint(publicJwk: { kty: 'OKP'; crv: 'Ed25519
   const bytes = new Uint8Array(digest);
   let binary = '';
   bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 async function deriveEngineeringWorkerAgentId(workspaceId: string): Promise<string> {
