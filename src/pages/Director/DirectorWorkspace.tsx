@@ -12,6 +12,7 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
 import { MissionControlProjectionPanel } from './MissionControlProjectionPanel';
+import { DirectorNaturalLanguageConsole } from './DirectorNaturalLanguageConsole';
 import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
 import { PublishingOperationsPanel } from './PublishingOperationsPanel';
@@ -1005,6 +1006,7 @@ export function DirectorWorkspace() {
       </div>
 
       {tab === 'overview' && <>
+        <DirectorNaturalLanguageConsole />
         <section className="dx-command-deck" aria-label="Director executive command overview">
           <div className="dx-command-deck__top">
             <div>
