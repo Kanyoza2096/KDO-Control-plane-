@@ -14,7 +14,7 @@ const checks = [
   ['evidence provenance and partial evidence are surfaced when supplied', component.includes('engine_context_sources') && component.includes('PARTIAL EVIDENCE') && component.includes('engine_context_observed_at')],
   ['operator can transfer the conversation into the existing strategy handoff', component.includes('setDirectorPlanHandoff({') && component.includes('sourceConversationId: conversationId')],
   ['completed specialist recommendation provenance is carried when available', component.includes('sourceCollaborationRunId') && component.includes("recommendation?.status === 'available'")],
-  ['proposal handoff explicitly prohibits admission, execution and deployment', component.includes('Do not admit a mission') && component.includes('execute, change production, or deploy')],
+  ['proposal handoff explicitly prohibits admission, execution and deployment', component.includes('Do not admit a mission') && component.includes('execute commands, change production, or deploy')],
   ['natural-language interface discloses the advisory execution boundary', component.includes('Conversation and recommendations are advisory') && component.includes('separate governed steps')],
   ['no direct mission admission, task dispatch or execution API is called by the console', !/api\.(?:assessDirectorSwarm|executeDirectorSwarmAgent|stageDirectorMission|createDirectorMission)\s*\(/.test(component) && !component.includes("runGovernedCommand('director.mission.stage'")],
   ['input is bounded and submission is disabled while a request is in flight', component.includes('maxLength={5000}') && component.includes('disabled={thinking || !input.trim()}')],
