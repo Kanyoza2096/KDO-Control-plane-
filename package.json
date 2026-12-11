@@ -186,6 +186,7 @@
     "test:p165": "node --import tsx scripts/phase165-scheduler-calendar-certify.mjs",
     "test:p166": "node scripts/phase166-director-mission-context-certify.mjs",
     "test:p167": "node --import tsx scripts/phase167-schedule-composer-certify.mjs",
+    "test:p168": "node scripts/phase168-director-natural-language-certify.mjs",
     "test:visual-standard": "node scripts/kdo-visual-standard-certify.mjs"
   },
   "dependencies": {
