@@ -38,6 +38,15 @@ const SPECIALISTS: Specialist[] = [
   { engine_id: 'content_drafting', capability: 'content.draft_text' },
 ];
 
+async function deriveEd25519JwkThumbprint(publicJwk: { kty: 'OKP'; crv: 'Ed25519'; x: string }): Promise<string> {
+  const canonical = JSON.stringify({ crv: publicJwk.crv, kty: publicJwk.kty, x: publicJwk.x });
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+  const bytes = new Uint8Array(digest);
+  let binary = '';
+  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+}
+
 async function deriveEngineeringWorkerAgentId(workspaceId: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(workspaceId));
   const prefix = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 20);
@@ -280,6 +289,7 @@ export function WorkspaceAdmissionPolicyPanel() {
         || data.granted_scopes.length !== 1
         || data.granted_scopes[0] !== 'engineering:execute_build'
         || typeof data?.key_id !== 'string'
+        || data?.key_thumbprint !== await deriveEd25519JwkThumbprint(publicJwk)
         || typeof data?.session_id !== 'string'
         || data?.publishing_authority !== false
         || data?.director_authority !== false
