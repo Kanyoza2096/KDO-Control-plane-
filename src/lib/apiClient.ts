@@ -637,6 +637,15 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+  renewDirectorWorkloadSession: (body: {
+    agent_id: string;
+    public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
+    session_ttl_seconds: number;
+    reason: string;
+  }) => request(directorUrl('/workload/sessions/renew'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   getDirectorWorkloadIssuanceNonce: (body: {
     workspace_id: string;
     agent_id: string;
