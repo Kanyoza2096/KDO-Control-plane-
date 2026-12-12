@@ -135,7 +135,7 @@ export function EngineeringConversationPage() {
       const planResult = unwrap(await api.generateEngineeringPlan(newId) as AnyRecord);
       const steps = Array.isArray(planResult?.steps) ? planResult.steps.filter((step: unknown) => typeof step === 'string' && step.trim()) : [];
       if (steps.length < 3) throw new Error('The task and repository were recorded, but the planner did not return a valid proposal.');
-      setPlanText(steps.join('\\n'));
+      setPlanText(steps.join('\n'));
       setNotice(`KDO prepared a ${steps.length}-step proposal. It is awaiting your review; no build has started.`);
       await refresh(true);
       await refreshDetail(newId);
@@ -221,7 +221,7 @@ export function EngineeringConversationPage() {
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2"><Pill tone={isBound ? 'good' : 'warn'}>{isBound ? 'Repository verified' : 'Repository required'}</Pill><Pill>{eventsSorted.length} evidence events</Pill><Pill>{capabilities?.sandbox_execution ? 'Daytona ready' : 'Sandbox not confirmed'}</Pill></div>
             </div>
-            {planText && <div className="max-w-[96%] rounded-2xl rounded-tl-md border border-violet-200/15 bg-violet-300/[.045] p-4 sm:p-5"><div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-violet-200" /><span className="text-xs font-semibold text-slate-100">KDO's proposed plan</span><Pill tone="warn">Awaiting review</Pill></div><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-300">{planText.split('\\n').map((step, index) => <li key={index}>{step}</li>)}</ol><p className="mt-3 text-[10px] text-slate-500">Proposal only. Nothing has been approved or executed.</p></div>}
+            {planText && <div className="max-w-[96%] rounded-2xl rounded-tl-md border border-violet-200/15 bg-violet-300/[.045] p-4 sm:p-5"><div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-violet-200" /><span className="text-xs font-semibold text-slate-100">KDO's proposed plan</span><Pill tone="warn">Awaiting review</Pill></div><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-300">{planText.split('\n').map((step, index) => <li key={index}>{step}</li>)}</ol><p className="mt-3 text-[10px] text-slate-500">Proposal only. Nothing has been approved or executed.</p></div>}
             {eventMessages.map(event => <div key={event.key} className="flex gap-3 text-xs text-slate-400"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[.03]"><Activity className="h-3.5 w-3.5" /></div><div className="min-w-0 flex-1 rounded-xl border border-white/[.06] bg-white/[.02] p-3"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium capitalize text-slate-300">{event.label}</span><span className="text-[10px] text-slate-600">{event.time ? new Date(event.time).toLocaleString() : ''}</span></div><p className="mt-1 break-words leading-5">{event.message}</p></div></div>)}
           </div>
         }
