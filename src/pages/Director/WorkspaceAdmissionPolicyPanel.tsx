@@ -555,12 +555,12 @@ export function WorkspaceAdmissionPolicyPanel() {
       {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
     </div>
 
-    <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Director client key · Vault signer verification</div>
+    <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Director runtime key · Vault signer verification</div>
       <div className="mt-1 text-xs font-semibold text-slate-100">Enroll and verify the KDO runtime-held Ed25519 key</div>
       <p className="mt-1 text-[10px] leading-relaxed text-slate-400">KDO derives the public JWK from the Ed25519 private key held only in the backend service secret, enrols it against the existing workspace Director identity, then signs a one-time DPoP proof inside the backend. It issues and verifies a short-lived token using the Vault-backed signer, discards the token, and returns only verification evidence. No private key or access token is sent to this browser.</p>
-      <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.035] p-2 text-[9px] leading-relaxed text-amber-100">Use only this trusted device and browser profile. Do not clear this site's data or revoke the key unless you intend to retire it. The private key is not recoverable by KDO if browser storage is lost.</div>
-      <label className="mt-3 block text-[10px] text-slate-300">Key enrollment or renewal audit reason
-        <input value={keyReason} onChange={(event) => setKeyReason(event.target.value)} minLength={8} maxLength={500} disabled={!canEdit || keyEnrollment} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/40 disabled:opacity-50"/>
+      <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.035] p-2 text-[9px] leading-relaxed text-amber-100">The private key must remain a valid 32-byte Ed25519 seed encoded as unpadded base64url in the KDO backend secret KDO_DIRECTOR_AGENT_PROOF_KEY_B64. Never paste it into this panel, browser storage or chat. This operation does not revoke or replace any existing browser-held key.</div>
+      <label className="mt-3 block text-[10px] text-slate-300">Runtime key enrollment audit reason
+        <input value={keyReason} onChange={(event) => setKeyReason(event.target.value)} minLength={8} maxLength={500} disabled={!canRegisterEngineeringIdentity || keyEnrollment} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/40 disabled:opacity-50"/>
       </label>
       {keyError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] leading-relaxed text-rose-200">{keyError}</div>}
       {keyMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{keyMessage}</div>}
@@ -568,7 +568,7 @@ export function WorkspaceAdmissionPolicyPanel() {
         <span className="text-[9px] text-slate-500">Backend-held private key · workspace-bound · no publishing or execution authority</span>
         <button type="button" onClick={() => void enrollDirectorWorkloadKey()} disabled={!canRegisterEngineeringIdentity || !workspaceId || keyEnrollment || keyReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-4 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{keyEnrollment ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{keyEnrollment ? 'Enrolling and verifying…' : 'Enroll runtime key & verify signer'}</button>
       </div>
-      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
+      {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
     </div>
   </section>;
 }
