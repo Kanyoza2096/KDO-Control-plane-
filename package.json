@@ -105,6 +105,7 @@
     "test:p88": "node scripts/phase88-truth-integration-certify.mjs",
     "test:p89": "node scripts/phase89-backend-contract-runtime-certify.mjs",
     "test:engineering-repository-binding": "node --import tsx scripts/engineering-repository-binding-certify.mjs",
+    "test:engineering-follow-up-messages": "node --import tsx scripts/engineering-follow-up-message-certify.mjs",
     "test:engineering-workspace-ux": "node --import tsx scripts/engineering-workspace-ux-certify.mjs",
     "test:p90": "node scripts/phase90-module-integrity-certify.mjs",
     "test:p91": "node scripts/phase91-director-truth-certify.mjs",
@@ -185,7 +186,8 @@
     "test:p165": "node --import tsx scripts/phase165-scheduler-calendar-certify.mjs",
     "test:p166": "node scripts/phase166-director-mission-context-certify.mjs",
     "test:p167": "node --import tsx scripts/phase167-schedule-composer-certify.mjs",
-    "test:engineering-conversation-first": "node scripts/engineering-conversation-first-certify.mjs"
+    "test:engineering-conversation-first": "node scripts/engineering-conversation-first-certify.mjs",
+    "test:engineering-conversation-workspace": "node --import tsx scripts/engineering-conversation-workspace-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

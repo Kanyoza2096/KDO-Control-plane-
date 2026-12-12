@@ -27,6 +27,8 @@ jobs:
       - run: npm run test:engineering-repository-binding
       - run: npm run test:engineering-conversation-first
       - run: npm run test:engineering-workspace-ux
+      - run: npm run test:engineering-conversation-workspace
+      - run: npm run test:engineering-follow-up-messages
       - run: npm run test:p155
       - run: npm run test:p156
       - run: npm run test:p157
