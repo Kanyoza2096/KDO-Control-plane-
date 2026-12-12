@@ -4,14 +4,14 @@
  * but the Control Plane BFF route does not yet. Never replace this with a
  * direct backend origin from the browser.
  */
-export const ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY = false;
+export const ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY = true;
 
 export const ENGINEERING_REPOSITORY_BINDING_ROUTE_TEMPLATE = '/engineering/console/tasks/{task_id}/repository';
 export const ENGINEERING_REPOSITORY_BINDING_GATEWAY_PATH_TEMPLATE = `/api/v1${ENGINEERING_REPOSITORY_BINDING_ROUTE_TEMPLATE}`;
 
-export const ENGINEERING_REPOSITORY_BINDING_DEPENDENCY = 'KCPG-Gateway/Control Plane BFF must expose POST /api/v1/engineering/console/tasks/{task_id}/repository with the authenticated session, X-Workspace-ID, X-Correlation-ID, and expected_revision before this UI can bind a repository.';
+export const ENGINEERING_REPOSITORY_BINDING_DEPENDENCY = 'KCPG-Gateway exposes POST /api/v1/engineering/console/tasks/{task_id}/repository (deployed commit c88079c0847e8e7141036df33c39eb59ec2c7a6b); requests use the authenticated session, X-Workspace-ID, X-Correlation-ID, and expected_revision.';
 
-export const ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE = 'Repository binding is paused: the Control Plane gateway route is not exposed yet. No direct backend call was made and no unbound task was created by this action.';
+export const ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE = 'Repository binding is unavailable. The Control Plane gateway rejected the request; no direct backend fallback is permitted.';
 
 export interface EngineeringRepositoryBindingGatewayContract {
   method: 'POST';

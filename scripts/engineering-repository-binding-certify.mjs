@@ -102,17 +102,16 @@ assert.deepEqual(extractRepositoryBinding({ repository: { full_name: 'owner/repo
 assert.equal(extractRepositoryBinding({ repository_ref: 'https://github.com/owner/repo' }).repository_full_name, 'https://github.com/owner/repo');
 
 const contract = read('src/lib/engineeringGatewayContract.ts');
-assert.equal(ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY, false, 'binding gateway route is explicitly unavailable');
+assert.equal(ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY, true, 'deployed KCPG repository binding route is enabled');
 assert.equal(ENGINEERING_REPOSITORY_BINDING_ROUTE_TEMPLATE, '/engineering/console/tasks/{task_id}/repository');
 assert.equal(ENGINEERING_REPOSITORY_BINDING_GATEWAY_PATH_TEMPLATE, '/api/v1/engineering/console/tasks/{task_id}/repository');
 assert.equal(ENGINEERING_REPOSITORY_BINDING_CONTRACT.method, 'POST');
 assert.deepEqual([...ENGINEERING_REPOSITORY_BINDING_CONTRACT.requiredHeaders], ['Cookie session', 'X-Workspace-ID', 'X-Correlation-ID']);
 assert.deepEqual([...ENGINEERING_REPOSITORY_BINDING_CONTRACT.bodyFields], ['repository_full_name', 'base_ref?', 'expected_revision']);
-assert.ok(ENGINEERING_REPOSITORY_BINDING_DEPENDENCY.includes('KCPG-Gateway/Control Plane BFF'));
+assert.ok(ENGINEERING_REPOSITORY_BINDING_DEPENDENCY.includes('KCPG-Gateway exposes'));
 assert.ok(contract.includes('gateway-only; no direct backend origin; no browser-side bypass'));
-
-assert.ok(!api.includes('bindEngineeringTaskRepository'), 'API client exposes no binding method before the gateway route exists');
-assert.ok(!api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/repository'), 'API client contains no binding URL');
+assert.ok(api.includes('bindEngineeringTaskRepository'), 'API client exposes the repository binding method');
+assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/repository'), 'API client uses the KCPG repository binding route');
 assert.ok(page.includes('id="kdo-engineering-repository-select"'), 'inspector renders a connected-repository selector');
 assert.ok(page.includes('id="kdo-engineering-repository"'), 'inspector renders an explicit repository full-name input');
 assert.ok(page.includes('id="kdo-engineering-base-ref"'), 'inspector renders an editable base-ref input');
@@ -122,18 +121,20 @@ assert.ok(page.includes('api.getRepos()'), 'inspector uses the existing reposito
 assert.ok(page.includes('normalizeGitHubRepoResponse'), 'inspector rejects unverified repository inventory');
 assert.ok(page.includes('recordsAvailable'), 'inspector only offers live repository records');
 assert.ok(page.includes('Not supplied by the binding response'), 'inspector does not invent a missing pinned SHA');
-assert.ok(page.includes('ENGINEERING_REPOSITORY_BINDING_DEPENDENCY'), 'inspector renders the missing gateway dependency');
-assert.ok(page.includes('ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE'), 'binding action reports the paused gateway state');
+assert.ok(page.includes('ENGINEERING_REPOSITORY_BINDING_DEPENDENCY'), 'inspector retains the gateway contract dependency text');
+assert.ok(page.includes('ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE'), 'binding action fails closed if gateway readiness is disabled');
 assert.ok(page.includes('if (!repositoryBindingReady)'), 'binding action checks gateway readiness before doing anything');
-assert.ok(page.includes('disabled={!repositoryBindingReady || !canBind || !repositoryFullName.trim()}'), 'binding action is disabled until the gateway route exists');
-assert.ok(page.includes('Repository binding is paused'), 'primary UI explains that binding is paused');
+assert.ok(page.includes('disabled={!repositoryBindingReady || !canBind || !repositoryFullName.trim() || !Number.isInteger(taskRevision) || taskRevision < 1 || bindBusy}'), 'binding action requires operator role, task revision and idle state');
+assert.ok(page.includes('api.bindEngineeringTaskRepository(id, built.payload)'), 'binding action invokes the authenticated gateway client');
+assert.ok(page.includes('buildRepositoryBindingPayload'), 'binding action validates repository and revision payload');
 
 const bindFunctionStart = page.indexOf('const bindRepository = async () => {');
 const bindFunctionEnd = page.indexOf('const focusProjectSelection = () => {', bindFunctionStart);
 assert.ok(bindFunctionStart >= 0 && bindFunctionEnd > bindFunctionStart, 'binding handler is present');
 const bindFunction = page.slice(bindFunctionStart, bindFunctionEnd);
-assert.ok(bindFunction.includes('ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE'), 'binding handler reports the gateway dependency');
-assert.ok(!bindFunction.includes('api.'), 'binding handler makes no API call while the gateway route is missing');
+assert.ok(bindFunction.includes('ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE'), 'binding handler remains fail-closed if gateway readiness is withdrawn');
+assert.ok(bindFunction.includes('api.bindEngineeringTaskRepository'), 'binding handler calls only the authenticated gateway route');
+assert.ok(bindFunction.includes('buildRepositoryBindingPayload'), 'binding handler constructs a validated revision-bound payload');
 assert.ok(!/generateEngineeringPlan|submitEngineeringPlan|decideEngineeringTask|dispatchGovernedCommand/.test(bindFunction), 'binding handler does not generate/submit/approve plans or dispatch commands');
 assert.ok(!/\b(admit|build|merge|deploy)\b/i.test(bindFunction), 'binding handler does not admit jobs, execute builds, merge, or deploy');
 
@@ -153,8 +154,8 @@ console.log('PASS repository full-name validation');
 console.log('PASS base-ref validation');
 console.log('PASS revision-bound payload construction');
 console.log('PASS pinned SHA extraction and rejection of unverified hashes');
-console.log('PASS Control Plane gateway route contract and missing dependency');
-console.log('PASS no browser binding call or direct backend URL');
+console.log('PASS deployed Control Plane gateway route contract');
+console.log('PASS authenticated gateway-only repository binding call');
 console.log('PASS inspector selector, explicit input, base-ref, and pinned SHA wiring');
 console.log('PASS paused binding handler authority boundary');
 console.log('ENGINEERING REPOSITORY BINDING CERTIFICATION: PASS');
