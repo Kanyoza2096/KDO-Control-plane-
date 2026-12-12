@@ -642,6 +642,10 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+  enrollDirectorRuntimeWorkloadKey: (body: { reason: string }) => request(directorUrl('/workload/runtime-key/enroll-and-verify'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   enrollDirectorWorkloadKey: (body: {
     agent_id: string;
     public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
