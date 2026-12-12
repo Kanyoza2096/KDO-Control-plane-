@@ -830,7 +830,7 @@ export const api = {
     const idempotencyKey = pendingManualPostKeys.get(keyScope) || correlationId();
     pendingManualPostKeys.set(keyScope, idempotencyKey);
 
-    return request('/bot/post', {
+    return request('/workflow/trigger', {
       method: 'POST',
       body: JSON.stringify({ brand_id: id, idempotency_key: idempotencyKey }),
     }).then((response) => {
