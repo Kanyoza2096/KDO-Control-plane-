@@ -60,6 +60,7 @@ const PAGE_ICONS: Record<string, ReactNode> = {
   'reconciliation-desk': <GitMerge />,
   execution: <Terminal />,
   'software-engineering': <Code2 />,
+  'system-testing-engine': <FlaskConical />,
   capabilities: <Command />,
   brain: <Brain />,
   dataflow: <Network />,
