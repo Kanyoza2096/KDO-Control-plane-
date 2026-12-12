@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Activity, ArrowUp, CheckCircle2, ChevronDown, ChevronUp, CircleDot, Clock3, GitBranch, Loader2, MessageSquare, Paperclip, Plus, RefreshCw, ShieldCheck, Sparkles, TerminalSquare, XCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Activity, ArrowUp, CheckCircle2, ChevronDown, GitBranch, Loader2, MessageSquare, Paperclip, RefreshCw, Sparkles, XCircle } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { useStore } from '../../store/useStore';
 import { buildRepositoryBindingPayload, DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, extractRepositoryBinding } from './repositoryBinding';
@@ -12,7 +13,7 @@ const idOf = (task: Task) => String(task.task_id ?? task.id ?? '');
 const stateOf = (task: Task) => String(task.status ?? task.state ?? 'unknown').toLowerCase().replaceAll('_', ' ');
 const unwrap = (value: AnyRecord) => value?.data?.data ?? value?.data ?? value;
 
-function Pill({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'good' | 'warn' | 'bad' }) {
+function Pill({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'good' | 'warn' | 'bad' }) {
   const tones = { neutral: 'border-white/10 bg-white/[.04] text-slate-300', good: 'border-emerald-300/20 bg-emerald-300/[.06] text-emerald-200', warn: 'border-amber-300/20 bg-amber-300/[.06] text-amber-100', bad: 'border-rose-300/20 bg-rose-300/[.06] text-rose-200' };
   return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-medium ${tones[tone]}`}>{children}</span>;
 }
