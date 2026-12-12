@@ -43,3 +43,7 @@ console.log('PASS repository binding precedes planning; no manual Generate Plan 
 console.log('PASS plan review remains a separate governed action');
 console.log('PASS no automatic approval, execution, merge or deployment');
 console.log('ENGINEERING CONVERSATION-FIRST CERTIFICATION: PASS');
+
+assert.ok(conversation.includes("max-w-none"), "conversation workspace uses the available page width");
+assert.ok(conversation.includes("max-w-5xl"), "conversation messages and composer use a wider reading area");
+assert.ok(conversation.includes("Technical details"), "technical details are available on demand rather than permanently taking workspace space");
