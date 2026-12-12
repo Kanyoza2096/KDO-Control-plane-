@@ -108,7 +108,7 @@ assert.equal(ENGINEERING_REPOSITORY_BINDING_GATEWAY_PATH_TEMPLATE, '/api/v1/engi
 assert.equal(ENGINEERING_REPOSITORY_BINDING_CONTRACT.method, 'POST');
 assert.deepEqual([...ENGINEERING_REPOSITORY_BINDING_CONTRACT.requiredHeaders], ['Cookie session', 'X-Workspace-ID', 'X-Correlation-ID']);
 assert.deepEqual([...ENGINEERING_REPOSITORY_BINDING_CONTRACT.bodyFields], ['repository_full_name', 'base_ref?', 'expected_revision']);
-assert.ok(ENGINEERING_REPOSITORY_BINDING_DEPENDENCY.includes('KCPG-Gateway/Control Plane BFF'));
+assert.ok(ENGINEERING_REPOSITORY_BINDING_DEPENDENCY.includes('KCPG-Gateway exposes'));
 assert.ok(contract.includes('gateway-only; no direct backend origin; no browser-side bypass'));
 assert.ok(api.includes('bindEngineeringTaskRepository'), 'API client exposes the repository binding method');
 assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/repository'), 'API client uses the KCPG repository binding route');
