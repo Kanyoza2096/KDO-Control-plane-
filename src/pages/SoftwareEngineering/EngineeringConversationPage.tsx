@@ -189,7 +189,7 @@ export function EngineeringConversationPage() {
     time: event.created_at,
   }));
 
-  return <main className="mx-auto flex h-[calc(100dvh-5rem)] min-h-0 w-full max-w-5xl flex-col gap-3 overflow-hidden px-3 py-3 sm:gap-4 sm:px-6 sm:py-4">
+  return <main className="mx-auto flex h-[calc(100dvh-5rem)] min-h-0 w-full max-w-none flex-col gap-3 overflow-hidden px-3 py-3 sm:gap-4 sm:px-6 sm:py-4">
     <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-300/[.08] text-cyan-100"><Sparkles className="h-5 w-5" /></div>
@@ -201,12 +201,12 @@ export function EngineeringConversationPage() {
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-white/[.09] bg-[#080e18]/85 shadow-2xl shadow-black/20">
       <div className="flex items-center justify-between border-b border-white/[.07] px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2 text-xs text-slate-300"><MessageSquare className="h-4 w-4 text-cyan-200" /> Engineering conversation</div>
-        <div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /><span className="text-[10px] text-slate-500">Workspace scoped</span></div>
+        <div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /><span className="hidden text-[10px] text-slate-500 sm:inline">Workspace scoped</span><button onClick={() => setAdvanced(v => !v)} aria-expanded={advanced} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-300 hover:bg-white/[.05]"><ChevronDown className={`mr-1 inline h-3 w-3 transition ${advanced ? "rotate-180" : ""}`} />Technical details</button></div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-5 p-4 sm:p-6">
         {!currentId ? <div className="mx-auto flex min-h-[340px] max-w-xl flex-col items-center justify-center text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200/15 bg-cyan-300/[.06] text-cyan-100"><Sparkles className="h-6 w-6" /></div><h2 className="mt-5 text-lg font-semibold text-slate-100">Tell KDO what you want engineered.</h2><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">Describe a feature, bug, repository inspection or testing task. KDO will create a tracked engineering request and show its verified progress here.</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Pill>Natural language</Pill><Pill>Task evidence</Pill><Pill>Governed execution</Pill></div></div> :
-          <div className="mx-auto w-full max-w-3xl space-y-5">
+          <div className="mx-auto w-full max-w-5xl space-y-5">
             <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-md border border-cyan-200/15 bg-cyan-300/[.07] p-4"><div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Your engineering request</div><p className="whitespace-pre-wrap text-sm leading-6 text-slate-100">{task.objective ?? detail?.objective ?? 'Engineering task'}</p></div>
             <div className="max-w-[96%] rounded-2xl rounded-tl-md border border-white/[.08] bg-white/[.035] p-4 sm:p-5">
               <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-cyan-200" /><span className="text-xs font-semibold text-slate-100">KDO Engineering</span><Pill tone="good">{taskState}</Pill></div>
@@ -231,7 +231,7 @@ export function EngineeringConversationPage() {
       {notice && <div role="status" className="mx-4 mb-3 rounded-xl border border-emerald-300/15 bg-emerald-300/[.05] p-3 text-xs leading-5 text-emerald-100 sm:mx-6">{notice}</div>}
 
       <div className="shrink-0 border-t border-white/[.07] p-3 sm:p-5">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-white/[.12] bg-[#050a12] p-3 shadow-inner focus-within:border-cyan-200/30">
+        <div className="mx-auto max-w-5xl rounded-2xl border border-white/[.12] bg-[#050a12] p-3 shadow-inner focus-within:border-cyan-200/30">
           <textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} rows={3} maxLength={12000} placeholder="Describe what you want KDO to build, inspect, fix or test…" className="w-full resize-none bg-transparent px-2 py-2 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-600" />
           <div className="flex items-center justify-between gap-2 px-1 pt-2"><div className="flex items-center gap-2 text-[10px] text-slate-500"><Paperclip className="h-3.5 w-3.5" />Press Enter to send · Shift+Enter for a new line</div><button onClick={() => void send()} disabled={busy || !prompt.trim()} className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-300 text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Send engineering request">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-5 w-5" />}</button></div>
         </div>
@@ -239,9 +239,9 @@ export function EngineeringConversationPage() {
       </div>
     </section>
 
+    {advanced && (
     <section className="max-h-[35dvh] shrink-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/[.08] bg-[#080e18]/65">
-      <button onClick={() => setAdvanced(v => !v)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"><span className="flex items-center gap-2 text-xs font-semibold text-slate-200"><ChevronDown className={`h-4 w-4 transition ${advanced ? 'rotate-180' : ''}`} />Technical details & governance</span><span className="text-[10px] text-slate-500">Repository · plan · review · evidence</span></button>
-      {advanced && <div className="space-y-4 border-t border-white/[.07] p-4 sm:p-5">
+      <div className="space-y-4 border-t border-white/[.07] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-semibold text-slate-200">Selected task</div><div className="mt-1 break-all font-mono text-[10px] text-slate-500">{currentId || 'No task selected'} · revision {Number.isInteger(revision) ? revision : '—'}</div></div><Pill tone={taskState.includes('approved') ? 'good' : 'warn'}>{taskState}</Pill></div>
         {tasks.length > 0 && <div className="flex flex-wrap gap-2">{tasks.map(t => <button key={idOf(t)} onClick={() => { setSelectedId(idOf(t)); setPlanText(''); }} className={`max-w-full rounded-lg border px-3 py-2 text-left text-[10px] ${idOf(t) === selectedId ? 'border-cyan-200/30 bg-cyan-300/[.07] text-cyan-100' : 'border-white/10 bg-white/[.02] text-slate-400'}`}><span className="block max-w-[220px] truncate">{t.objective ?? idOf(t)}</span><span className="mt-1 block text-slate-500">{stateOf(t)}</span></button>)}</div>}
         <div className="grid gap-3 md:grid-cols-2">
@@ -254,7 +254,8 @@ export function EngineeringConversationPage() {
         {needsReview && <div className="rounded-xl border border-amber-200/15 p-4"><div className="text-xs font-semibold text-amber-100">Independent plan review required</div><p className="mt-1 text-[10px] text-slate-400">The backend enforces reviewer identity and authorization. Review does not automatically admit a build.</p><div className="mt-3 flex gap-2"><button onClick={() => void decide('approve')} disabled={decisionBusy || !canOperate} className="h-9 rounded-lg border border-emerald-200/20 px-4 text-xs text-emerald-100 disabled:opacity-40"><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />Approve</button><button onClick={() => void decide('reject')} disabled={decisionBusy || !canOperate} className="h-9 rounded-lg border border-rose-200/20 px-4 text-xs text-rose-100 disabled:opacity-40"><XCircle className="mr-1 inline h-3.5 w-3.5" />Reject</button></div></div>}
         <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Worker heartbeat</div><Pill tone={capabilities?.worker_process_connected ? 'good' : 'warn'}>{capabilities?.worker_process_connected ? 'Live' : 'Not confirmed'}</Pill></div><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Daytona sandbox</div><Pill tone={capabilities?.sandbox_execution ? 'good' : 'warn'}>{capabilities?.sandbox_execution ? 'Ready' : 'Not ready'}</Pill></div><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Workspace</div><div className="mt-1 break-all font-mono text-[10px] text-slate-300">{workspaceId || 'Unavailable'}</div></div></div>
         <details className="rounded-xl border border-white/[.07] p-3"><summary className="cursor-pointer text-xs text-slate-300">Raw task events ({eventsSorted.length})</summary><div className="mt-3 space-y-2">{eventsSorted.map((event,index) => <pre key={index} className="overflow-auto rounded-lg bg-black/20 p-2 text-[10px] text-slate-400">{JSON.stringify(event,null,2)}</pre>)}</div></details>
-      </div>}
+      </div>
     </section>
+    )}
   </main>;
 }
