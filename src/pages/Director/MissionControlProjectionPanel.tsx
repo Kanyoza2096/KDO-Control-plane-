@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
+import { describeMissionControlRefreshFailure } from '../../lib/missionControlFailure';
+import { MissionControlRefreshNotice } from '../../components/mission/MissionControlRefreshNotice';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
@@ -134,6 +136,30 @@ export function MissionControlProjectionPanel() {
   const recommendationItems = asList(recommendation.items);
   const recoveryEvents = asList(recoveryHistory.events);
 
+  const refreshError = control.isError ? control.error : missions.isError ? missions.error : null;
+  const projectionObservedAt = projection.observed_at ?? projection.observedAt ?? projection.generated_at ?? projection.generatedAt
+    ?? (control.dataUpdatedAt ? new Date(control.dataUpdatedAt).toISOString() : null);
+  const failureView = useMemo(() => describeMissionControlRefreshFailure({
+    error: refreshError,
+    missionCount: rows.length,
+    hasProjection,
+    observedAt: hasProjection
+      ? projectionObservedAt
+      : missions.dataUpdatedAt
+        ? new Date(missions.dataUpdatedAt).toISOString()
+        : null,
+  }), [refreshError, rows.length, hasProjection, projectionObservedAt, missions.dataUpdatedAt]);
+
+  const planValue = asText(projection.plan_id, asText(selectedMission?.plan_id, hasProjection ? 'NOT RECORDED' : 'UNREADABLE'));
+  const objectiveDetail = objective.status === 'available'
+    ? 'Approved plan objective available'
+    : !hasProjection && failureView
+      ? `${failureView.failure.headline} — objective not readable`
+      : hasProjection ? 'Objective unavailable' : 'Projection not observed';
+  const missionStatusDetail = hasProjection
+    ? `Phase ${asText(projection.mission_phase, asText(selectedMission?.phase, 'unknown'))}`
+    : failureView ? failureView.failure.headline : selectedMission ? 'From retained mission index' : 'Not observed';
+
   const refresh = () => {
     void missions.refetch();
     if (selectedMissionId) void control.refetch();
@@ -147,7 +173,7 @@ export function MissionControlProjectionPanel() {
         <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">One read-only projection from the workspace mission runtime. It never mutates state, dispatches work, retries a provider or grants execution authority.</p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <Badge variant={control.isError ? 'warning' : 'cyan'} liveDot>{control.isError ? (hasProjection ? 'STALE PROJECTION' : 'UNAVAILABLE') : control.isFetching ? 'REFRESHING' : 'READ-ONLY'}</Badge>
+        <Badge variant={failureView ? 'warning' : 'cyan'} liveDot>{failureView ? failureView.badge : control.isFetching || missions.isFetching ? 'REFRESHING' : 'READ-ONLY'}</Badge>
         <button type="button" onClick={refresh} disabled={missions.isFetching || control.isFetching} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-2 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${missions.isFetching || control.isFetching ? 'animate-spin' : ''}`}/>Refresh projection</button>
       </div>
     </div>
@@ -160,13 +186,13 @@ export function MissionControlProjectionPanel() {
           {rows.map((mission) => <option key={String(mission.mission_id)} value={String(mission.mission_id)}>{String(mission.mission_id)} · {String(mission.status ?? 'unknown')} · v{String(mission.version ?? '—')}</option>)}
         </select>
       </label>
-      <Metric label="Mission status" value={asText(projection.mission_status, asText(selectedMission?.status, 'UNKNOWN')).toUpperCase()} detail={`Phase ${asText(projection.mission_phase, asText(selectedMission?.phase, 'unknown'))}`} />
-      <Metric label="Plan" value={asText(projection.plan_id, asText(selectedMission?.plan_id, 'NOT RECORDED'))} detail={objective.status === 'available' ? 'Approved plan objective available' : 'Objective unavailable'} />
+      <Metric label="Mission status" value={asText(projection.mission_status, asText(selectedMission?.status, 'UNKNOWN')).toUpperCase()} detail={missionStatusDetail} />
+      <Metric label="Plan" value={planValue} detail={objectiveDetail} />
     </div>
 
-    {(missions.isError || control.isError) && (rows.length > 0 || hasProjection) && <div className="rounded-lg border border-amber-500/20 bg-amber-500/[.06] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">Refresh failed. Showing the last successful {hasProjection ? 'projection' : 'mission list'} and its original observation state.</div>}
+    {failureView && <MissionControlRefreshNotice view={failureView} />}
 
-    {missions.isError && !rows.length ? <AwaitingTelemetry error={missions.error?.message} label="Mission index unavailable"/> : missions.isLoading && !rows.length ? <AwaitingTelemetry label="Loading workspace missions"/> : !rows.length ? <AwaitingTelemetry label="No workspace missions returned" detail="The mission index responded without any workspace-scoped missions. This is not treated as an empty successful mission."/> : !selectedMissionId ? <AwaitingTelemetry label="No mission selected"/> : control.isError && !hasProjection ? <AwaitingTelemetry error={control.error?.message} label="Mission Control projection unavailable"/> : !hasProjection ? <AwaitingTelemetry label="Loading Mission Control projection"/> : <>
+    {missions.isError && !rows.length ? <AwaitingTelemetry error={missions.error} label="Mission index unavailable"/> : missions.isLoading && !rows.length ? <AwaitingTelemetry label="Loading workspace missions"/> : !rows.length ? <AwaitingTelemetry label="No workspace missions returned" detail="The mission index responded without any workspace-scoped missions. This is not treated as an empty successful mission."/> : !selectedMissionId ? <AwaitingTelemetry label="No mission selected"/> : control.isError && !hasProjection ? <AwaitingTelemetry error={control.error} label="Mission Control projection unavailable"/> : !hasProjection ? <AwaitingTelemetry label="Loading Mission Control projection"/> : <>
       <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
         <ProjectionCard title="Mission objective" subtitle="Approved strategic-plan context for this mission" icon={ListChecks} badge={<Badge variant={statusTone(objective.status)}>{asText(objective.status, 'UNKNOWN').toUpperCase()}</Badge>}>
           {objective.status === 'available' ? <>
