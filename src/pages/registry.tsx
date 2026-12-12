@@ -61,6 +61,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'platform-integration', label: 'Platform Integration Map', tier: 'critical', level: 'command', component: L(() => import('./PlatformIntegration'), 'PlatformIntegrationPage'), contractStatus: 'backend-bound' },
   { id: 'resource-catalog', label: 'Resource Catalog', tier: 'critical', level: 'organism', component: L(() => import('./ResourceCatalog'), 'ResourceCatalogPage'), contractStatus: 'backend-bound' },
   { id: 'capability-test-lab', label: 'Capability Test Lab', tier: 'critical', level: 'command', component: L(() => import('./CapabilityTestLab'), 'CapabilityTestLabPage') , contractStatus: 'backend-bound' },
+  { id: 'system-testing-engine', label: 'System Testing Engine', tier: 'critical', level: 'operations', component: L(() => import('./SystemTestingEngine'), 'SystemTestingEnginePage'), contractStatus: 'backend-bound' },
   { id: 'failure-recovery-lab', legacy: true, label: 'Failure & Recovery Lab', tier: 'critical', level: 'command', component: L(() => import('./FailureRecoveryLab'), 'FailureRecoveryLabPage') , contractStatus: 'backend-bound' },
   { id: 'business-activation', label: 'Business Activation', tier: 'critical', level: 'command', component: L(() => import('./BusinessActivation'), 'BusinessActivationPage'), contractStatus: 'backend-bound' },
   { id: 'business-operating-control', label: 'Business Operating Control', tier: 'critical', level: 'command', component: L(() => import('./BusinessOperatingControl'), 'BusinessOperatingControlPage'), contractStatus: 'backend-bound' },
