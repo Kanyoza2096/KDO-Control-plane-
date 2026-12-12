@@ -222,7 +222,7 @@ export function SoftwareEngineeringPage() {
     if (!id) { setBindValidationError('Select a persisted task before binding a repository.'); return; }
     if (!repositoryBindingReady) { setBindValidationError(ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE); return; }
     const built = buildRepositoryBindingPayload({ repository_full_name: repositoryFullName, base_ref: baseRef, expected_revision: taskRevision });
-    if (!built.ok) { setBindValidationError(built.error); return; }
+    if (built.ok === false) { setBindValidationError(built.error); return; }
     setBindBusy(true); setBindValidationError(null); setError(null); setNotice(null);
     try {
       const result = await api.bindEngineeringTaskRepository(id, built.payload) as AnyRecord;
