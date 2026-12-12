@@ -21,6 +21,11 @@ assert.ok(conversation.includes('api.submitEngineeringTask'), 'conversation subm
 assert.ok(conversation.includes('api.getEngineeringTaskEvents'), 'conversation reads authoritative task events');
 assert.ok(conversation.includes('api.bindEngineeringTaskRepository'), 'repository binding remains routed through KCPG');
 assert.ok(conversation.includes('api.generateEngineeringPlan'), 'plan generation remains backed by the configured planner');
+assert.ok(conversation.includes('api.bindEngineeringTaskRepository(newId'), 'Send automatically binds the configured repository before planning');
+assert.ok(conversation.includes('api.generateEngineeringPlan(newId'), 'Send automatically starts planning after repository binding');
+assert.ok(conversation.includes("KDO's proposed plan"), 'the generated proposal is rendered in the conversation');
+assert.ok(!conversation.includes('Generate plan proposal'), 'users do not need a separate plan-generation button');
+assert.ok(conversation.indexOf('api.bindEngineeringTaskRepository(newId') < conversation.indexOf('api.generateEngineeringPlan(newId'), 'repository pin is verified before planner invocation');
 assert.ok(conversation.includes('api.submitEngineeringPlan'), 'plan submission remains an explicit separate action');
 assert.ok(conversation.includes('api.decideEngineeringTask'), 'review remains an explicit governed decision');
 assert.ok(conversation.includes('No execution has started'), 'proposal is not represented as execution');
@@ -33,6 +38,12 @@ console.log('PASS conversation-first Engineering route is default');
 console.log('PASS legacy operational view retained for rollback');
 console.log('PASS chat composer submits only explicit user requests');
 console.log('PASS task and event views use existing backend APIs');
-console.log('PASS repository, plan and review actions remain separately governed');
+console.log('PASS Send automatically binds the configured repository and prepares a conversational plan');
+console.log('PASS repository binding precedes planning; no manual Generate Plan button remains');
+console.log('PASS plan review remains a separate governed action');
 console.log('PASS no automatic approval, execution, merge or deployment');
 console.log('ENGINEERING CONVERSATION-FIRST CERTIFICATION: PASS');
+
+assert.ok(conversation.includes("max-w-none"), "conversation workspace uses the available page width");
+assert.ok(conversation.includes("max-w-5xl"), "conversation messages and composer use a wider reading area");
+assert.ok(conversation.includes("Technical details"), "technical details are available on demand rather than permanently taking workspace space");

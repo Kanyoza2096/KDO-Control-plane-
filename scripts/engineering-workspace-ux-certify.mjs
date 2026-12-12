@@ -65,7 +65,7 @@ const conversation = read('src/pages/SoftwareEngineering/EngineeringConversation
 assert.ok(conversation.includes('What are we building today?'), 'conversation-first welcome is present');
 assert.ok(conversation.includes('Describe what you want KDO to build, inspect, fix or test'), 'chat composer is present');
 assert.ok(conversation.includes('Press Enter to send'), 'chat send interaction is documented');
-assert.ok(conversation.includes('Technical details & governance'), 'operational details are contained in an expandable section');
+assert.ok(conversation.includes('aria-expanded={advanced}') && conversation.includes('{advanced && ('), 'operational details are available through an on-demand expandable panel');
 assert.ok(conversation.includes('api.submitEngineeringTask'), 'send creates a persisted task through the API');
 assert.ok(conversation.includes('api.getEngineeringTaskEvents'), 'conversation reads persisted task events');
 assert.ok(conversation.includes('api.bindEngineeringTaskRepository'), 'repository binding remains connected to KCPG');
