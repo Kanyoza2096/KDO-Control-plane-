@@ -98,6 +98,10 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [keyError, setKeyError] = useState<string | null>(null);
   const [keyMessage, setKeyMessage] = useState<string | null>(null);
   const [keyReason, setKeyReason] = useState('Enroll or renew the Director client-held Ed25519 key as a non-expiring binding and verify the Vault-backed signer.');
+  const [swarmAuthorityBusy, setSwarmAuthorityBusy] = useState(false);
+  const [swarmAuthorityError, setSwarmAuthorityError] = useState<string | null>(null);
+  const [swarmAuthorityMessage, setSwarmAuthorityMessage] = useState<string | null>(null);
+  const [swarmAuthorityReason, setSwarmAuthorityReason] = useState('Grant the existing workspace Director identity only bounded Swarm assessment and worker-wave authority; publishing and unrestricted execution remain denied.');
 
 
   const load = useCallback(async () => {
@@ -310,6 +314,30 @@ export function WorkspaceAdmissionPolicyPanel() {
     }
   };
 
+  const grantDirectorSwarmAuthority = async () => {
+    if (!canRegisterEngineeringIdentity || !workspaceId || swarmAuthorityBusy || swarmAuthorityReason.trim().length < 8) return;
+    setSwarmAuthorityBusy(true);
+    setSwarmAuthorityError(null);
+    setSwarmAuthorityMessage(null);
+    try {
+      const result: any = await api.grantDirectorSwarmAuthority({ reason: swarmAuthorityReason.trim() });
+      const data = result?.data ?? result;
+      const expectedAgentId = await deriveDirectorAgentId(workspaceId);
+      if (data?.workspace_id !== workspaceId || data?.agent_id !== expectedAgentId
+        || !['active', 'already_enabled'].includes(data?.status)
+        || !Array.isArray(data?.granted_scopes) || data.granted_scopes.length !== 3
+        || !['director:read', 'director:dispatch', 'director:swarm'].every((scope) => data.granted_scopes.includes(scope))
+        || data?.publishing_authority !== false || data?.unrestricted_execution_authority !== false) {
+        throw new Error('The backend did not confirm the exact three-scope Director grant and bounded authority contract.');
+      }
+      setSwarmAuthorityMessage('Audited Swarm authority is active for the existing Director identity. Only director:read, director:dispatch and director:swarm are granted; publishing and unrestricted execution remain denied. The existing browser key and session were not replaced.');
+    } catch (err) {
+      setSwarmAuthorityError(err instanceof Error ? err.message : 'Director Swarm authority upgrade failed.');
+    } finally {
+      setSwarmAuthorityBusy(false);
+    }
+  };
+
   const enrollDirectorWorkloadKey = async () => {
     if (!canEdit || !workspaceId || keyEnrollment || keyReason.trim().length < 8) return;
     setKeyEnrollment(true);
@@ -447,7 +475,7 @@ export function WorkspaceAdmissionPolicyPanel() {
         workspace_id: workspaceId,
         agent_id: agentId,
         public_jwk: key.publicJwk,
-        requested_scopes: ['director:read', 'director:dispatch'],
+        requested_scopes: ['director:read', 'director:dispatch', 'director:swarm'],
         possession_proof: possessionProof,
       });
       const tokenData = tokenResponse?.data ?? tokenResponse;
@@ -458,16 +486,15 @@ export function WorkspaceAdmissionPolicyPanel() {
         || !Number.isInteger(tokenData?.expires_in)
         || tokenData.expires_in < 1
         || tokenData.expires_in > 300
-        || scopes.length !== 2
-        || !['director:read', 'director:dispatch'].every((scope) => scopes.includes(scope))
-        || scopes.includes('director:swarm')
+        || scopes.length !== 3
+        || !['director:read', 'director:dispatch', 'director:swarm'].every((scope) => scopes.includes(scope))
       ) {
-        throw new Error('Token issuance did not confirm the exact read/dispatch-only, short-lived workload grant.');
+        throw new Error('Token issuance did not confirm the exact read/dispatch/Swarm, short-lived workload grant.');
       }
       // Deliberately do not persist or use the access token. Successful issuance
       // also exercises the Vault signer and the backend's signature self-check.
       setKeyMessage(
-        `Key ${key.keyId} is registered as a non-expiring binding and its bounded 8-hour session is active. The browser key remains active until revoked. Vault-backed signing and token verification succeeded; the short-lived token was discarded. Granted scopes: director:read, director:dispatch. No Swarm, execution or publishing authority was added.`,
+        `Key ${key.keyId} is registered as a non-expiring binding and its bounded 8-hour session is active. The browser key remains active until revoked. Vault-backed signing and token verification succeeded; the short-lived token was discarded. Granted scopes: director:read, director:dispatch, director:swarm. No publishing or unrestricted execution authority was added.`,
       );
     } catch (err) {
       const detail = err instanceof Error ? err.message : 'Director key enrollment or signer verification failed.';
@@ -633,7 +660,23 @@ export function WorkspaceAdmissionPolicyPanel() {
     </div>
 
     <div className="mt-4 rounded-xl border border-cyan-400/20 bg-cyan-500/[.025] p-3">
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Director client key · Vault signer verification</div>
+      <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-500/[.025] p-3">
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-violet-100/80">Director Swarm authority</div>
+      <div className="mt-1 text-xs font-semibold text-slate-100">Upgrade the existing Director identity for bounded Swarm coordination</div>
+      <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Owner/admin-only and audit-recorded. Adds only <code>director:swarm</code> to the existing Director identity, limited by backend route policy to Swarm assessment and worker-wave orchestration. It does not create or replace a key/session, enable publishing, or grant unrestricted execution.</p>
+      <label className="mt-3 block text-[10px] text-slate-300">Swarm authority audit reason
+        <input value={swarmAuthorityReason} onChange={(event) => setSwarmAuthorityReason(event.target.value)} minLength={8} maxLength={500} disabled={!canRegisterEngineeringIdentity || swarmAuthorityBusy} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-violet-400/40 disabled:opacity-50"/>
+      </label>
+      {swarmAuthorityError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{swarmAuthorityError}</div>}
+      {swarmAuthorityMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{swarmAuthorityMessage}</div>}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9px] text-slate-500">Existing Director identity · exact additional scope · no key/session replacement</span>
+        <button type="button" onClick={() => void grantDirectorSwarmAuthority()} disabled={!canRegisterEngineeringIdentity || !workspaceId || swarmAuthorityBusy || swarmAuthorityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{swarmAuthorityBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{swarmAuthorityBusy ? 'Granting audited scope…' : 'Grant bounded Swarm authority'}</button>
+      </div>
+      {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
+    </div>
+
+    <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Director client key · Vault signer verification</div>
       <div className="mt-1 text-xs font-semibold text-slate-100">Enroll or renew a browser-held Ed25519 key and verify token signing</div>
       <p className="mt-1 text-[10px] leading-relaxed text-slate-400">On first use, generates a non-extractable private key in this browser and stores it in IndexedDB; only the public key is sent to KDO. The browser key remains active until revoked. Later uses keep that same registered key and renew a bounded 8-hour workload session without re-enrollment; issued access tokens are short-lived. The flow requests a one-time proof nonce, then issues and verifies a short-lived read/dispatch token. The token is discarded and never used for a mission.</p>
       <div className="mt-2 rounded-lg border border-amber-400/15 bg-amber-400/[.035] p-2 text-[9px] leading-relaxed text-amber-100">Use only this trusted device and browser profile. Do not clear this site's data or revoke the key unless you intend to retire it. The private key is not recoverable by KDO if browser storage is lost.</div>
