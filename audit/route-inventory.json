@@ -24,6 +24,12 @@
       "pr": 199,
       "branch": "feat/elite-organism-intelligence",
       "reason": "Added after the 1260b398 audit; not part of the baseline inventory."
+    },
+    {
+      "route": "system-testing-engine",
+      "pr": "https://github.com/Kanyoza2096/KDO-Control-plane-/pull/228",
+      "branch": "feat/system-testing-engine-console",
+      "rationale": "Dedicated read-only operations console for the independent KDO System Testing Engine; no execution or certification authority is exposed in the browser."
     }
   ],
   "source": {
@@ -1178,7 +1184,7 @@
     },
     {
       "id": "truth-decision-readiness",
-      "label": "Truth \u2192 Decision Readiness",
+      "label": "Truth → Decision Readiness",
       "tier": "critical",
       "level": "governance",
       "legacy": false,
