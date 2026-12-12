@@ -6,7 +6,7 @@ import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
 import { useStore } from '../../store/useStore';
 import { normalizeGitHubRepoResponse, type GitHubRepoPayload } from '../GitHubConnector/repoContract';
-import { DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, extractRepositoryBinding } from './repositoryBinding';
+import { buildRepositoryBindingPayload, DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, extractRepositoryBinding } from './repositoryBinding';
 import { ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE, ENGINEERING_REPOSITORY_BINDING_DEPENDENCY, ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY } from '../../lib/engineeringGatewayContract';
 import { normalizeActivityEvents, outcomeFacts, repositoryPinLabel, type WorkspaceTone } from './workspaceModel';
 
@@ -59,6 +59,7 @@ export function SoftwareEngineeringPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [decisionBusy, setDecisionBusy] = useState(false);
+  const [bindBusy, setBindBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
@@ -220,7 +221,18 @@ export function SoftwareEngineeringPage() {
   const bindRepository = async () => {
     if (!id) { setBindValidationError('Select a persisted task before binding a repository.'); return; }
     if (!repositoryBindingReady) { setBindValidationError(ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE); return; }
-    setBindValidationError(ENGINEERING_REPOSITORY_BINDING_DEPENDENCY);
+    const built = buildRepositoryBindingPayload({ repository_full_name: repositoryFullName, base_ref: baseRef, expected_revision: taskRevision });
+    if (!built.ok) { setBindValidationError(built.error); return; }
+    setBindBusy(true); setBindValidationError(null); setError(null); setNotice(null);
+    try {
+      const result = await api.bindEngineeringTaskRepository(id, built.payload) as AnyRecord;
+      if (result?.task_id !== id) throw new Error('Gateway returned an unexpected task identity. Repository binding was not confirmed.');
+      setNotice(`Repository binding accepted for ${built.payload.repository_full_name}. Refreshing the pinned revision evidence.`);
+      await load(true);
+      await loadSelected(id);
+    } catch (e) {
+      setBindValidationError(e instanceof Error ? e.message : 'Repository binding was not accepted. Refresh task evidence before retrying.');
+    } finally { setBindBusy(false); }
   };
 
   const focusProjectSelection = () => {
@@ -235,7 +247,7 @@ export function SoftwareEngineeringPage() {
       <div className="font-mono text-[10px] uppercase tracking-[.2em] text-cyan-200/70">KDO / Engineering Workspace / Conversational</div>
       <div className="mt-3 max-w-4xl">
         <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Describe the outcome. KDO runs the engineering workflow.</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Start with a natural-language objective. KDO creates the task. Repository binding is paused until the Control Plane gateway exposes the governed route; no execution starts without binding, admission, and approval.</p>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Start with a natural-language objective. KDO creates the task, binds a verified repository through KCPG, and keeps plan approval and build admission as separate governed steps.</p>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Metric label="Workspace" value={workspaceId || 'Not resolved'} />
@@ -304,7 +316,7 @@ export function SoftwareEngineeringPage() {
               <p className="mt-1 text-[10px] leading-5 text-slate-400">This task cannot be admitted until a repository is pinned. Current selection: <span className="font-mono text-slate-300">{repositoryFullName || 'none'}</span>{baseRef ? <> on <span className="font-mono text-slate-300">{baseRef}</span></> : null}.</p>
               {!repositoryBindingReady && <p className="mt-2 rounded-lg border border-amber-200/15 bg-black/15 p-2 text-[10px] leading-5 text-amber-100/80">Binding is paused until KCPG-Gateway exposes the Control Plane route. No direct backend call is made and this task remains unbound.</p>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => void bindRepository()} disabled={!repositoryBindingReady || !canBind || !repositoryFullName.trim()} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-amber-200/20 bg-amber-300/[.08] px-3 text-xs text-amber-100 disabled:opacity-40"><GitBranch className="h-3.5 w-3.5" />Bind selected repository</button>
+                <button type="button" onClick={() => void bindRepository()} disabled={!repositoryBindingReady || !canBind || !repositoryFullName.trim() || !Number.isInteger(taskRevision) || taskRevision < 1 || bindBusy} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-amber-200/20 bg-amber-300/[.08] px-3 text-xs text-amber-100 disabled:opacity-40">{bindBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <GitBranch className="h-3.5 w-3.5" />}{bindBusy ? 'Binding…' : 'Bind selected repository'}</button>
                 {repositoryBindingReady && <button type="button" onClick={focusProjectSelection} className="inline-flex h-9 items-center justify-center rounded-lg border border-white/10 bg-white/[.03] px-3 text-xs text-slate-300 hover:bg-white/[.06]">Change project</button>}
               </div>
               {bindValidationError && <div role="alert" className="mt-2 rounded-lg border border-rose-300/20 bg-rose-300/[.05] p-2.5 text-[10px] leading-5 text-rose-100">{bindValidationError}</div>}
