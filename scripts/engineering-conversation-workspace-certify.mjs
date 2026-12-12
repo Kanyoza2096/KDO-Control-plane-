@@ -11,6 +11,7 @@ import {
   planStepsFromPlanPayload,
   readPlanSteps,
   resolveRepositoryFromMessage,
+  resolveRepositoryRequest,
   revisionOf,
   taskIdOf,
   taskStateOf,
@@ -46,6 +47,37 @@ assert.equal(resolveRepositoryFromMessage('and/or'), null);
 assert.equal(resolveRepositoryFromMessage('repository is missing'), null);
 assert.equal(resolveRepositoryFromMessage('https://github.com/owner/repo'), null);
 assert.equal(resolveRepositoryFromMessage('just chatting'), null);
+
+// The reported objective must resolve to the exact repository it names.
+const REPORTED_OBJECTIVE = 'Create a test task to inspect Kanyoza2096/react-native_calculator at its bound revision. Analyse the existing calculator structure and propose a small, sensible unit-testing improvement. Generate and persist the plan for review only. Do not modify files, execute a build, commit, push, merge or deploy.';
+const objectiveRepository = resolveRepositoryRequest(REPORTED_OBJECTIVE);
+assert.equal(objectiveRepository.error, null);
+assert.equal(objectiveRepository.repository, 'Kanyoza2096/react-native_calculator');
+
+// A plain owner/name in a normal sentence needs no "repo" keyword, and the
+// underscore in the repository name is preserved exactly.
+assert.equal(resolveRepositoryRequest('please use Kanyoza2096/react-native_calculator at its bound revision').repository, 'Kanyoza2096/react-native_calculator');
+assert.equal(resolveRepositoryRequest('Inspect owner/my_repo for flaky tests').repository, 'owner/my_repo');
+assert.equal(resolveRepositoryRequest('bind it to owner/repo.').repository, 'owner/repo');
+
+// URLs are rejected with the real reason instead of being guessed at.
+for (const urlMessage of [
+  'https://github.com/Kanyoza2096/react-native_calculator',
+  'use https://github.com/Kanyoza2096/react-native_calculator please',
+  'git@github.com:Kanyoza2096/react-native_calculator.git',
+  'github.com/Kanyoza2096/react-native_calculator',
+]) {
+  const resolved = resolveRepositoryRequest(urlMessage);
+  assert.equal(resolved.repository, null, `URL must not resolve to a repository: ${urlMessage}`);
+  assert.equal(resolved.error, 'Use owner/name, not a repository URL.', `URL must report the URL error: ${urlMessage}`);
+}
+
+// Ambiguous messages and non-repository tokens are never bound.
+assert.equal(resolveRepositoryRequest('compare owner/one with owner/two').repository, null);
+assert.match(resolveRepositoryRequest('compare owner/one with owner/two').error, /more than one owner\/name/);
+assert.equal(resolveRepositoryRequest('the build failed on 2024/12/12').repository, null);
+assert.equal(resolveRepositoryRequest('edit src/pages/SoftwareEngineering/index.tsx').repository, null);
+assert.equal(resolveRepositoryRequest('no repository here').error, null);
 
 // ── Plan and pending-decision derivation ────────────────────────────────────
 assert.deepEqual(planStepsFromPlanPayload({ steps: ['one', 'two'] }), ['one', 'two']);
@@ -207,7 +239,16 @@ assert.deepEqual(emptyThread.planSteps, []);
 assert.equal(emptyThread.pending.pending, false);
 assert.equal(emptyThread.taskId, '');
 
-assert.equal(humanizeEventType('repository.pinned'), 'Repository verified');
+const unverifiedBindingThread = buildConversationThread({
+  task: { task_id: 'task-unverified', objective: 'Inspect calculator', status: 'proposed' },
+  detail: { task_id: 'task-unverified', revision: 1, repository: { full_name: 'owner/repo', base_ref: 'main' } },
+  events: [{ sequence: 1, event_type: 'repository.pinned', summary: 'Repository pinned' }],
+});
+assert.ok(unverifiedBindingThread.messages.some(message => message.label === 'Repository binding unverified'), 'a repository without an immutable SHA is never presented as verified');
+assert.ok(!unverifiedBindingThread.messages.some(message => message.label === 'Repository verified'), 'event labels cannot prove verification');
+assert.equal(unverifiedBindingThread.pending.pending, false);
+
+assert.equal(humanizeEventType('repository.pinned'), 'Repository binding reported');
 assert.equal(humanizeEventType('plan.submitted'), 'Waiting for approval');
 assert.equal(humanizeEventType('tests.passed'), 'Tests completed');
 assert.equal(humanizeEventType('worker.heartbeat'), 'Execution update');
@@ -225,7 +266,11 @@ assert.ok(page.includes('api.generateEngineeringPlan(taskId)'), 'plan generation
 assert.ok(page.includes('api.submitEngineeringPlan(taskId, steps)'), 'generated plans are persisted for review');
 assert.ok(page.includes('api.bindEngineeringTaskRepository(createdId, built.payload)'), 'new tasks auto-bind the configured repository');
 assert.ok(page.includes('DEFAULT_REPOSITORY_FULL_NAME'), 'the configured default repository is used');
-assert.ok(page.includes('resolveRepositoryFromMessage(request)'), 'a missing repository can be supplied in conversation');
+assert.ok(page.includes('resolveRepositoryRequest(request)'), 'a repository named in the conversation is resolved with its validation error');
+assert.ok(page.includes('verifyRepositoryBinding({'), 'bind responses and refreshed task evidence are verified before planning');
+assert.ok(page.includes('repositoryRequest.repository ?? DEFAULT_REPOSITORY_FULL_NAME'), 'the objective repository is used, with the configured default only as a fallback');
+assert.ok(page.includes('repositoryFullNameMatches'), 'an already bound task must match the requested repository');
+assert.ok(!page.includes('if (boundTaskId && boundTaskId !=='), 'a bind response without a task identity is no longer accepted');
 assert.ok(page.includes('api.decideEngineeringTask(currentId, decision, pending.revision)'), 'approval uses the existing revision-bound API');
 assert.ok(page.includes('pending.pending && <div'), 'Approve/Reject render only for a backend-reported pending decision');
 assert.ok(page.includes('!canReview'), 'role checks are retained');
@@ -234,7 +279,8 @@ assert.ok(page.includes('pendingNow.pending || pendingNow.reviewPending'), 'a re
 assert.ok(page.includes('pending.reviewPending && !pending.pending'), 'the UI explains when review evidence is incomplete');
 assert.ok(page.includes('Recorded in this browser only'), 'local follow-up messages are labelled as browser-only');
 assert.ok(page.includes('not sent to the backend or an agent'), 'the UI does not claim local follow-ups reach an agent');
-assert.ok(page.includes('no backend message route'), 'the missing continuation endpoint is documented in the UI');
+assert.ok(page.includes('ENGINEERING_TASK_MESSAGES_UNAVAILABLE_MESSAGE'), 'an unavailable follow-up route is explained from the contract');
+assert.ok(page.includes('backend PR #706'), 'the composer names the backend rollout dependency');
 assert.ok(!page.includes("I've added this to our conversation"), 'the UI does not imply a local follow-up was sent to the backend');
 
 assert.ok(page.includes('Approval and execution are separate governed backend actions'), 'the plan card does not claim execution state');
@@ -244,6 +290,16 @@ const continueSlice = page.slice(page.indexOf('const continueTask'), page.indexO
 assert.ok(continueSlice.length > 0);
 assert.ok(!continueSlice.includes('submitEngineeringTask'), 'retry/continuation never creates a duplicate task');
 assert.ok(continueSlice.includes('generateEngineeringPlan') || continueSlice.includes('preparePlan'), 'retry/continuation targets the existing task planner');
+assert.ok(continueSlice.indexOf('verifyRepositoryBinding({') >= 0 && continueSlice.indexOf('verifyRepositoryBinding({') < continueSlice.lastIndexOf('preparePlan(taskId)'), 'follow-up binding is verified before the planner runs');
+assert.ok(continueSlice.includes('repositoryFullNameMatches'), 'follow-ups compare the requested repository with the bound one');
+
+const startSlice = page.slice(page.indexOf('const startNewTask'), page.indexOf('const continueTask'));
+assert.ok(startSlice.indexOf('resolveRepositoryRequest(request)') < startSlice.indexOf('api.bindEngineeringTaskRepository(createdId'), 'the objective repository is resolved before binding');
+assert.ok(startSlice.indexOf('verifyRepositoryBinding({') < startSlice.indexOf('preparePlan(createdId)'), 'new-task binding is verified before the planner runs');
+assert.ok(startSlice.indexOf('if (!verification.ok) throw') < startSlice.indexOf('preparePlan(createdId)'), 'a failed binding throws before plan generation');
+assert.ok(startSlice.includes('repository_full_name: requestedRepository'), 'the resolved objective repository is the binding input');
+assert.ok(startSlice.includes('I stopped before planning'), 'a bind failure states that planning did not run');
+assert.ok(startSlice.includes('${message}'), 'the actual binding error is shown to the user');
 
 const decideSlice = page.slice(page.indexOf('const decide = async'), page.indexOf('const selectTask'));
 assert.ok(decideSlice.includes('decideEngineeringTask'));
@@ -291,13 +347,15 @@ assert.ok(api.includes("request('/engineering/console/tasks'"), 'task creation u
 assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/repository'), 'repository binding uses the KCPG route');
 assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/plan/generate'), 'plan generation uses the KCPG route');
 assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/decision'), 'decisions use the KCPG route');
-assert.ok(!api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/messages'), 'no unsupported engineering message route is invented');
+assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/messages'), 'follow-up messages use the documented KCPG route');
+assert.ok(api.includes('sendEngineeringTaskMessage'), 'the API client exposes the follow-up message method');
 assert.ok(!api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/continue'), 'no unsupported engineering continuation route is invented');
 assert.equal(pkg.scripts?.['test:engineering-conversation-workspace'], 'node --import tsx scripts/engineering-conversation-workspace-certify.mjs');
 
 console.log('PASS natural-language routing keeps retry/continue on the existing task');
 console.log('PASS follow-ups do not create duplicate tasks');
-console.log('PASS repository can be supplied in conversation');
+console.log('PASS objective and follow-up repository resolution preserves owner/name and rejects URLs or ambiguity');
+console.log('PASS binding verification requires task identity, matching repository and immutable SHA before planning');
 console.log('PASS pending decisions require a submitted/awaiting review, valid revision and reviewable plan');
 console.log('PASS approval_required policy flags never enable controls by themselves');
 console.log('PASS approved/rejected/closed review states never render controls');

@@ -5,6 +5,7 @@
 import { useStore } from '../store/useStore';
 import { parseLiveDashboard, type LiveDashboard } from './contracts';
 import { getKCPGRestBase, getKCPGOrigin, isAllowedKCPGUrl } from './kcpgEndpoint';
+import type { EngineeringTaskMessagePayload } from './engineeringFollowUpContract';
 import { unsupportedEndpoint } from './unsupportedEndpoint';
 import { normalizeGatewaySession, workspaceMatches } from './sessionContract';
 import { requireWorkspaceContext } from './workspaceIsolation';
@@ -240,6 +241,10 @@ export const api = {
   bindEngineeringTaskRepository: (taskId: string, payload: { repository_full_name: string; base_ref?: string; expected_revision: number }) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/repository`, { method: 'POST', body: JSON.stringify(payload) }),
   submitEngineeringPlan: (taskId: string, steps: string[]) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/plan`, { method: 'POST', body: JSON.stringify({ steps }) }),
   generateEngineeringPlan: (taskId: string) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/plan/generate`, { method: 'POST' }),
+  // Follow-up messages use the same authenticated KCPG transport. The backend
+  // contract is Kanyoza2096/AI-Automation-Platform PR #706, which is not merged
+  // or deployed yet; callers must handle an unavailable route honestly.
+  sendEngineeringTaskMessage: (taskId: string, payload: EngineeringTaskMessagePayload) => request(`/engineering/console/tasks/${encodeURIComponent(taskId)}/messages`, { method: 'POST', body: JSON.stringify(payload) }),
 
   getControlCommands: () => request('/commands'),
   getJob: (jobId: string) => request(`/jobs/${encodeURIComponent(jobId)}`),

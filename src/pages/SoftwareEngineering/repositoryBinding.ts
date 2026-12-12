@@ -195,6 +195,10 @@ const REPOSITORY_NAME_PATHS = [
   'task.repository.full_name',
   'task.repository_binding.repository_full_name',
   'task.repository_binding.repository_ref',
+  'data.task.repository_full_name',
+  'data.task.repository_ref',
+  'data.task.repository.full_name',
+  'data.task.repository_binding.repository_full_name',
   'data.repository_full_name',
   'data.repository_ref',
   'data.repository.full_name',
@@ -217,6 +221,8 @@ const BASE_REF_PATHS = [
   'task.repository.base_ref',
   'task.repository.ref',
   'task.repository_binding.base_ref',
+  'data.task.repository.base_ref',
+  'data.task.repository.ref',
   'data.base_ref',
   'data.repository.base_ref',
   'result.base_ref',
@@ -240,6 +246,8 @@ const BASE_REVISION_PATHS = [
   'task.repository.base_revision',
   'task.repository.revision',
   'task.repository_binding.base_revision',
+  'data.task.repository.base_revision',
+  'data.task.repository.revision',
   'data.base_revision',
   'data.repository.base_revision',
   'result.base_revision',
@@ -254,4 +262,94 @@ export function extractRepositoryBinding(value: unknown): RepositoryBindingRepor
     base_revision: readString(value, BASE_REVISION_PATHS) ?? baseSha,
     base_sha: baseSha,
   };
+}
+
+const BINDING_TASK_ID_PATHS = [
+  'task_id',
+  'task.task_id',
+  'data.task_id',
+  'data.task.task_id',
+  'result.task_id',
+  'result.task.task_id',
+];
+
+const DETAIL_TASK_ID_PATHS = [...BINDING_TASK_ID_PATHS, 'id', 'task.id', 'data.id', 'result.id'];
+
+/** GitHub treats owner/name case-insensitively; everything else must match exactly. */
+export function repositoryFullNameMatches(left: unknown, right: unknown): boolean {
+  if (typeof left !== 'string' || typeof right !== 'string') return false;
+  const a = left.trim().toLowerCase();
+  const b = right.trim().toLowerCase();
+  return Boolean(a) && a === b;
+}
+
+export type RepositoryBindingVerificationStage = 'response' | 'persisted';
+
+export interface RepositoryBindingVerification {
+  ok: boolean;
+  error: string | null;
+  stage: RepositoryBindingVerificationStage | null;
+  binding: RepositoryBindingReport;
+}
+
+function failedVerification(
+  stage: RepositoryBindingVerificationStage,
+  error: string,
+  binding: RepositoryBindingReport,
+): RepositoryBindingVerification {
+  return { ok: false, error, stage, binding };
+}
+
+/**
+ * A bind response and the refreshed task evidence must both prove the same
+ * task, repository and immutable commit. Generic activity labels are not
+ * evidence, so nothing may be planned until both checks pass.
+ */
+export function verifyRepositoryBinding(input: {
+  taskId: string;
+  requestedFullName: string;
+  response?: unknown;
+  detail?: unknown;
+}): RepositoryBindingVerification {
+  const taskId = input.taskId.trim();
+  const requested = input.requestedFullName.trim();
+  let binding = extractRepositoryBinding(input.response);
+
+  if (input.response !== undefined) {
+    const responseTaskId = readString(input.response, BINDING_TASK_ID_PATHS);
+    if (!responseTaskId) {
+      return failedVerification('response', 'The repository binding response did not confirm the task identity. No plan was generated.', binding);
+    }
+    if (responseTaskId !== taskId) {
+      return failedVerification('response', `The repository binding response was for task ${responseTaskId}, not ${taskId}. No plan was generated.`, binding);
+    }
+    if (!binding.repository_full_name) {
+      return failedVerification('response', 'The repository binding response did not report a bound repository. No plan was generated.', binding);
+    }
+    if (!repositoryFullNameMatches(binding.repository_full_name, requested)) {
+      return failedVerification('response', `The repository binding response reported ${binding.repository_full_name}, not the requested ${requested}. No plan was generated.`, binding);
+    }
+    if (!binding.base_sha) {
+      return failedVerification('response', 'The repository binding response did not include an immutable commit SHA. The binding is not verified, so no plan was generated.', binding);
+    }
+  }
+
+  if (input.detail !== undefined) {
+    binding = extractRepositoryBinding(input.detail);
+    const detailTaskId = readString(input.detail, DETAIL_TASK_ID_PATHS);
+    if (detailTaskId && detailTaskId !== taskId) {
+      return failedVerification('persisted', `Refreshed task evidence was for task ${detailTaskId}, not ${taskId}. No plan was generated.`, binding);
+    }
+    if (!binding.repository_full_name) {
+      return failedVerification('persisted', 'Refreshed task evidence does not report a bound repository. The binding was not persisted, so no plan was generated.', binding);
+    }
+    if (!repositoryFullNameMatches(binding.repository_full_name, requested)) {
+      return failedVerification('persisted', `Refreshed task evidence reports repository ${binding.repository_full_name}, not the requested ${requested}. No plan was generated.`, binding);
+    }
+    if (!binding.base_sha) {
+      return failedVerification('persisted', 'Refreshed task evidence does not report an immutable commit SHA. The binding is not verified, so no plan was generated.', binding);
+    }
+  }
+
+  return { ok: true, error: null, stage: null, binding };
 }

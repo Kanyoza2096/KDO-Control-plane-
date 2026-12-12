@@ -8,8 +8,10 @@ import {
   extractPinnedBaseSha,
   extractRepositoryBinding,
   isPinnedSha,
+  repositoryFullNameMatches,
   validateBaseRef,
   validateRepositoryFullName,
+  verifyRepositoryBinding,
 } from '../src/pages/SoftwareEngineering/repositoryBinding.ts';
 import {
   ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE,
@@ -101,6 +103,123 @@ assert.deepEqual(extractRepositoryBinding({ repository: { full_name: 'owner/repo
 });
 assert.equal(extractRepositoryBinding({ repository_ref: 'https://github.com/owner/repo' }).repository_full_name, 'https://github.com/owner/repo');
 
+// ── Binding response + persisted evidence verification ──────────────────────
+const TASK_ID = 'task-abc';
+const REPO = 'Kanyoza2096/react-native_calculator';
+const bindingResponse = {
+  task_id: TASK_ID,
+  repository: { full_name: REPO, base_ref: 'main', base_sha: SHA1 },
+};
+const persistedDetail = {
+  task_id: TASK_ID,
+  revision: 2,
+  repository: { full_name: REPO, base_ref: 'main', base_sha: SHA1 },
+};
+
+assert.equal(repositoryFullNameMatches(REPO, 'kanyoza2096/REACT-NATIVE_CALCULATOR'), true);
+assert.equal(repositoryFullNameMatches(REPO, 'Kanyoza2096/react-native-calculator'), false);
+assert.equal(repositoryFullNameMatches(null, REPO), false);
+
+const verified = verifyRepositoryBinding({ taskId: TASK_ID, requestedFullName: REPO, response: bindingResponse, detail: persistedDetail });
+assert.equal(verified.ok, true);
+assert.equal(verified.error, null);
+assert.equal(verified.binding.repository_full_name, REPO);
+assert.equal(verified.binding.base_sha, SHA1);
+assert.equal(verifyRepositoryBinding({ taskId: TASK_ID, requestedFullName: REPO, response: bindingResponse }).ok, true, 'a bind response alone can be verified');
+assert.equal(verifyRepositoryBinding({ taskId: TASK_ID, requestedFullName: REPO, detail: persistedDetail }).ok, true, 'persisted evidence alone can be verified');
+
+// The underscore in the repository name must survive unchanged.
+assert.equal(verifyRepositoryBinding({ taskId: TASK_ID, requestedFullName: REPO, response: bindingResponse, detail: persistedDetail }).binding.repository_full_name, REPO);
+
+// GitHub is case-insensitive, so a differently-cased echo still matches.
+assert.equal(verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: 'kanyoza2096/React-Native_Calculator',
+  response: bindingResponse,
+  detail: persistedDetail,
+}).ok, true);
+
+const missingResponseTaskId = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: { repository: { full_name: REPO, base_sha: SHA1 } },
+  detail: persistedDetail,
+});
+assert.equal(missingResponseTaskId.ok, false);
+assert.equal(missingResponseTaskId.stage, 'response');
+assert.match(missingResponseTaskId.error, /did not confirm the task identity/);
+
+const mismatchedResponseTask = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: { ...bindingResponse, task_id: 'task-other' },
+  detail: persistedDetail,
+});
+assert.equal(mismatchedResponseTask.ok, false);
+assert.equal(mismatchedResponseTask.stage, 'response');
+assert.match(mismatchedResponseTask.error, /task-other/);
+
+const mismatchedRepository = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: { task_id: TASK_ID, repository: { full_name: 'someone/else', base_sha: SHA1 } },
+  detail: persistedDetail,
+});
+assert.equal(mismatchedRepository.ok, false);
+assert.equal(mismatchedRepository.stage, 'response');
+assert.match(mismatchedRepository.error, /someone\/else/);
+assert.match(mismatchedRepository.error, /Kanyoza2096\/react-native_calculator/);
+
+const missingResponseSha = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: { task_id: TASK_ID, repository: { full_name: REPO, base_ref: 'main' } },
+  detail: persistedDetail,
+});
+assert.equal(missingResponseSha.ok, false);
+assert.equal(missingResponseSha.stage, 'response');
+assert.match(missingResponseSha.error, /immutable commit SHA/);
+assert.match(missingResponseSha.error, /no plan was generated/i);
+
+const unpersistedBinding = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: bindingResponse,
+  detail: { task_id: TASK_ID, revision: 2, repository: null },
+});
+assert.equal(unpersistedBinding.ok, false);
+assert.equal(unpersistedBinding.stage, 'persisted');
+assert.match(unpersistedBinding.error, /does not report a bound repository/);
+
+const unpersistedSha = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: bindingResponse,
+  detail: { task_id: TASK_ID, revision: 2, repository: { full_name: REPO, base_ref: 'main' } },
+});
+assert.equal(unpersistedSha.ok, false);
+assert.equal(unpersistedSha.stage, 'persisted');
+assert.match(unpersistedSha.error, /immutable commit SHA/);
+
+const persistedMismatch = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: bindingResponse,
+  detail: { task_id: TASK_ID, revision: 2, repository: { full_name: 'someone/else', base_sha: SHA1 } },
+});
+assert.equal(persistedMismatch.ok, false);
+assert.equal(persistedMismatch.stage, 'persisted');
+
+const persistedOtherTask = verifyRepositoryBinding({
+  taskId: TASK_ID,
+  requestedFullName: REPO,
+  response: bindingResponse,
+  detail: { ...persistedDetail, task_id: 'task-other' },
+});
+assert.equal(persistedOtherTask.ok, false);
+assert.equal(persistedOtherTask.stage, 'persisted');
+assert.match(persistedOtherTask.error, /task-other/);
+
 const contract = read('src/lib/engineeringGatewayContract.ts');
 assert.equal(ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY, true, 'deployed KCPG repository binding route is enabled');
 assert.equal(ENGINEERING_REPOSITORY_BINDING_ROUTE_TEMPLATE, '/engineering/console/tasks/{task_id}/repository');
@@ -154,6 +273,8 @@ console.log('PASS repository full-name validation');
 console.log('PASS base-ref validation');
 console.log('PASS revision-bound payload construction');
 console.log('PASS pinned SHA extraction and rejection of unverified hashes');
+console.log('PASS bind response task identity, repository and immutable SHA verification');
+console.log('PASS refreshed task evidence must persist the same binding before planning');
 console.log('PASS deployed Control Plane gateway route contract');
 console.log('PASS authenticated gateway-only repository binding call');
 console.log('PASS inspector selector, explicit input, base-ref, and pinned SHA wiring');

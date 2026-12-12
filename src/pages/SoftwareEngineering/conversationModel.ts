@@ -5,6 +5,11 @@ type AnyRecord = Record<string, any>;
 
 export type UserMessageIntent = 'new-task' | 'retry-plan' | 'follow-up';
 
+export interface RepositoryRequestResolution {
+  repository: string | null;
+  error: string | null;
+}
+
 export interface PendingDecision {
   pending: boolean;
   revision: number | null;
@@ -40,8 +45,9 @@ const NEW_TASK_PATTERN = /^\s*(?:new\s+(?:task|request|conversation)|start\s+(?:
 // planner for a fresh proposal and submits that proposal for review.
 const RETRY_PLAN_PATTERN = /\b(?:retry|re-?try|regenerate|re-?generate|try\s+again|continue|resume|carry\s+on|go\s+ahead|proceed|generate\s+(?:the\s+)?plan|plan\s+again|retry\s+(?:the\s+)?plan)\b/i;
 
-const REPOSITORY_TOKEN_PATTERN = /\b[A-Za-z0-9][A-Za-z0-9-]{0,37}\/[A-Za-z0-9._-]{1,100}\b/;
-const REPOSITORY_CONTEXT_PATTERN = /\b(?:repo|repository|github|git)\b/i;
+const REPOSITORY_TOKEN_PATTERN = /\b[A-Za-z0-9][A-Za-z0-9-]{0,37}\/[A-Za-z0-9._-]{1,100}\b/g;
+const REPOSITORY_URL_PATTERN = /(?:[a-z][a-z0-9+.-]*:\/\/|git@[^\s:/]+:|(?:^|\s)(?:www\.)?(?:github|gitlab)\.com\/)/i;
+const REPOSITORY_URL_ERROR = 'Use owner/name, not a repository URL.';
 const RESERVED_REPOSITORY_OWNERS = new Set(['and', 'or', 'the', 'a', 'an', 'to', 'in', 'on', 'of', 'for', 'with', 'use', 'my', 'your', 'this', 'that']);
 
 export const PENDING_REVIEW_STATES = [
@@ -134,20 +140,50 @@ export function classifyUserMessage(raw: string, context: { hasActiveTask: boole
 }
 
 /**
- * Extract an owner/name repository from a natural-language message. Only
- * returns a value when the message clearly talks about a repository and the
- * token passes the same validation used by the binding API.
+ * Resolve the repository an objective or follow-up asks for. A plain
+ * owner/name token is accepted anywhere in the sentence (no "repo" keyword
+ * required), but URLs and messages naming more than one repository are
+ * rejected instead of guessing. Repository names are never rewritten.
  */
-export function resolveRepositoryFromMessage(raw: string): string | null {
+export function resolveRepositoryRequest(raw: string): RepositoryRequestResolution {
   const message = raw.trim();
-  if (!message) return null;
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(message)) return null;
-  const bare = message.match(/^([A-Za-z0-9][A-Za-z0-9-]{0,37}\/[A-Za-z0-9._-]{1,100})$/);
-  const match = bare ? bare : REPOSITORY_CONTEXT_PATTERN.test(message) ? message.match(REPOSITORY_TOKEN_PATTERN) : null;
-  if (!match) return null;
-  const candidate = match[1] ?? match[0];
-  if (RESERVED_REPOSITORY_OWNERS.has(candidate.split('/')[0].toLowerCase())) return null;
-  return validateRepositoryFullName(candidate) ? null : candidate;
+  if (!message) return { repository: null, error: null };
+  if (REPOSITORY_URL_PATTERN.test(message)) return { repository: null, error: REPOSITORY_URL_ERROR };
+
+  const seen = new Set<string>();
+  const candidates: string[] = [];
+  for (const match of message.matchAll(REPOSITORY_TOKEN_PATTERN)) {
+    const candidate = match[0];
+    const start = match.index ?? 0;
+    const end = start + candidate.length;
+    // A token inside a longer path (src/pages/index.tsx) is not a repository.
+    if (message[start - 1] === '/' || message[end] === '/') continue;
+    const owner = candidate.split('/')[0];
+    if (RESERVED_REPOSITORY_OWNERS.has(owner.toLowerCase())) continue;
+    // GitHub owners always contain a letter; this rejects date-like tokens.
+    if (!/[A-Za-z]/.test(owner)) continue;
+    const key = candidate.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    candidates.push(candidate);
+  }
+
+  if (candidates.length > 1) {
+    return {
+      repository: null,
+      error: `I found more than one owner/name in this message (${candidates.join(', ')}). Reply with exactly one repository so I do not bind the wrong one.`,
+    };
+  }
+  if (!candidates.length) return { repository: null, error: null };
+
+  const candidate = candidates[0];
+  const validationError = validateRepositoryFullName(candidate);
+  if (validationError) return { repository: null, error: validationError };
+  return { repository: candidate, error: null };
+}
+
+export function resolveRepositoryFromMessage(raw: string): string | null {
+  return resolveRepositoryRequest(raw).repository;
 }
 
 export function planStepsFromPlanPayload(payload: unknown): string[] {
@@ -250,10 +286,10 @@ export function humanizeEventType(type: unknown): string {
     'task_created': 'Request received',
     'task_submitted': 'Request received',
     'request_created': 'Request received',
-    'repository_bound': 'Repository verified',
-    'repository_pinned': 'Repository verified',
-    'repository_binding': 'Repository verified',
-    'task_repository_bound': 'Repository verified',
+    'repository_bound': 'Repository binding reported',
+    'repository_pinned': 'Repository binding reported',
+    'repository_binding': 'Repository binding reported',
+    'task_repository_bound': 'Repository binding reported',
     'plan_generated': 'Plan prepared',
     'plan_proposed': 'Plan prepared',
     'plan_prepared': 'Plan prepared',
@@ -331,16 +367,25 @@ function sortEvents(events: unknown[]): AnyRecord[] {
 function repositoryMessage(binding: ReturnType<typeof extractRepositoryBinding>): ConversationMessage | null {
   if (!binding.repository_full_name) return null;
   const sha = shortSha(binding.base_sha);
+  if (!sha) {
+    return {
+      id: 'state-repository',
+      role: 'kdo',
+      kind: 'lifecycle',
+      label: 'Repository binding unverified',
+      text: `Task evidence names repository ${binding.repository_full_name}, but no immutable commit SHA is reported. The binding is not verified, so planning must not proceed.`,
+      timestamp: null,
+      tone: 'warning',
+    };
+  }
   return {
     id: 'state-repository',
     role: 'kdo',
     kind: 'lifecycle',
     label: 'Repository verified',
-    text: sha
-      ? `Repository ${binding.repository_full_name} is pinned to ${sha}.`
-      : `Repository ${binding.repository_full_name} is bound. The backend has not reported the pinned SHA yet.`,
+    text: `Repository ${binding.repository_full_name} is pinned to ${sha}.`,
     timestamp: null,
-    tone: sha ? 'success' : 'warning',
+    tone: 'success',
   };
 }
 
@@ -391,7 +436,9 @@ export function buildConversationThread(input: {
   });
 
   const repository = repositoryMessage(binding);
-  if (repository && !categories.has('repository')) messages.push(repository);
+  // An unverified binding is always stated, even when a repository event exists,
+  // because a generic event label must not stand in for verification.
+  if (repository && (!binding.base_sha || !categories.has('repository'))) messages.push(repository);
 
   if (planSteps.length && !categories.has('plan')) {
     const planState = pending.state ?? '';
