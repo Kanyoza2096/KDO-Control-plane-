@@ -1,0 +1,392 @@
+import { extractRepositoryBinding, validateRepositoryFullName } from './repositoryBinding';
+import { shortSha, toneFor, type WorkspaceTone } from './workspaceModel';
+
+type AnyRecord = Record<string, any>;
+
+export type UserMessageIntent = 'new-task' | 'retry-plan' | 'follow-up';
+
+export interface PendingDecision {
+  pending: boolean;
+  revision: number | null;
+  state: string | null;
+}
+
+export interface ConversationMessage {
+  id: string;
+  role: 'kdo';
+  kind: 'lifecycle' | 'activity';
+  label: string;
+  text: string;
+  timestamp: string | null;
+  tone: WorkspaceTone;
+}
+
+export interface ConversationThread {
+  taskId: string;
+  objective: string;
+  messages: ConversationMessage[];
+  planSteps: string[];
+  pending: PendingDecision;
+  repositoryLabel: string | null;
+  taskState: string;
+}
+
+const NEW_TASK_PATTERN = /^\s*(?:new\s+(?:task|request|conversation)|start\s+(?:a\s+)?new(?:\s+(?:task|request|conversation))?|another\s+(?:task|request)|different\s+(?:task|request)|create\s+(?:a\s+)?new\s+(?:task|request))\b/i;
+
+// "continue" and "proceed" are treated as a request to carry on with the
+// selected task. The handler never auto-approves; it only asks the existing
+// planner for a fresh proposal and submits that proposal for review.
+const RETRY_PLAN_PATTERN = /\b(?:retry|re-?try|regenerate|re-?generate|try\s+again|continue|resume|carry\s+on|go\s+ahead|proceed|generate\s+(?:the\s+)?plan|plan\s+again|retry\s+(?:the\s+)?plan)\b/i;
+
+const REPOSITORY_TOKEN_PATTERN = /\b[A-Za-z0-9][A-Za-z0-9-]{0,37}\/[A-Za-z0-9._-]{1,100}\b/;
+const REPOSITORY_CONTEXT_PATTERN = /\b(?:repo|repository|github|git)\b/i;
+const RESERVED_REPOSITORY_OWNERS = new Set(['and', 'or', 'the', 'a', 'an', 'to', 'in', 'on', 'of', 'for', 'with', 'use', 'my', 'your', 'this', 'that']);
+
+export const PENDING_REVIEW_STATES = [
+  'submitted',
+  'pending',
+  'pending_review',
+  'awaiting_review',
+  'awaiting_approval',
+  'approval_required',
+  'needs_review',
+  'requires_approval',
+  'review_required',
+] as const;
+
+export const PENDING_REVIEW_STATE_PATTERN = /awaiting approval|pending approval|approval required|needs review|awaiting review|pending review|review required/;
+
+function record(value: unknown): AnyRecord {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as AnyRecord : {};
+}
+
+function text(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
+}
+
+function firstText(...values: unknown[]): string {
+  for (const value of values) {
+    const candidate = text(value);
+    if (candidate) return candidate;
+  }
+  return '';
+}
+
+export function taskIdOf(task: unknown): string {
+  const item = record(task);
+  return firstText(item.task_id, item.id);
+}
+
+export function taskStateOf(task: unknown, detail?: unknown): string {
+  const item = record(task);
+  const body = record(detail);
+  return firstText(item.status, item.state, body.status, body.state, 'unknown')
+    .toLowerCase()
+    .replaceAll('_', ' ');
+}
+
+export function revisionOf(task: unknown, detail?: unknown): number | null {
+  const item = record(task);
+  const body = record(detail);
+  const summary = record(body.summary);
+  const raw = body.revision ?? record(body.task).revision ?? summary.revision ?? item.revision;
+  const revision = Number(raw);
+  return Number.isInteger(revision) && revision >= 1 ? revision : null;
+}
+
+/**
+ * Decide whether a natural-language message continues the selected task or
+ * clearly starts a new one. A retry/continue message must never create a new
+ * task: the caller routes it to the existing task ID.
+ */
+export function classifyUserMessage(raw: string, context: { hasActiveTask: boolean }): UserMessageIntent {
+  const message = raw.trim();
+  if (!context.hasActiveTask) return 'new-task';
+  if (NEW_TASK_PATTERN.test(message)) return 'new-task';
+  if (RETRY_PLAN_PATTERN.test(message)) return 'retry-plan';
+  return 'follow-up';
+}
+
+/**
+ * Extract an owner/name repository from a natural-language message. Only
+ * returns a value when the message clearly talks about a repository and the
+ * token passes the same validation used by the binding API.
+ */
+export function resolveRepositoryFromMessage(raw: string): string | null {
+  const message = raw.trim();
+  if (!message) return null;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(message)) return null;
+  const bare = message.match(/^([A-Za-z0-9][A-Za-z0-9-]{0,37}\/[A-Za-z0-9._-]{1,100})$/);
+  const match = bare ? bare : REPOSITORY_CONTEXT_PATTERN.test(message) ? message.match(REPOSITORY_TOKEN_PATTERN) : null;
+  if (!match) return null;
+  const candidate = match[1] ?? match[0];
+  if (RESERVED_REPOSITORY_OWNERS.has(candidate.split('/')[0].toLowerCase())) return null;
+  return validateRepositoryFullName(candidate) ? null : candidate;
+}
+
+export function planStepsFromPlanPayload(payload: unknown): string[] {
+  const body = record(payload);
+  const candidates = [body.steps, body.plan_steps, record(body.plan).steps, record(body.data).steps, record(record(body.data).plan).steps];
+  for (const candidate of candidates) {
+    if (!Array.isArray(candidate)) continue;
+    const steps = candidate.filter((step): step is string => typeof step === 'string' && step.trim().length > 0).map(step => step.trim());
+    if (steps.length) return steps;
+  }
+  return [];
+}
+
+export function readPlanSteps(detail: unknown): string[] {
+  const body = record(detail);
+  const task = record(body.task);
+  const candidates = [
+    record(body.evidence).plan_review,
+    record(body.plan_review),
+    record(body.plan),
+    record(task.evidence).plan_review,
+    record(task.plan_review),
+  ];
+  const evidence = record(body.evidence);
+  const taskEvidence = record(task.evidence);
+  const direct = [evidence.plan_steps, body.plan_steps, taskEvidence.plan_steps, task.plan_steps];
+  for (const steps of direct) {
+    const parsed = planStepsFromPlanPayload({ steps });
+    if (parsed.length) return parsed;
+  }
+  for (const review of candidates) {
+    const steps = planStepsFromPlanPayload(review);
+    if (steps.length) return steps;
+  }
+  return planStepsFromPlanPayload(body);
+}
+
+export function readPlanReviewState(detail: unknown): string | null {
+  const body = record(detail);
+  const task = record(body.task);
+  const review = record(record(body.evidence).plan_review);
+  const fallback = record(body.plan_review);
+  const nested = record(record(task.evidence).plan_review);
+  const taskReview = record(task.plan_review);
+  const value = firstText(
+    review.state,
+    review.status,
+    fallback.state,
+    fallback.status,
+    nested.state,
+    nested.status,
+    taskReview.state,
+    taskReview.status,
+    body.plan_review_state,
+    record(body.evidence).plan_review_status,
+    task.plan_review_state,
+  );
+  return value ? value.toLowerCase().replace(/\s+/g, '_') : null;
+}
+
+/**
+ * Approve/Reject may only render when the backend actually reports a pending
+ * authorization decision. A local "submitted" message is not enough.
+ */
+export function derivePendingDecision(task: unknown, detail?: unknown): PendingDecision {
+  const item = record(task);
+  const body = record(detail);
+  const revision = revisionOf(item, body);
+  const reviewState = readPlanReviewState(body) ?? readPlanReviewState(item);
+  const state = taskStateOf(item, body);
+  const approvalFlag = Boolean(body.approval_required ?? record(body.task).approval_required ?? item.approval_required);
+  const pending = Boolean(
+    (reviewState && (PENDING_REVIEW_STATES as readonly string[]).includes(reviewState))
+    || PENDING_REVIEW_STATE_PATTERN.test(state)
+    || approvalFlag,
+  );
+  return { pending, revision, state: reviewState ?? (state === 'unknown' ? null : state) };
+}
+
+export function humanizeEventType(type: unknown): string {
+  const raw = text(type);
+  if (!raw) return 'Engineering update';
+  const key = raw.toLowerCase().replace(/[\s.-]+/g, '_');
+  const exact: Record<string, string> = {
+    'task_created': 'Request received',
+    'task_submitted': 'Request received',
+    'request_created': 'Request received',
+    'repository_bound': 'Repository verified',
+    'repository_pinned': 'Repository verified',
+    'repository_binding': 'Repository verified',
+    'task_repository_bound': 'Repository verified',
+    'plan_generated': 'Plan prepared',
+    'plan_proposed': 'Plan prepared',
+    'plan_prepared': 'Plan prepared',
+    'plan_submitted': 'Waiting for approval',
+    'plan_review_requested': 'Waiting for approval',
+    'approval_requested': 'Waiting for approval',
+    'plan_approved': 'Plan approved',
+    'plan_rejected': 'Plan rejected',
+    'build_started': 'Build started',
+    'execution_started': 'Build started',
+    'build_completed': 'Build completed',
+    'execution_completed': 'Build completed',
+    'test_started': 'Tests started',
+    'tests_started': 'Tests started',
+    'test_completed': 'Tests completed',
+    'tests_completed': 'Tests completed',
+    'tests_passed': 'Tests completed',
+    'task_completed': 'Task completed',
+    'task_verified': 'Task verified',
+    'task_failed': 'Task failed',
+  };
+  if (exact[key]) return exact[key];
+  if (/repository|repo/.test(key)) return 'Repository update';
+  if (/plan/.test(key)) return 'Plan update';
+  if (/approv|review|decision/.test(key)) return 'Approval update';
+  if (/build/.test(key)) return 'Build update';
+  if (/test/.test(key)) return 'Test update';
+  if (/verif/.test(key)) return 'Verification update';
+  if (/execut|worker|run/.test(key)) return 'Execution update';
+  if (/fail|error|reject|blocked|denied/.test(key)) return 'Failure';
+  if (/complet|finish|done|success/.test(key)) return 'Result';
+  return raw.replace(/[._-]+/g, ' ').replace(/\b\w/g, character => character.toUpperCase());
+}
+
+function eventCategory(type: unknown): string {
+  const key = text(type).toLowerCase();
+  if (/request|task_created|task_submitted/.test(key)) return 'request';
+  if (/repository|repo/.test(key)) return 'repository';
+  if (/plan/.test(key)) return 'plan';
+  if (/approv|review|decision/.test(key)) return 'approval';
+  return 'activity';
+}
+
+function eventMessage(event: unknown): string {
+  const item = record(event);
+  const payload = record(item.payload);
+  const summary = firstText(
+    item.summary,
+    item.message,
+    payload.message,
+    payload.summary,
+    item.description,
+    payload.detail,
+    payload.reason,
+  );
+  return summary || `${humanizeEventType(item.event_type ?? item.type ?? item.kind)}.`;
+}
+
+function eventTimestamp(event: unknown): string | null {
+  const item = record(event);
+  return firstText(item.created_at, item.timestamp, item.occurred_at) || null;
+}
+
+function eventKey(event: unknown, index: number): string {
+  const item = record(event);
+  return `${firstText(item.sequence, item.sequence_no, item.id) || 'event'}-${index}`;
+}
+
+function sortEvents(events: unknown[]): AnyRecord[] {
+  return events
+    .map(event => record(event))
+    .sort((left, right) => Number(left.sequence ?? left.sequence_no ?? 0) - Number(right.sequence ?? right.sequence_no ?? 0));
+}
+
+function repositoryMessage(binding: ReturnType<typeof extractRepositoryBinding>): ConversationMessage | null {
+  if (!binding.repository_full_name) return null;
+  const sha = shortSha(binding.base_sha);
+  return {
+    id: 'state-repository',
+    role: 'kdo',
+    kind: 'lifecycle',
+    label: 'Repository verified',
+    text: sha
+      ? `Repository ${binding.repository_full_name} is pinned to ${sha}.`
+      : `Repository ${binding.repository_full_name} is bound. The backend has not reported the pinned SHA yet.`,
+    timestamp: null,
+    tone: sha ? 'success' : 'warning',
+  };
+}
+
+export function buildConversationThread(input: {
+  task: unknown;
+  detail: unknown;
+  events: unknown[];
+  planSteps?: string[];
+  maxEvents?: number;
+}): ConversationThread {
+  const task = record(input.task);
+  const detail = record(input.detail);
+  const binding = extractRepositoryBinding(detail);
+  const taskId = taskIdOf(task) || taskIdOf(detail) || taskIdOf(detail.task);
+  const objective = firstText(task.objective, task.title, detail.objective, record(detail.task).objective);
+  const backendSteps = readPlanSteps(detail);
+  const planSteps = (backendSteps.length ? backendSteps : (input.planSteps ?? [])).filter(step => step.trim().length > 0);
+  const pending = derivePendingDecision(task, detail);
+  const state = taskStateOf(task, detail);
+  const events = sortEvents(Array.isArray(input.events) ? input.events : []);
+  const categories = new Set(events.map(event => eventCategory(event.event_type ?? event.type ?? event.kind)));
+  const messages: ConversationMessage[] = [];
+
+  if (taskId && !categories.has('request')) {
+    messages.push({
+      id: 'state-request',
+      role: 'kdo',
+      kind: 'lifecycle',
+      label: 'Request received',
+      text: `Request received. I'm tracking this as task ${taskId}.`,
+      timestamp: firstText(task.created_at, detail.created_at) || null,
+      tone: 'neutral',
+    });
+  }
+
+  const visibleEvents = input.maxEvents && input.maxEvents > 0 ? events.slice(-input.maxEvents) : events;
+  visibleEvents.forEach((event, index) => {
+    const type = event.event_type ?? event.type ?? event.kind;
+    messages.push({
+      id: eventKey(event, index),
+      role: 'kdo',
+      kind: 'activity',
+      label: humanizeEventType(type),
+      text: eventMessage(event),
+      timestamp: eventTimestamp(event),
+      tone: toneFor(`${type ?? ''} ${eventMessage(event)}`),
+    });
+  });
+
+  const repository = repositoryMessage(binding);
+  if (repository && !categories.has('repository')) messages.push(repository);
+
+  if (planSteps.length && !categories.has('plan')) {
+    messages.push({
+      id: 'state-plan',
+      role: 'kdo',
+      kind: 'lifecycle',
+      label: 'Plan prepared',
+      text: pending.pending
+        ? `I prepared a ${planSteps.length}-step plan and submitted it for independent review. Nothing has been built or executed.`
+        : `I prepared a ${planSteps.length}-step plan for this task. Review it below. Nothing has been built or executed.`,
+      timestamp: null,
+      tone: pending.pending ? 'warning' : 'neutral',
+    });
+  }
+
+  if (pending.pending && !categories.has('approval')) {
+    messages.push({
+      id: 'state-approval',
+      role: 'kdo',
+      kind: 'lifecycle',
+      label: 'Waiting for approval',
+      text: 'The backend reports a decision is pending. Review the plan and approve or reject it when you are ready. Approval is recorded by the authorized backend.',
+      timestamp: null,
+      tone: 'warning',
+    });
+  }
+
+  return {
+    taskId,
+    objective,
+    messages,
+    planSteps,
+    pending,
+    repositoryLabel: binding.repository_full_name,
+    taskState: state,
+  };
+}
