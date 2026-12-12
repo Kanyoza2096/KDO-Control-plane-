@@ -32,7 +32,8 @@ assert.ok(conversation.includes('api.submitEngineeringPlan(taskId, steps)'), 'ge
 assert.ok(!conversation.includes('Submit plan'), 'no separate plan-submission button remains');
 assert.ok(conversation.includes('api.decideEngineeringTask'), 'review remains an explicit governed decision');
 assert.ok(conversation.includes('pending.pending && <div'), 'Approve/Reject only render for a backend-reported pending decision');
-assert.ok(conversation.includes('Nothing has been built'), 'proposal is not represented as execution');
+assert.ok(conversation.includes('Approval and execution are separate governed backend actions'), 'the plan card does not claim execution state');
+assert.ok(conversation.includes('pending.reviewPending && !pending.pending'), 'controls stay hidden until revision and plan evidence are authoritative');
 assert.ok(conversation.includes('does not approve, build, merge or deploy'), 'the composer cannot grant execution authority');
 assert.ok(!conversation.includes('Technical details'), 'the technical-details drawer is removed from the conversation');
 assert.ok(!conversation.includes('RefreshCw'), 'unnecessary refresh controls are removed');

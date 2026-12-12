@@ -228,6 +228,8 @@ export const api = {
 
   // KDO AI Software Engineering Vertical. These calls deliberately use the
   // same authenticated KCPG transport as the rest of the application.
+  // The engineering console contract has no message/continuation route:
+  // browser-local follow-up notes must not be presented as backend messages.
   getEngineeringCapabilities: () => request('/engineering/console/capabilities'),
   getEngineeringTasks: (limit = 30) => request(`/engineering/console/tasks?limit=${Math.min(Math.max(limit, 1), 100)}`),
   submitEngineeringTask: (payload: { objective: string; acceptance_criteria?: string[]; idempotency_key?: string }) => request('/engineering/console/tasks', { method: 'POST', body: JSON.stringify(payload) }),

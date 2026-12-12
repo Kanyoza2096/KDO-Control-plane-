@@ -3,6 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {
   PENDING_REVIEW_STATES,
+  TERMINAL_REVIEW_STATES,
   buildConversationThread,
   classifyUserMessage,
   derivePendingDecision,
@@ -58,20 +59,100 @@ const pendingReview = derivePendingDecision({ status: 'proposed', revision: 3 },
   evidence: { plan_review: { state: 'submitted', steps: ['a'] } },
 });
 assert.equal(pendingReview.pending, true);
+assert.equal(pendingReview.reviewPending, true);
 assert.equal(pendingReview.revision, 3);
 assert.equal(pendingReview.state, 'submitted');
-assert.ok((PENDING_REVIEW_STATES).includes('submitted'));
+assert.ok(PENDING_REVIEW_STATES.includes('submitted'));
+assert.ok(PENDING_REVIEW_STATES.includes('awaiting_review'));
+assert.ok(PENDING_REVIEW_STATES.includes('pending_approval'));
+assert.ok(!PENDING_REVIEW_STATES.includes('approval_required'), 'approval_required is not a pending review state');
+assert.ok(TERMINAL_REVIEW_STATES.includes('approved'));
+assert.ok(TERMINAL_REVIEW_STATES.includes('rejected'));
+assert.ok(TERMINAL_REVIEW_STATES.includes('closed'));
 
-assert.equal(derivePendingDecision({ status: 'awaiting_approval', revision: 4 }, null).pending, true);
-assert.equal(derivePendingDecision({ status: 'pending review', revision: 4 }, null).pending, true);
-assert.equal(derivePendingDecision({ status: 'proposed', revision: 2, approval_required: true }, null).pending, true);
+const awaitingReview = derivePendingDecision({ status: 'proposed', revision: 4 }, {
+  evidence: { plan_review: { state: 'awaiting_review', steps: ['a', 'b'] } },
+});
+assert.equal(awaitingReview.pending, true);
+assert.equal(awaitingReview.reviewPending, true);
+assert.equal(awaitingReview.state, 'awaiting_review');
+
+// A submitted review with a valid revision and plan is authoritative.
+const submittedWithLocalPlan = derivePendingDecision(
+  { status: 'proposed', revision: 2 },
+  { evidence: { plan_review: { state: 'submitted' } } },
+  ['inspect', 'implement', 'test'],
+);
+assert.equal(submittedWithLocalPlan.pending, true);
+assert.equal(submittedWithLocalPlan.reviewPending, true);
+
+// A review may be pending even when the UI cannot yet render controls.
+const reviewWithoutEvidence = derivePendingDecision(
+  { status: 'proposed' },
+  { evidence: { plan_review: { state: 'submitted' } } },
+);
+assert.equal(reviewWithoutEvidence.pending, false);
+assert.equal(reviewWithoutEvidence.reviewPending, true);
+assert.equal(reviewWithoutEvidence.revision, null);
+
+// An explicit task state can be authoritative only when no review state exists,
+// and only with a valid revision and reviewable plan.
+assert.equal(derivePendingDecision({ status: 'awaiting_approval', revision: 4 }, null).pending, false);
+assert.equal(derivePendingDecision({ status: 'awaiting_approval', revision: 4 }, { evidence: { plan_review: { steps: ['a'] } } }).pending, true);
+assert.equal(derivePendingDecision({ status: 'pending review', revision: 4 }, { evidence: { plan_review: { steps: ['a'] } } }).pending, true);
+assert.equal(derivePendingDecision({ status: 'in-review', revision: 4 }, { evidence: { plan_review: { steps: ['a'] } } }).pending, true);
+
+// approval_required is a policy flag, not proof of a submitted plan.
+const policyOnly = derivePendingDecision(
+  { status: 'proposed', revision: 2, approval_required: true },
+  { evidence: { plan_review: { steps: ['a'] } } },
+);
+assert.equal(policyOnly.pending, false, 'approval_required=true must not render controls without a pending review');
+assert.equal(policyOnly.reviewPending, false);
+
+const policyTaskState = derivePendingDecision(
+  { status: 'approval_required', revision: 2, approval_required: true },
+  { evidence: { plan_review: { steps: ['a'] } } },
+);
+assert.equal(policyTaskState.pending, false, 'approval required task state is policy, not a pending review');
+assert.equal(policyTaskState.reviewPending, false);
+
+// A reviewable plan and a valid revision are both required.
+assert.equal(derivePendingDecision({ status: 'proposed', revision: 2 }, { evidence: { plan_review: { state: 'submitted', steps: [] } } }).pending, false);
+assert.equal(derivePendingDecision({ status: 'proposed', revision: 0 }, { evidence: { plan_review: { state: 'submitted', steps: ['a'] } } }).pending, false);
 assert.equal(derivePendingDecision({ status: 'proposed', revision: 2 }, null).pending, false);
-assert.equal(derivePendingDecision({ status: 'awaiting approval' }, null).revision, null);
-assert.equal(derivePendingDecision({ status: 'proposed', revision: 0 }, null).revision, null);
+
+// Terminal review states always win over task status and policy flags.
+for (const reviewState of ['approved', 'rejected', 'closed', 'cancelled', 'canceled', 'expired', 'superseded', 'withdrawn']) {
+  const terminal = derivePendingDecision(
+    { status: 'awaiting_approval', revision: 3, approval_required: true },
+    { evidence: { plan_review: { state: reviewState, steps: ['a'] } } },
+  );
+  assert.equal(terminal.pending, false, `terminal review state ${reviewState} must never render controls`);
+  assert.equal(terminal.reviewPending, false);
+  assert.equal(terminal.state, reviewState);
+}
+
+// Review state takes precedence over a contradictory task status.
+const approvedWithPendingTaskStatus = derivePendingDecision(
+  { status: 'awaiting_approval', revision: 3, approval_required: true },
+  { evidence: { plan_review: { state: 'approved', steps: ['a'] } } },
+);
+assert.equal(approvedWithPendingTaskStatus.pending, false);
+assert.equal(approvedWithPendingTaskStatus.state, 'approved');
+
+const submittedWithApprovedTaskStatus = derivePendingDecision(
+  { status: 'approved', revision: 3 },
+  { evidence: { plan_review: { state: 'submitted', steps: ['a'] } } },
+);
+assert.equal(submittedWithApprovedTaskStatus.pending, true);
+assert.equal(submittedWithApprovedTaskStatus.state, 'submitted');
 
 assert.equal(taskIdOf({ task_id: 't1' }), 't1');
 assert.equal(taskIdOf({ id: 't2' }), 't2');
 assert.equal(taskStateOf({ status: 'AWAITING_APPROVAL' }), 'awaiting approval');
+assert.equal(taskStateOf({ status: 'awaiting-approval' }), 'awaiting approval');
+assert.equal(taskStateOf({ status: 'awaiting_approval' }, { status: 'approved' }), 'approved', 'detail status is authoritative over a stale task-list status');
 assert.equal(revisionOf({ revision: 5 }), 5);
 assert.equal(revisionOf({ revision: 1.5 }), null);
 
@@ -111,6 +192,15 @@ assert.ok(eventThread.messages.some(message => message.label === 'Build started'
 assert.ok(eventThread.messages.some(message => message.label === 'Tests completed' && message.text === '12 tests passed'));
 assert.ok(eventThread.messages.every(message => message.role === 'kdo'));
 
+const incompleteReviewThread = buildConversationThread({
+  task: { task_id: 'task-incomplete', objective: 'Awaiting review', status: 'proposed' },
+  detail: { task_id: 'task-incomplete', revision: 2, evidence: { plan_review: { state: 'submitted' } } },
+  events: [],
+});
+assert.equal(incompleteReviewThread.pending.pending, false);
+assert.equal(incompleteReviewThread.pending.reviewPending, true);
+assert.ok(incompleteReviewThread.messages.some(message => message.label === 'Review evidence incomplete'), 'missing plan/revision is explained truthfully');
+
 const emptyThread = buildConversationThread({ task: {}, detail: null, events: [] });
 assert.deepEqual(emptyThread.messages, []);
 assert.deepEqual(emptyThread.planSteps, []);
@@ -140,6 +230,15 @@ assert.ok(page.includes('api.decideEngineeringTask(currentId, decision, pending.
 assert.ok(page.includes('pending.pending && <div'), 'Approve/Reject render only for a backend-reported pending decision');
 assert.ok(page.includes('!canReview'), 'role checks are retained');
 assert.ok(page.includes('!pending.revision'), 'revision checks are retained');
+assert.ok(page.includes('pendingNow.pending || pendingNow.reviewPending'), 'a reported pending review blocks duplicate plan generation');
+assert.ok(page.includes('pending.reviewPending && !pending.pending'), 'the UI explains when review evidence is incomplete');
+assert.ok(page.includes('Recorded in this browser only'), 'local follow-up messages are labelled as browser-only');
+assert.ok(page.includes('not sent to the backend or an agent'), 'the UI does not claim local follow-ups reach an agent');
+assert.ok(page.includes('no backend message route'), 'the missing continuation endpoint is documented in the UI');
+assert.ok(!page.includes("I've added this to our conversation"), 'the UI does not imply a local follow-up was sent to the backend');
+
+assert.ok(page.includes('Approval and execution are separate governed backend actions'), 'the plan card does not claim execution state');
+assert.ok(!page.includes('Nothing has been built, merged or deployed'), 'the plan card does not make an absolute execution claim');
 
 const continueSlice = page.slice(page.indexOf('const continueTask'), page.indexOf('const send = async'));
 assert.ok(continueSlice.length > 0);
@@ -192,12 +291,16 @@ assert.ok(api.includes("request('/engineering/console/tasks'"), 'task creation u
 assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/repository'), 'repository binding uses the KCPG route');
 assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/plan/generate'), 'plan generation uses the KCPG route');
 assert.ok(api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/decision'), 'decisions use the KCPG route');
+assert.ok(!api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/messages'), 'no unsupported engineering message route is invented');
+assert.ok(!api.includes('/engineering/console/tasks/${encodeURIComponent(taskId)}/continue'), 'no unsupported engineering continuation route is invented');
 assert.equal(pkg.scripts?.['test:engineering-conversation-workspace'], 'node --import tsx scripts/engineering-conversation-workspace-certify.mjs');
 
 console.log('PASS natural-language routing keeps retry/continue on the existing task');
 console.log('PASS follow-ups do not create duplicate tasks');
 console.log('PASS repository can be supplied in conversation');
-console.log('PASS pending decisions are derived from backend state');
+console.log('PASS pending decisions require a submitted/awaiting review, valid revision and reviewable plan');
+console.log('PASS approval_required policy flags never enable controls by themselves');
+console.log('PASS approved/rejected/closed review states never render controls');
 console.log('PASS lifecycle messages are sourced from task evidence and events');
 console.log('PASS empty state fabricates no activity');
 console.log('PASS composer owns Enter/Shift+Enter and only Send is primary');

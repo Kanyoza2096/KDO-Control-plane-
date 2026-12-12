@@ -76,11 +76,12 @@ function KdoBubble({ label, text, timestamp, tone = 'neutral', busy = false }: {
   </div>;
 }
 
-function UserBubble({ text }: { text: string }) {
+function UserBubble({ text, note }: { text: string; note?: string }) {
   return <div className="flex justify-end">
     <div className="max-w-[92%] rounded-2xl rounded-br-md border border-cyan-200/15 bg-cyan-300/[.07] px-4 py-3 sm:max-w-[86%]">
       <div className="mb-1 text-[9px] font-mono uppercase tracking-[.16em] text-cyan-200/60">You</div>
       <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-100">{text}</p>
+      {note && <p className="mt-1 text-[9px] leading-4 text-slate-500">{note}</p>}
     </div>
   </div>;
 }
@@ -212,6 +213,9 @@ export function EngineeringConversationPage() {
     stickToBottom.current = node.scrollHeight - node.scrollTop - node.clientHeight < 96;
   };
 
+  // The engineering console has no message/continuation endpoint. Local
+  // transcript entries are browser-only; they are never presented as backend
+  // messages or agent input.
   const appendLocal = (taskId: string, message: Omit<LocalMessage, 'id' | 'timestamp'> & { timestamp?: string }) => {
     if (!taskId) return;
     const entry: LocalMessage = { ...message, id: newId('msg'), timestamp: message.timestamp ?? new Date().toISOString() };
@@ -310,7 +314,7 @@ export function EngineeringConversationPage() {
       setDetail(fresh);
       const freshBinding = extractRepositoryBinding(fresh);
       const bound = Boolean(freshBinding.repository_full_name || freshBinding.base_sha);
-      const pendingNow = derivePendingDecision(fresh, fresh);
+      const pendingNow = derivePendingDecision(fresh, fresh, plans[taskId]);
       const freshRevision = revisionOf(fresh, fresh);
 
       if (!bound) {
@@ -334,7 +338,7 @@ export function EngineeringConversationPage() {
         const boundTaskId = String(result?.task_id ?? '');
         if (boundTaskId && boundTaskId !== taskId) throw new Error('The repository binding response did not match this task.');
         await loadDetail(taskId, false);
-        if (pendingNow.pending) {
+        if (pendingNow.pending || pendingNow.reviewPending) {
           appendLocal(taskId, { role: 'kdo', text: 'A decision is already pending for this task. Use Approve or Reject in the plan above.', tone: 'warn' });
           return;
         }
@@ -343,7 +347,7 @@ export function EngineeringConversationPage() {
         return;
       }
 
-      if (pendingNow.pending) {
+      if (pendingNow.pending || pendingNow.reviewPending) {
         appendLocal(taskId, {
           role: 'kdo',
           text: 'A plan is already waiting for your decision. Use Approve or Reject in the plan above. I will not generate a duplicate plan for this task.',
@@ -360,7 +364,7 @@ export function EngineeringConversationPage() {
 
       appendLocal(taskId, {
         role: 'kdo',
-        text: `I've added this to our conversation for task ${taskId}. The engineering console has no endpoint to amend a task objective, so the task itself is unchanged. Say "retry generating the plan" if you want me to ask the planner for a fresh plan for this same task.`,
+        text: `I recorded this message in this browser conversation only; it was not sent to the backend or an agent. The engineering console has no endpoint to amend a task objective or send a follow-up message for an existing task, so the task itself is unchanged. Say "retry generating the plan" if you want me to ask the planner for a fresh plan for this same task.`,
         tone: 'neutral',
       });
     } catch (error) {
@@ -394,7 +398,7 @@ export function EngineeringConversationPage() {
         role: 'kdo',
         text: decision === 'approve'
           ? 'Approval recorded by the backend. Execution remains governed and isolated; this conversation has not started a build, merge or deployment.'
-          : 'Rejection recorded by the backend. No build will start from this decision.',
+          : 'Rejection recorded by the backend. This conversation will not start a build from this decision.',
         tone: decision === 'approve' ? 'good' : 'warn',
       });
       await loadDetail(currentId, false);
@@ -407,7 +411,7 @@ export function EngineeringConversationPage() {
   };
 
   const selectTask = (taskId: string) => {
-    if (!taskId) return;
+    if (!taskId || busy) return;
     setSelectedId(taskId);
     selectedIdRef.current = taskId;
     setDetail(null);
@@ -418,6 +422,7 @@ export function EngineeringConversationPage() {
   };
 
   const newConversation = () => {
+    if (busy) return;
     setSelectedId('');
     selectedIdRef.current = '';
     setDetail(null);
@@ -435,9 +440,13 @@ export function EngineeringConversationPage() {
       ? 'Approved'
       : /rejected/.test(pending.state ?? '')
         ? 'Rejected'
-        : /complete|verified|success/.test(pending.state ?? '')
-          ? 'Completed'
-          : 'Proposed';
+        : /closed|cancelled|canceled|expired|superseded|withdrawn/.test(pending.state ?? '')
+          ? 'Closed'
+          : /submitted|awaiting|pending review|needs review|decision/.test(pending.state ?? '')
+            ? 'Awaiting review'
+            : /complete|verified|success/.test(pending.state ?? '')
+              ? 'Completed'
+              : 'Proposed';
 
   const showWelcome = !loadingTasks && !currentId && !pendingUser && !busy;
 
@@ -484,7 +493,7 @@ export function EngineeringConversationPage() {
                 <span className={`rounded-full border px-2 py-0.5 text-[9px] font-mono uppercase tracking-wide ${pending.pending ? 'border-amber-300/25 bg-amber-300/[.06] text-amber-100' : 'border-white/10 bg-white/[.03] text-slate-400'}`}>{planStatus}</span>
               </div>
               <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-300">{planSteps.map((step, index) => <li key={`${index}-${step}`}>{step}</li>)}</ol>
-              <p className="mt-3 text-[10px] leading-5 text-slate-500">Nothing has been built, merged or deployed. The backend remains authoritative for review and execution.</p>
+              <p className="mt-3 text-[10px] leading-5 text-slate-500">Approval and execution are separate governed backend actions. This conversation does not start them.</p>
               {pending.pending && <div className="mt-4 flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => void decide('approve')} disabled={deciding || !canReview || !pending.revision} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-300/[.06] px-4 text-xs text-emerald-100 disabled:cursor-not-allowed disabled:opacity-40">
                   {deciding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}Approve
@@ -493,13 +502,13 @@ export function EngineeringConversationPage() {
                   {deciding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}Reject
                 </button>
                 {!canReview && <span className="text-[10px] leading-5 text-slate-500">Your session role cannot decide. The backend still enforces reviewer authorization.</span>}
-                {!pending.revision && <span className="text-[10px] leading-5 text-slate-500">The task revision is not available yet; I will refresh it before a decision is sent.</span>}
               </div>}
+              {pending.reviewPending && !pending.pending && <p className="mt-3 text-[10px] leading-5 text-amber-100/80">The backend reports a plan review, but the task revision or reviewable plan evidence is not available yet. I will not send a decision until both are confirmed.</p>}
             </div>
           </div>}
 
           {local.map(message => message.role === 'user'
-            ? <UserBubble key={message.id} text={message.text} />
+            ? <UserBubble key={message.id} text={message.text} note="Recorded in this browser only — not sent to the backend or an agent." />
             : <KdoBubble key={message.id} label="KDO Engineering" text={message.text} timestamp={message.timestamp} tone={message.tone} />)}
 
           {pendingUser && <UserBubble text={pendingUser} />}
@@ -522,6 +531,7 @@ export function EngineeringConversationPage() {
             </div>
           </div>
           <p className="mt-2 text-center text-[10px] leading-5 text-slate-600">KDO reports only what the backend returns and does not simulate runtime activity. Sending a message does not approve, build, merge or deploy; governed actions require the backend and, when reported, your explicit decision.</p>
+          <p className="mt-1 text-center text-[10px] leading-5 text-slate-600">Follow-up notes stay in this browser conversation; the engineering console has no backend message route. Use “retry generating the plan” to re-plan the existing task.</p>
         </div>
       </div>
 

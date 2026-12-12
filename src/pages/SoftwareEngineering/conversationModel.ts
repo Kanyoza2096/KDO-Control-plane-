@@ -9,6 +9,8 @@ export interface PendingDecision {
   pending: boolean;
   revision: number | null;
   state: string | null;
+  /** Backend review state is pending, even if the UI cannot render controls yet. */
+  reviewPending: boolean;
 }
 
 export interface ConversationMessage {
@@ -44,17 +46,38 @@ const RESERVED_REPOSITORY_OWNERS = new Set(['and', 'or', 'the', 'a', 'an', 'to',
 
 export const PENDING_REVIEW_STATES = [
   'submitted',
-  'pending',
   'pending_review',
   'awaiting_review',
   'awaiting_approval',
-  'approval_required',
+  'pending_approval',
+  'approval_pending',
+  'review_pending',
   'needs_review',
-  'requires_approval',
-  'review_required',
+  'pending_decision',
+  'awaiting_decision',
+  'decision_pending',
+  'in_review',
 ] as const;
 
-export const PENDING_REVIEW_STATE_PATTERN = /awaiting approval|pending approval|approval required|needs review|awaiting review|pending review|review required/;
+export const TERMINAL_REVIEW_STATES = [
+  'approved',
+  'rejected',
+  'closed',
+  'cancelled',
+  'canceled',
+  'completed',
+  'complete',
+  'failed',
+  'denied',
+  'expired',
+  'superseded',
+  'withdrawn',
+] as const;
+
+// Explicit task states that represent a review/decision in progress. Policy
+// states such as "approval required" or "review required" are intentionally
+// excluded: they do not prove a plan was submitted.
+export const PENDING_DECISION_STATE_PATTERN = /awaiting approval|pending approval|approval pending|awaiting review|pending review|review pending|needs review|in review|awaiting decision|pending decision|decision pending|awaiting sign.?off/;
 
 function record(value: unknown): AnyRecord {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as AnyRecord : {};
@@ -82,9 +105,10 @@ export function taskIdOf(task: unknown): string {
 export function taskStateOf(task: unknown, detail?: unknown): string {
   const item = record(task);
   const body = record(detail);
-  return firstText(item.status, item.state, body.status, body.state, 'unknown')
+  return firstText(body.status, body.state, item.status, item.state, 'unknown')
     .toLowerCase()
-    .replaceAll('_', ' ');
+    .replaceAll('_', ' ')
+    .replaceAll('-', ' ');
 }
 
 export function revisionOf(task: unknown, detail?: unknown): number | null {
@@ -181,26 +205,41 @@ export function readPlanReviewState(detail: unknown): string | null {
     record(body.evidence).plan_review_status,
     task.plan_review_state,
   );
-  return value ? value.toLowerCase().replace(/\s+/g, '_') : null;
+  return value ? value.toLowerCase().replace(/[-\s]+/g, '_') : null;
 }
 
 /**
  * Approve/Reject may only render when the backend actually reports a pending
- * authorization decision. A local "submitted" message is not enough.
+ * review/decision, the task has a valid revision, and a reviewable plan is
+ * present. `approval_required` is a policy flag, not proof that a plan was
+ * submitted, so it never enables the controls by itself. An explicit review
+ * state always takes precedence over task status and policy flags.
  */
-export function derivePendingDecision(task: unknown, detail?: unknown): PendingDecision {
+export function derivePendingDecision(task: unknown, detail?: unknown, planSteps?: string[]): PendingDecision {
   const item = record(task);
   const body = record(detail);
   const revision = revisionOf(item, body);
   const reviewState = readPlanReviewState(body) ?? readPlanReviewState(item);
   const state = taskStateOf(item, body);
-  const approvalFlag = Boolean(body.approval_required ?? record(body.task).approval_required ?? item.approval_required);
-  const pending = Boolean(
-    (reviewState && (PENDING_REVIEW_STATES as readonly string[]).includes(reviewState))
-    || PENDING_REVIEW_STATE_PATTERN.test(state)
-    || approvalFlag,
+  const reviewTerminal = Boolean(reviewState && (TERMINAL_REVIEW_STATES as readonly string[]).includes(reviewState));
+  const reviewPending = Boolean(
+    reviewState
+    && !reviewTerminal
+    && (PENDING_REVIEW_STATES as readonly string[]).includes(reviewState),
   );
-  return { pending, revision, state: reviewState ?? (state === 'unknown' ? null : state) };
+  // Only fall back to an explicit task status when the backend reports no
+  // review state at all. This keeps a stale task status from overriding an
+  // approved/rejected/closed review.
+  const taskPending = !reviewState && PENDING_DECISION_STATE_PATTERN.test(state);
+  const suppliedSteps = (planSteps ?? []).filter(step => typeof step === 'string' && step.trim().length > 0);
+  const hasReviewablePlan = suppliedSteps.length > 0 || readPlanSteps(body).length > 0;
+  const pending = !reviewTerminal && revision !== null && hasReviewablePlan && (reviewPending || taskPending);
+  return {
+    pending,
+    revision,
+    state: reviewState ?? (state === 'unknown' ? null : state),
+    reviewPending,
+  };
 }
 
 export function humanizeEventType(type: unknown): string {
@@ -319,10 +358,11 @@ export function buildConversationThread(input: {
   const objective = firstText(task.objective, task.title, detail.objective, record(detail.task).objective);
   const backendSteps = readPlanSteps(detail);
   const planSteps = (backendSteps.length ? backendSteps : (input.planSteps ?? [])).filter(step => step.trim().length > 0);
-  const pending = derivePendingDecision(task, detail);
+  const pending = derivePendingDecision(task, detail, planSteps);
   const state = taskStateOf(task, detail);
   const events = sortEvents(Array.isArray(input.events) ? input.events : []);
-  const categories = new Set(events.map(event => eventCategory(event.event_type ?? event.type ?? event.kind)));
+  const visibleEvents = input.maxEvents && input.maxEvents > 0 ? events.slice(-input.maxEvents) : events;
+  const categories = new Set(visibleEvents.map(event => eventCategory(event.event_type ?? event.type ?? event.kind)));
   const messages: ConversationMessage[] = [];
 
   if (taskId && !categories.has('request')) {
@@ -337,7 +377,6 @@ export function buildConversationThread(input: {
     });
   }
 
-  const visibleEvents = input.maxEvents && input.maxEvents > 0 ? events.slice(-input.maxEvents) : events;
   visibleEvents.forEach((event, index) => {
     const type = event.event_type ?? event.type ?? event.kind;
     messages.push({
@@ -355,14 +394,18 @@ export function buildConversationThread(input: {
   if (repository && !categories.has('repository')) messages.push(repository);
 
   if (planSteps.length && !categories.has('plan')) {
+    const planState = pending.state ?? '';
+    const decidedPlan = /approved|rejected|closed|cancelled|canceled|expired|superseded|withdrawn/.test(planState);
     messages.push({
       id: 'state-plan',
       role: 'kdo',
       kind: 'lifecycle',
       label: 'Plan prepared',
       text: pending.pending
-        ? `I prepared a ${planSteps.length}-step plan and submitted it for independent review. Nothing has been built or executed.`
-        : `I prepared a ${planSteps.length}-step plan for this task. Review it below. Nothing has been built or executed.`,
+        ? `I prepared a ${planSteps.length}-step plan and submitted it for independent review. Approval and execution are separate governed backend actions.`
+        : decidedPlan
+          ? `The backend reports this ${planSteps.length}-step plan with status ${planState.replaceAll('_', ' ')}. Approval and execution are separate governed backend actions.`
+          : `I prepared a ${planSteps.length}-step plan for this task. Review it below. Approval and execution are separate governed backend actions.`,
       timestamp: null,
       tone: pending.pending ? 'warning' : 'neutral',
     });
@@ -375,6 +418,18 @@ export function buildConversationThread(input: {
       kind: 'lifecycle',
       label: 'Waiting for approval',
       text: 'The backend reports a decision is pending. Review the plan and approve or reject it when you are ready. Approval is recorded by the authorized backend.',
+      timestamp: null,
+      tone: 'warning',
+    });
+  }
+
+  if (pending.reviewPending && !pending.pending && planSteps.length === 0 && !categories.has('approval')) {
+    messages.push({
+      id: 'state-approval-incomplete',
+      role: 'kdo',
+      kind: 'lifecycle',
+      label: 'Review evidence incomplete',
+      text: 'The backend reports a plan review, but the task revision or reviewable plan is not available yet. I will not send a decision until both are confirmed.',
       timestamp: null,
       tone: 'warning',
     });
