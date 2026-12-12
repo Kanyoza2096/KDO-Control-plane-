@@ -24,6 +24,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run test:engineering-repository-binding
       - run: npm run test:p155
       - run: npm run test:p156
       - run: npm run test:p157
