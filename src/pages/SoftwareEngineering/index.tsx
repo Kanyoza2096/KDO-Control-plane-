@@ -9,6 +9,7 @@ import { normalizeGitHubRepoResponse, type GitHubRepoPayload } from '../GitHubCo
 import { buildRepositoryBindingPayload, DEFAULT_BASE_REF, DEFAULT_REPOSITORY_FULL_NAME, extractRepositoryBinding } from './repositoryBinding';
 import { ENGINEERING_REPOSITORY_BINDING_BLOCKED_MESSAGE, ENGINEERING_REPOSITORY_BINDING_DEPENDENCY, ENGINEERING_REPOSITORY_BINDING_GATEWAY_READY } from '../../lib/engineeringGatewayContract';
 import { normalizeActivityEvents, outcomeFacts, repositoryPinLabel, type WorkspaceTone } from './workspaceModel';
+import { EngineeringConversationPage } from './EngineeringConversationPage';
 
 type AnyRecord = Record<string, any>;
 type Task = AnyRecord & { task_id?: string; id?: string; objective?: string; status?: string; state?: string; revision?: number };
@@ -40,7 +41,7 @@ function EmptyState({ icon, title, detail }: { icon: ReactNode; title: string; d
   return <div className="rounded-xl border border-dashed border-white/10 p-5 text-center"><div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[.03] text-slate-500">{icon}</div><p className="mt-3 text-xs text-slate-400">{title}</p><p className="mt-1 text-[10px] leading-5 text-slate-600">{detail}</p></div>;
 }
 
-export function SoftwareEngineeringPage() {
+export function LegacySoftwareEngineeringPage() {
   const workspaceId = useStore(s => s.workspaceId);
   const role = useStore(s => s.operatorRole);
   const setCurrentPage = useStore(s => s.setCurrentPage);
@@ -388,4 +389,11 @@ export function SoftwareEngineeringPage() {
       </div>
     </div>
   </div>;
+}
+
+
+// The legacy operations dashboard remains available in source for safe rollback;
+// the default route now presents the conversation-first Engineering experience.
+export function SoftwareEngineeringPage() {
+  return <EngineeringConversationPage />;
 }
