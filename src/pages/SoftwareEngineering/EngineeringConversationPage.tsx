@@ -105,7 +105,7 @@ export function EngineeringConversationPage() {
   const send = async () => {
     const objective = prompt.trim();
     if (!objective || busy) return;
-    setBusy(true); setError(''); setNotice('');
+    setBusy(true); setError(''); setNotice('KDO is recording your request and preparing its plan…'); setPlanText('');
     try {
       const raw = await api.submitEngineeringTask({ objective, acceptance_criteria: [], idempotency_key: `kdo-chat-${Date.now()}-${Math.random().toString(36).slice(2,8)}` }) as AnyRecord;
       const created = unwrap(raw);
@@ -113,12 +113,34 @@ export function EngineeringConversationPage() {
       if (!newId) throw new Error('KDO did not return a persisted task ID. No task was confirmed.');
       setPrompt('');
       setSelectedId(newId);
-      setNotice('Request received. KDO created an engineering task; repository binding and governed planning are the next workflow steps.');
-      await refresh(false);
-      setSelectedId(newId);
+      await refreshDetail(newId);
+
+      // The configured workspace repository is bound automatically. Planning
+      // starts only after the backend confirms the immutable repository pin.
+      const taskRaw = unwrap(await api.getEngineeringTask(newId) as AnyRecord);
+      const taskDetail = taskRaw?.task ?? taskRaw;
+      const taskRevision = Number(taskDetail?.revision ?? created?.revision);
+      const bindingRequest = buildRepositoryBindingPayload({
+        repository_full_name: repository,
+        base_ref: baseRef,
+        expected_revision: taskRevision,
+      });
+      if (bindingRequest.ok === false) throw new Error(bindingRequest.error);
+      const bindingResult = unwrap(await api.bindEngineeringTaskRepository(newId, bindingRequest.payload) as AnyRecord);
+      if (String(bindingResult?.task_id ?? '') !== newId) {
+        throw new Error('KDO created the task but could not verify its repository binding. Planning was not started.');
+      }
+      await refreshDetail(newId);
+
+      const planResult = unwrap(await api.generateEngineeringPlan(newId) as AnyRecord);
+      const steps = Array.isArray(planResult?.steps) ? planResult.steps.filter((step: unknown) => typeof step === 'string' && step.trim()) : [];
+      if (steps.length < 3) throw new Error('The task and repository were recorded, but the planner did not return a valid proposal.');
+      setPlanText(steps.join('\\n'));
+      setNotice(`KDO prepared a ${steps.length}-step proposal. It is awaiting your review; no build has started.`);
+      await refresh(true);
       await refreshDetail(newId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not submit the engineering request.');
+      setError(e instanceof Error ? e.message : 'KDO could not complete the request.');
     } finally { setBusy(false); }
   };
 
@@ -134,19 +156,6 @@ export function EngineeringConversationPage() {
       await refresh(true); await refreshDetail(currentId);
     } catch (e) { setError(e instanceof Error ? e.message : 'Repository binding failed.'); }
     finally { setBindingBusy(false); }
-  };
-
-  const generatePlan = async () => {
-    if (!currentId) return;
-    setPlanBusy(true); setError(''); setNotice('');
-    try {
-      const result = unwrap(await api.generateEngineeringPlan(currentId) as AnyRecord);
-      const steps = Array.isArray(result?.steps) ? result.steps.filter((s: unknown) => typeof s === 'string') : [];
-      if (steps.length < 3) throw new Error('Planner returned no valid proposal. No plan was saved or executed.');
-      setPlanText(steps.join('\n'));
-      setNotice(`KDO prepared a ${steps.length}-step plan proposal. Review it before submission.`);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Plan generation failed.'); }
-    finally { setPlanBusy(false); }
   };
 
   const submitPlan = async () => {
@@ -212,6 +221,7 @@ export function EngineeringConversationPage() {
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2"><Pill tone={isBound ? 'good' : 'warn'}>{isBound ? 'Repository verified' : 'Repository required'}</Pill><Pill>{eventsSorted.length} evidence events</Pill><Pill>{capabilities?.sandbox_execution ? 'Daytona ready' : 'Sandbox not confirmed'}</Pill></div>
             </div>
+            {planText && <div className="max-w-[96%] rounded-2xl rounded-tl-md border border-violet-200/15 bg-violet-300/[.045] p-4 sm:p-5"><div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-violet-200" /><span className="text-xs font-semibold text-slate-100">KDO's proposed plan</span><Pill tone="warn">Awaiting review</Pill></div><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-300">{planText.split('\\n').map((step, index) => <li key={index}>{step}</li>)}</ol><p className="mt-3 text-[10px] text-slate-500">Proposal only. Nothing has been approved or executed.</p></div>}
             {eventMessages.map(event => <div key={event.key} className="flex gap-3 text-xs text-slate-400"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[.03]"><Activity className="h-3.5 w-3.5" /></div><div className="min-w-0 flex-1 rounded-xl border border-white/[.06] bg-white/[.02] p-3"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium capitalize text-slate-300">{event.label}</span><span className="text-[10px] text-slate-600">{event.time ? new Date(event.time).toLocaleString() : ''}</span></div><p className="mt-1 break-words leading-5">{event.message}</p></div></div>)}
           </div>
         }
@@ -239,7 +249,7 @@ export function EngineeringConversationPage() {
           <label className="text-xs text-slate-300">Base branch or ref<input value={baseRef} onChange={e => setBaseRef(e.target.value)} disabled={isBound || bindingBusy} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-black/20 px-3 font-mono text-xs text-slate-100 disabled:opacity-50" placeholder="main" /></label>
         </div>
         {isBound ? <div className="text-xs text-emerald-200">Pinned: {binding.repository_full_name} · {binding.base_sha}</div> : <button onClick={() => void bind()} disabled={!currentId || !canOperate || bindingBusy || !repository.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-cyan-200/20 bg-cyan-300/[.08] px-4 text-xs text-cyan-100 disabled:opacity-40">{bindingBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitBranch className="h-4 w-4" />}Bind verified repository</button>}
-        {isBound && taskState === 'proposed' && !planReview?.state && <div className="rounded-xl border border-white/[.08] p-4"><div className="text-xs font-semibold text-slate-200">Plan preparation</div><p className="mt-1 text-[10px] leading-5 text-slate-500">Planning creates an unverified proposal only. Review and submit it separately; no execution is started.</p><button onClick={() => void generatePlan()} disabled={planBusy || !capabilities?.dynamic_agent_planning} className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg border border-violet-200/20 bg-violet-300/[.08] px-3 text-xs text-violet-100 disabled:opacity-40">{planBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}Generate plan proposal</button>{!capabilities?.dynamic_agent_planning && <p className="mt-2 text-[10px] text-amber-100">Dynamic planning is not configured on the backend.</p>}</div>}
+        {isBound && !planText && !planReview?.state && <p className="text-xs text-slate-500">Repository pinned. Send a new instruction in the conversation to continue; KDO will prepare its plan automatically.</p>}
         {planText && <div className="rounded-xl border border-violet-200/15 p-4"><label className="text-xs font-semibold text-slate-200">Review and edit the proposed steps<textarea value={planText} onChange={e => setPlanText(e.target.value)} rows={6} className="mt-2 w-full rounded-lg border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-200" /></label><button onClick={() => void submitPlan()} disabled={planBusy || !planText.trim()} className="mt-3 h-9 rounded-lg bg-cyan-300 px-4 text-xs font-semibold text-slate-950 disabled:opacity-40">{planBusy ? 'Submitting…' : 'Submit plan for review'}</button></div>}
         {needsReview && <div className="rounded-xl border border-amber-200/15 p-4"><div className="text-xs font-semibold text-amber-100">Independent plan review required</div><p className="mt-1 text-[10px] text-slate-400">The backend enforces reviewer identity and authorization. Review does not automatically admit a build.</p><div className="mt-3 flex gap-2"><button onClick={() => void decide('approve')} disabled={decisionBusy || !canOperate} className="h-9 rounded-lg border border-emerald-200/20 px-4 text-xs text-emerald-100 disabled:opacity-40"><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />Approve</button><button onClick={() => void decide('reject')} disabled={decisionBusy || !canOperate} className="h-9 rounded-lg border border-rose-200/20 px-4 text-xs text-rose-100 disabled:opacity-40"><XCircle className="mr-1 inline h-3.5 w-3.5" />Reject</button></div></div>}
         <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Worker heartbeat</div><Pill tone={capabilities?.worker_process_connected ? 'good' : 'warn'}>{capabilities?.worker_process_connected ? 'Live' : 'Not confirmed'}</Pill></div><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Daytona sandbox</div><Pill tone={capabilities?.sandbox_execution ? 'good' : 'warn'}>{capabilities?.sandbox_execution ? 'Ready' : 'Not ready'}</Pill></div><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Workspace</div><div className="mt-1 break-all font-mono text-[10px] text-slate-300">{workspaceId || 'Unavailable'}</div></div></div>
