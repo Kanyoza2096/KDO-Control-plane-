@@ -13,6 +13,10 @@ assert.ok(page.includes('export function LegacySoftwareEngineeringPage'), 'legac
 assert.ok(conversation.includes('What are we building today?'));
 assert.ok(conversation.includes('Describe what you want KDO to build, inspect, fix or test'));
 assert.ok(conversation.includes('Press Enter to send'));
+assert.ok(conversation.includes('h-[calc(100dvh-5rem)] min-h-0'), 'Engineering workspace is constrained to the viewport');
+assert.ok(conversation.includes('min-h-0 flex-1 overflow-y-auto overscroll-contain'), 'conversation history owns the scrolling region');
+assert.ok(conversation.includes('shrink-0 border-t'), 'message composer stays anchored outside the scrolling history');
+assert.ok(conversation.includes('max-h-[35dvh] shrink-0 overflow-y-auto'), 'technical details cannot expand the whole page');
 assert.ok(conversation.includes('api.submitEngineeringTask'), 'conversation submits persisted tasks through the KCPG API');
 assert.ok(conversation.includes('api.getEngineeringTaskEvents'), 'conversation reads authoritative task events');
 assert.ok(conversation.includes('api.bindEngineeringTaskRepository'), 'repository binding remains routed through KCPG');
