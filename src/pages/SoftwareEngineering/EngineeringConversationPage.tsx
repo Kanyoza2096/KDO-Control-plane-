@@ -151,7 +151,7 @@ export function EngineeringConversationPage() {
       const raw = unwrap(await api.generateEngineeringPlan(currentId) as AnyRecord);
       const steps = Array.isArray(raw?.steps) ? raw.steps.filter((step: unknown) => typeof step === 'string' && step.trim()) : [];
       if (steps.length < 3) throw new Error('The planner did not return a valid proposal. The task and repository pin remain saved.');
-      setPlanText(steps.join('\\n'));
+      setPlanText(steps.join('\n'));
       setNotice(`KDO prepared a ${steps.length}-step proposal. It is awaiting your review; no build has started.`);
       await refresh(true);
       await refreshDetail(currentId);
