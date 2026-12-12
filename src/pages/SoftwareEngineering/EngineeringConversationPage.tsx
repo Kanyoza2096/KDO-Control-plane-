@@ -144,6 +144,23 @@ export function EngineeringConversationPage() {
     } finally { setBusy(false); }
   };
 
+  const retryPlan = async () => {
+    if (!currentId || !isBound || busy || planBusy || planText || planReview?.state) return;
+    setPlanBusy(true); setError(''); setNotice('KDO is retrying plan generation for the existing task…');
+    try {
+      const raw = unwrap(await api.generateEngineeringPlan(currentId) as AnyRecord);
+      const steps = Array.isArray(raw?.steps) ? raw.steps.filter((step: unknown) => typeof step === 'string' && step.trim()) : [];
+      if (steps.length < 3) throw new Error('The planner did not return a valid proposal. The task and repository pin remain saved.');
+      setPlanText(steps.join('\n'));
+      setNotice(`KDO prepared a ${steps.length}-step proposal. It is awaiting your review; no build has started.`);
+      await refresh(true);
+      await refreshDetail(currentId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Plan generation failed. Your existing task and repository pin are unchanged.');
+      setNotice('');
+    } finally { setPlanBusy(false); }
+  };
+
   const bind = async () => {
     if (!currentId || !Number.isInteger(revision) || revision < 1) { setError('Refresh the selected task before binding a repository.'); return; }
     const payload = buildRepositoryBindingPayload({ repository_full_name: repository, base_ref: baseRef, expected_revision: revision });
@@ -249,7 +266,7 @@ export function EngineeringConversationPage() {
           <label className="text-xs text-slate-300">Base branch or ref<input value={baseRef} onChange={e => setBaseRef(e.target.value)} disabled={isBound || bindingBusy} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-black/20 px-3 font-mono text-xs text-slate-100 disabled:opacity-50" placeholder="main" /></label>
         </div>
         {isBound ? <div className="text-xs text-emerald-200">Pinned: {binding.repository_full_name} · {binding.base_sha}</div> : <button onClick={() => void bind()} disabled={!currentId || !canOperate || bindingBusy || !repository.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-cyan-200/20 bg-cyan-300/[.08] px-4 text-xs text-cyan-100 disabled:opacity-40">{bindingBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitBranch className="h-4 w-4" />}Bind verified repository</button>}
-        {isBound && !planText && !planReview?.state && <p className="text-xs text-slate-500">Repository pinned. Send a new instruction in the conversation to continue; KDO will prepare its plan automatically.</p>}
+        {isBound && !planText && !planReview?.state && <div className="flex flex-wrap items-center gap-3"><p className="text-xs text-slate-500">The existing task is pinned. Retry planning without creating another task.</p><button onClick={() => void retryPlan()} disabled={planBusy || busy} className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-200/20 bg-cyan-300/[.08] px-3 text-xs text-cyan-100 disabled:opacity-40">{planBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}{planBusy ? 'Retrying plan…' : 'Retry plan generation'}</button></div>}
         {planText && <div className="rounded-xl border border-violet-200/15 p-4"><label className="text-xs font-semibold text-slate-200">Review and edit the proposed steps<textarea value={planText} onChange={e => setPlanText(e.target.value)} rows={6} className="mt-2 w-full rounded-lg border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-200" /></label><button onClick={() => void submitPlan()} disabled={planBusy || !planText.trim()} className="mt-3 h-9 rounded-lg bg-cyan-300 px-4 text-xs font-semibold text-slate-950 disabled:opacity-40">{planBusy ? 'Submitting…' : 'Submit plan for review'}</button></div>}
         {needsReview && <div className="rounded-xl border border-amber-200/15 p-4"><div className="text-xs font-semibold text-amber-100">Independent plan review required</div><p className="mt-1 text-[10px] text-slate-400">The backend enforces reviewer identity and authorization. Review does not automatically admit a build.</p><div className="mt-3 flex gap-2"><button onClick={() => void decide('approve')} disabled={decisionBusy || !canOperate} className="h-9 rounded-lg border border-emerald-200/20 px-4 text-xs text-emerald-100 disabled:opacity-40"><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />Approve</button><button onClick={() => void decide('reject')} disabled={decisionBusy || !canOperate} className="h-9 rounded-lg border border-rose-200/20 px-4 text-xs text-rose-100 disabled:opacity-40"><XCircle className="mr-1 inline h-3.5 w-3.5" />Reject</button></div></div>}
         <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Worker heartbeat</div><Pill tone={capabilities?.worker_process_connected ? 'good' : 'warn'}>{capabilities?.worker_process_connected ? 'Live' : 'Not confirmed'}</Pill></div><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Daytona sandbox</div><Pill tone={capabilities?.sandbox_execution ? 'good' : 'warn'}>{capabilities?.sandbox_execution ? 'Ready' : 'Not ready'}</Pill></div><div className="rounded-xl border border-white/[.07] p-3"><div className="text-[10px] text-slate-500">Workspace</div><div className="mt-1 break-all font-mono text-[10px] text-slate-300">{workspaceId || 'Unavailable'}</div></div></div>
