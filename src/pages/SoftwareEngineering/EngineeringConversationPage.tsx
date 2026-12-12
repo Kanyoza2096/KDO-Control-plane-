@@ -180,8 +180,8 @@ export function EngineeringConversationPage() {
     time: event.created_at,
   }));
 
-  return <main className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-5xl flex-col gap-5 px-3 py-5 sm:px-6 sm:py-8">
-    <header className="flex flex-wrap items-center justify-between gap-3">
+  return <main className="mx-auto flex h-[calc(100dvh-5rem)] min-h-0 w-full max-w-5xl flex-col gap-3 overflow-hidden px-3 py-3 sm:gap-4 sm:px-6 sm:py-4">
+    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-300/[.08] text-cyan-100"><Sparkles className="h-5 w-5" /></div>
         <div><div className="text-[10px] font-mono uppercase tracking-[.2em] text-cyan-200/60">KDO / Engineering</div><h1 className="text-xl font-semibold tracking-tight text-white">What are we building today?</h1></div>
@@ -189,13 +189,13 @@ export function EngineeringConversationPage() {
       <div className="flex items-center gap-2"><Pill tone={capabilities?.provider_configured ? 'good' : 'warn'}>{capabilities?.provider_configured ? 'Engineering connected' : 'Connection not confirmed'}</Pill><button onClick={() => { void refresh(true); if (currentId) void refreshDetail(currentId); }} disabled={refreshing} aria-label="Refresh engineering evidence" className="rounded-xl border border-white/10 bg-white/[.03] p-2.5 text-slate-300 hover:bg-white/[.07] disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /></button></div>
     </header>
 
-    <section className="flex flex-1 flex-col overflow-hidden rounded-3xl border border-white/[.09] bg-[#080e18]/85 shadow-2xl shadow-black/20">
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-white/[.09] bg-[#080e18]/85 shadow-2xl shadow-black/20">
       <div className="flex items-center justify-between border-b border-white/[.07] px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2 text-xs text-slate-300"><MessageSquare className="h-4 w-4 text-cyan-200" /> Engineering conversation</div>
         <div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /><span className="text-[10px] text-slate-500">Workspace scoped</span></div>
       </div>
 
-      <div className="flex-1 space-y-5 p-4 sm:p-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-5 p-4 sm:p-6">
         {!currentId ? <div className="mx-auto flex min-h-[340px] max-w-xl flex-col items-center justify-center text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200/15 bg-cyan-300/[.06] text-cyan-100"><Sparkles className="h-6 w-6" /></div><h2 className="mt-5 text-lg font-semibold text-slate-100">Tell KDO what you want engineered.</h2><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">Describe a feature, bug, repository inspection or testing task. KDO will create a tracked engineering request and show its verified progress here.</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Pill>Natural language</Pill><Pill>Task evidence</Pill><Pill>Governed execution</Pill></div></div> :
           <div className="mx-auto w-full max-w-3xl space-y-5">
             <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-md border border-cyan-200/15 bg-cyan-300/[.07] p-4"><div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Your engineering request</div><p className="whitespace-pre-wrap text-sm leading-6 text-slate-100">{task.objective ?? detail?.objective ?? 'Engineering task'}</p></div>
@@ -220,7 +220,7 @@ export function EngineeringConversationPage() {
       {error && <div role="alert" className="mx-4 mb-3 rounded-xl border border-rose-300/20 bg-rose-300/[.06] p-3 text-xs leading-5 text-rose-100 sm:mx-6">{error}</div>}
       {notice && <div role="status" className="mx-4 mb-3 rounded-xl border border-emerald-300/15 bg-emerald-300/[.05] p-3 text-xs leading-5 text-emerald-100 sm:mx-6">{notice}</div>}
 
-      <div className="border-t border-white/[.07] p-3 sm:p-5">
+      <div className="shrink-0 border-t border-white/[.07] p-3 sm:p-5">
         <div className="mx-auto max-w-3xl rounded-2xl border border-white/[.12] bg-[#050a12] p-3 shadow-inner focus-within:border-cyan-200/30">
           <textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} rows={3} maxLength={12000} placeholder="Describe what you want KDO to build, inspect, fix or test…" className="w-full resize-none bg-transparent px-2 py-2 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-600" />
           <div className="flex items-center justify-between gap-2 px-1 pt-2"><div className="flex items-center gap-2 text-[10px] text-slate-500"><Paperclip className="h-3.5 w-3.5" />Press Enter to send · Shift+Enter for a new line</div><button onClick={() => void send()} disabled={busy || !prompt.trim()} className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-300 text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Send engineering request">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-5 w-5" />}</button></div>
@@ -229,7 +229,7 @@ export function EngineeringConversationPage() {
       </div>
     </section>
 
-    <section className="rounded-2xl border border-white/[.08] bg-[#080e18]/65">
+    <section className="max-h-[35dvh] shrink-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/[.08] bg-[#080e18]/65">
       <button onClick={() => setAdvanced(v => !v)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"><span className="flex items-center gap-2 text-xs font-semibold text-slate-200"><ChevronDown className={`h-4 w-4 transition ${advanced ? 'rotate-180' : ''}`} />Technical details & governance</span><span className="text-[10px] text-slate-500">Repository · plan · review · evidence</span></button>
       {advanced && <div className="space-y-4 border-t border-white/[.07] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-semibold text-slate-200">Selected task</div><div className="mt-1 break-all font-mono text-[10px] text-slate-500">{currentId || 'No task selected'} · revision {Number.isInteger(revision) ? revision : '—'}</div></div><Pill tone={taskState.includes('approved') ? 'good' : 'warn'}>{taskState}</Pill></div>
