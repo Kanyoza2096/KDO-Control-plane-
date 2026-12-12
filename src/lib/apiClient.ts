@@ -619,6 +619,10 @@ export const api = {
     method: 'PUT',
     body: JSON.stringify(body),
   }),
+  grantDirectorSwarmAuthority: (body: { reason: string }) => request(directorUrl('/workload/identities/director/swarm-authority'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   provisionDirectorWorkloadIdentity: (body: { reason: string }) => request(directorUrl('/workload/identities/director'), {
     method: 'POST',
     body: JSON.stringify(body),
