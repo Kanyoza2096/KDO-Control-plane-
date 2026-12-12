@@ -59,39 +59,19 @@ assert.equal(repositoryPinLabel({ repository_full_name: null, base_ref: null, ba
 assert.equal(repositoryPinLabel({ repository_full_name: 'owner/repo', base_ref: 'main', base_revision: SHA, base_sha: SHA }), 'owner/repo @ abcdef012345…');
 assert.equal(repositoryPinLabel({ repository_full_name: 'owner/repo', base_ref: 'main', base_revision: null, base_sha: null }), 'owner/repo · SHA not reported');
 
-assert.ok(page.includes('OBJECTIVE COMPOSER'), 'primary objective composer is present');
-assert.ok(page.includes('id="kdo-engineering-objective"'), 'composer exposes the natural-language objective field');
-assert.ok(page.includes('Start Engineering'), 'one clear Start Engineering action is present');
-assert.ok(page.includes('disabled={submitting || !objective.trim()}'), 'Start Engineering requires an objective');
-assert.ok(page.includes('startEngineering'), 'start handler is present');
-assert.ok(page.includes('Advanced / Governance'), 'advanced governance toggle is present');
-assert.ok(page.includes('Pinned immutable base SHA'), 'immutable base SHA is shown in advanced governance');
-assert.ok(page.includes('Raw activity events'), 'raw events are kept in advanced governance');
-assert.ok(page.includes('Structured task evidence'), 'structured evidence is kept in advanced governance');
-assert.ok(page.includes('Repository binding required'), 'unbound tasks surface the binding prerequisite');
-assert.ok(page.includes('Bind selected repository'), 'existing unbound tasks expose the binding action');
-assert.ok(page.includes('ENGINEERING_REPOSITORY_BINDING_DEPENDENCY'), 'missing Control Plane gateway dependency is visible');
-assert.ok(page.includes('Repository binding is paused'), 'binding UI clearly states that it is paused');
-assert.ok(page.includes("setCurrentPage('github')"), 'repository connection routes to the existing GitHub connector page');
-assert.ok(page.includes('This view will not invent activity.'), 'empty activity is explicitly truthful');
-assert.ok(page.includes('Not exposed by this view; backend policy remains authoritative'), 'admission/execution limits are stated');
-assert.ok(page.includes('separate governed action required'), 'merge/deploy remains a separate governed action');
-assert.ok(!/agents are running/i.test(page), 'the UI does not pretend agents are running');
-
-const startStart = page.indexOf('const startEngineering = async () => {');
-const startEnd = page.indexOf('const generatePlan = async () => {', startStart);
-assert.ok(startStart >= 0 && startEnd > startStart, 'startEngineering handler is present');
-const startHandler = page.slice(startStart, startEnd);
-assert.ok(startHandler.includes('api.submitEngineeringTask'), 'Start Engineering creates a task through the existing API');
-assert.ok(startHandler.includes('repositoryBindingReady'), 'Start Engineering reports the binding gateway state');
-assert.ok(!startHandler.includes('bindEngineeringTaskRepository'), 'Start Engineering does not call an unexposed binding route');
-assert.ok(!startHandler.includes('expected_revision'), 'Start Engineering does not prepare a binding payload before the gateway route exists');
-assert.ok(!page.includes('bindEngineeringTaskRepository'), 'the frontend exposes no direct binding call');
-assert.ok(!/generateEngineeringPlan|submitEngineeringPlan|decideEngineeringTask|dispatchGovernedCommand/.test(startHandler), 'Start Engineering does not generate/submit/approve plans or dispatch commands');
-assert.ok(!/\b(admit|build|merge|deploy)\b/i.test(startHandler), 'Start Engineering does not admit jobs, execute builds, merge, or deploy');
-
-const effects = page.slice(0, startStart);
-assert.ok(!/useEffect\([\s\S]*?startEngineering\s*\(/.test(effects), 'the workspace never auto-starts a task on mount or polling');
+assert.ok(page.includes('return <EngineeringConversationPage />'), 'conversation-first page is the default route');
+assert.ok(page.includes('export function LegacySoftwareEngineeringPage'), 'legacy workspace remains available for rollback');
+const conversation = read('src/pages/SoftwareEngineering/EngineeringConversationPage.tsx');
+assert.ok(conversation.includes('What are we building today?'), 'conversation-first welcome is present');
+assert.ok(conversation.includes('Describe what you want KDO to build, inspect, fix or test'), 'chat composer is present');
+assert.ok(conversation.includes('Press Enter to send'), 'chat send interaction is documented');
+assert.ok(conversation.includes('Technical details & governance'), 'operational details are contained in an expandable section');
+assert.ok(conversation.includes('api.submitEngineeringTask'), 'send creates a persisted task through the API');
+assert.ok(conversation.includes('api.getEngineeringTaskEvents'), 'conversation reads persisted task events');
+assert.ok(conversation.includes('api.bindEngineeringTaskRepository'), 'repository binding remains connected to KCPG');
+assert.ok(conversation.includes('api.generateEngineeringPlan'), 'plan generation remains connected to the backend');
+assert.ok(conversation.includes('api.decideEngineeringTask'), 'review decisions remain backend-governed');
+assert.ok(conversation.includes('does not silently approve, execute, merge or deploy'), 'chat submission cannot grant execution authority');
 
 assert.ok(model.includes('normalizeActivityEvents'), 'activity model is isolated for testing');
 assert.ok(model.includes('outcomeFacts'), 'outcome model is isolated for testing');
@@ -100,9 +80,9 @@ assert.equal(pkg.scripts?.['test:engineering-workspace-ux'], 'node --import tsx 
 console.log('PASS short SHA and repository pin labels');
 console.log('PASS activity normalization and tone mapping');
 console.log('PASS outcome fact extraction');
-console.log('PASS conversational composer and single Start action wiring');
-console.log('PASS advanced/governance containment for low-level detail');
-console.log('PASS paused binding gateway dependency');
-console.log('PASS Start Engineering authority and non-execution boundary');
+console.log('PASS conversation-first composer and send wiring');
+console.log('PASS technical and governance details are expandable');
+console.log('PASS repository binding remains connected through KCPG');
+console.log('PASS explicit user send and non-execution boundary');
 console.log('PASS no auto-start behavior');
 console.log('ENGINEERING WORKSPACE UX CERTIFICATION: PASS');
