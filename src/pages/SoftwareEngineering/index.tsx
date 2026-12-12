@@ -41,7 +41,7 @@ function EmptyState({ icon, title, detail }: { icon: ReactNode; title: string; d
   return <div className="rounded-xl border border-dashed border-white/10 p-5 text-center"><div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[.03] text-slate-500">{icon}</div><p className="mt-3 text-xs text-slate-400">{title}</p><p className="mt-1 text-[10px] leading-5 text-slate-600">{detail}</p></div>;
 }
 
-function LegacySoftwareEngineeringPage() {
+export function LegacySoftwareEngineeringPage() {
   const workspaceId = useStore(s => s.workspaceId);
   const role = useStore(s => s.operatorRole);
   const setCurrentPage = useStore(s => s.setCurrentPage);
