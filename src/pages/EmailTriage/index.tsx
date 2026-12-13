@@ -308,9 +308,10 @@ export function EmailTriagePage() {
           uses this access for reading, classifying and reversible Trash/Untrash operations. It does not
           send, draft, permanently delete, empty Trash or edit labels. Moving mail to Trash may not immediately
           reduce Google-reported storage; this release does not permanently delete or empty Trash. Cleanup is off for each account
-          until you enable it. Only Promotions mail at least 30 days old is considered; starred,
-          important and messages with financial, security, transactional, health, legal or similar
-          signals are protected. Ambiguous messages are left untouched.
+          until you enable it. Scheduled cleanup uses its own conservative classifier policy. The separate
+          “Empty Inbox now” button is a manual owner command: after confirmation it moves every Inbox message
+          to reversible Gmail Trash without classification, including starred, important and unread mail.
+          Neither mode permanently deletes messages or empties Trash.
         </p>
         <p className="mt-2 text-xs text-slate-400">
           Message text is sent to the configured KDO LLM provider when semantic classification is needed;
