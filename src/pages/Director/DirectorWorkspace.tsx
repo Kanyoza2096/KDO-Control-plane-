@@ -1,3 +1,4 @@
+import type { DirectorIntentDraft } from '../../lib/directorIntent';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api } from '../../lib/apiClient';
@@ -395,6 +396,7 @@ export function DirectorWorkspace() {
   const [planPrompt, setPlanPrompt] = useState('');
   const [planSuccessCriteria, setPlanSuccessCriteria] = useState('');
   const [planConstraints, setPlanConstraints] = useState('');
+  const [planIntentContext, setPlanIntentContext] = useState<DirectorIntentDraft | null>(null);
   const [planSourceCollaborationRunId, setPlanSourceCollaborationRunId] = useState<string | null>(null);
   const [planRevisionTarget, setPlanRevisionTarget] = useState<{
     planId: string;
@@ -648,6 +650,7 @@ export function DirectorWorkspace() {
     setPlanPrompt(directorPlanHandoff.instruction);
     setPlanSuccessCriteria((directorPlanHandoff.successCriteria ?? []).join('\n'));
     setPlanConstraints((directorPlanHandoff.constraints ?? []).join('\n'));
+    setPlanIntentContext(directorPlanHandoff.intentContext ?? null);
     setPlanSourceCollaborationRunId(directorPlanHandoff.sourceCollaborationRunId ?? null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
@@ -919,6 +922,7 @@ export function DirectorWorkspace() {
         });
         setPlanRevisionTarget(null);
         setPlanSourceCollaborationRunId(null);
+        setPlanIntentContext(null);
         setPlanPrompt('');
         setPlanSuccessCriteria('');
         setPlanConstraints('');
@@ -929,11 +933,22 @@ export function DirectorWorkspace() {
         await refresh();
         return;
       }
+      const intent_context = planIntentContext
+        ? {
+            ...planIntentContext,
+            // Keep the envelope synchronized if an operator edits the proposal in Strategy Studio.
+            objective: instruction,
+            title: planIntentContext.title || title,
+            acceptanceCriteria: success_criteria,
+            constraints,
+          }
+        : undefined;
       const result = await runGovernedCommand('director.strategic_plan.create', {
-        title,
+        title: intent_context?.title || title,
         description: instruction,
         success_criteria,
         constraints,
+        ...(intent_context ? { intent_context } : {}),
         ...(planSourceCollaborationRunId ? { source_collaboration_run_id: planSourceCollaborationRunId } : {}),
       });
       setCommand(result);
@@ -946,6 +961,7 @@ export function DirectorWorkspace() {
         message: result.message,
       });
       setPlanSourceCollaborationRunId(null);
+      setPlanIntentContext(null);
       setPlanPrompt('');
       setPlanSuccessCriteria('');
       setPlanConstraints('');
