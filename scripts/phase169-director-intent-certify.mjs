@@ -13,7 +13,7 @@ const complete = assessDirectorIntent(
   'Identify reproducible failure conditions\nDocument evidence-backed root cause\nPropose a rollback-safe remediation',
   'Do not change production\nDo not deploy',
 );
-assert.equal(complete.ready, true, 'objective with operator-authored acceptance criteria is ready for proposal handoff');
+assert.equal(complete.ready, true, 'objective with scope and operator-authored acceptance criteria is ready for proposal handoff');
 assert.equal(complete.draft.schemaVersion, 'kdo.director.intent.v1');
 assert.equal(complete.draft.interpretation.modelValidated, false);
 assert.equal(complete.draft.interpretation.capabilityValidated, false);
@@ -22,6 +22,9 @@ assert.ok(complete.draft.riskFlags.includes('production-impact'));
 assert.ok(complete.draft.riskFlags.includes('deployment'));
 assert.ok(source.includes('assessDirectorIntent'));
 assert.ok(source.includes('disabled={!intentAssessment.ready}'));
+assert.ok(source.includes('successCriteria: intentAssessment.draft.acceptanceCriteria'));
+assert.ok(readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8').includes('setPlanSuccessCriteria((directorPlanHandoff.successCriteria ?? []).join'));
+assert.ok(readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8').includes('setPlanConstraints((directorPlanHandoff.constraints ?? []).join'));
 assert.ok(source.includes('runGovernedCommand') && source.includes('Prepare strategic proposal'));
 assert.ok(!source.includes("runGovernedCommand('director.mission.stage'"));
 assert.ok(!source.includes("runGovernedCommand('director.task.approve'"));
