@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useQuery, useQueryClient, UseQueryOptions } from '@tanstack/react-query';
 import { useStore } from '../store/useStore';
+import { classifyApiFailure } from '../lib/apiFailure';
 
 /**
  * Standard query wrapper for pure-projector pages.
@@ -39,7 +40,9 @@ export function useBackendQuery<T = any>(
     queryKey,
     queryFn: fetcher,
     enabled: isAuthenticated && (options?.enabled !== false),
-    retry: 1,
+    // Authorization and request-context failures are deterministic; retrying
+    // them cannot help. Connectivity failures may be transient.
+    retry: (failureCount, error) => failureCount < 1 && classifyApiFailure(error).retryable,
     staleTime: 8_000,
     refetchInterval: options?.refetchInterval ?? 15_000,
     ...options,
