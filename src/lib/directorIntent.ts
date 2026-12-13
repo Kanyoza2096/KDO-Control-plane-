@@ -51,7 +51,7 @@ export function assessDirectorIntent(
   if (acceptanceCriteria.length === 0) missing.push('Add at least one measurable acceptance criterion.');
   if (!scopeMatch) missing.push('Confirm the target workspace, repository, service, or project scope in Strategy Studio.');
   return {
-    ready: objective.length >= 12 && acceptanceCriteria.length > 0,
+    ready: objective.length >= 12 && acceptanceCriteria.length > 0 && Boolean(scopeMatch),
     missing,
     draft: {
       schemaVersion: 'kdo.director.intent.v1',
