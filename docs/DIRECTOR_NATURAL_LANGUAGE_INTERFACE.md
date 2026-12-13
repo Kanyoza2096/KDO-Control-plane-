@@ -80,4 +80,25 @@ The Director console now creates a local, versioned `kdo.director.intent.v1` dra
 - The draft explicitly records that model validation, capability validation and mission-graph compilation have not occurred.
 - The handoff remains an advisory proposal input. The existing governed strategic-plan command remains the only plan-creation path.
 
-This phase does not add a backend intent endpoint or claim to compile mission graphs. Backend schema validation, capability resolution and dependency-aware task graph generation remain unimplemented until their authoritative contracts are available.
+Phase 169 originally introduced the local intent draft. Phase 170 now carries that versioned envelope through the in-memory handoff and the existing governed strategic-plan command. The backend validates and preserves the envelope as untrusted advisory context; this is not yet model-backed intent validation, capability resolution, or mission-graph compilation.
+
+## Phase 170 — Backend contract integration
+
+The structured intent envelope now crosses the complete existing proposal path:
+
+1. The natural-language console creates the versioned intent draft and places it in the typed in-memory Zustand handoff.
+2. Strategy Studio consumes the envelope alongside the existing objective, acceptance criteria, constraints and collaboration provenance.
+3. The existing `director.strategic_plan.create` governed command includes optional `intent_context`; no new command or direct API bypass is introduced.
+4. KCPG allowlists and forwards `intent_context` to the backend `POST /director/strategic-plans` contract.
+5. The backend validates the schema version, explicit scope, risk classifications, exact objective/criteria/constraint alignment, and the non-authoritative interpretation markers. It preserves the normalized envelope in the advisory plan and passes it to the existing planner as untrusted metadata.
+
+If an operator edits the proposal in Strategy Studio, the submitted intent envelope is synchronized with the exact description, criteria and constraints being sent. This prevents stale handoff data from silently mismatching the backend request.
+
+The intent envelope does not grant permissions, prove capabilities, authorize task admission, or trigger execution. Existing strategic-plan verification and governed mission staging remain separate.
+
+### Phase 170 verification
+
+- Frontend certification covers the intent envelope handoff and governed command payload.
+- KCPG gateway contract tests cover allowlisting and forwarding.
+- Backend tests cover accepted metadata, malformed or overclaiming envelopes, criteria/constraint drift, and planner prompt trust boundaries.
+- Merge readiness requires the complete CI suites to pass; a green gateway contract test alone is not sufficient.
