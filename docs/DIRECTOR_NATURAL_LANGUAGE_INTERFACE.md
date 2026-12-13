@@ -68,3 +68,16 @@ npm run build
 ```
 
 The focused certification checks that the console uses the existing governed chat command, keeps collaboration observation read-only, carries provenance into the existing plan handoff, and does not call mission admission or execution APIs.
+
+
+## Phase 169 — Structured intent draft
+
+The Director console now creates a local, versioned `kdo.director.intent.v1` draft from the latest operator objective. It captures the objective, a concise title, a conservative scope hint, operator-authored acceptance criteria and constraints, and keyword-based risk indicators.
+
+- Acceptance criteria are required before the proposal handoff can be prepared.
+- Missing scope is surfaced for confirmation in Strategy Studio; it is not guessed.
+- Risk indicators are transparent keyword flags, not a formal risk score.
+- The draft explicitly records that model validation, capability validation and mission-graph compilation have not occurred.
+- The handoff remains an advisory proposal input. The existing governed strategic-plan command remains the only plan-creation path.
+
+This phase does not add a backend intent endpoint or claim to compile mission graphs. Backend schema validation, capability resolution and dependency-aware task graph generation remain unimplemented until their authoritative contracts are available.
