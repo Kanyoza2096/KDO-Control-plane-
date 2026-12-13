@@ -28,4 +28,15 @@ assert.ok(readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8').inclu
 assert.ok(source.includes('runGovernedCommand') && source.includes('Prepare strategic proposal'));
 assert.ok(!source.includes("runGovernedCommand('director.mission.stage'"));
 assert.ok(!source.includes("runGovernedCommand('director.task.approve'"));
+
+const storeSource = readFileSync('src/store/useStore.ts', 'utf8');
+const workspaceSource = readFileSync('src/pages/Director/DirectorWorkspace.tsx', 'utf8');
+assert.ok(source.includes('intentContext: {'), 'natural-language handoff must carry the full intent envelope');
+assert.ok(source.includes('objective: instruction'), 'handoff objective must match the exact submitted plan description');
+assert.ok(storeSource.includes('intentContext?: DirectorIntentDraft'), 'store handoff must preserve the typed intent envelope');
+assert.ok(workspaceSource.includes('setPlanIntentContext(directorPlanHandoff.intentContext ?? null)'), 'Strategy Studio must consume the intent envelope');
+assert.ok(workspaceSource.includes('...(intent_context ? { intent_context } : {})'), 'governed strategic-plan command must send intent_context to KCPG');
+assert.ok(workspaceSource.includes('acceptanceCriteria: success_criteria'), 'edited acceptance criteria must remain synchronized with intent_context');
+assert.ok(workspaceSource.includes('constraints,\n          }'), 'edited constraints must remain synchronized with intent_context');
+
 console.log('P169 PASS — structured intent validation, clarification and governance boundaries');
