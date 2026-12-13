@@ -88,6 +88,7 @@ export function EmailTriagePage() {
   const [connecting, setConnecting] = useState(false);
   const [running, setRunning] = useState<string | null>(null);
   const [cleanupUpdating, setCleanupUpdating] = useState<string | null>(null);
+  const [manualEmptying, setManualEmptying] = useState<string | null>(null);
   const [restoring, setRestoring] = useState<string | null>(null);
   const [reviewLoading, setReviewLoading] = useState<string | null>(null);
   const [reviewMessage, setReviewMessage] = useState<ReviewMessage | null>(null);
@@ -167,6 +168,45 @@ export function EmailTriagePage() {
     }
   };
 
+  const manualEmptyInbox = async (account: EmailAccount) => {
+    const confirmed = window.confirm(
+      'Move every message currently in ' + account.email + ' Inbox to Gmail Trash? This bypasses the classifier and includes important and unread messages. It does not permanently delete mail. You can restore messages from Trash while Google retains them.'
+    );
+    if (!confirmed) return;
+    setManualEmptying(account.id);
+    setError('');
+    setNotice('Starting manual Inbox empty for ' + account.email + '…');
+    let pageToken: string | null = null;
+    let totalScanned = 0, totalTrashed = 0, totalFailed = 0, totalReconciliation = 0, totalAlreadyProcessed = 0;
+    const seenTokens = new Set<string>();
+    try {
+      for (let page = 0; page < 1000; page += 1) {
+        const url = endpoint + '/accounts/' + encodeURIComponent(account.id) + '/manual-empty-inbox' +
+          (pageToken ? '?page_token=' + encodeURIComponent(pageToken) : '');
+        const result: any = await api.request(url, { method: 'POST', body: JSON.stringify({}) });
+        const stats = result?.stats || {};
+        totalScanned += Number(stats.scanned) || 0;
+        totalTrashed += Number(stats.trashed) || 0;
+        totalFailed += Number(stats.failed) || 0;
+        totalReconciliation += Number(stats.reconciliation_required) || 0;
+        totalAlreadyProcessed += Number(stats.already_processed) || 0;
+        setNotice('Manual Inbox empty in progress for ' + account.email + ': ' + totalTrashed + ' moved to Trash from ' + totalScanned + ' scanned…');
+        const next = typeof stats.next_page_token === 'string' && stats.next_page_token ? stats.next_page_token : null;
+        if (!stats.has_more || !next) break;
+        if (seenTokens.has(next)) throw new Error('Gmail returned a repeated page cursor; stopped safely to avoid duplicate processing.');
+        seenTokens.add(next);
+        pageToken = next;
+        if (page === 999) throw new Error('Safety limit reached. Press the button again to continue the remaining Inbox pages.');
+      }
+      setNotice((totalFailed > 0 || totalReconciliation > 0 ? 'Manual Inbox sweep stopped with unresolved messages for ' : 'Manual Inbox sweep finished for ') + account.email + ': ' + totalTrashed + ' moved to Trash, ' + totalAlreadyProcessed + ' already handled, ' + totalFailed + ' failed, ' + totalReconciliation + ' needing reconciliation. ' + (totalFailed > 0 || totalReconciliation > 0 ? 'The Inbox may not be empty; review cleanup history and retry after resolving these items. ' : 'The Inbox sweep reached the end. ') + 'No classifier was used.');
+      await load();
+    } catch (cause) {
+      setError('Manual Inbox sweep stopped after ' + totalTrashed + ' messages were moved to Trash. ' + (cause instanceof Error ? cause.message : 'The operation did not complete.') + ' Refresh cleanup history before retrying.');
+      await load();
+    } finally {
+      setManualEmptying(null);
+    }
+  };
   const setAutoCleanup = async (account: EmailAccount, enabled: boolean) => {
     setCleanupUpdating(account.id);
     setError('');
@@ -268,9 +308,10 @@ export function EmailTriagePage() {
           uses this access for reading, classifying and reversible Trash/Untrash operations. It does not
           send, draft, permanently delete, empty Trash or edit labels. Moving mail to Trash may not immediately
           reduce Google-reported storage; this release does not permanently delete or empty Trash. Cleanup is off for each account
-          until you enable it. Only Promotions mail at least 30 days old is considered; starred,
-          important and messages with financial, security, transactional, health, legal or similar
-          signals are protected. Ambiguous messages are left untouched.
+          until you enable it. Scheduled cleanup uses its own conservative classifier policy. The separate
+          “Empty Inbox now” button is a manual owner command: after confirmation it moves every Inbox message
+          to reversible Gmail Trash without classification, including starred, important and unread mail.
+          Neither mode permanently deletes messages or empties Trash.
         </p>
         <p className="mt-2 text-xs text-slate-400">
           Message text is sent to the configured KDO LLM provider when semantic classification is needed;
@@ -289,7 +330,7 @@ export function EmailTriagePage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-slate-100">Connected Gmail accounts</h2>
-            <p className="text-xs text-slate-400">Each account has separate credentials, cleanup settings and history.</p>
+            <p className="text-xs text-slate-400">Each account has separate credentials, cleanup settings and history. Manual emptying is an explicit owner action and does not run the classifier.</p>
           </div>
           <button
             type="button"
@@ -333,6 +374,15 @@ export function EmailTriagePage() {
                     className="flex-1 rounded-lg border border-cyan-400/30 px-3 py-2 text-sm text-cyan-100 disabled:opacity-40"
                   >
                     {running === account.id ? 'Classifying…' : 'Run read-only triage'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => manualEmptyInbox(account)}
+                    disabled={manualEmptying !== null || running !== null || cleanupUpdating !== null || account.status !== "connected"}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-red-400/40 px-3 py-2 text-sm text-red-100 disabled:opacity-40"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {manualEmptying === account.id ? "Emptying Inbox…" : "Empty Inbox now"}
                   </button>
                   <button
                     type="button"
