@@ -194,6 +194,11 @@ export function DirectorNaturalLanguageConsole() {
       sourceCollaborationRunId,
       successCriteria: intentAssessment.draft.acceptanceCriteria,
       constraints: intentAssessment.draft.constraints,
+      intentContext: {
+        ...intentAssessment.draft,
+        // Strategy Studio submits this exact instruction as the backend description.
+        objective: instruction,
+      },
       createdAt: new Date().toISOString(),
     });
   };
