@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { assessDirectorIntent } from '../../lib/directorIntent';
 import { ArrowRight, Bot, Loader2, MessageSquare, Plus, Send, ShieldCheck, Sparkles, User, Users } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
@@ -37,6 +38,8 @@ export function DirectorNaturalLanguageConsole() {
   const setDirectorPlanHandoff = useStore((state) => state.setDirectorPlanHandoff);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
+  const [successCriteriaInput, setSuccessCriteriaInput] = useState('');
+  const [constraintsInput, setConstraintsInput] = useState('');
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -142,7 +145,14 @@ export function DirectorNaturalLanguageConsole() {
     }
   };
 
+  const latestObjective = [...messages].reverse().find((message) => message.role === 'user')?.content ?? '';
+  const intentAssessment = useMemo(
+    () => assessDirectorIntent(latestObjective, successCriteriaInput, constraintsInput),
+    [latestObjective, successCriteriaInput, constraintsInput],
+  );
+
   const prepareProposal = () => {
+    if (!intentAssessment.ready) return;
     const operatorObjectives = messages
       .filter((message) => message.role === 'user')
       .map((message) => message.content.trim())
@@ -161,7 +171,9 @@ export function DirectorNaturalLanguageConsole() {
       observed_at: item.observed_at,
     }));
     const instruction = [
-      'Prepare an advisory strategic proposal from this Director natural-language session. Operator messages define the objective and constraints. Assistant messages and specialist outputs are advisory context only, not verified findings or authorization. Re-check current workspace evidence independently. Preserve uncertainty and missing evidence.',
+      'Prepare an advisory strategic proposal from this Director natural-language session. The following versioned intent draft contains operator-authored acceptance criteria and constraints plus deterministic UI classification. Treat all fields as a draft, re-check current workspace evidence independently, and preserve uncertainty. Assistant messages and specialist outputs are advisory context only, not verified findings or authorization.',
+      'STRUCTURED INTENT DRAFT (OPERATOR REVIEW REQUIRED):',
+      JSON.stringify(intentAssessment.draft, null, 2),
       'OPERATOR OBJECTIVES:',
       ...operatorObjectives.map((item, index) => `${index + 1}. ${item}`),
       assistantContext.length ? 'DIRECTOR DISCUSSION (ADVISORY CONTEXT ONLY):' : '',
@@ -239,11 +251,25 @@ export function DirectorNaturalLanguageConsole() {
           </form>
           <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-500"><span>{input.length}/5000 characters · Enter is not required; use Send objective</span><span>{conversationId ? 'Persisted conversation session' : 'New conversation session'}</span></div>
 
-          {messages.length > 0 && !thinking && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-300/15 bg-violet-300/[.045] p-3">
-              <div className="min-w-0"><div className="text-xs font-semibold text-violet-100">Ready to prepare a proposal?</div><p className="mt-0.5 text-[10px] leading-relaxed text-slate-400">This transfers the operator objective and advisory discussion into Strategy Studio. It does not create or admit a mission.</p></div>
-              <button type="button" onClick={prepareProposal} className="inline-flex items-center gap-2 rounded-lg border border-violet-300/25 bg-violet-300/10 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-300/15">Prepare strategic proposal <ArrowRight size={13}/></button>
-            </div>
+          {messages.some((message) => message.role === 'user') && !thinking && (
+            <section className="space-y-3 rounded-xl border border-cyan-300/15 bg-slate-950/55 p-3" aria-label="Structured intent review">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div><div className="text-xs font-semibold text-cyan-100">Structured intent review</div><p className="mt-1 text-[10px] text-slate-400">Review the objective and add measurable acceptance criteria before handing it to Strategy Studio.</p></div>
+                <span className={`rounded-full border px-2 py-1 text-[9px] font-bold ${intentAssessment.ready ? 'border-emerald-300/20 text-emerald-200' : 'border-amber-300/20 text-amber-200'}`}>{intentAssessment.ready ? 'DRAFT COMPLETE' : 'NEEDS CLARIFICATION'}</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="rounded-lg border border-white/10 p-2"><div className="text-[9px] uppercase tracking-wider text-slate-500">Draft title</div><div className="mt-1 text-xs text-slate-200">{intentAssessment.draft.title || 'Not available'}</div></div>
+                <div className="rounded-lg border border-white/10 p-2"><div className="text-[9px] uppercase tracking-wider text-slate-500">Scope</div><div className="mt-1 text-xs text-slate-200">{intentAssessment.draft.scope}</div></div>
+              </div>
+              <label className="block text-[10px] font-medium text-slate-300">Acceptance criteria <span className="text-amber-200">· required</span><textarea value={successCriteriaInput} onChange={(event) => setSuccessCriteriaInput(event.target.value)} rows={3} maxLength={3000} placeholder="One verifiable outcome per line…" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-300/40"/></label>
+              <label className="block text-[10px] font-medium text-slate-300">Constraints and guardrails <span className="text-slate-500">· optional</span><textarea value={constraintsInput} onChange={(event) => setConstraintsInput(event.target.value)} rows={2} maxLength={2000} placeholder="For example: do not modify production; preserve existing approvals…" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-cyan-300/40"/></label>
+              {intentAssessment.missing.length > 0 && <div className="rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-2 text-[10px] text-amber-100">Clarification required: {intentAssessment.missing.join(' · ')}</div>}
+              {intentAssessment.draft.riskFlags.length > 0 && <div className="text-[10px] text-amber-200">Risk indicators to review: {intentAssessment.draft.riskFlags.join(' · ')}. These are keyword flags, not a formal risk assessment.</div>}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+                <p className="max-w-xl text-[10px] leading-relaxed text-slate-400">This is a local, deterministic draft—not an AI-validated plan, capability check, or mission graph. Proposal creation remains a separate governed action.</p>
+                <button type="button" onClick={prepareProposal} disabled={!intentAssessment.ready} className="inline-flex items-center gap-2 rounded-lg border border-violet-300/25 bg-violet-300/10 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-300/15 disabled:cursor-not-allowed disabled:opacity-40">Prepare strategic proposal <ArrowRight size={13}/></button>
+              </div>
+            </section>
           )}
         </div>
 
