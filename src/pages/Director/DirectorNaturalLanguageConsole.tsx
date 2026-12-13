@@ -192,6 +192,8 @@ export function DirectorNaturalLanguageConsole() {
       instruction,
       sourceConversationId: conversationId,
       sourceCollaborationRunId,
+      successCriteria: intentAssessment.draft.acceptanceCriteria,
+      constraints: intentAssessment.draft.constraints,
       createdAt: new Date().toISOString(),
     });
   };
