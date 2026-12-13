@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { assessDirectorIntent } from '../src/lib/directorIntent.ts';
+
+const source = readFileSync('src/pages/Director/DirectorNaturalLanguageConsole.tsx', 'utf8');
+const incomplete = assessDirectorIntent('Improve the authentication system', '', '');
+assert.equal(incomplete.ready, false, 'intent without acceptance criteria must remain incomplete');
+assert.ok(incomplete.missing.some((item) => item.includes('acceptance criterion')));
+assert.ok(incomplete.missing.some((item) => item.includes('scope')));
+const complete = assessDirectorIntent(
+  'Investigate authentication failures in repository Kanyoza2096/AI-Automation-Platform and prepare a safe remediation plan.',
+  'Identify reproducible failure conditions\nDocument evidence-backed root cause\nPropose a rollback-safe remediation',
+  'Do not change production\nDo not deploy',
+);
+assert.equal(complete.ready, true, 'objective with operator-authored acceptance criteria is ready for proposal handoff');
+assert.equal(complete.draft.schemaVersion, 'kdo.director.intent.v1');
+assert.equal(complete.draft.interpretation.modelValidated, false);
+assert.equal(complete.draft.interpretation.capabilityValidated, false);
+assert.equal(complete.draft.interpretation.missionGraphCompiled, false);
+assert.ok(complete.draft.riskFlags.includes('production-impact'));
+assert.ok(complete.draft.riskFlags.includes('deployment'));
+assert.ok(source.includes('assessDirectorIntent'));
+assert.ok(source.includes('disabled={!intentAssessment.ready}'));
+assert.ok(source.includes('runGovernedCommand') && source.includes('Prepare strategic proposal'));
+assert.ok(!source.includes("runGovernedCommand('director.mission.stage'"));
+assert.ok(!source.includes("runGovernedCommand('director.task.approve'"));
+console.log('P169 PASS — structured intent validation, clarification and governance boundaries');
