@@ -1,3 +1,4 @@
+import type { DirectorIntentDraft } from '../lib/directorIntent';
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import { getKCPGOrigin, getKCPGRestBase, isAllowedKCPGUrl } from '../lib/kcpgEndpoint';
@@ -507,7 +508,7 @@ export const apiClient = new APIClient(API_CONFIG.REST_BASE);
 
 interface ControlCenterState {
   // Ephemeral, in-memory handoff from AI Chat to the governed Director plan builder.
-  directorPlanHandoff: { instruction: string; sourceConversationId: string | null; sourceCollaborationRunId?: string | null; successCriteria?: string[]; constraints?: string[]; createdAt: string } | null;
+  directorPlanHandoff: { instruction: string; sourceConversationId: string | null; sourceCollaborationRunId?: string | null; successCriteria?: string[]; constraints?: string[]; intentContext?: DirectorIntentDraft; createdAt: string } | null;
   setDirectorPlanHandoff: (handoff: ControlCenterState['directorPlanHandoff']) => void;
   guardianConversationHandoff: { instruction: string; sourceConversationId: string | null; createdAt: string } | null;
   setGuardianConversationHandoff: (handoff: ControlCenterState['guardianConversationHandoff']) => void;
