@@ -198,7 +198,7 @@ export function EmailTriagePage() {
         pageToken = next;
         if (page === 999) throw new Error('Safety limit reached. Press the button again to continue the remaining Inbox pages.');
       }
-      setNotice('Manual Inbox sweep finished for ' + account.email + ': ' + totalTrashed + ' moved to Trash, ' + totalAlreadyProcessed + ' already handled, ' + totalFailed + ' failed, ' + totalReconciliation + ' needing reconciliation. No classifier was used.');
+      setNotice((totalFailed > 0 || totalReconciliation > 0 ? 'Manual Inbox sweep stopped with unresolved messages for ' : 'Manual Inbox sweep finished for ') + account.email + ': ' + totalTrashed + ' moved to Trash, ' + totalAlreadyProcessed + ' already handled, ' + totalFailed + ' failed, ' + totalReconciliation + ' needing reconciliation. ' + (totalFailed > 0 || totalReconciliation > 0 ? 'The Inbox may not be empty; review cleanup history and retry after resolving these items. ' : 'The Inbox sweep reached the end. ') + 'No classifier was used.');
       await load();
     } catch (cause) {
       setError('Manual Inbox sweep stopped after ' + totalTrashed + ' messages were moved to Trash. ' + (cause instanceof Error ? cause.message : 'The operation did not complete.') + ' Refresh cleanup history before retrying.');
