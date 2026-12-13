@@ -646,6 +646,8 @@ export function DirectorWorkspace() {
   useEffect(() => {
     if (!directorPlanHandoff?.instruction) return;
     setPlanPrompt(directorPlanHandoff.instruction);
+    setPlanSuccessCriteria((directorPlanHandoff.successCriteria ?? []).join('\n'));
+    setPlanConstraints((directorPlanHandoff.constraints ?? []).join('\n'));
     setPlanSourceCollaborationRunId(directorPlanHandoff.sourceCollaborationRunId ?? null);
     setPlanSubmitError(null);
     setPlanBuilderOpen(true);
