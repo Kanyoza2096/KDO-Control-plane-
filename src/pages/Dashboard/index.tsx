@@ -299,7 +299,7 @@ export function DashboardPage() {
 
       <OperatorPriorityBand situation={situation} onNavigate={setCurrentPage} />
 
-      <OperationalAttentionSurface situation={situation} />
+      <OperationalAttentionSurface />
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_.55fr]">
         <MissionTimeline context={missionContext} onInspect={inspectTimelineEvent} />

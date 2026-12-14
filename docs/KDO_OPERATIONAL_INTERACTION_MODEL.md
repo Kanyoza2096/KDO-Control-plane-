@@ -1,121 +1,109 @@
 # KDO Operational Interaction Model
 
-**Status:** implemented slice on `KDO` (Mission Control)
+**Status:** canonical read-model integration on `KDO` (Mission Control)
 **Principle:** Passive → Interactive → Ambient is a projection rule, not a new authority plane.
 
 ## 1. What this slice does
 
-The Mission Control surface now hosts a shared **Operational Activity / Ambient** surface. It is one operational instrument, not another dashboard:
+The Mission Control surface hosts one shared **Operational Activity / Ambient** instrument. It no longer aggregates six legacy endpoints in the browser. It reads the deployed canonical contract:
 
-- **Passive / observe** — projects real backend records: governed transactions, Director tasks and alerts, Meta incidents, outbox reconciliation items, Guardian issues, situation evidence gaps and the Director mission-control advisory recommendation.
-- **Interactive / operate** — selecting an item exposes its source, evidence, explanation, impact, recommended next step, the lifecycle the backend actually reported, and only the actions supported by existing APIs.
-- **Ambient / anticipate** — the same surface is the single entry point for Director advisory recommendations and operational attention. It refreshes on a bounded polling interval and exposes explicit source states.
-- **OODA feedback** — after an action the surface shows a submitted/returned/failed result, refreshes authoritative reads, and never treats acknowledgement as completion.
-- **Governance** — recommendation, approval, admission and execution are separate states. The browser never calls privileged backend endpoints directly; all reads use `apiClient` and all mutations use existing governed helpers.
+| Method | Path | Minimum role | Used for |
+| --- | --- | --- | --- |
+| GET | `/api/v1/operational-attention` | viewer | Main attention feed (items, sources, counts, pagination, provenance) |
+| GET | `/api/v1/operational-attention/decision-queue` | operator | Unified decision queue referencing authoritative ids |
+| GET | `/api/v1/operational-attention/recommendations` | viewer | Versioned Director recommendations (advisory only) |
+| GET | `/api/v1/operational-attention/events` | viewer | Bounded cursor replay of attention events |
 
-## 2. What is genuinely wired
+Backend contract source: `Kanyoza2096/AI-Automation-Platform@20118e0f` (`routes/operational_attention_routes.py`, `services/operational_attention*.py`, `docs/OPERATIONAL_ATTENTION.md`).
 
-| Capability | Endpoint / helper | Notes |
-|---|---|---|
-| Situation evidence gaps | `GET /command-center/situation` | Every failed, stale or unavailable source becomes an evidence-gap item. Critical sources are marked critical. |
-| Governed transactions | `GET /commands/transactions/recent?limit=24` | Normalises `phase`, `risk`, `verification.action_status`, `verification.outcome` and `verification.evidence`. |
-| Transaction approval | `approveGovernedTransaction(commandId, transactionId)` | Reuses the existing KCPG approval path, which revalidates session, role, scopes, workspace, live advertisement and authority. |
-| Transaction evidence | Existing investigation workspace + `GET /commands/{command}/transactions/{transaction}/evidence` when opened | Read-only drill-down. |
-| Director tasks | `GET /director/tasks` | Pending, approval-required, flagged, failed, blocked and executing tasks become attention items. |
-| Director task decision | `api.approveDirectorTask` / `api.rejectDirectorTask` | Same calls used by the Approval Workbench. KCPG remains authoritative. |
-| Director alerts | `GET /director/alerts?limit=20` | Active alerts only; severity is projected from the backend. |
-| Meta incidents | `GET /meta/incidents` | Unresolved incidents only; detection is not diagnosis. |
-| Outbox reconciliation | `GET /outbox/{workspaceId}?limit=100` | Uncertain / reconciliation-required / failed rows route to the reconciliation desk. No reconciliation command is dispatched from the surface. |
-| Guardian issues | `GET /guardian/issues` via the situation aggregate when present | Active security issues route to Guardian. |
-| Director advisory recommendation | `GET /director/missions/{missionId}/control` | The mission-control `recommendation` block is projected as advisory only. It never exposes an approval action. |
-| Natural-language command area | Existing `interpretObjective` + `listGovernedCommands` | Deterministic keyword matching over the registered governed command registry. No model is called. Handoff pre-fills Command Intake; nothing is dispatched. |
+The workspace is derived by the backend from `require_auth_context`. The browser sends **no** `workspace_id` query parameter and exposes **no** workspace selector for these reads.
 
-### Lifecycle mapping
+- **Passive / observe** — canonical items, per-source health, backend freshness, evidence fingerprints and response provenance.
+- **Interactive / operate** — selecting an item exposes source, evidence, explanation, impact, recommended next step, the lifecycle the backend actually reported, and only the actions supported by existing governed helpers.
+- **Ambient / anticipate** — bounded polling (20 s attention, 30 s queue/recommendations) and 15 s cursor replay for events. No websocket or push transport is claimed.
+- **OODA feedback** — after a Director decision the surface shows a submitted/returned/failed result, refreshes authoritative reads, and never treats acknowledgement as completion.
+- **Governance** — recommendation, approval, admission and execution stay separate. The read model declares `actionAuthorityGranted = false`.
 
-The surface maps only what the backend exposes:
+## 2. Contract mapping (`OperationalAttention/v1`)
 
-`proposed → awaiting_approval → authorised → queued → running → verifying → completed`
+Strict parsers in `src/lib/operationalAttentionContract.ts` reject a payload whose schema or authority flags do not match the published contract. Missing fields are never guessed.
 
-with terminal `failed`, `cancelled`, `uncertain`, `blocked`.
+| Canonical kind | UI kind | Lifecycle rail |
+| --- | --- | --- |
+| `command_approval` | approval | yes (`AWAITING_APPROVAL`) |
+| `command_execution` | execution | yes when a stage was reported |
+| `command_reconciliation`, `outbox_reconciliation` | reconciliation | yes (`UNCERTAIN`) |
+| `director_task` | approval when `approval_required`, otherwise execution | yes |
+| `director_alert` | director alert | no (status only) |
+| `meta_incident` | incident | no |
+| `guardian_security_issue` | security | no |
+| `situation_evidence_gap` | evidence gap | no |
+| `director_recommendation` | Director advisory | no |
 
-- Unmarked stages are rendered as **not reported**, never inferred.
-- `completionVerified` is `true` only when the backend explicitly confirms the outcome; `false` when completion is reported without explicit verification; `null` otherwise.
-- Incidents, alerts, evidence gaps and recommendations are marked `lifecycle.applicable = false` so an incident status is never mistaken for action execution.
+- `lifecycleApplicability = ACTIONABLE` maps to an applicable execution lifecycle only for command/task kinds. Incidents, alerts, security records, evidence gaps and recommendations render **status only**.
+- `completionVerified` is always `null`: the canonical contract exposes `status`, not a verification outcome. The UI does not promote `succeeded` to “verified”.
+- `freshness.state` is projected verbatim (`FRESH`, `AGING`, `STALE`, `EXPIRED`, `UNKNOWN`). Nothing is re-graded client-side.
+- `source.system`, `source.authority`, `source.referenceTable`, `source.referenceId`, `evidence[].fingerprint` and `evidenceProvenance` are projected as observed. No field is synthesized.
+- Text provenance is explicit: `BACKEND` when the text came from the response, `DERIVED` for deterministic next steps assembled from the observed state.
+- `sources[]` health becomes the source strip: `LIVE` → OBSERVED (or EMPTY at zero records), `PARTIAL` → DEGRADED, `UNAVAILABLE` → UNAVAILABLE. A failed feed is never rendered as an empty feed.
+- Pagination uses the backend cursor. “Load more” appends the next page; a refreshed head replaces retained tail pages so stale tails are not implied to be current.
 
-### Permission and freshness gating
+## 3. Permission, freshness and authority gates
 
-- Transaction approval requires `admin` or `owner`, a ready command authority, a workspace, and a fresh source.
-- Director task decisions require `operator` or higher, a ready command authority, a workspace, and a fresh source.
-- Stale, errored or unavailable sources disable decision actions and explain why.
-- Read-only navigation and evidence inspection remain available where the record exists.
-- Disabled actions always render the reason; no action is hidden without explanation.
+| Action | Gate |
+| --- | --- |
+| Director task approve / reject | `operator` or higher, ready command authority, workspace context, `FRESH` canonical freshness, a governed endpoint on the record, non-advisory, and a successful read (not STALE/ERROR/UNAVAILABLE) |
+| Governed transaction approval | Not offered inline. The canonical item exposes the decision identity, not the transaction id required by `approveGovernedTransaction`. The item routes to the existing governed approval desk. |
+| Evidence inspection | Read-only; available whenever the record exists |
+| Navigation | Read-only; no command is dispatched |
+| Recommendation | Advisory only; no approval action is ever rendered |
 
-### Text provenance
+A 403 from the decision queue is rendered as **UNAVAILABLE / permission denied**, never as a system failure. A viewer session does not request the queue at all.
 
-Every explanation, impact and recommendation carries an origin tag:
+## 4. Mutation paths (unchanged)
 
-- `BACKEND` — the text was present in the authoritative response.
-- `DERIVED` — deterministic factual next step assembled from the observed lifecycle. It is not Director intelligence and does not claim confidence.
+- Director decisions use the existing `api.approveDirectorTask` / `api.rejectDirectorTask` helpers (the same calls the Approval Workbench uses).
+- `approveGovernedTransaction(commandId, transactionId)` remains in `src/lib/controlPlaneCommands.ts` with its session, role, scope, workspace, live-advertisement and authority checks. It is still used by the governed execution/approval surfaces. The canonical read model does not become an action authority and adds no privileged direct call.
+- The command composer remains deterministic: `interpretObjective` over the registered governed command registry, no model, no dispatch, handoff to Command Intake.
 
-No confidence, progress percentage, health score or success state is generated by this surface.
+## 5. Events (bounded cursor replay)
 
-## 3. What remains passive
+`src/hooks/useAttentionEventReplay.ts` polls `GET /operational-attention/events` at 15 s, pauses on hidden tabs, and:
 
-- **Polling, not push.** The surface uses bounded `useBackendQuery` intervals. It does not yet consume a dedicated attention/recommendation realtime topic.
-- **Director recommendations are read from mission control.** There is no proactive `director.recommendation.created` event stream and no recommendation inbox endpoint.
-- **No conversational Director endpoint.** The command area is intentionally a deterministic intake composer. It hands off to the existing Command Intake page; it does not call a model or invent an intent.
-- **No automatic mission admission.** Recommendations route to the Director surface for review. They do not create strategic plans or missions.
-- **No reconciliation execution.** Uncertain outbox items route to the reconciliation desk; the surface does not dispatch a reconciliation command without the operator's explicit action there.
-- **No cross-source deduplication beyond stable item ids.** The same underlying issue may appear in more than one source until the backend supplies a canonical attention id.
+- advances the opaque cursor on a healthy replay;
+- deduplicates by `eventId` and retains the latest 100 events;
+- on `replay.gap` or `replay.staleCursor`, refetches the authoritative snapshot and resumes from the backend-provided cursor;
+- on `400 invalid_cursor`, resets the cursor, refetches the snapshot and continues;
+- on `403`/`401`, stops polling and renders UNAVAILABLE;
+- pauses after two consecutive transport failures to avoid a request storm.
 
-## 4. Exact backend / API / realtime gaps for ambient Director behaviour
+There is no websocket, push frame, or claim of realtime delivery for this surface.
 
-1. **Canonical attention aggregate**
-   `GET /command-center/attention` (or a `situation.attention` extension) returning stable items with:
-   `attention_id`, `kind`, `severity`, `title`, `summary`, `source`, `observed_at`, `evidence_refs`,
-   `explanation`, `impact`, `recommended_next_step`, `recommendation_origin`, `lifecycle`,
-   `permissions`, `actions`, `expires_at`.
-   This removes client-side shape guessing across Director, Meta, Guardian and outbox payloads.
+## 6. What remains passive
 
-2. **Director recommendation contract**
-   A first-class recommendation record with:
-   `recommendation_id`, `mission_id`, `status`, `headline`, `rationale`, `impact`, `confidence` (optional),
-   `evidence_refs`, `proposed_mission`, `admission_required`, `recommendation_is_not_admission`,
-   `created_at`, `expires_at`.
-   A read endpoint and a realtime topic (`director.recommendation.created` / `updated`) are required for proactive ambient behaviour.
+- **Polling, not push.** No Socket.IO subscription exists for attention items.
+- **No inline transaction approval.** Approval runs on the existing governed desk because the canonical read model does not expose a transaction id.
+- **No reconciliation execution.** Uncertain records route to the reconciliation desk.
+- **No mission admission from a recommendation.** Recommendations route to Director for review.
+- **No conversational Director endpoint.** The composer is a deterministic handoff.
 
-3. **Realtime attention events**
-   Socket.IO topics such as `attention.item.created`, `attention.item.updated`, `attention.item.resolved`
-   with `attention_id`, `sequence`, `observed_at`, `source`, `lifecycle` and `evidence_refs`.
-   The existing realtime contract needs explicit subscription topics, sequence numbers and resume-from-offset for reliable ambient delivery.
+## 7. Deployment dependency (gateway allowlist)
 
-4. **Transaction lifecycle events**
-   A `transaction.state.changed` event carrying the authoritative phase and verification outcome. The existing `command.result` event is useful but does not cover every queued/running/verifying transition.
+The KCPG Gateway is the only browser-facing boundary. At `Kanyoza2096/KCPG-Gateway@KDO` commit `58107828` (2026-12-14) the BFF `READ_PREFIXES` allowlist in `src/routes/bff.js` does **not** include `/operational-attention`. Until the gateway adds that prefix, browser reads return:
 
-5. **Conversational command intent endpoint**
-   If a conversational command surface is required beyond deterministic intake, the backend must expose a governed intent endpoint, for example
-   `POST /command-center/command-intent`, which returns a proposed intent, candidate registered command, missing fields and admission gates — **not** execution. Until that contract exists, the UI must not invent a chat endpoint.
+```
+403 {"error":"Control Plane endpoint is not exposed by the gateway"}
+```
 
-6. **Unified decision queue**
-   A single workspace-scoped decision queue with stable ids across Director tasks, governed transactions and approvals, so the UI does not merge three different payload shapes to answer “what needs a decision now?”.
+The surface classifies this as `gateway_not_exposed` → **UNAVAILABLE**, with an explicit message. It does not fabricate items and does not present the state as a system failure. The backend routes themselves are deployed and authenticated through `require_auth_context`; only the gateway exposure is pending. This is an external deployment change outside the KDO repository and outside this slice's constraints.
 
-7. **Source freshness metadata**
-   `observed_at`, `stale_after_ms` and `evidence_fingerprint` on every attention source. The current surface falls back to client fetch time when the backend does not supply an observation time.
+## 8. Verification
 
-## 5. Governance boundaries preserved
+```bash
+npm run test:p169   # operational interaction model, panel rendering, gates
+npm run test:p170   # canonical contract, cursor replay, permissions, boundaries
+npm run typecheck
+npm run build
+```
 
-- Intelligence and recommendations never grant execution authority.
-- A recommendation is not approval, admission, or execution.
-- Approval is not execution.
-- Accepted, queued or acknowledged is not completed.
-- Failed, stale, unavailable and unknown are valid states.
-- The browser does not call privileged backend endpoints directly; KCPG remains the authority boundary.
-- No feature flag, production policy, autonomy mode or approval policy is changed by this slice.
-
-## 6. Verification
-
-- `npm run test:p169` — operational interaction certification (model, permission gating, lifecycle, evidence and source states, panel rendering, static boundary checks).
-- `npm run typecheck`
-- `npm run build`
-
-The certification script is also wired into the `verify` CI job.
+Both certification scripts are wired into the `verify` CI job.

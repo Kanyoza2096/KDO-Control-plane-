@@ -1369,3 +1369,27 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Canonical read-model pagination row. Preserves the existing surface layout. */
+.kdo-attention-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kdo-space-2);
+  margin-top: var(--kdo-space-2);
+  padding: 6px 10px;
+  border: 1px solid var(--kdo-line-subtle);
+  border-radius: 8px;
+  color: #64748b;
+  font-family: var(--kdo-font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 720px) {
+  .kdo-attention-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

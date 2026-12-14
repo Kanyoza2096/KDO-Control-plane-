@@ -1,18 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
-import type { CommandCenterSituation } from '../../lib/commandCenter';
 import { approveGovernedTransaction } from '../../lib/controlPlaneCommands';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
+import { useAttentionEventReplay } from '../../hooks/useAttentionEventReplay';
 import { useStore } from '../../store/useStore';
 import { useOperatorWorkspaceStore } from '../../store/useOperatorWorkspaceStore';
 import { useInvestigationWorkspaceStore } from '../../store/useInvestigationWorkspaceStore';
 import {
-  buildOperationalAttention,
+  attentionRoleRank,
   type AttentionAction,
-  type AttentionSourceInput,
   type AttentionSourceState,
   type OperationalAttentionItem,
+  type OperationalAttentionProjection,
 } from '../../lib/operationalAttention';
+import {
+  buildCanonicalProjection,
+  classifyCanonicalReadFailure,
+  contractFailure,
+  mapCanonicalPageState,
+  parseOperationalAttentionPage,
+  parseOperationalDecisionQueuePage,
+  parseOperationalRecommendationPage,
+  type OperationalAttentionPage,
+  type OperationalDecisionQueuePage,
+  type OperationalRecommendationPage,
+  type ParseResult,
+} from '../../lib/operationalAttentionContract';
 import { OperationalAttentionPanel, type AttentionActionFeedback } from './OperationalAttentionPanel';
 import { OperationalCommandComposer } from './OperationalCommandComposer';
 
@@ -25,28 +38,46 @@ interface QueryLike {
   error: unknown;
 }
 
-function queryState(query: QueryLike): AttentionSourceState {
-  if (query.isLoading) return 'LOADING';
-  if (query.isError) return query.data === null || query.data === undefined ? 'ERROR' : 'STALE';
-  if (query.data === null || query.data === undefined) return 'UNKNOWN';
-  if (query.data && typeof query.data === 'object' && !Array.isArray(query.data)) {
-    const root = query.data as Record<string, unknown>;
-    if (root.ok === false || (typeof root.error === 'string' && root.error.trim())) return 'ERROR';
-  }
-  return 'OBSERVED';
+interface CanonicalRead<T> {
+  value: T | null;
+  state: AttentionSourceState;
+  detail: string | null;
 }
 
-function queryError(query: QueryLike): string | null {
-  if (query.isError) return query.error instanceof Error ? query.error.message : 'Backend read failed';
-  if (query.data && typeof query.data === 'object' && !Array.isArray(query.data)) {
-    const root = query.data as Record<string, unknown>;
-    if (typeof root.error === 'string' && root.error.trim()) return root.error;
+/**
+ * Read one canonical endpoint without guessing. A failed read keeps any
+ * retained snapshot but marks it STALE so decisions stay disabled; a 403 is a
+ * permission/gateway-exposure state, never a system failure.
+ */
+function readCanonical<T extends { state?: string }>(args: {
+  query: QueryLike;
+  enabled: boolean;
+  disabledDetail: string;
+  parse: (value: unknown) => ParseResult<T>;
+}): CanonicalRead<T> {
+  const { query, enabled, disabledDetail, parse } = args;
+  if (!enabled) return { value: null, state: 'UNAVAILABLE', detail: disabledDetail };
+  if (query.isError) {
+    const failure = classifyCanonicalReadFailure(query.error);
+    if (query.data !== null && query.data !== undefined) {
+      const parsed = parse(query.data);
+      if (parsed.ok) return { value: parsed.value, state: 'STALE', detail: failure.detail };
+    }
+    return { value: null, state: failure.state, detail: failure.detail };
   }
-  return null;
-}
-
-function queryObservedAt(query: QueryLike): string | null {
-  return query.dataUpdatedAt > 0 ? new Date(query.dataUpdatedAt).toISOString() : null;
+  if (query.data === null || query.data === undefined) {
+    return {
+      value: null,
+      state: query.isLoading ? 'LOADING' : 'UNKNOWN',
+      detail: query.isLoading ? null : 'No canonical response was received.',
+    };
+  }
+  const parsed = parse(query.data);
+  if (parsed.ok === false) {
+    const failure = contractFailure(parsed.reason);
+    return { value: null, state: failure.state, detail: failure.detail };
+  }
+  return { value: parsed.value, state: mapCanonicalPageState(parsed.value.state ?? 'UNKNOWN'), detail: null };
 }
 
 function explicitCommandFailure(result: unknown): string | null {
@@ -57,29 +88,25 @@ function explicitCommandFailure(result: unknown): string | null {
   return null;
 }
 
-function missionIdFrom(payload: unknown): string | null {
-  if (Array.isArray(payload)) {
-    const first = payload[0];
-    return first && typeof first === 'object'
-      ? String((first as Record<string, unknown>).mission_id ?? (first as Record<string, unknown>).missionId ?? (first as Record<string, unknown>).id ?? '') || null
-      : null;
-  }
-  if (!payload || typeof payload !== 'object') return null;
-  const root = payload as Record<string, unknown>;
-  const list = Array.isArray(root.missions)
-    ? root.missions
-    : Array.isArray(root.items)
-      ? root.items
-      : Array.isArray(root.data)
-        ? root.data
-        : null;
-  if (list) return missionIdFrom(list);
-  const data = root.data && typeof root.data === 'object' ? root.data as Record<string, unknown> : null;
-  if (data && Array.isArray(data.missions)) return missionIdFrom(data.missions);
-  return null;
+function combinePages(pages: OperationalAttentionPage[]): OperationalAttentionPage | null {
+  if (pages.length === 0) return null;
+  const first = pages[0];
+  const last = pages[pages.length - 1];
+  if (pages.length === 1) return first;
+  const seen = new Set<string>();
+  const items = pages.flatMap((page) => page.items).filter((item) => {
+    if (seen.has(item.itemId)) return false;
+    seen.add(item.itemId);
+    return true;
+  });
+  return {
+    ...first,
+    items,
+    pagination: { ...last.pagination, returned: items.length },
+  };
 }
 
-export function OperationalAttentionSurface({ situation }: { situation?: CommandCenterSituation | null }) {
+export function OperationalAttentionSurface() {
   const role = useStore((s) => s.operatorRole);
   const workspaceId = useStore((s) => s.workspaceId);
   const commandReady = useStore((s) => s.authorityState.commandReady);
@@ -87,157 +114,149 @@ export function OperationalAttentionSurface({ situation }: { situation?: Command
   const openInvestigation = useInvestigationWorkspaceStore((s) => s.openInvestigation);
   const setCommandDraftObjective = useOperatorWorkspaceStore((s) => s.setCommandDraftObjective);
 
-  const transactions = useBackendQuery(['operator-priority', 'approvals'], () => api.getRecentCommandTransactions(24), {
-    refetchInterval: 15_000,
-    retry: 0,
-  });
-  const incidents = useBackendQuery(['operator-priority', 'incidents'], () => api.getMetaIncidents(), {
-    refetchInterval: 30_000,
-    retry: 0,
-  });
-  const outbox = useBackendQuery(
-    ['operator-priority', 'outbox', workspaceId],
-    () => (workspaceId ? api.getOutbox(workspaceId, 100) : Promise.resolve(null)),
-    { enabled: Boolean(workspaceId), refetchInterval: 30_000, retry: 0 },
-  );
-  const directorTasks = useBackendQuery(['director', 'mission-tasks'], () => api.getDirectorTasks(), {
+  const attention = useBackendQuery(['operational-attention', 'page'], () => api.getOperationalAttention({ limit: 100 }), {
     refetchInterval: 20_000,
     retry: 0,
   });
-  const directorAlerts = useBackendQuery(['director', 'alerts'], () => api.getDirectorAlerts(20), {
-    refetchInterval: 30_000,
-    retry: 0,
-  });
-  const missions = useBackendQuery(['director', 'mission-index'], () => api.getDirectorMissions(100, 0), {
-    refetchInterval: 20_000,
-    retry: 0,
-  });
-  const missionId = useMemo(() => missionIdFrom(missions.data), [missions.data]);
-  const missionControl = useBackendQuery(
-    ['director', 'mission-control', missionId],
-    () => (missionId ? api.getDirectorMissionControl(missionId, 100, 300) : Promise.resolve(null)),
-    { enabled: Boolean(missionId), refetchInterval: 30_000, retry: 0 },
+  const canReadDecisionQueue = attentionRoleRank(role) >= attentionRoleRank('operator');
+  const decisionQueue = useBackendQuery(
+    ['operational-attention', 'decision-queue'],
+    () => api.getOperationalDecisionQueue({ limit: 100 }),
+    { enabled: canReadDecisionQueue && Boolean(workspaceId), refetchInterval: 30_000, retry: 0 },
   );
+  const recommendations = useBackendQuery(
+    ['operational-attention', 'recommendations'],
+    () => api.getOperationalRecommendations(50),
+    { refetchInterval: 30_000, retry: 0 },
+  );
+
+  const pageView = useMemo(() => readCanonical<OperationalAttentionPage>({
+    query: attention,
+    enabled: true,
+    disabledDetail: '',
+    parse: parseOperationalAttentionPage,
+  }), [attention.data, attention.isError, attention.isLoading, attention.error]);
+  const queueEnabled = canReadDecisionQueue && Boolean(workspaceId);
+  const queueView = useMemo(() => readCanonical<OperationalDecisionQueuePage>({
+    query: decisionQueue,
+    enabled: queueEnabled,
+    disabledDetail: canReadDecisionQueue
+      ? 'Decision queue reads require an authenticated workspace context.'
+      : `The decision queue requires operator authority or higher; this session is ${role}. The queue is unavailable, not failed.`,
+    parse: parseOperationalDecisionQueuePage,
+  }), [decisionQueue.data, decisionQueue.isError, decisionQueue.isLoading, decisionQueue.error, queueEnabled, canReadDecisionQueue, role]);
+  const recommendationView = useMemo(() => readCanonical<OperationalRecommendationPage>({
+    query: recommendations,
+    enabled: true,
+    disabledDetail: '',
+    parse: parseOperationalRecommendationPage,
+  }), [recommendations.data, recommendations.isError, recommendations.isLoading, recommendations.error]);
+
+  const [pages, setPages] = useState<OperationalAttentionPage[]>([]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!pageView.value) {
+      setPages([]);
+      return;
+    }
+    // A refreshed head replaces the retained tail: older pages may no longer
+    // be current, and showing them would imply freshness the backend did not assert.
+    setPages([pageView.value]);
+  }, [pageView.value]);
+
+  const combinedPage = useMemo(() => combinePages(pages), [pages]);
+
+  const eventsEnabled = Boolean(workspaceId);
+  const { replay, reset: resetEvents } = useAttentionEventReplay({
+    enabled: eventsEnabled,
+    onSnapshotReset: () => {
+      setMoreError(null);
+      void attention.refetch();
+    },
+  });
+
+  const projection = useMemo<OperationalAttentionProjection>(() => buildCanonicalProjection({
+    page: combinedPage,
+    pageState: pageView.state,
+    pageDetail: pageView.detail,
+    decisionQueue: queueView.value,
+    decisionQueueState: queueView.state,
+    decisionQueueDetail: queueView.detail,
+    recommendations: recommendationView.value,
+    recommendationsState: recommendationView.state,
+    recommendationsDetail: recommendationView.detail,
+    eventState: replay.state,
+    eventDetail: replay.detail,
+    role,
+    commandReady,
+    workspaceId: workspaceId || null,
+  }), [
+    combinedPage,
+    pageView.state,
+    pageView.detail,
+    queueView.value,
+    queueView.state,
+    queueView.detail,
+    recommendationView.value,
+    recommendationView.state,
+    recommendationView.detail,
+    replay.state,
+    replay.detail,
+    role,
+    commandReady,
+    workspaceId,
+  ]);
+
+  const loading = attention.isFetching || decisionQueue.isFetching || recommendations.isFetching;
+  // Permission and gateway-exposure states are rendered as unavailable sources,
+  // never as a system failure. Only failed or retained-stale reads raise the
+  // error banner.
+  const error = [pageView, queueView, recommendationView]
+    .filter((view) => view.state === 'ERROR' || view.state === 'STALE')
+    .map((view) => view.detail)
+    .find((detail): detail is string => Boolean(detail)) ?? moreError;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busyActionId, setBusyActionId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<AttentionActionFeedback | null>(null);
 
-  const sources = useMemo<AttentionSourceInput[]>(() => {
-    const situationState: AttentionSourceState = situation
-      ? String(situation.state ?? '').toUpperCase() === 'LIVE'
-        ? 'OBSERVED'
-        : String(situation.state ?? '').toUpperCase() === 'DEGRADED'
-          ? 'DEGRADED'
-          : 'UNKNOWN'
-      : 'UNKNOWN';
-    return [
-      {
-        key: 'situation',
-        label: 'Situation aggregate',
-        path: '/command-center/situation',
-        state: situationState,
-        data: situation ?? null,
-        observedAt: situation?.generatedAt ?? null,
-        recordCount: situation ? 1 : null,
-      },
-      {
-        key: 'transactions',
-        label: 'Governed transactions',
-        path: '/commands/transactions/recent',
-        state: queryState(transactions),
-        data: transactions.data,
-        error: queryError(transactions),
-        observedAt: queryObservedAt(transactions),
-      },
-      {
-        key: 'directorTasks',
-        label: 'Director tasks',
-        path: '/director/tasks',
-        state: queryState(directorTasks),
-        data: directorTasks.data,
-        error: queryError(directorTasks),
-        observedAt: queryObservedAt(directorTasks),
-      },
-      {
-        key: 'directorAlerts',
-        label: 'Director alerts',
-        path: '/director/alerts',
-        state: queryState(directorAlerts),
-        data: directorAlerts.data,
-        error: queryError(directorAlerts),
-        observedAt: queryObservedAt(directorAlerts),
-      },
-      {
-        key: 'incidents',
-        label: 'Meta incidents',
-        path: '/meta/incidents',
-        state: queryState(incidents),
-        data: incidents.data,
-        error: queryError(incidents),
-        observedAt: queryObservedAt(incidents),
-      },
-      {
-        key: 'outbox',
-        label: 'Outbox reconciliation',
-        path: workspaceId ? `/outbox/${workspaceId}` : '/outbox/{workspace}',
-        state: workspaceId ? queryState(outbox) : 'UNAVAILABLE',
-        data: outbox.data,
-        error: workspaceId ? queryError(outbox) : 'Workspace context is required to read the outbox',
-        observedAt: workspaceId ? queryObservedAt(outbox) : null,
-      },
-      {
-        key: 'missionControl',
-        label: 'Director mission control',
-        path: missionId ? `/director/missions/${missionId}/control` : '/director/missions/{mission}/control',
-        state: missionId ? queryState(missionControl) : 'UNAVAILABLE',
-        data: missionControl.data,
-        error: missionId ? queryError(missionControl) : 'No workspace mission was observed',
-        observedAt: missionId ? queryObservedAt(missionControl) : null,
-        recordCount: missionId && missionControl.data ? 1 : missionId ? 0 : null,
-      },
-    ];
-  }, [
-    situation,
-    transactions,
-    directorTasks,
-    directorAlerts,
-    incidents,
-    outbox,
-    missionControl,
-    workspaceId,
-    missionId,
-  ]);
-
-  const projection = useMemo(
-    () => buildOperationalAttention({
-      sources,
-      situation,
-      missionControl: missionControl.data,
-      missionControlMissionId: missionId,
-      role,
-      commandReady,
-      workspaceId,
-    }),
-    [sources, situation, missionControl.data, missionId, role, commandReady, workspaceId],
-  );
-
-  const loading = transactions.isFetching || incidents.isFetching || directorTasks.isFetching || directorAlerts.isFetching || missions.isFetching || missionControl.isFetching;
-  const error = [transactions, incidents, outbox, directorTasks, directorAlerts, missions, missionControl]
-    .map(queryError)
-    .find((message): message is string => Boolean(message)) ?? null;
-
   const refreshAll = useCallback(async () => {
+    setMoreError(null);
+    resetEvents();
     await Promise.all([
-      transactions.refetch(),
-      incidents.refetch(),
-      directorTasks.refetch(),
-      directorAlerts.refetch(),
-      missions.refetch(),
-      ...(missionId ? [missionControl.refetch()] : []),
-      ...(workspaceId ? [outbox.refetch()] : []),
+      attention.refetch(),
+      canReadDecisionQueue && workspaceId ? decisionQueue.refetch() : Promise.resolve(null),
+      recommendations.refetch(),
     ]);
-  }, [transactions, incidents, directorTasks, directorAlerts, missions, missionControl, missionId, workspaceId, outbox]);
+  }, [attention, decisionQueue, recommendations, canReadDecisionQueue, workspaceId, resetEvents]);
+
+  const loadMore = useCallback(async () => {
+    const nextCursor = pages[pages.length - 1]?.pagination.nextCursor;
+    if (!nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    setMoreError(null);
+    try {
+      const raw = await api.getOperationalAttention({ limit: 100, cursor: nextCursor });
+      const parsed = parseOperationalAttentionPage(raw);
+      if (parsed.ok === false) {
+        setMoreError(contractFailure(parsed.reason).detail);
+        return;
+      }
+      setPages((previous) => [...previous, parsed.value]);
+    } catch (cause) {
+      const failure = classifyCanonicalReadFailure(cause);
+      if (failure.kind === 'cursor') {
+        setMoreError('The cursor was rejected. The list was reset to the authoritative first page.');
+        setPages(pageView.value ? [pageView.value] : []);
+      } else {
+        setMoreError(failure.detail);
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [pages, loadingMore, pageView.value]);
 
   useEffect(() => {
     if (selectedId && !projection.items.some((item) => item.id === selectedId)) setSelectedId(null);
@@ -253,6 +272,10 @@ export function OperationalAttentionSurface({ situation }: { situation?: Command
     setBusyActionId(action.id);
     setFeedback(null);
     try {
+      // Retained for canonical records that expose a governed transaction
+      // identity. Today's contract exposes decision/intent ids only, so the
+      // mapper routes transaction approval to the governed approval desk
+      // instead of inventing a transaction id.
       if (action.kind === 'approve_transaction') {
         const commandId = action.target.commandId;
         const transactionId = action.target.transactionId;
@@ -346,6 +369,9 @@ export function OperationalAttentionSurface({ situation }: { situation?: Command
       onAction={(item, action) => void handleAction(item, action)}
       busyActionId={busyActionId}
       feedback={feedback}
+      pagination={projection.pagination}
+      onLoadMore={projection.pagination?.hasMore ? () => void loadMore() : undefined}
+      loadingMore={loadingMore}
       composer={<OperationalCommandComposer onOpenIntake={openIntake} />}
     />
   );
