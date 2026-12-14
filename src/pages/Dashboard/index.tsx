@@ -19,6 +19,7 @@ import { GovernedActionDesk } from '../../components/system/GovernedActionDesk';
 import { BackendContractCoverage } from '../../components/system/BackendContractCoverage';
 import { GovernanceCockpit } from '../../components/system/GovernanceCockpit';
 import { OperatorPriorityBand } from './OperatorPriorityBand';
+import { OperationalAttentionSurface } from '../../components/operations/OperationalAttentionSurface';
 import { MissionTimeline, type MissionTimelineEvent } from '../../components/mission/MissionTimeline';
 import { DirectorMissionContextView } from '../../components/mission/DirectorMissionContextView';
 import { buildMissionContext } from '../../lib/missionContext';
@@ -297,6 +298,8 @@ export function DashboardPage() {
       </header>
 
       <OperatorPriorityBand situation={situation} onNavigate={setCurrentPage} />
+
+      <OperationalAttentionSurface situation={situation} />
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_.55fr]">
         <MissionTimeline context={missionContext} onInspect={inspectTimelineEvent} />

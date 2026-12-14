@@ -13,6 +13,7 @@ interface OperatorWorkspaceState {
   commandConsoleOpen: boolean;
   commandConsoleCommandId: string | null;
   missionCenterOpen: boolean;
+  commandDraftObjective: string | null;
   setDensity: (density: DensityMode) => void;
   setWorkspaceMode: (mode: OwnerWorkspaceMode) => void;
   toggleFocusMode: () => void;
@@ -21,11 +22,13 @@ interface OperatorWorkspaceState {
   openCommandConsole: (commandId?: string) => void;
   closeCommandConsole: () => void;
   setMissionCenterOpen: (open: boolean) => void;
+  setCommandDraftObjective: (objective: string | null) => void;
+  consumeCommandDraftObjective: () => string | null;
 }
 
 export const useOperatorWorkspaceStore = create<OperatorWorkspaceState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       density: 'comfortable',
       workspaceMode: 'unified',
       focusMode: false,
@@ -33,6 +36,7 @@ export const useOperatorWorkspaceStore = create<OperatorWorkspaceState>()(
       commandConsoleOpen: false,
       commandConsoleCommandId: null,
       missionCenterOpen: false,
+      commandDraftObjective: null,
       setDensity: (density) => set({ density }),
       setWorkspaceMode: (workspaceMode) => set({ workspaceMode }),
       toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
@@ -41,6 +45,12 @@ export const useOperatorWorkspaceStore = create<OperatorWorkspaceState>()(
       openCommandConsole: (commandId) => { recordFrontendMetric({ kind: 'command', name: 'command-console-open', value: 1, unit: 'count', detail: commandId ?? 'unknown' }); set({ commandConsoleOpen: true, commandConsoleCommandId: commandId ?? null }); },
       closeCommandConsole: () => set({ commandConsoleOpen: false, commandConsoleCommandId: null }),
       setMissionCenterOpen: (open) => set({ missionCenterOpen: open }),
+      setCommandDraftObjective: (objective) => set({ commandDraftObjective: objective }),
+      consumeCommandDraftObjective: () => {
+        const objective = get().commandDraftObjective;
+        set({ commandDraftObjective: null });
+        return objective;
+      },
     }),
     {
       name: 'kdo-operator-workspace',

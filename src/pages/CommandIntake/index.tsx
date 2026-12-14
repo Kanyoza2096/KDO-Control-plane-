@@ -37,6 +37,7 @@ import {
 import { normalizeCommandDescriptor } from '../../lib/kcpgDomainContracts';
 import { getServerGuardian } from '../../lib/serverAuthority';
 import { useStore } from '../../store/useStore';
+import { useOperatorWorkspaceStore } from '../../store/useOperatorWorkspaceStore';
 import { cn } from '../../lib/utils';
 
 type Stage = 'understand' | 'preview' | 'admit' | 'execute' | 'verify';
@@ -152,6 +153,10 @@ export function CommandIntakePage() {
   const [result, setResult] = useState<CommandRunResult | null>(null);
   const [stopBusy, setStopBusy] = useState(false);
   const [stopMessage, setStopMessage] = useState<string | null>(null);
+  const [prefilledFromAmbient, setPrefilledFromAmbient] = useState(false);
+
+  const commandDraftObjective = useOperatorWorkspaceStore((state) => state.commandDraftObjective);
+  const consumeCommandDraftObjective = useOperatorWorkspaceStore((state) => state.consumeCommandDraftObjective);
 
   const selected = selectedId ? getGovernedCommand(selectedId) : undefined;
   const cancellationId = selected ? getCancellationCommand(selected.id, (id) => commandIds.has(id)) : null;
@@ -189,6 +194,21 @@ export function CommandIntakePage() {
     : registryQuery.isLoading
       ? 'loading'
       : 'ready';
+
+  useEffect(() => {
+    if (!commandDraftObjective || registryQuery.isLoading) return;
+    const draft = consumeCommandDraftObjective();
+    if (!draft) return;
+    setObjective(draft);
+    setCandidates(interpretObjective(draft, commands));
+    setSelectedId(null);
+    setAcknowledged(false);
+    setAdmitted(false);
+    setParamsText('{}');
+    setResult(null);
+    setStopMessage(null);
+    setPrefilledFromAmbient(true);
+  }, [commandDraftObjective, consumeCommandDraftObjective, commands, registryQuery.isLoading]);
 
   let params: Record<string, unknown> = {};
   let paramsError: string | null = null;
@@ -241,6 +261,7 @@ export function CommandIntakePage() {
     setAdmitted(false);
     setParamsText('{}');
     setStopMessage(null);
+    setPrefilledFromAmbient(false);
     setCandidates(interpretObjective(objective, commands));
   };
 
@@ -262,6 +283,7 @@ export function CommandIntakePage() {
     setParamsText('{}');
     setResult(null);
     setStopMessage(null);
+    setPrefilledFromAmbient(false);
   };
 
   const recordAdmission = () => {
@@ -352,6 +374,11 @@ export function CommandIntakePage() {
                 className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-400/40 focus:ring-2 focus:ring-cyan-400/10"
               />
             </label>
+            {prefilledFromAmbient && (
+              <div className="rounded-lg border border-cyan-400/20 bg-cyan-400/[0.04] px-2.5 py-2 text-[10px] leading-4 text-cyan-100/80" role="status">
+                Prefilled from Mission Control ambient activity. Review the objective and interpret it again before admission.
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" variant="cyber" onClick={interpret} disabled={!objective.trim()} leftIcon={<ArrowRight className="h-3.5 w-3.5" />}>
                 Interpret objective
