@@ -25,6 +25,7 @@ import { OperatorStatus, type OperatorStateTone } from '../ui/OperatorState';
 import type {
   AttentionAction,
   AttentionLifecycleStage,
+  AttentionPaginationState,
   AttentionSeverity,
   AttentionSourceSummary,
   OperationalAttentionItem,
@@ -263,7 +264,7 @@ export function OperationalAttentionDetail({
         <div>
           <span>FRESHNESS</span>
           <strong>{item.source.freshness}</strong>
-          <small>{item.source.state} · {item.source.freshness === 'STALE' ? 'Decisions disabled until fresh' : 'Observation state only'}</small>
+          <small>{item.source.state} · {item.source.freshness === 'FRESH' ? 'Observation state only' : 'Decisions disabled until fresh'}</small>
         </div>
       </div>
 
@@ -389,6 +390,9 @@ export function OperationalAttentionPanel({
   busyActionId,
   feedback,
   composer,
+  pagination,
+  onLoadMore,
+  loadingMore,
 }: {
   projection: OperationalAttentionProjection;
   loading: boolean;
@@ -400,6 +404,9 @@ export function OperationalAttentionPanel({
   busyActionId: string | null;
   feedback: AttentionActionFeedback | null;
   composer?: ReactNode;
+  pagination?: AttentionPaginationState | null;
+  onLoadMore?: () => void;
+  loadingMore?: boolean;
 }) {
   const [filter, setFilter] = useState<AttentionFilter>('all');
   const filtered = useMemo(
@@ -482,6 +489,26 @@ export function OperationalAttentionPanel({
         </div>
       </div>
 
+      {pagination && (
+        <div className="kdo-attention-pagination" role="status">
+          <span>
+            Showing {pagination.returned} of {pagination.totalObserved} observed item(s) · page limit {pagination.limit} · canonical cursor pagination
+          </span>
+          {pagination.hasMore && onLoadMore && (
+            <button
+              type="button"
+              className="kdo-attention-refresh"
+              onClick={onLoadMore}
+              disabled={loadingMore}
+              aria-label={loadingMore ? 'Loading more operational activity' : 'Load more operational activity'}
+            >
+              <RefreshCw className={cn(loadingMore && 'animate-spin')} aria-hidden="true" />
+              {loadingMore ? 'Loading' : 'Load more'}
+            </button>
+          )}
+        </div>
+      )}
+
       {error && (
         <div className="kdo-attention-alert is-error" role="alert">
           <XCircle aria-hidden="true" />
@@ -513,7 +540,9 @@ export function OperationalAttentionPanel({
               <h3>{projection.items.length === 0 ? 'No ambient activity observed' : 'No items match this filter'}</h3>
               <p>
                 {projection.items.length === 0
-                  ? 'The backend returned no attention records. Absence is not success; source states remain visible above.'
+                  ? unavailable.length > 0
+                    ? 'No attention records are available. The sources above report why; a failed or denied feed is not an empty feed.'
+                    : 'The backend returned no attention records. Absence is not success; source states remain visible above.'
                   : 'Switch filters or refresh. The projection does not invent records to fill the view.'}
               </p>
             </div>
@@ -600,6 +629,13 @@ export function OperationalAttentionPanel({
         <span><CheckCircle2 aria-hidden="true" /> Unknown is a valid state.</span>
         <span><Clock3 aria-hidden="true" /> Accepted or queued is not completed.</span>
         <span><ShieldCheck aria-hidden="true" /> KCPG remains the authority boundary.</span>
+        <span>
+          <ShieldCheck aria-hidden="true" />
+          Read model declares actionAuthorityGranted=false
+          {projection.provenance?.evidenceFingerprint
+            ? ` · ${projection.provenance.source} · ${projection.provenance.dataClass} · ${projection.provenance.evidenceFingerprint.slice(0, 23)}…`
+            : ''}
+        </span>
       </footer>
     </section>
   );

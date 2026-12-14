@@ -115,6 +115,34 @@ RECONNECT → RESUME FROM OFFSET
 Current implementation: auth frame + ping/pong + event dispatch.  
 Next: sequence numbers, resume, dedup, explicit subscription topics.
 
+## Operational attention read model (canonical)
+
+Mission Control's Operational Activity surface reads one canonical, workspace-scoped,
+read-only contract instead of aggregating legacy endpoints in the browser:
+
+```
+GET /api/v1/operational-attention
+GET /api/v1/operational-attention/decision-queue     (operator+)
+GET /api/v1/operational-attention/recommendations    (advisory only)
+GET /api/v1/operational-attention/events             (bounded cursor replay)
+```
+
+Rules:
+
+- The backend derives the workspace from the authenticated context. The browser sends no
+  workspace selector for these reads.
+- Every response declares `actionAuthorityGranted = false`. The read model is never an
+  action authority; approval and dispatch stay on the existing governed endpoints.
+- Recommendations are advisory only and expose no approval affordance.
+- Events are cursor polling, not websocket push. A gap or stale cursor forces a snapshot
+  refetch; an invalid cursor is reset.
+- A failed or denied read is rendered as UNAVAILABLE or STALE, never as an empty feed or a
+  fabricated success.
+
+The KCPG Gateway must allowlist `/operational-attention` before browser traffic reaches the
+route. Until then the surface renders the gateway denial as UNAVAILABLE (see
+`docs/KDO_OPERATIONAL_ATTENTION_CANONICAL_INTEGRATION.md`).
+
 ## Polyglot gateway recommendation
 
 ```

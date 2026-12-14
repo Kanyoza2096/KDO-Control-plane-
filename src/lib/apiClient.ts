@@ -9,6 +9,13 @@ import { unsupportedEndpoint } from './unsupportedEndpoint';
 import { normalizeGatewaySession, workspaceMatches } from './sessionContract';
 import { requireWorkspaceContext } from './workspaceIsolation';
 import { recordBackendPayload } from './backendPayloadRegistry';
+import {
+  buildOperationalAttentionEventsQuery,
+  buildOperationalAttentionQuery,
+  buildOperationalDecisionQueueQuery,
+  buildOperationalRecommendationsQuery,
+  type OperationalAttentionQueryParams,
+} from './operationalAttentionQuery';
 
 export interface ApiResponse<T = any> {
   ok?: boolean;
@@ -307,6 +314,17 @@ export const api = {
   // AFTER
   getCommandCenterSituation: (scope: 'workspace' | 'species' = 'workspace') =>
     request(`/command-center/situation?scope=${scope}`),
+  // Canonical operational-attention read model (backend PR #759). The backend
+  // derives the workspace from require_auth_context; these calls never send a
+  // workspace selector. Every route is read-only.
+  getOperationalAttention: (params: OperationalAttentionQueryParams = {}) =>
+    request(`/operational-attention${buildOperationalAttentionQuery(params)}`),
+  getOperationalDecisionQueue: (params: OperationalAttentionQueryParams = {}) =>
+    request(`/operational-attention/decision-queue${buildOperationalDecisionQueueQuery(params)}`),
+  getOperationalRecommendations: (limit = 50) =>
+    request(`/operational-attention/recommendations${buildOperationalRecommendationsQuery(limit)}`),
+  getOperationalAttentionEvents: (params: { cursor?: string | null; limit?: number } = {}) =>
+    request(`/operational-attention/events${buildOperationalAttentionEventsQuery(params)}`),
   getBusinessActivationReadiness: async () => {
     const workspaceId = useStore.getState().workspaceId;
     if (!workspaceId) throw new ApiError(403, 'Workspace context required for business activation readiness', 'workspace-required', undefined, '/business-activation/knowledge/read', 'POST');
