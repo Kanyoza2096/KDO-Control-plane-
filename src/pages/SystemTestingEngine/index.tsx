@@ -22,9 +22,9 @@ type LoadState = 'loading' | 'ready' | 'unavailable';
 
 function HumanSummary({ value }: { value: any }) {
   if (value == null) return <p className="text-xs text-slate-500">No records yet.</p>;
-  if (Array.isArray(value)) return <div className="space-y-2">{value.map((item, i) => <div key={item?.run_id || item?.id || i} className="rounded-lg border border-white/10 bg-black/10 p-3"><HumanSummary value={item} /></div>)}</div>;
-  if (typeof value !== 'object') return <span className="text-xs text-slate-300">{String(value)}</span>;
-  return <div className="grid gap-2 sm:grid-cols-2">{Object.entries(value).filter(([k]) => !/token|secret|password|authorization|credential|private.?key|idempotency_key|actor_id|tenant_id|workspace_id/i.test(k)).map(([k,v]) => <div key={k} className="min-w-0 rounded-lg bg-white/[0.025] p-2"><div className="text-[9px] uppercase tracking-widest text-slate-500">{k.replaceAll('_',' ')}</div><div className="mt-1 break-words text-xs text-slate-200">{v == null ? '—' : typeof v === 'object' ? Array.isArray(v) ? v.length + ' records' : 'Details available' : String(v)}</div></div>)}</div>;
+  if (Array.isArray(value)) return value.length ? <div className="space-y-2">{value.map((item, i) => <div key={item?.run_id || item?.evidence_id || item?.test_id || i} className="rounded-lg border border-white/10 bg-black/10 p-3"><HumanSummary value={item} /></div>)}</div> : <p className="text-xs text-slate-500">No records yet.</p>;
+  if (typeof value !== 'object') return <span className="break-words text-xs text-slate-300">{String(value)}</span>;
+  return <div className="grid gap-2 sm:grid-cols-2">{Object.entries(value).filter(([k]) => !/token|secret|password|authorization|credential|private.?key|idempotency_key|actor_id|tenant_id|workspace_id/i.test(k)).map(([k,v]) => <div key={k} className="min-w-0 rounded-lg bg-white/[0.025] p-2"><div className="text-[9px] uppercase tracking-widest text-slate-500">{k.replaceAll('_',' ')}</div><div className="mt-1">{k === 'status' ? <span className="text-xs font-semibold uppercase text-cyan-200">{String(v)}</span> : v == null ? <span className="text-xs text-slate-500">—</span> : typeof v === 'object' ? <div className="mt-1"><HumanSummary value={v} /></div> : <span className="break-words text-xs text-slate-200">{String(v)}</span>}</div></div>)}</div>;
 }
 
 function safeJson(value: unknown): string {
