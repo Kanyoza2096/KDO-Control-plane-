@@ -19,6 +19,14 @@ type Snapshot = {
 };
 type LoadState = 'loading' | 'ready' | 'unavailable';
 
+
+function HumanSummary({ value }: { value: any }) {
+  if (value == null) return <p className="text-xs text-slate-500">No records yet.</p>;
+  if (Array.isArray(value)) return <div className="space-y-2">{value.map((item, i) => <div key={item?.run_id || item?.id || i} className="rounded-lg border border-white/10 bg-black/10 p-3"><HumanSummary value={item} /></div>)}</div>;
+  if (typeof value !== 'object') return <span className="text-xs text-slate-300">{String(value)}</span>;
+  return <div className="grid gap-2 sm:grid-cols-2">{Object.entries(value).filter(([k]) => !/token|secret|password|authorization|credential|private.?key|idempotency_key|actor_id|tenant_id|workspace_id/i.test(k)).map(([k,v]) => <div key={k} className="min-w-0 rounded-lg bg-white/[0.025] p-2"><div className="text-[9px] uppercase tracking-widest text-slate-500">{k.replaceAll('_',' ')}</div><div className="mt-1 break-words text-xs text-slate-200">{v == null ? '—' : typeof v === 'object' ? Array.isArray(v) ? v.length + ' records' : 'Details available' : String(v)}</div></div>)}</div>;
+}
+
 function safeJson(value: unknown): string {
   const scrub = (input: any): any => {
     if (Array.isArray(input)) return input.map(scrub);
@@ -201,14 +209,14 @@ export function SystemTestingEnginePage() {
           <p className="mt-2 text-xs leading-5 text-slate-500">Runs the engine's bounded local diagnostics. This is a read-only observation and does not execute the test queue.</p>
           <button type="button" onClick={() => void runSafeAction('diagnostics')} disabled={busy !== null} className="mt-4 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.07] px-3 py-2 text-xs text-cyan-200 disabled:opacity-50">{busy === 'diagnostics' ? 'Checking…' : 'Run diagnostics'}</button>
           {errors.diagnostics && <p className="mt-3 text-xs text-amber-300">{errors.diagnostics}</p>}
-          {snapshot.diagnostics && <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-white/[0.07] bg-black/20 p-3 text-[10px] leading-5 text-slate-400">{safeJson(snapshot.diagnostics)}</pre>}
+          {snapshot.diagnostics && <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-white/[0.07] bg-black/20 p-3 text-[10px] leading-5 text-slate-400"><HumanSummary value={snapshot.diagnostics} /></pre>}
         </article>
         <article className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-white"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> Subsystem integration probes</div>
           <p className="mt-2 text-xs leading-5 text-slate-500">Contacts only the backend-configured allowlisted HTTPS targets using bounded GET/HEAD requests. No user-provided target or arbitrary URL is accepted.</p>
           <button type="button" onClick={() => void runSafeAction('probes')} disabled={busy !== null} className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2 text-xs text-emerald-200 disabled:opacity-50">{busy === 'probes' ? 'Probing…' : 'Probe configured subsystems'}</button>
           {errors.probes && <p className="mt-3 text-xs text-amber-300">{errors.probes}</p>}
-          {snapshot.probes && <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-white/[0.07] bg-black/20 p-3 text-[10px] leading-5 text-slate-400">{safeJson(snapshot.probes)}</pre>}
+          {snapshot.probes && <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-white/[0.07] bg-black/20 p-3 text-[10px] leading-5 text-slate-400"><HumanSummary value={snapshot.probes} /></pre>}
         </article>
       </section>
 
@@ -218,7 +226,7 @@ export function SystemTestingEnginePage() {
             <h2 className="text-xs font-semibold uppercase tracking-[.14em] text-slate-300">{key}</h2>
             <StatePill state={states[key] || 'loading'} />
           </div>
-          {errors[key] ? <div className="flex items-start gap-2 text-xs text-amber-300"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{errors[key]}</div> : <pre className="max-h-64 overflow-auto rounded-xl border border-white/[.07] bg-black/20 p-3 text-[10px] leading-5 text-slate-400">{snapshot[key] ? safeJson(snapshot[key]) : 'Waiting for authoritative response…'}</pre>}
+          {errors[key] ? <div className="flex items-start gap-2 text-xs text-amber-300"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{errors[key]}</div> : <pre className="max-h-64 overflow-auto rounded-xl border border-white/[.07] bg-black/20 p-3 text-[10px] leading-5 text-slate-400"><HumanSummary value={snapshot[key]} /></pre>}
         </article>)}
       </section>
       <footer className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-600">
