@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, CircleAlert, FlaskConical, RefreshCw, ShieldCheck } from 'lucide-react';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
+import { SystemTestingAdvisoryPanel } from '../../components/system/SystemTestingAdvisoryPanel';
 
 type Snapshot = {
   health?: any;
@@ -154,6 +155,8 @@ export function SystemTestingEnginePage() {
           </div>
         </div>
       </section>
+
+      <SystemTestingAdvisoryPanel />
 
       <section className="grid gap-3 lg:grid-cols-2">
         <article className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
