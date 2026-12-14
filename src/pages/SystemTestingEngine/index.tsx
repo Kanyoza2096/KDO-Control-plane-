@@ -302,7 +302,7 @@ export function SystemTestingEnginePage() {
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-cyan-300 transition-all" style={{ width: requestedTests ? `${progressPercent}%` : '0%' }} /></div>
             <div className="mt-3 flex flex-wrap gap-2">
-              {Object.entries(resultCounts).map(([status, count]) => <div key={status} className="flex items-center gap-2 rounded-lg bg-black/20 px-2.5 py-1.5"><StatusPill status={status} /><span className="text-xs tabular-nums text-slate-300">{count}</span></div>)}
+              {Object.entries(resultCounts).map(([status, count]) => <div key={status} className="flex items-center gap-2 rounded-lg bg-black/20 px-2.5 py-1.5"><StatusPill status={status} /><span className="text-xs tabular-nums text-slate-300">{String(count)}</span></div>)}
               {completedTests === 0 && <span className="text-xs text-slate-500">No per-test result evidence recorded yet.</span>}
             </div>
           </> : <p className="mt-4 text-xs text-slate-500">No run has been recorded in this workspace yet.</p>}
