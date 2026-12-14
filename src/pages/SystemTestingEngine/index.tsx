@@ -12,6 +12,10 @@ type Snapshot = {
   evidence?: any;
   diagnostics?: any;
   probes?: any;
+  readiness?: any;
+  schedules?: any;
+  worker?: any;
+  queuedRun?: any;
 };
 type LoadState = 'loading' | 'ready' | 'unavailable';
 
@@ -49,7 +53,7 @@ export function SystemTestingEnginePage() {
   const [snapshot, setSnapshot] = useState<Snapshot>({});
   const [states, setStates] = useState<Record<string, LoadState>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<'diagnostics' | 'probes' | null>(null);
+  const [busy, setBusy] = useState<'diagnostics' | 'probes' | 'run' | null>(null);
   const [lastRefresh, setLastRefresh] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -59,6 +63,9 @@ export function SystemTestingEnginePage() {
       ['catalog', '/system-testing/catalog'],
       ['runs', '/system-testing/runs?limit=20'],
       ['evidence', '/system-testing/evidence?limit=20'],
+      ['readiness', '/system-testing/readiness'],
+      ['schedules', '/system-testing/schedules'],
+      ['worker', '/system-testing/worker'],
     ] as const;
     setStates((current) => Object.fromEntries(resources.map(([key]) => [key, 'loading' as LoadState])));
     setErrors({});
@@ -105,6 +112,23 @@ export function SystemTestingEnginePage() {
     }
   };
 
+  const enqueueWholeKdoRun = async () => {
+    setBusy('run');
+    setErrors((current) => { const next = { ...current }; delete next.run; return next; });
+    try {
+      const result = await api.request('/system-testing/runs', {
+        method: 'POST',
+        body: JSON.stringify({ suite: 'whole_kdo', mode: 'read_only' }),
+      });
+      setSnapshot((current) => ({ ...current, queuedRun: result }));
+      await load();
+    } catch (error) {
+      setErrors((current) => ({ ...current, run: error instanceof Error ? error.message : 'Run request failed' }));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const health = snapshot.health;
   const storage = health?.storage || snapshot.diagnostics?.checks?.find?.((item: any) => item.check === 'storage_posture')?.details;
   const counts = useMemo(() => ({
@@ -127,7 +151,7 @@ export function SystemTestingEnginePage() {
           <div>
             <div className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.22em] text-cyan-300"><FlaskConical className="h-4 w-4" /> KDO / OPERATIONS / SYSTEM ASSURANCE</div>
             <h1 className="text-2xl font-semibold text-white sm:text-3xl">System Testing Engine</h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Live, read-only view of the independent testing engine. This console observes the backend, integration targets, run history and evidence. It does not enqueue jobs, execute tests or certify production.</p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Live operator console for the independent testing engine. It observes readiness, scheduler and worker state, run history and evidence. Operators can enqueue a bounded read-only whole-KDO run; execution remains with the durable backend worker.</p>
           </div>
           <button type="button" onClick={() => void load()} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.08]"><RefreshCw className="h-3.5 w-3.5" /> Refresh status</button>
         </div>
@@ -146,7 +170,7 @@ export function SystemTestingEnginePage() {
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
           <div className="min-w-0">
             <div className="text-[10px] font-mono uppercase tracking-[.18em] text-amber-300">Execution boundary</div>
-            <p className="mt-1 text-xs leading-5 text-slate-400">Queue operations and certification stay unavailable from this page. Durable storage must be verified first. Only configured read-only integration probes can contact subsystem health endpoints; no URL or target can be supplied by the browser.</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">Execution, recovery, cancellation and certification remain unavailable from this page. Whole-KDO requests are limited to read-only mode and require an authenticated operator with write scope. The backend enforces durable-storage readiness and worker admission; no arbitrary test IDs or target URLs are accepted.</p>
             <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-mono text-slate-500">
               <span>Storage: {storage?.mode || storage?.status || 'not yet verified'}</span>
               <span>Queue: {storage?.queue_execution_enabled === true ? 'enabled by backend' : 'not enabled / unknown'}</span>
@@ -157,6 +181,19 @@ export function SystemTestingEnginePage() {
       </section>
 
       <SystemTestingAdvisoryPanel />
+
+      <section className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.035] p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-white">Whole-KDO system run</div>
+            <p className="mt-1 text-xs leading-5 text-slate-400">Enqueues the complete registered suite in read-only mode. The in-process durable worker performs execution and persists run evidence. Operator role and control.write scope are required.</p>
+            <div className="mt-2 text-[10px] font-mono text-slate-500">Readiness: {summarize(snapshot.readiness)} · Worker: {summarize(snapshot.worker)}</div>
+          </div>
+          <button type="button" onClick={() => void enqueueWholeKdoRun()} disabled={busy !== null} className="shrink-0 rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-xs font-semibold text-cyan-100 disabled:cursor-not-allowed disabled:opacity-50">{busy === 'run' ? 'Enqueueing…' : 'Run Whole KDO'}</button>
+        </div>
+        {errors.run && <p className="mt-3 text-xs text-amber-300">{errors.run}</p>}
+        {snapshot.queuedRun && <pre className="mt-3 max-h-48 overflow-auto rounded-xl border border-white/[0.07] bg-black/20 p-3 text-[10px] leading-5 text-slate-300">{safeJson(snapshot.queuedRun)}</pre>}
+      </section>
 
       <section className="grid gap-3 lg:grid-cols-2">
         <article className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
@@ -176,7 +213,7 @@ export function SystemTestingEnginePage() {
       </section>
 
       <section className="grid gap-3 lg:grid-cols-2">
-        {(['health', 'integrations', 'catalog', 'runs', 'evidence'] as const).map((key) => <article key={key} className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+        {(['health', 'readiness', 'worker', 'schedules', 'integrations', 'catalog', 'runs', 'evidence'] as const).map((key) => <article key={key} className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-xs font-semibold uppercase tracking-[.14em] text-slate-300">{key}</h2>
             <StatePill state={states[key] || 'loading'} />
