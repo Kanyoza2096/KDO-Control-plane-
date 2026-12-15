@@ -145,7 +145,7 @@ export function MissionControlProjectionPanel() {
     }))
     .filter(({ contribution }) => Object.keys(contribution).length > 0);
   const finalDecisionEvent = missionEvents
-    .filter((event) => String(event?.event_type ?? '') === 'mission.partial' && typeof asRecord(event?.payload).reason === 'string')
+    .filter((event) => String(event?.event_type ?? '') === 'mission.partial' && String(event?.actor_type ?? '') === 'director' && typeof asRecord(event?.payload).reason === 'string')
     .sort((a, b) => Number(b?.sequence_number ?? 0) - Number(a?.sequence_number ?? 0))[0] ?? null;
   const finalDecision = asText(asRecord(finalDecisionEvent?.payload).reason, '');
   const missionEvidenceRefs = asList(projection.evidence_refs);
