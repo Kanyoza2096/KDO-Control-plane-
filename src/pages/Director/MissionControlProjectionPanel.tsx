@@ -357,7 +357,7 @@ export function MissionControlProjectionPanel() {
           <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Mission evidence register · {missionEvidenceRefs.length}</div>
           <ul className="mt-1.5 space-y-1">{missionEvidenceRefs.slice(0, 12).map((item, index) => <li key={index} className="break-all rounded-md border border-white/[.06] bg-slate-950/55 px-2 py-1.5 font-mono text-[10px] text-cyan-100/80">{evidenceLabel(item)}</li>)}</ul>
         </div>}
-        <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/[.05] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">{canStageEditorialDraft && <div className="mt-3 rounded-lg border border-cyan-500/20 bg-cyan-500/[.045] p-3">
+        {canStageEditorialDraft && <div className="mt-3 rounded-lg border border-cyan-500/20 bg-cyan-500/[.045] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-[10px] font-semibold text-cyan-100">Editorial handoff</div>
@@ -371,7 +371,7 @@ export function MissionControlProjectionPanel() {
             <div className="mt-1 text-emerald-100/70">Editorial review pending. No task approval, publish authorization, scheduling or publication was created.</div>
           </div>}
         </div>}
-        Advisory only. This conclusion and its evidence do not approve pending tasks, grant execution authority or authorize remediation.</div>
+        <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/[.05] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">Advisory only. This conclusion and its evidence do not approve pending tasks, grant execution authority or authorize remediation.</div>
       </ProjectionCard>
 
       <ProjectionCard title="Recovery history" subtitle={`${asNumber(recoveryHistory.count) ?? recoveryEvents.length} recovery-related timeline events`} icon={AlertTriangle} badge={<Badge variant={recoveryHistory.automatic_retry_permitted === false ? 'success' : 'warning'}>{recoveryHistory.automatic_retry_permitted === false ? 'NO AUTOMATIC RETRY' : 'RETRY UNKNOWN'}</Badge>}>
