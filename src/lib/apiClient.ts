@@ -859,6 +859,13 @@ export const api = {
   // Organism body
   getOrganismVitals: () => request('/organism/vitals'),
   getOrganismMind: () => request('/organism/mind'),
+  // Evidence-backed, workspace-scoped AI Brain read model. All methods are GET-only.
+  getIntelligenceBrainOverview: () => request('/intelligence/brain/overview'),
+  getIntelligenceBrainActivity: (limit = 50, offset = 0) => request(`/intelligence/brain/activity?limit=${Math.min(Math.max(limit, 1), 200)}&offset=${Math.max(0, offset)}`),
+  getIntelligenceBrainDecisions: (source: 'council_decisions' | 'director_decisions' = 'director_decisions', limit = 50, offset = 0) => request(`/intelligence/brain/decisions?source=${source}&limit=${Math.min(Math.max(limit, 1), 200)}&offset=${Math.max(0, offset)}`),
+  getIntelligenceBrainCognition: (source: 'agent_workforce_events' | 'director_observations' = 'agent_workforce_events', limit = 50, offset = 0) => request(`/intelligence/brain/cognition?source=${source}&limit=${Math.min(Math.max(limit, 1), 200)}&offset=${Math.max(0, offset)}`),
+  getIntelligenceBrainReceipts: (limit = 50, offset = 0) => request(`/intelligence/brain/receipts?limit=${Math.min(Math.max(limit, 1), 200)}&offset=${Math.max(0, offset)}`),
+  getIntelligenceBrainContract: () => request('/intelligence/brain/contract'),
   getOrganismHands: () => request('/organism/hands'),
   getOrganismSleep: () => request('/organism/sleep'),
   getOrganismBody: () => request('/organism/body'),
