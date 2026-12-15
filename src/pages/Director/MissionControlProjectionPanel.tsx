@@ -102,6 +102,9 @@ export function MissionControlProjectionPanel() {
   const missions = useBackendQuery(['director', 'mission-control', 'missions'], () => api.getDirectorMissions(100, 0));
   const rows = useMemo(() => missionRows(missions.data), [missions.data]);
   const [selectedMissionId, setSelectedMissionId] = useState('');
+  const [stagingDraft, setStagingDraft] = useState(false);
+  const [draftHandoffError, setDraftHandoffError] = useState('');
+  const [draftHandoffReceipt, setDraftHandoffReceipt] = useState<AnyRecord | null>(null);
 
   useEffect(() => {
     if (!rows.length) {
@@ -178,6 +181,33 @@ export function MissionControlProjectionPanel() {
   const missionStatusDetail = hasProjection
     ? `Phase ${asText(projection.mission_phase, asText(selectedMission?.phase, 'unknown'))}`
     : failureView ? failureView.failure.headline : selectedMission ? 'From retained mission index' : 'Not observed';
+
+  const hasCompletedTextDraft = specialistContributions.some(({ agent, contribution }) =>
+    agent.engine_id === 'content_drafting'
+    && agent.capability === 'content.draft_text'
+    && String(agent.status ?? contribution.status).toLowerCase() === 'completed'
+    && String(contribution.status ?? '').toLowerCase() === 'completed'
+    && Boolean(String(contribution.summary ?? '').trim())
+  );
+  const canStageEditorialDraft = projection.mission_status === 'partial'
+    && projection.mission_phase === 'review'
+    && projection.execution_authority_granted === false
+    && hasCompletedTextDraft;
+
+  const stageEditorialDraft = async () => {
+    if (!selectedMissionId || !canStageEditorialDraft || stagingDraft) return;
+    setStagingDraft(true);
+    setDraftHandoffError('');
+    try {
+      const receipt = unwrap(await api.stageDirectorMissionEditorialDraft(selectedMissionId));
+      setDraftHandoffReceipt(asRecord(receipt));
+      await control.refetch();
+    } catch (error: any) {
+      setDraftHandoffError(error?.message || 'The draft could not be staged. No publishing action was attempted.');
+    } finally {
+      setStagingDraft(false);
+    }
+  };
 
   const refresh = () => {
     void missions.refetch();
@@ -322,7 +352,21 @@ export function MissionControlProjectionPanel() {
           <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Mission evidence register · {missionEvidenceRefs.length}</div>
           <ul className="mt-1.5 space-y-1">{missionEvidenceRefs.slice(0, 12).map((item, index) => <li key={index} className="break-all rounded-md border border-white/[.06] bg-slate-950/55 px-2 py-1.5 font-mono text-[10px] text-cyan-100/80">{evidenceLabel(item)}</li>)}</ul>
         </div>}
-        <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/[.05] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">Advisory only. This conclusion and its evidence do not approve pending tasks, grant execution authority or authorize remediation.</div>
+        <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/[.05] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">{canStageEditorialDraft && <div className="mt-3 rounded-lg border border-cyan-500/20 bg-cyan-500/[.045] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold text-cyan-100">Editorial handoff</div>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Move this completed text contribution into the workspace Posts drafts inbox. This creates a reviewable draft only.</p>
+            </div>
+            <button type="button" onClick={() => void stageEditorialDraft()} disabled={stagingDraft} className="shrink-0 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-50">{stagingDraft ? 'Staging draft…' : 'Stage for editorial review'}</button>
+          </div>
+          {draftHandoffError && <p role="alert" className="mt-2 text-[10px] text-rose-200">{draftHandoffError}</p>}
+          {draftHandoffReceipt?.draft_id && <div className="mt-2 rounded-md border border-emerald-500/20 bg-emerald-500/[.05] p-2 text-[10px] text-emerald-100">
+            Draft staged · {String(draftHandoffReceipt.draft_id)} · <a href="/posts" className="underline underline-offset-2">Open Posts</a>
+            <div className="mt-1 text-emerald-100/70">Editorial review pending. No task approval, publish authorization, scheduling or publication was created.</div>
+          </div>}
+        </div>}
+        Advisory only. This conclusion and its evidence do not approve pending tasks, grant execution authority or authorize remediation.</div>
       </ProjectionCard>
 
       <ProjectionCard title="Recovery history" subtitle={`${asNumber(recoveryHistory.count) ?? recoveryEvents.length} recovery-related timeline events`} icon={AlertTriangle} badge={<Badge variant={recoveryHistory.automatic_retry_permitted === false ? 'success' : 'warning'}>{recoveryHistory.automatic_retry_permitted === false ? 'NO AUTOMATIC RETRY' : 'RETRY UNKNOWN'}</Badge>}>
