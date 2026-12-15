@@ -79,7 +79,7 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [reason, setReason] = useState('Authorize scheduled brand-content missions to retrieve topics and source material only from this workspace's KDO Knowledge Base and create text drafts; publishing remains separately governed.');
+  const [reason, setReason] = useState("Authorize scheduled brand-content missions to retrieve topics and source material only from this workspace's KDO Knowledge Base and create text drafts; publishing remains separately governed.");
   const [identityProvisioning, setIdentityProvisioning] = useState(false);
   const [identityError, setIdentityError] = useState<string | null>(null);
   const [identityMessage, setIdentityMessage] = useState<string | null>(null);
