@@ -100,6 +100,7 @@ export function PostList({ posts, loading = false, error = null, onRefresh, onDe
                   <span className="text-[10px] text-slate-600 font-mono truncate">{post.id}</span>
                 </div>
                 <p className="font-semibold text-slate-200 text-sm break-words">{post.title}</p>
+                {post.raw?.source === 'director_advisory_mission' && <div className="flex flex-wrap items-center gap-2 text-[10px] text-cyan-200/80"><span>Director-generated draft</span>{post.raw?.topic && <span>· Topic: {String(post.raw.topic)}</span>}<span>· Editorial review pending</span></div>}
                 <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
                   <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 text-cyan-400" /> {post.impressions == null ? '—' : post.impressions.toLocaleString()} views</span>
                   <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5 text-rose-400" /> {post.likes == null ? '—' : post.likes.toLocaleString()} likes</span>
