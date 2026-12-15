@@ -34,7 +34,7 @@ function formatTime(value: unknown): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? 'Timestamp not persisted' : date.toLocaleString();
 }
-function stateLabel(state: string): 'OBSERVED' | 'EMPTY' | 'UNAVAILABLE' | 'UNKNOWN' | 'PARTIAL' {
+function stateLabel(state: string): 'OBSERVED' | 'UNAVAILABLE' | 'UNKNOWN' | 'PARTIAL' {
   if (state === 'EMPTY') return 'OBSERVED'; // source reachable; the empty result is rendered explicitly below
   if (state === 'OBSERVED' || state === 'UNAVAILABLE' || state === 'PARTIAL') return state;
   return 'UNKNOWN';
