@@ -26,6 +26,7 @@ function idempotency(): string { return window.crypto.randomUUID(); }
 
 export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = null, onRefresh, operatorRole = 'viewer', onMissionChange }: Props) {
   const workspaceId = useStore((state) => state.workspaceId);
+  const canOperate = ['operator', 'admin', 'owner'].includes(String(operatorRole).toLowerCase());
   const credentialStatus = useStore((state) => state.credentialStatus);
   const setCurrentPage = useStore((state) => state.setCurrentPage);
   const [missionIndex, setMissionIndex] = useState<any[] | null>(null);
@@ -269,7 +270,6 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   };
 
   const events = [...(timeline?.events ?? [])].reverse().slice(0, 12);
-  const canOperate = ['operator', 'admin', 'owner'].includes(String(operatorRole).toLowerCase());
 
   return (
     <section className="dx-mission-runtime rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-3 sm:p-4 space-y-4">
