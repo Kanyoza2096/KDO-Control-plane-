@@ -116,6 +116,11 @@ export function MissionControlProjectionPanel() {
     }
   }, [rows, selectedMissionId]);
 
+  useEffect(() => {
+    setDraftHandoffError('');
+    setDraftHandoffReceipt(null);
+  }, [selectedMissionId]);
+
   const control = useBackendQuery(
     ['director', 'mission-control', selectedMissionId],
     () => api.getDirectorMissionControl(selectedMissionId),
