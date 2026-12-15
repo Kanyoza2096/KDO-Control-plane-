@@ -13,6 +13,7 @@ import { CognitionPipeline } from './CognitionPipeline';
 import { MindActivityExplorer } from './MindActivityExplorer';
 import { AIProfileInventory } from './AIProfileInventory';
 import { CapabilityTelemetryStatus } from './CapabilityTelemetryStatus';
+import { IntelligenceReadModel } from './IntelligenceReadModel';
 import {
   isoFromMs,
   projectAIConfig,
@@ -320,6 +321,8 @@ export function AIBrainPage() {
           </span>
         </div>
       )}
+
+      <IntelligenceReadModel workspaceId={workspaceId || null} enabled={canQueryWorkspace} />
 
       <BrainOverview
         mind={mind}
