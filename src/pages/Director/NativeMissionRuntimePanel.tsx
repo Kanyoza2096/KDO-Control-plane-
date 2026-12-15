@@ -45,6 +45,9 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
   const [timeline, setTimeline] = useState<TimelinePayload | null>(null);
   const [timelineError, setTimelineError] = useState<string | null>(null);
   const [timelineLoading, setTimelineLoading] = useState(false);
+  const [finalizingAdvisory, setFinalizingAdvisory] = useState(false);
+  const [finalizationReceipt, setFinalizationReceipt] = useState<any>(null);
+  const [finalizationError, setFinalizationError] = useState<string | null>(null);
   const [busyCommand, setBusyCommand] = useState<string | null>(null);
   const [commandResult, setCommandResult] = useState<CommandRunResult | null>(null);
   const [question, setQuestion] = useState('');
@@ -142,6 +145,19 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
       setTimelineLoading(false);
     }
   }, [missionId]);
+
+  const finalizeAdvisoryMission = useCallback(async () => {
+    if (!missionId || !canOperate || finalizingAdvisory) return;
+    setFinalizingAdvisory(true); setFinalizationError(null); setFinalizationReceipt(null);
+    try {
+      const response: any = await api.finalizeDirectorAdvisoryMission(missionId);
+      const payload = unwrap(response);
+      if (response?.ok === false || response?.error || (response?.message && !payload?.status)) throw new Error(String(response?.message ?? response?.error ?? 'Director did not confirm advisory finalization'));
+      setFinalizationReceipt(payload);
+      await Promise.all([refreshTimeline(), api.getDirectorMissions(100, 0).then((result: any) => { const data = unwrap(result); if (Array.isArray(data?.missions)) setMissionIndex(data.missions); }), Promise.resolve(onRefresh())]);
+    } catch (error) { setFinalizationError(error instanceof Error ? error.message : 'Advisory mission finalization failed'); }
+    finally { setFinalizingAdvisory(false); }
+  }, [missionId, canOperate, finalizingAdvisory, refreshTimeline, onRefresh]);
 
   useEffect(() => { void refreshTimeline(); }, [refreshTimeline]);
   useEffect(() => {
@@ -273,6 +289,17 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
         <div><span>JOURNAL EVENTS</span><strong>{timeline?.events?.length ?? '—'}</strong></div>
         <div className={`dx-mission-runtime__sync ${timelineError || missionIndexError || tasksError ? 'is-warning' : timelineLoading || missionIndexLoading ? 'is-syncing' : 'is-ready'}`}><i/>{timelineError || missionIndexError || tasksError ? 'SOURCE ATTENTION' : timelineLoading || missionIndexLoading ? 'SYNCING' : 'LIVE OBSERVATION'}</div>
       </div>
+
+      {missionId && String(selectedMission?.status ?? timeline?.mission_status ?? '').toLowerCase() === 'running' && canOperate && (
+        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[.04] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0"><div className="text-xs font-semibold text-cyan-100">Advisory mission closure</div><p className="mt-1 text-[10px] leading-relaxed text-slate-400">Ask Director to validate terminal agents and pending handoffs, then close this advisory cycle for review. Tasks remain unapproved and publishing authority is not granted.</p></div>
+            <button type="button" onClick={() => void finalizeAdvisoryMission()} disabled={finalizingAdvisory || !timeline || timelineLoading} className="shrink-0 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{finalizingAdvisory ? 'Reconciling…' : 'Reconcile advisory mission'}</button>
+          </div>
+          {finalizationError && <div role="alert" className="mt-2 rounded-lg border border-rose-500/20 bg-rose-500/5 p-2 text-[10px] text-rose-200">{finalizationError}</div>}
+          {finalizationReceipt && <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-[10px] text-emerald-100">Director confirmed: {String(finalizationReceipt.status ?? 'status unknown')} · phase {String(finalizationReceipt.phase ?? 'unknown')} · authority {String(finalizationReceipt.authority ?? 'unknown')} · publishing authority {finalizationReceipt.publishing_authority_granted === false ? 'not granted' : 'not confirmed'}.</div>}
+        </div>
+      )}
 
       {missionIndexLoading ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-4 text-xs text-slate-400">Loading the authenticated workspace mission index…</div>
