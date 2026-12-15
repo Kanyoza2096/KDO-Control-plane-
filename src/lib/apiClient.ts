@@ -578,6 +578,8 @@ export const api = {
   getDirectorImpact: () => request(directorUrl('/diagnostics/impact')),
   getDirectorRecoveryPlans: () => request(directorUrl('/diagnostics/recovery-plans')),
   getDirectorMissions: (limit = 100, offset = 0) => request(directorUrl(`/missions?limit=${Math.min(100, Math.max(1, limit))}&offset=${Math.max(0, offset)}`)),
+  getDirectorPlatformIncidents: (limit = 25, offset = 0) => request(directorUrl(`/platform/incidents?limit=${Math.min(100, Math.max(1, limit))}&offset=${Math.max(0, offset)}`)),
+  getDirectorPlatformIncidentControl: (missionId: string, limit = 100) => request(directorUrl(`/platform/incidents/${encodeURIComponent(missionId)}/control?limit=${Math.min(200, Math.max(1, limit))}`)),
   getDirectorMissionGraph: (missionId?: string) => request(directorUrl(`/missions/graph${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ''}`)),
   getDirectorMissionControl: (missionId: string, limit = 100, staleAfterSeconds = 300) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/control?limit=${Math.min(Math.max(limit, 1), 200)}&stale_after_seconds=${Math.min(Math.max(staleAfterSeconds, 1), 86400)}`)),
   getDirectorMissionTimeline: (missionId: string, limit = 100) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/timeline?limit=${limit}`)),
