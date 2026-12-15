@@ -28,13 +28,13 @@ const DEFAULT_POLICY: AdmissionPolicy = {
   max_estimated_tokens: 12000,
   max_tasks: 5,
   allowed_specialists: [
-    { engine_id: 'content_intelligence', capability: 'research.analyze' },
+    { engine_id: 'knowledge_base', capability: 'knowledge.retrieve_brand_material' },
     { engine_id: 'content_drafting', capability: 'content.draft_text' },
   ],
 };
 
 const SPECIALISTS: Specialist[] = [
-  { engine_id: 'content_intelligence', capability: 'research.analyze' },
+  { engine_id: 'knowledge_base', capability: 'knowledge.retrieve_brand_material' },
   { engine_id: 'content_drafting', capability: 'content.draft_text' },
 ];
 
@@ -79,7 +79,7 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [reason, setReason] = useState('Authorize bounded scheduled research and text drafting for this workspace; publishing remains separately governed.');
+  const [reason, setReason] = useState('Authorize scheduled brand-content missions to retrieve topics and source material only from this workspace's KDO Knowledge Base and create text drafts; publishing remains separately governed.');
   const [identityProvisioning, setIdentityProvisioning] = useState(false);
   const [identityError, setIdentityError] = useState<string | null>(null);
   const [identityMessage, setIdentityMessage] = useState<string | null>(null);
@@ -157,7 +157,7 @@ export function WorkspaceAdmissionPolicyPanel() {
     if (policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research')) {
       const requiredPairs = SPECIALISTS.map((item) => item.engine_id + ':' + item.capability);
       if (!requiredPairs.every((pair) => allowed.has(pair))) {
-        setError('The scheduled research pilot requires both the Content Intelligence research and Content Drafting text capabilities.');
+        setError('Scheduled brand content requires both the workspace Knowledge Base retrieval and Content Drafting text capabilities.');
         return;
       }
     }
@@ -455,7 +455,7 @@ export function WorkspaceAdmissionPolicyPanel() {
       <div className="rounded-xl border border-white/10 bg-black/15 p-3">
         <label className="flex cursor-pointer items-start gap-3">
           <input type="checkbox" checked={policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research')} onChange={(event) => setAutoAdmission(event.target.checked)} disabled={!canEdit} className="mt-0.5 h-4 w-4 accent-cyan-400"/>
-          <span><span className="block text-xs font-semibold text-slate-100">Automatically admit scheduled research and drafting missions</span><span className="mt-1 block text-[10px] leading-relaxed text-slate-400">Only the <code>scheduled_content_research</code> mission type. It does not auto-admit publishing or other external actions.</span></span>
+          <span><span className="block text-xs font-semibold text-slate-100">Automatically admit scheduled brand-content missions</span><span className="mt-1 block text-[10px] leading-relaxed text-slate-400">Only the scheduled brand-content mission type. Topics and source material come from the workspace-scoped KDO Knowledge Base; no internet research is used. Publishing and other external actions are not auto-admitted.</span></span>
         </label>
       </div>
 
@@ -483,7 +483,7 @@ export function WorkspaceAdmissionPolicyPanel() {
       <div className="rounded-xl border border-white/10 bg-black/15 p-3">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-100/80">Approval modes</div>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div><div className="text-[10px] text-slate-300">Scheduled research admission</div><div className="mt-1 rounded-lg border border-white/5 bg-slate-950 px-3 py-2 text-[10px] text-emerald-200">{policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research') ? 'No additional admission approval · policy-limited' : 'Single approval required'}</div></div>
+          <div><div className="text-[10px] text-slate-300">Scheduled brand-content admission</div><div className="mt-1 rounded-lg border border-white/5 bg-slate-950 px-3 py-2 text-[10px] text-emerald-200">{policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research') ? 'No additional admission approval · policy-limited' : 'Single approval required'}</div></div>
           <label className="block text-[10px] text-slate-300">Content publishing approval mode
             <select value={policy.approval_modes.content_publish === 'single' ? 'single' : 'dual'} onChange={(event) => setPolicy((current) => ({ ...current, approval_modes: { ...current.approval_modes, content_publish: event.target.value as 'single' | 'dual' } }))} disabled={!canEdit} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-[10px] text-amber-100 outline-none focus:border-cyan-400/40 disabled:opacity-50">
               <option value="dual">Dual approval</option>
