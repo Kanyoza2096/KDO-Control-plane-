@@ -35,9 +35,15 @@ function formatTime(value: unknown): string {
   return Number.isNaN(date.getTime()) ? 'Timestamp not persisted' : date.toLocaleString();
 }
 function stateLabel(state: string): 'OBSERVED' | 'UNAVAILABLE' | 'UNKNOWN' | 'PARTIAL' {
-  if (state === 'EMPTY') return 'OBSERVED'; // source reachable; the empty result is rendered explicitly below
   if (state === 'OBSERVED' || state === 'UNAVAILABLE' || state === 'PARTIAL') return state;
   return 'UNKNOWN';
+}
+
+function SourceState({ state }: { state: string }) {
+  if (state === 'EMPTY') {
+    return <span className="inline-flex rounded-md border border-slate-400/20 bg-slate-400/[.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[.08em] text-slate-400">EMPTY · SOURCE REACHABLE</span>;
+  }
+  return <ProvenancePill state={stateLabel(state)} />;
 }
 
 function RecordList({ rows, emptyTitle, emptyDetail }: { rows: any[]; emptyTitle: string; emptyDetail: string }) {
@@ -117,7 +123,7 @@ export function IntelligenceReadModel({ workspaceId, enabled }: { workspaceId: s
               <div key={metric.label} className="rounded-xl border border-white/[.08] bg-white/[.025] p-3">
                 <p className="font-mono text-[9px] uppercase tracking-[.1em] text-slate-500">{metric.label}</p>
                 <p className="mt-2 text-xl font-semibold tabular-nums text-slate-100">{metric.value == null ? '—' : metric.value}</p>
-                <ProvenancePill state={stateLabel(stateOf(metric.query.data))} />
+                <SourceState state={stateOf(metric.query.data)} />
               </div>
             ))}
           </div>
