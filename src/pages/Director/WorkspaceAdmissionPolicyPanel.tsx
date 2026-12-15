@@ -94,6 +94,9 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [engineeringPublicJwk, setEngineeringPublicJwk] = useState('');
   const [engineeringActivationReason, setEngineeringActivationReason] = useState('Authorize only the registered worker build capability with its own Ed25519 workload key.');
 
+  const [renewalProbeBusy, setRenewalProbeBusy] = useState(false);
+  const [renewalProbeError, setRenewalProbeError] = useState<string | null>(null);
+  const [renewalProbeResult, setRenewalProbeResult] = useState<Record<string, unknown> | null>(null);
   const [keyEnrollment, setKeyEnrollment] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [keyMessage, setKeyMessage] = useState<string | null>(null);
@@ -338,6 +341,40 @@ export function WorkspaceAdmissionPolicyPanel() {
     }
   };
 
+  const runDirectorSessionRenewalProbe = async () => {
+    if (!canEdit || !workspaceId || renewalProbeBusy) return;
+    setRenewalProbeBusy(true);
+    setRenewalProbeError(null);
+    setRenewalProbeResult(null);
+    try {
+      const result: any = await api.probeDirectorWorkloadSessionRenewal();
+      const data = result?.data ?? result;
+      if (data?.workspace_id !== workspaceId) {
+        throw new Error('The probe response did not confirm the active workspace scope.');
+      }
+      if (data?.dispatch_triggered !== false || data?.authority_added !== false) {
+        throw new Error('The probe response did not confirm the no-dispatch and no-authority-change safeguards.');
+      }
+      const safeFields = [
+        'status', 'attempted', 'succeeded', 'reason', 'workspace_id', 'agent_id',
+        'environment', 'old_expires_at', 'new_expires_at', 'old_expiry',
+        'new_expiry', 'session_fingerprint', 'reused', 'audit_event',
+        'audit_confirmed', 'audit_basis', 'duration_ms',
+        'dispatch_triggered', 'authority_added',
+      ];
+      const safeResult: Record<string, unknown> = {};
+      for (const field of safeFields) {
+        const value = data?.[field];
+        if (['string', 'number', 'boolean'].includes(typeof value)) safeResult[field] = value;
+      }
+      setRenewalProbeResult(safeResult);
+    } catch (err) {
+      setRenewalProbeError(err instanceof Error ? err.message : 'Director session renewal probe failed.');
+    } finally {
+      setRenewalProbeBusy(false);
+    }
+  };
+
   const enrollDirectorWorkloadKey = async () => {
     if (!canRegisterEngineeringIdentity || !workspaceId || keyEnrollment || keyReason.trim().length < 8) return;
     setKeyEnrollment(true);
@@ -488,6 +525,43 @@ export function WorkspaceAdmissionPolicyPanel() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[9px] text-slate-500">Workspace scope · {workspaceId || 'Not selected'} · environment · server-configured</span>
         <button type="button" onClick={() => void provisionDirectorIdentity()} disabled={!canEdit || !workspaceId || identityProvisioning || identityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300/25 bg-violet-400/10 px-4 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:cursor-not-allowed disabled:opacity-40">{identityProvisioning ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{identityProvisioning ? 'Provisioning identity…' : 'Provision Director identity'}</button>
+      </div>
+      {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
+    </div>
+
+    <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/[.025] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/80">Director session health</div>
+          <div className="mt-1 text-xs font-semibold text-slate-100">Run a safe session-renewal probe</div>
+          <p className="mt-1 max-w-3xl text-[10px] leading-relaxed text-slate-400">Uses the authenticated operator session to invoke the backend's signed Director renewal check. If renewal is due, it performs one renewal attempt. It does not admit missions, start the scheduler, dispatch workers, trigger the Swarm or add authority.</p>
+        </div>
+        <span className="rounded-full border border-emerald-400/20 px-2 py-1 text-[9px] text-emerald-200">NO MISSION DISPATCH</span>
+      </div>
+      {renewalProbeError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{renewalProbeError}</div>}
+      {renewalProbeResult && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
+        <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold text-emerald-100">
+          <CheckCircle2 className="h-3.5 w-3.5"/>
+          Director probe completed · {String(renewalProbeResult.status ?? 'result received')}
+        </div>
+        <dl className="mt-2 grid grid-cols-1 gap-2 text-[9px] sm:grid-cols-2">
+          {([
+            ['Renewal attempted', renewalProbeResult.attempted],
+            ['Renewal succeeded', renewalProbeResult.succeeded],
+            ['Previous expiry', renewalProbeResult.old_expires_at ?? renewalProbeResult.old_expiry],
+            ['New expiry', renewalProbeResult.new_expires_at ?? renewalProbeResult.new_expiry],
+            ['Audit confirmed', renewalProbeResult.audit_confirmed],
+            ['Audit event', renewalProbeResult.audit_event],
+            ['Session fingerprint', renewalProbeResult.session_fingerprint],
+            ['Duration (ms)', renewalProbeResult.duration_ms],
+          ] as Array<[string, unknown]>).filter(([, value]) => value !== undefined && value !== null).map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-slate-500">{label}</dt><dd className="mt-0.5 break-words font-mono text-slate-200">{String(value)}</dd></div>)}
+        </dl>
+        <div className="mt-2 text-[9px] text-emerald-100/80">Dispatch triggered: false · Authority added: false</div>
+        {typeof renewalProbeResult.reason === 'string' && <p className="mt-1 text-[9px] leading-relaxed text-slate-400">{renewalProbeResult.reason}</p>}
+      </div>}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9px] text-slate-500">Workspace · {workspaceId || 'Not selected'} · signed backend renewal path</span>
+        <button type="button" onClick={() => void runDirectorSessionRenewalProbe()} disabled={!canEdit || !workspaceId || renewalProbeBusy} className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-300/25 bg-emerald-400/10 px-4 py-2 text-[10px] font-semibold text-emerald-100 hover:bg-emerald-400/15 disabled:cursor-not-allowed disabled:opacity-40">{renewalProbeBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <RefreshCw className="h-3.5 w-3.5"/>}{renewalProbeBusy ? 'Checking Director session…' : 'Run renewal probe'}</button>
       </div>
       {!canEdit && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required. The backend revalidates the signed human identity.</div>}
     </div>
