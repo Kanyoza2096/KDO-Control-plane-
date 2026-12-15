@@ -646,6 +646,9 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+  probeDirectorWorkloadSessionRenewal: () => request(directorUrl('/workload/session-renewal-probe'), {
+    method: 'POST',
+  }),
   enrollDirectorWorkloadKey: (body: {
     agent_id: string;
     public_jwk: { kty: 'OKP'; crv: 'Ed25519'; x: string };
