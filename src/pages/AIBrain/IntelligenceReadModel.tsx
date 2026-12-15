@@ -35,7 +35,8 @@ function formatTime(value: unknown): string {
   return Number.isNaN(date.getTime()) ? 'Timestamp not persisted' : date.toLocaleString();
 }
 function stateLabel(state: string): 'OBSERVED' | 'EMPTY' | 'UNAVAILABLE' | 'UNKNOWN' | 'PARTIAL' {
-  if (state === 'OBSERVED' || state === 'EMPTY' || state === 'UNAVAILABLE' || state === 'PARTIAL') return state;
+  if (state === 'EMPTY') return 'OBSERVED'; // source reachable; the empty result is rendered explicitly below
+  if (state === 'OBSERVED' || state === 'UNAVAILABLE' || state === 'PARTIAL') return state;
   return 'UNKNOWN';
 }
 
@@ -79,12 +80,13 @@ export function IntelligenceReadModel({ workspaceId, enabled }: { workspaceId: s
 
   const summary = useMemo(() => {
     const payload = unwrap(overview.data);
-    const sources = Array.isArray(payload.sources) ? payload.sources : [];
+    const sourceMap = payload.sources && typeof payload.sources === 'object' ? payload.sources : {};
+    const sources = Object.entries(sourceMap).map(([name, descriptor]: [string, any]) => ({ name, ...(descriptor && typeof descriptor === 'object' ? descriptor : {}) }));
     return { payload, sources };
   }, [overview.data]);
   const allQueries = [overview, activity, decisions, cognition, receipts, contract];
   const refreshing = allQueries.some((query) => query.isFetching);
-  const refresh = () => { void Promise.allSettled(allQueries.map((query) => query.refetch())); };
+  const refresh = () => { allQueries.forEach((query) => { void query.refetch(); }); };
   const sections = [
     { id: 'evidence', label: 'Evidence graph activity', route: 'GET /api/v1/intelligence/brain/activity', query: activity, icon: <Waypoints className="h-4 w-4" /> },
     { id: 'decisions', label: 'Director decisions', route: 'GET /api/v1/intelligence/brain/decisions', query: decisions, icon: <Gavel className="h-4 w-4" /> },
