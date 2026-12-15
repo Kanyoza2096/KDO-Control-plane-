@@ -12,6 +12,7 @@ import { ModuleTruthBar } from '../../components/system/ModuleTruthBar';
 import { OperationalActivityIndicator } from '../../components/ui/OperationalActivityIndicator';
 import { NativeMissionRuntimePanel } from './NativeMissionRuntimePanel';
 import { MissionControlProjectionPanel } from './MissionControlProjectionPanel';
+import { PlatformIncidentInvestigationPanel } from './PlatformIncidentInvestigationPanel';
 import { SwarmMissionControlPanel } from './SwarmMissionControlPanel';
 import { PersistentSupervisionPanel } from './PersistentSupervisionPanel';
 import { PublishingOperationsPanel } from './PublishingOperationsPanel';
@@ -702,6 +703,9 @@ export function DirectorWorkspace() {
   const commandTransactionRows = useMemo(() => rows(feeds.commandTransactions.value, ['transactions', 'items']), [feeds.commandTransactions.value]);
   const authorityGuardian = unwrap(feeds.authorityGuardian.value)?.guardian ?? null;
   const platformAuthority = unwrap(feeds.platformAuthority.value);
+  const canViewPlatformIncidentInvestigations = platformAuthority?.authorized === true
+    && String(platformAuthority?.principal_type ?? '').toLowerCase() === 'human'
+    && String(platformAuthority?.platform_role ?? '').toLowerCase() === 'super_admin';
   const guardianLocked = typeof authorityGuardian?.locked === 'boolean' ? authorityGuardian.locked : null;
   const missionGraph = unwrap(feeds.missionGraph.value);
   const missionNodes = Array.isArray(missionGraph?.nodes) ? missionGraph.nodes : null;
@@ -1041,6 +1045,7 @@ export function DirectorWorkspace() {
           </div>
         </section>
         <MissionControlProjectionPanel />
+        {canViewPlatformIncidentInvestigations && <PlatformIncidentInvestigationPanel authorized={canViewPlatformIncidentInvestigations} />}
         <section className="dx-situation-board" aria-label="Director organisational situation board">
           <div className="dx-situation-board__heading">
             <div>
