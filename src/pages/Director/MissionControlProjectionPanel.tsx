@@ -135,6 +135,25 @@ export function MissionControlProjectionPanel() {
   const engines = asList(consultations.engines);
   const recommendationItems = asList(recommendation.items);
   const recoveryEvents = asList(recoveryHistory.events);
+  const missionEvents = asList(projection.events);
+  const agentRecords = asRecord(projection.agents);
+  const specialistContributions = Object.entries(agentRecords)
+    .map(([agentId, value]) => ({
+      agentId,
+      agent: asRecord(value),
+      contribution: asRecord(asRecord(value).contribution),
+    }))
+    .filter(({ contribution }) => Object.keys(contribution).length > 0);
+  const finalDecisionEvent = missionEvents
+    .filter((event) => String(event?.event_type ?? '') === 'mission.partial' && typeof asRecord(event?.payload).reason === 'string')
+    .sort((a, b) => Number(b?.sequence_number ?? 0) - Number(a?.sequence_number ?? 0))[0] ?? null;
+  const finalDecision = asText(asRecord(finalDecisionEvent?.payload).reason, '');
+  const missionEvidenceRefs = asList(projection.evidence_refs);
+  const evidenceLabel = (value: any): string => {
+    if (typeof value === 'string') return value;
+    const item = asRecord(value);
+    return asText(item.reference, asText(item.evidence_ref, asText(item.ref, asText(item.source_ref, asText(item.title, asText(item.summary, 'Evidence reference recorded'))))));
+  };
 
   const refreshError = control.isError ? control.error : missions.isError ? missions.error : null;
   const projectionObservedAt = projection.observed_at ?? projection.observedAt ?? projection.generated_at ?? projection.generatedAt
@@ -266,6 +285,45 @@ export function MissionControlProjectionPanel() {
           <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/[.06] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">Admission required: {recommendation.admission_required === true ? 'yes' : 'unknown'}. Recommendation → strategic plan → mission admission are separate governed transitions.</div>
         </ProjectionCard>
       </div>
+
+      <ProjectionCard title="Director advisory decision & evidence" subtitle="The persisted conclusion, specialist findings and traceable evidence behind this mission" icon={ShieldCheck} badge={<Badge variant={finalDecision ? 'warning' : 'default'}>{finalDecision ? 'ADVISORY DECISION RECORDED' : 'DECISION NOT RECORDED'}</Badge>}>
+        {finalDecision ? <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/[.045] p-3">
+          <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-cyan-200/70">Director's final advisory decision</div>
+          <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-200">{finalDecision}</p>
+          <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500">
+            <span>Persisted event · {asText(finalDecisionEvent?.event_id, 'ID not supplied')}</span>
+            {finalDecisionEvent?.sequence_number != null && <span>Sequence {String(finalDecisionEvent.sequence_number)}</span>}
+            {finalDecisionEvent?.created_at && <span>{String(finalDecisionEvent.created_at)}</span>}
+          </div>
+        </div> : <p className="rounded-lg border border-white/[.07] bg-slate-900/40 p-3 text-xs leading-relaxed text-slate-400">No final advisory decision event was returned. The interface will not infer a conclusion from the mission status.</p>}
+        {specialistContributions.length ? <div className="mt-3 space-y-2">
+          <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Specialist findings</div>
+          {specialistContributions.slice(0, 8).map(({ agentId, agent, contribution }) => <div key={agentId} className="rounded-lg border border-white/[.07] bg-slate-900/55 p-3">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{asText(agent.role, asText(agent.engine_id, agentId))}</span>
+              <Badge variant={statusTone(contribution.status ?? agent.status)}>{asText(contribution.status, asText(agent.status, 'UNKNOWN')).toUpperCase()}</Badge>
+            </div>
+            {contribution.summary && <p className="mt-2 text-[11px] leading-relaxed text-slate-300">{String(contribution.summary)}</p>}
+            <TextList title="Findings" items={asList(contribution.findings)}/>
+            <TextList title="Recommended next steps" items={asList(contribution.recommendations)}/>
+            <TextList title="Limitations" items={asList(contribution.limitations)}/>
+            <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500">
+              {contribution.confidence != null && <span>Confidence · {String(contribution.confidence)}</span>}
+              {contribution.recorded_at && <span>Recorded · {String(contribution.recorded_at)}</span>}
+              {agent.engine_id && <span>Engine · {String(agent.engine_id)}</span>}
+            </div>
+            {asList(contribution.evidence).length > 0 && <div className="mt-3">
+              <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Evidence</div>
+              <ul className="mt-1.5 space-y-1">{asList(contribution.evidence).slice(0, 8).map((item, index) => <li key={index} className="break-all rounded-md border border-white/[.06] bg-slate-950/55 px-2 py-1.5 font-mono text-[10px] text-cyan-100/80">{evidenceLabel(item)}</li>)}</ul>
+            </div>}
+          </div>)}
+        </div> : <p className="mt-3 text-xs text-slate-500">No persisted specialist contribution records were returned.</p>}
+        {missionEvidenceRefs.length > 0 && <div className="mt-3">
+          <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Mission evidence register · {missionEvidenceRefs.length}</div>
+          <ul className="mt-1.5 space-y-1">{missionEvidenceRefs.slice(0, 12).map((item, index) => <li key={index} className="break-all rounded-md border border-white/[.06] bg-slate-950/55 px-2 py-1.5 font-mono text-[10px] text-cyan-100/80">{evidenceLabel(item)}</li>)}</ul>
+        </div>}
+        <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/[.05] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">Advisory only. This conclusion and its evidence do not approve pending tasks, grant execution authority or authorize remediation.</div>
+      </ProjectionCard>
 
       <ProjectionCard title="Recovery history" subtitle={`${asNumber(recoveryHistory.count) ?? recoveryEvents.length} recovery-related timeline events`} icon={AlertTriangle} badge={<Badge variant={recoveryHistory.automatic_retry_permitted === false ? 'success' : 'warning'}>{recoveryHistory.automatic_retry_permitted === false ? 'NO AUTOMATIC RETRY' : 'RETRY UNKNOWN'}</Badge>}>
         {recoveryEvents.length ? <div className="space-y-2">{recoveryEvents.slice(-8).reverse().map((event, index) => <div key={String(event.event_id ?? index)} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3">
