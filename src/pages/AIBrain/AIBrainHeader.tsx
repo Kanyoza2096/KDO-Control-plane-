@@ -47,7 +47,7 @@ export function AIBrainHeader({
             capability telemetry the backend actually returns. Architecture is labelled; cognition is not simulated.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Badge variant="cyan">BACKEND-BOUND</Badge>
+            <Badge variant="cyan">BACKEND-REPORTED</Badge>
             <Badge variant="secondary">READ-ONLY PROJECTION</Badge>
             <Badge variant={coverageVariant}>{coverageLabel}</Badge>
             <Badge variant="purple" className="max-w-full break-all">
@@ -72,6 +72,7 @@ export function AIBrainHeader({
             >
               <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-400" style={{ width: `${coverage}%` }} />
             </div>
+            <div className="mt-1 font-mono text-[8px] uppercase tracking-[.12em] text-slate-600">CONTRACT BACKEND-BOUND</div>
             <div className="mt-2 flex items-center gap-1.5 font-mono text-[9px] text-slate-500">
               <Clock3 className="h-3 w-3" aria-hidden="true" />
               LAST COMPLETED READ {formatTimestamp(lastReadAt)}

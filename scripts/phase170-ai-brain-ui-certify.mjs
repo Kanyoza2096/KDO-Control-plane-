@@ -343,6 +343,8 @@ check(overview.includes('ProvenancePill'), 'brain overview must label evidence p
 
 const header = read('src/pages/AIBrain/AIBrainHeader.tsx');
 check(header.includes('role="progressbar"'), 'source coverage must expose progress semantics');
+check(header.includes('BACKEND-REPORTED'), 'header must use the evidence-neutral backend-reported status label');
+check(header.includes('BACKEND-BOUND'), 'header must retain the backend-bound contract status');
 check(header.includes('Polling is not proof of live cognition'), 'header must not imply live cognition');
 check(header.includes('ProvenanceLegend'), 'header must explain evidence labels');
 
