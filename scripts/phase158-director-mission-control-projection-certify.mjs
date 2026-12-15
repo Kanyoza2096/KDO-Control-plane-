@@ -14,6 +14,13 @@ for (const field of ['objective', 'task_graph', 'consultations', 'recommendation
 }
 
 assert.ok(panel.includes('NO EXECUTION AUTHORITY'), 'projection states no execution authority');
+assert.ok(panel.includes("event?.event_type ?? '') === 'mission.partial'"), 'final advisory decision is sourced from the persisted partial mission event');
+assert.ok(panel.includes('Director advisory decision & evidence'), 'operator view presents a human-readable final advisory decision section');
+assert.ok(panel.includes('specialistContributions'), 'operator view renders persisted specialist contribution records');
+assert.ok(panel.includes('contribution.evidence'), 'operator view exposes specialist evidence references');
+assert.ok(panel.includes('projection.evidence_refs'), 'operator view exposes mission evidence references');
+assert.ok(panel.includes('Advisory only. This conclusion and its evidence do not approve pending tasks'), 'decision evidence is explicitly separated from execution authority');
+assert.ok(!panel.includes('JSON.stringify(contribution'), 'specialist evidence is not dumped as raw JSON');
 assert.ok(panel.includes('READ-ONLY'), 'projection labels read-only state');
 assert.ok(panel.includes('Recommendation → strategic plan → mission admission'), 'admission transition is explicit');
 assert.ok(!panel.includes('dispatchGovernedCommand'), 'projection never dispatches governed commands');
