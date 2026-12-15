@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Activity, AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
