@@ -55,6 +55,26 @@ async function deriveEngineeringWorkerAgentId(workspaceId: string): Promise<stri
 
 function normalizePolicy(value: any): AdmissionPolicy {
   if (!value || typeof value !== 'object') return DEFAULT_POLICY;
+  const storedSpecialists = Array.isArray(value.allowed_specialists)
+    ? value.allowed_specialists.filter((item: any) => item && typeof item.engine_id === 'string' && typeof item.capability === 'string')
+    : [];
+  const allowedSpecialists = storedSpecialists.filter(
+    (item: Specialist) => !(item.engine_id === 'content_intelligence' && item.capability === 'research.analyze'),
+  );
+  const hadLegacyResearch = storedSpecialists.some(
+    (item: Specialist) => item.engine_id === 'content_intelligence' && item.capability === 'research.analyze',
+  );
+  if (
+    hadLegacyResearch
+    && !allowedSpecialists.some(
+      (item: Specialist) => item.engine_id === 'knowledge_base' && item.capability === 'knowledge.retrieve_brand_material',
+    )
+  ) {
+    allowedSpecialists.push({
+      engine_id: 'knowledge_base',
+      capability: 'knowledge.retrieve_brand_material',
+    });
+  }
   return {
     schema_version: 'kdo.director.mission-admission-policy.v1',
     enabled: value.enabled === true,
@@ -62,7 +82,7 @@ function normalizePolicy(value: any): AdmissionPolicy {
     approval_modes: value.approval_modes && typeof value.approval_modes === 'object' ? value.approval_modes : {},
     max_estimated_tokens: Number.isInteger(value.max_estimated_tokens) ? value.max_estimated_tokens : DEFAULT_POLICY.max_estimated_tokens,
     max_tasks: Number.isInteger(value.max_tasks) ? value.max_tasks : DEFAULT_POLICY.max_tasks,
-    allowed_specialists: Array.isArray(value.allowed_specialists) ? value.allowed_specialists.filter((item: any) => item && typeof item.engine_id === 'string' && typeof item.capability === 'string') : [],
+    allowed_specialists: allowedSpecialists,
   };
 }
 
