@@ -44,6 +44,9 @@ const STATUS_LABELS: Record<string, string> = {
   blocked: 'Blocked', degraded: 'Needs attention', unknown: 'Not yet confirmed',
   queued: 'Waiting in queue', running: 'Running', completed: 'Completed',
   verified: 'Verified', rejected: 'Rejected', accepted: 'Accepted', partial: 'Partially completed',
+  observed: 'Observed', not_tested: 'Not tested', passed: 'Passed', insufficient_evidence: 'Not enough evidence',
+  retry_due: 'Retry due', dead_letter: 'Could not be processed', ineffective: 'Ineffective',
+  normal: 'Normal', low: 'Low', medium: 'Medium', high: 'High',
 };
 function humanizeField(key: string): string {
   return key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -59,10 +62,10 @@ export function describeFieldValue(key: string, value: unknown): string {
   const text = value.trim();
   if (!text) return 'Not supplied';
   const normalized = text.toLowerCase();
-  if (['status', 'state', 'outcome', 'conclusion', 'health', 'result'].includes(key.toLowerCase())) return STATUS_LABELS[normalized] ?? humanizeField(text);
+  if (['status', 'state', 'outcome', 'conclusion', 'health', 'result', 'priority', 'severity', 'classification', 'lifecycle'].includes(key.toLowerCase())) return STATUS_LABELS[normalized] ?? humanizeField(text);
   if (['event_type', 'event_name', 'kind', 'type'].includes(key.toLowerCase())) return describeActivityType(text);
   if (/(^|_)(id|uuid)$/.test(key.toLowerCase()) && text.length > 28) return 'Recorded (technical reference available in technical details)';
-  return text;
+  return /[_-]/.test(text) ? humanizeField(text) : text;
 }
 
 export function describeActor(value: unknown, fallback: unknown = 'KDO system'): string {
