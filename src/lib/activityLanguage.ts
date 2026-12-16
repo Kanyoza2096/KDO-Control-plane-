@@ -26,6 +26,45 @@ export function describeActivityType(value: unknown): string {
   return ACTIVITY_LABELS[code] ?? words(code);
 }
 
+const FIELD_LABELS: Record<string, string> = {
+  id: 'Technical reference', task_id: 'Task reference', event_id: 'Event reference',
+  workspace_id: 'Workspace reference', tenant_id: 'Tenant reference',
+  correlation_id: 'Related activity reference', trace_id: 'Trace reference',
+  execution_id: 'Execution reference', actor_id: 'Actor reference', agent_id: 'Agent reference',
+  event_type: 'What happened', status: 'Current status', state: 'Current state',
+  created_at: 'Recorded at', updated_at: 'Last updated', error: 'What went wrong',
+  error_message: 'What went wrong', objective: 'What needs to be accomplished',
+  description: 'Description', summary: 'Summary', result: 'Outcome', payload: 'Additional context',
+};
+const STATUS_LABELS: Record<string, string> = {
+  in_progress: 'In progress', pending_approval: 'Waiting for approval',
+  awaiting_approval: 'Waiting for approval', needs_review: 'Needs review',
+  requires_approval: 'Approval required', succeeded: 'Completed successfully',
+  success: 'Completed successfully', failed: 'Failed', cancelled: 'Cancelled',
+  blocked: 'Blocked', degraded: 'Needs attention', unknown: 'Not yet confirmed',
+  queued: 'Waiting in queue', running: 'Running', completed: 'Completed',
+  verified: 'Verified', rejected: 'Rejected', accepted: 'Accepted', partial: 'Partially completed',
+};
+function humanizeField(key: string): string {
+  return key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+export function describeFieldLabel(key: string): string {
+  return FIELD_LABELS[key.toLowerCase()] ?? humanizeField(key);
+}
+export function describeFieldValue(key: string, value: unknown): string {
+  if (value === null || value === undefined || value === '') return 'Not supplied';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'number') return Number.isFinite(value) ? value.toLocaleString() : 'Not supplied';
+  if (typeof value !== 'string') return Array.isArray(value) ? (value.length ? String(value.length) + ' items' : 'None recorded') : 'Structured information';
+  const text = value.trim();
+  if (!text) return 'Not supplied';
+  const normalized = text.toLowerCase();
+  if (['status', 'state', 'outcome', 'conclusion', 'health', 'result'].includes(key.toLowerCase())) return STATUS_LABELS[normalized] ?? humanizeField(text);
+  if (['event_type', 'event_name', 'kind', 'type'].includes(key.toLowerCase())) return describeActivityType(text);
+  if (/(^|_)(id|uuid)$/.test(key.toLowerCase()) && text.length > 28) return 'Recorded (technical reference available in technical details)';
+  return text;
+}
+
 export function describeActor(value: unknown, fallback: unknown = 'KDO system'): string {
   const actor = typeof value === 'string' && value.trim() ? value.trim() : String(fallback || 'KDO system');
   if (/^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(actor) || actor.length > 36) return String(fallback || 'KDO system');
