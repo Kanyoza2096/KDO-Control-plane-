@@ -4,6 +4,7 @@ import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { Terminal } from 'lucide-react';
+import { describeActivityType } from '../../lib/activityLanguage';
 
 /**
  * Guardian log records — backend rows refreshed through REST polling.
@@ -17,7 +18,8 @@ export function LiveLogStreaming() {
   const lines = asList(q.data, ['logs', 'items', 'data', 'entries']).map((row: any, i: number) => {
     const ts = row.timestamp ?? row.ts ?? row.time ?? '';
     const level = row.level ?? '';
-    const msg = row.message ?? row.msg ?? row.line ?? row.event_name ?? row.action ?? 'Structured log record · ' + Object.keys(row ?? {}).length + ' fields';
+    const rawMessage = String(row.message ?? row.msg ?? row.line ?? row.event_name ?? row.action ?? 'Structured log record · ' + Object.keys(row ?? {}).length + ' fields');
+    const msg = /^[a-z][a-z0-9]*(?:[._][a-z0-9_-]+)+$/.test(rawMessage) ? describeActivityType(rawMessage) : rawMessage;
     return {
       id: String(row.id ?? i),
       text: `${ts ? new Date(ts).toLocaleTimeString() + ' ' : ''}${level ? `[${level}] ` : ''}${msg}`,
