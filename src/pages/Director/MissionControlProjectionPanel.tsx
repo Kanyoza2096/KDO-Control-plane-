@@ -291,7 +291,7 @@ export function MissionControlProjectionPanel() {
           </div>
           {node.description && <p className="mt-1 text-[10px] leading-relaxed text-slate-500">{String(node.description)}</p>}
           <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
-            <Metric label="Engine" value={asText(node.engine_id)} />
+            <Metric label="Engine" value={describeFieldValue('engine_id', node.engine_id)} />
             <Metric label="Capability" value={asText(node.capability)} />
             <Metric label="Progress" value={`${asNumber(asRecord(node.progress).percent) ?? 0}%`} />
             <Metric label="Agents" value={asNumber(node.agent_count) ?? 0} />
@@ -336,7 +336,7 @@ export function MissionControlProjectionPanel() {
           <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Specialist findings</div>
           {specialistContributions.slice(0, 8).map(({ agentId, agent, contribution }) => <div key={agentId} className="rounded-lg border border-white/[.07] bg-slate-900/55 p-3">
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{asText(agent.role, asText(agent.engine_id, agentId))}</span>
+              <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{asText(agent.role, describeFieldValue('engine_id', asText(agent.engine_id, agentId)))}</span>
               <Badge variant={statusTone(contribution.status ?? agent.status)}>{describeFieldValue('status', asText(contribution.status, asText(agent.status, 'unknown')))}</Badge>
             </div>
             {contribution.summary && <p className="mt-2 text-[11px] leading-relaxed text-slate-300">{String(contribution.summary)}</p>}
@@ -346,7 +346,7 @@ export function MissionControlProjectionPanel() {
             <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500">
               {contribution.confidence != null && <span>Confidence · {String(contribution.confidence)}</span>}
               {contribution.recorded_at && <span>Recorded · {String(contribution.recorded_at)}</span>}
-              {agent.engine_id && <span>Engine · {String(agent.engine_id)}</span>}
+              {agent.engine_id && <span>Engine · {describeFieldValue('engine_id', agent.engine_id)}</span>}
             </div>
             {asList(contribution.evidence).length > 0 && <div className="mt-3">
               <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Evidence</div>
