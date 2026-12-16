@@ -19,10 +19,10 @@ export function RunsList({ runs, onReplay }: RunsListProps) {
       <div className="flex items-center justify-between border-b border-white/5 pb-2">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
           <PlayCircle className="w-4 h-4 text-cyan-400" />
-          Execution Log & Exit Code Ledger
+          Workflow run history
         </h2>
         <Badge variant="cyan" size="sm">
-          {runs.length} RECENT RUNS
+          {runs.length} recent runs
         </Badge>
       </div>
 
@@ -35,15 +35,13 @@ export function RunsList({ runs, onReplay }: RunsListProps) {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-sm text-slate-100">{run.workflowName}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-white/5">
-                  {run.id}
-                </span>
+                <details className="text-[10px] text-slate-500"><summary className="cursor-pointer">Technical reference</summary><code className="mt-1 block break-all">{run.id}</code></details>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
-                <span>Trigger: <strong className="text-cyan-300">{run.trigger}</strong></span>
+                <span>Started by: <strong className="text-cyan-300">{describeFieldValue('type', run.trigger)}</strong></span>
                 <span>Duration: <strong className="text-emerald-400">{run.duration}</strong></span>
                 <span>Started: {run.startedAt}</span>
-                <span>Steps: {run.stepsPassed}/{run.stepsTotal}</span>
+                <span>Steps completed: {run.stepsPassed}/{run.stepsTotal}</span>
                 <span>By: {run.author}</span>
               </div>
             </div>
@@ -53,7 +51,7 @@ export function RunsList({ runs, onReplay }: RunsListProps) {
                 {describeFieldValue('status', run.status)}
               </Badge>
               <Button size="sm" variant="secondary" onClick={() => onReplay(run.id)} icon={<RotateCcw className="w-3 h-3" />}>
-                Re-Run
+                Run again
               </Button>
             </div>
           </div>
