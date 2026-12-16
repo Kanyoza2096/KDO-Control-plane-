@@ -3,6 +3,7 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { PostItem, statusBadgeVariant } from './types';
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { Share2, Eye, Heart, RefreshCw, Trash2, RotateCcw } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { runGovernedCommand } from '../../lib/controlPlaneCommands';
@@ -96,8 +97,8 @@ export function PostList({ posts, loading = false, error = null, onRefresh, onDe
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-cyan-400 border border-white/5 font-semibold">{post.channel}</span>
-                  <Badge variant={statusBadgeVariant(post.status)} size="sm">{String(post.status).toUpperCase()}</Badge>
-                  <span className="text-[10px] text-slate-600 font-mono truncate">{post.id}</span>
+                  <Badge variant={statusBadgeVariant(post.status)} size="sm">{describeFieldValue('status', post.status)}</Badge>
+                  <details className="text-[10px] text-slate-600"><summary className="cursor-pointer">Technical post reference</summary><code className="block break-all">{post.id}</code></details>
                 </div>
                 <p className="font-semibold text-slate-200 text-sm break-words">{post.title}</p>
                 {post.raw?.source === 'director_advisory_mission' && <div className="flex flex-wrap items-center gap-2 text-[10px] text-cyan-200/80"><span>Director-generated draft</span>{post.raw?.topic && <span>· Topic: {String(post.raw.topic)}</span>}<span>· Editorial review pending</span></div>}
