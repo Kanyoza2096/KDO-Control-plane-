@@ -19,6 +19,10 @@ type Snapshot = {
 };
 type LoadState = 'loading' | 'ready' | 'unavailable';
 
+function humanizeTestName(value: unknown): string {
+  return String(value ?? 'Unnamed test').replace(/[._:/-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 
 function StatusPill({ status }: { status: string }) {
   const normalized = String(status || 'unknown').toLowerCase();
@@ -36,7 +40,7 @@ function StatusPill({ status }: { status: string }) {
     not_tested: 'border-white/10 bg-white/[0.04] text-slate-400',
     uncertain: 'border-orange-400/20 bg-orange-400/10 text-orange-200',
   };
-  return <span className={`inline-flex rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${styles[normalized] || styles.not_tested}`}>{normalized.replaceAll('_', ' ')}</span>;
+  return <span className={`inline-flex rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${styles[normalized] || styles.not_tested}`}>{humanizeTestName(normalized)}</span>;
 }
 
 function runIdentifier(run: any): string {
@@ -292,7 +296,7 @@ export function SystemTestingEnginePage() {
           </div>
           {selectedRun ? <>
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-              <div className="rounded-xl bg-black/20 p-3"><div className="text-[9px] uppercase text-slate-500">Run ID</div><div className="mt-1 break-all font-mono text-slate-200">{activeRunId || '—'}</div></div>
+              <div className="rounded-xl bg-black/20 p-3"><div className="text-[9px] uppercase text-slate-500">Run reference</div><div className="mt-1 text-slate-200">{activeRunId ? 'Recorded · technical reference available' : 'Not supplied'}</div><details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">View technical reference</summary><code className="mt-1 block break-all text-[9px] text-slate-400">{activeRunId}</code></details></div>
               <div className="rounded-xl bg-black/20 p-3"><div className="text-[9px] uppercase text-slate-500">Mode</div><div className="mt-1 text-slate-200">{selectedRun.mode || '—'}</div></div>
               <div className="rounded-xl bg-black/20 p-3"><div className="text-[9px] uppercase text-slate-500">Created</div><div className="mt-1 text-slate-200">{formatTimestamp(selectedRun.created_at)}</div></div>
             </div>
@@ -310,13 +314,13 @@ export function SystemTestingEnginePage() {
         </article>
 
         <article className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-          <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-white">Recent run history</h2><span className="text-[10px] font-mono text-slate-500">{runHistory.length} records</span></div>
+          <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-white">Recent run history</h2><span className="text-[10px] text-slate-500">{runHistory.length} recorded runs</span></div>
           <div className="mt-3 space-y-2">
             {runHistory.length ? runHistory.map((run: any) => {
               const id = runIdentifier(run);
               const selected = id === activeRunId;
               return <button key={id} type="button" onClick={() => void selectRun(id)} className={`w-full rounded-xl border p-3 text-left transition ${selected ? 'border-cyan-300/30 bg-cyan-300/[0.07]' : 'border-white/[0.07] bg-black/10 hover:bg-white/[0.04]'}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2"><span className="break-all font-mono text-[10px] text-slate-300">{id || 'Unknown run'}</span><StatusPill status={run.status || 'unknown'} /></div>
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] text-slate-300">System test run · {formatTimestamp(run.created_at)}</span><StatusPill status={run.status || 'unknown'} /></div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500"><span>{run.mode || 'mode unavailable'}</span><span>{formatTimestamp(run.created_at)}</span><span>Attempt {run.attempts ?? '—'} / {run.max_attempts ?? '—'}</span></div>
               </button>;
             }) : <p className="rounded-xl bg-black/10 p-3 text-xs text-slate-500">No run history returned by the backend.</p>}
@@ -326,7 +330,7 @@ export function SystemTestingEnginePage() {
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-semibold text-white">Test-by-test evidence</h2><p className="mt-1 text-xs text-slate-500">Only persisted test_result evidence is counted. Queue state alone never implies a test passed.</p></div><span className="text-[10px] font-mono text-slate-500">{testResults.length} outcomes</span></div>
-        {testResults.length ? <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-slate-500"><tr><th className="px-3 py-2">Test</th><th className="px-3 py-2">Category</th><th className="px-3 py-2">Outcome</th><th className="px-3 py-2">Duration</th><th className="px-3 py-2">Evidence</th></tr></thead><tbody>{testResults.map((result: any) => <tr key={result.test_id} className="border-t border-white/[.06]"><td className="px-3 py-3"><div className="font-medium text-slate-200">{result.test_id}</div><div className="mt-1 text-[10px] text-slate-500">{result.detail || 'No detail recorded'}</div></td><td className="px-3 py-3 text-slate-400">{result.category || '—'}</td><td className="px-3 py-3"><StatusPill status={result.status || 'unknown'} /></td><td className="px-3 py-3 font-mono text-slate-400">{result.duration_ms != null ? `${result.duration_ms} ms` : '—'}</td><td className="px-3 py-3 font-mono text-slate-500">{result.evidence_id || '—'}</td></tr>)}</tbody></table></div> : <div className="mt-3 rounded-xl border border-dashed border-white/10 p-5 text-center text-xs text-slate-500">{selectedRun ? 'No test_result events have been persisted for this run yet. The run may still be pending or running.' : 'Select a run to inspect its evidence.'}</div>}
+        {testResults.length ? <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-slate-500"><tr><th className="px-3 py-2">Test</th><th className="px-3 py-2">Category</th><th className="px-3 py-2">Outcome</th><th className="px-3 py-2">Duration</th><th className="px-3 py-2">Evidence</th></tr></thead><tbody>{testResults.map((result: any) => <tr key={result.test_id} className="border-t border-white/[.06]"><td className="px-3 py-3"><div className="font-medium text-slate-200">{humanizeTestName(result.test_id)}</div><div className="mt-1 text-[10px] text-slate-500">{result.detail || 'No detail recorded'}</div></td><td className="px-3 py-3 text-slate-400">{result.category || '—'}</td><td className="px-3 py-3"><StatusPill status={result.status || 'unknown'} /></td><td className="px-3 py-3 font-mono text-slate-400">{result.duration_ms != null ? `${result.duration_ms} ms` : '—'}</td><td className="px-3 py-3 text-slate-500">{result.evidence_id ? 'Evidence recorded' : 'Not supplied'}{result.evidence_id && <details className="mt-1"><summary className="cursor-pointer text-[9px]">Technical reference</summary><code className="block break-all text-[9px]">{result.evidence_id}</code></details>}</td></tr>)}</tbody></table></div> : <div className="mt-3 rounded-xl border border-dashed border-white/10 p-5 text-center text-xs text-slate-500">{selectedRun ? 'No test_result events have been persisted for this run yet. The run may still be pending or running.' : 'Select a run to inspect its evidence.'}</div>}
         <details className="mt-4 rounded-xl border border-white/[.07] bg-black/10 p-3"><summary className="cursor-pointer text-xs font-medium text-slate-400">Technical details (raw evidence)</summary><pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-5 text-slate-500">{safeJson(selectedRunEvidence)}</pre></details>
       </section>
 
