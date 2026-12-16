@@ -1,3 +1,4 @@
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { PulseAlert } from './types';
@@ -43,7 +44,7 @@ export function AlertHistory({ alerts }: AlertHistoryProps) {
               }
               size="sm"
             >
-              {alert.severity.toUpperCase()}
+              {describeFieldValue('severity', alert.severity)}
             </Badge>
           </div>
         ))}
