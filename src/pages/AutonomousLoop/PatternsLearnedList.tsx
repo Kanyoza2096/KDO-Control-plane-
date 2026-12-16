@@ -2,7 +2,6 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { LearnedPattern } from './types';
 import { Brain } from 'lucide-react';
-import { describeFieldValue } from '../../lib/activityLanguage';
 
 interface PatternsLearnedListProps {
   patterns: LearnedPattern[];
