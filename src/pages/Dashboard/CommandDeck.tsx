@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, CircleGauge, Command, Crosshair, Database, Eye, Gauge, GitBranch, KeyRound, Radio, Server, Shield, Sparkles, Terminal, Workflow, XCircle, Zap } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../lib/utils';
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { deriveTelemetryLink, formatAge, normalizeHealth } from '../../lib/observability';
 import { formatTimestamp } from '../../utils/formatters';
 import { useInvestigationWorkspaceStore } from '../../store/useInvestigationWorkspaceStore';
@@ -39,12 +40,12 @@ export function CommandDeck() {
   const recent = useMemo(() => [...activities].sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0,5), [activities]);
   const attention = useMemo(() => [
     ...incidents.filter(i => i.status !== 'resolved').map(i => ({
-      id: i.id, label: i.title, detail: `${i.severity.toUpperCase()} · ${i.status.toUpperCase()}`, kind: 'incident' as const,
+      id: i.id, label: i.title, detail: `${describeFieldValue('severity', i.severity)} · ${describeFieldValue('status', i.status)}`, kind: 'incident' as const,
       tone: i.severity === 'critical' ? 'danger' as const : 'warn' as const,
       correlationId: i.correlationId,
     })),
     ...workflows.filter(w => w.status === 'failed' || w.status === 'paused').map(w => ({
-      id: w.id, label: w.name, detail: `${w.status.toUpperCase()} · ${w.category}`, kind: 'workflow' as const,
+      id: w.id, label: w.name, detail: `${describeFieldValue('status', w.status)} · ${w.category}`, kind: 'workflow' as const,
       tone: w.status === 'failed' ? 'danger' as const : 'warn' as const,
     })),
   ].slice(0, 6), [incidents, workflows]);
@@ -75,7 +76,7 @@ export function CommandDeck() {
       <div className="cd-operator-cell">
         <span className="cd-label">LAST COMMAND</span>
         <b>{lastCommand?.id || 'NONE'}</b>
-        <small>{lastCommand ? `${lastCommand.lifecycle.toUpperCase()} · ${formatAge(lastCommand.at)}` : 'No command dispatched in this session'}</small>
+        <small>{lastCommand ? `${describeFieldValue('status', lastCommand.lifecycle)} · ${formatAge(lastCommand.at)}` : 'No command dispatched in this session'}</small>
       </div>
       <div className="cd-operator-cell">
         <span className="cd-label">EVIDENCE POSTURE</span>
@@ -124,7 +125,7 @@ export function CommandDeck() {
 
       <div className="cd-card cd-active">
         <div className="cd-card-head"><div><span className="cd-label">ACTIVE OPERATIONS</span><h3>Execution now</h3></div><Workflow className="w-4 h-4 text-cyan-400"/></div>
-        {activeOps.length ? <div className="cd-active-list">{activeOps.map(w => <div className="cd-active-row" key={w.id}><span className="cd-active-dot"/><div><b>{w.name}</b><small>{w.status.toUpperCase()} · {w.runtime} · {w.activeExecutions ?? 0} execution{(w.activeExecutions ?? 0) === 1 ? '' : 's'}</small></div><span className="cd-active-throughput">{w.throughput || '—'}</span></div>)}</div> : <div className="cd-clear-state"><Radio/><div><b>NO ACTIVE FLOWS</b><span>{live ? 'The backend reports no running or queued workflows.' : 'Authoritative execution state is not available.'}</span></div></div>}
+        {activeOps.length ? <div className="cd-active-list">{activeOps.map(w => <div className="cd-active-row" key={w.id}><span className="cd-active-dot"/><div><b>{w.name}</b><small>{describeFieldValue('status', w.status)} · {w.runtime} · {w.activeExecutions ?? 0} execution{(w.activeExecutions ?? 0) === 1 ? '' : 's'}</small></div><span className="cd-active-throughput">{w.throughput || '—'}</span></div>)}</div> : <div className="cd-clear-state"><Radio/><div><b>NO ACTIVE FLOWS</b><span>{live ? 'The backend reports no running or queued workflows.' : 'Authoritative execution state is not available.'}</span></div></div>}
       </div>
     </div>
 
@@ -143,7 +144,7 @@ export function CommandDeck() {
             const tone = item.normalizedStatus === 'healthy' ? 'emerald' : ['critical', 'unhealthy', 'offline'].includes(item.normalizedStatus) ? 'rose' : ['warning', 'degraded', 'stale'].includes(item.normalizedStatus) ? 'amber' : 'cyan';
             const label = String(item.service || 'Unknown service');
             const Icon = /director|brain|intelligence/i.test(label) ? BrainCircuit : /guardian|security|policy/i.test(label) ? Shield : /council|governance|branch/i.test(label) ? GitBranch : /workflow|circulation|dfmo|worker/i.test(label) ? Workflow : /gateway|realtime|socket/i.test(label) ? Radio : /database|storage|postgres|supabase/i.test(label) ? Database : Gauge;
-            return <div className={cn('cd-node', `n${index + 1}`)} key={label} title={`${label}: ${String(item.status || 'UNKNOWN').toUpperCase()}`}><Icon/><span className="cd-node-name">{label}</span><span className={cn('cd-node-state', tone === 'emerald' ? 'text-emerald-300' : tone === 'amber' ? 'text-amber-200' : tone === 'rose' ? 'text-rose-300' : 'text-cyan-200')}>{String(item.status || 'UNKNOWN').toUpperCase()}</span></div>;
+            return <div className={cn('cd-node', `n${index + 1}`)} key={label} title={`${label}: ${describeFieldValue('status', item.status || 'unknown')}`}><Icon/><span className="cd-node-name">{label}</span><span className={cn('cd-node-state', tone === 'emerald' ? 'text-emerald-300' : tone === 'amber' ? 'text-amber-200' : tone === 'rose' ? 'text-rose-300' : 'text-cyan-200')}>{String(item.status || 'UNKNOWN').toUpperCase()}</span></div>;
           })}
           {!observedSubsystems.length && <div className="cd-orbit-unknown" role="status">No backend service inventory reported · UNKNOWN</div>}
         </div>
