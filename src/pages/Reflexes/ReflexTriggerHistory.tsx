@@ -1,3 +1,4 @@
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { ReflexTrigger } from './types';
@@ -45,7 +46,7 @@ export function ReflexTriggerHistory({ triggers }: ReflexTriggerHistoryProps) {
                 <td className="py-2.5 text-slate-400 text-[11px]">{trg.timestamp}</td>
                 <td className="py-2.5 text-right">
                   <Badge variant={trg.status === 'executed' ? 'success' : 'warning'} size="sm">
-                    {trg.status.toUpperCase()}
+                    {describeFieldValue('status', trg.status)}
                   </Badge>
                 </td>
               </tr>
