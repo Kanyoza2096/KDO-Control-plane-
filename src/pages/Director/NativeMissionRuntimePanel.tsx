@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
-import { describeActivityType, describeActor } from '../../lib/activityLanguage';
+import { describeActivityType, describeActor, describeFieldValue } from '../../lib/activityLanguage';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { DynamicSwarmPanel } from './DynamicSwarmPanel';
 import { useStore } from '../../store/useStore';
@@ -416,8 +416,8 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
                 <div className="font-medium text-slate-300">Latest journalled reconciliation</div>
                 {reconciliation ? (
                   <>
-                    <div className="mt-1 text-amber-100">{String(reconciliation.status ?? 'unknown').toUpperCase()} · {reconciliation.authoritative === true ? 'authoritative' : 'not authoritative'}</div>
-                    <div className="mt-1 break-all text-slate-500">Attempt: {String(reconciliation.attempt_id ?? 'not supplied')} · Engine: {String(reconciliation.engine_id ?? 'not supplied')}</div>
+                    <div className="mt-1 text-amber-100">{describeFieldValue('status', reconciliation.status ?? 'unknown')} · {reconciliation.authoritative === true ? 'authoritative' : 'not authoritative'}</div>
+                    <div className="mt-1 break-all text-slate-500">Attempt reference: {reconciliation.attempt_id ? 'recorded' : 'not supplied'} · Engine: {describeFieldValue('engine_id', reconciliation.engine_id ?? 'not supplied')}</div>
                     {reconciliation.evidence_ref && <div className="mt-1 break-all text-slate-500">Evidence: {String(reconciliation.evidence_ref)}</div>}
                     {reconciliation.summary && <div className="mt-1 text-slate-400">{String(reconciliation.summary)}</div>}
                   </>
@@ -436,7 +436,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
                 <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} placeholder="Ask the peer engine to challenge or clarify evidence…" className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200"/>
                 <button onClick={() => void ask()} disabled={!timeline || !question.trim() || !canOperate || pendingQuestions.length > 0 || Number(budget.rounds_used ?? 0) >= Number(budget.max_rounds ?? 3) || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/30 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message' ? 'Sending…' : 'Ask engine'}</button>
               </div>
-              {pendingQuestions.length > 0 && <div className="space-y-2">{pendingQuestions.map((item) => <div key={item.messageId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/15 bg-amber-500/5 p-2"><div className="text-[10px] text-slate-300">Pending response for task {String(item.task_id)} from {String(item.to_engine)} · round {String(item.round ?? '?')}</div><button onClick={() => void answer(item.messageId)} disabled={!canOperate || !!busyCommand} className="rounded border border-amber-700/50 px-2 py-1 text-[9px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message.answer' ? 'Consulting…' : 'Request response'}</button></div>)}</div>}
+              {pendingQuestions.length > 0 && <div className="space-y-2">{pendingQuestions.map((item) => <div key={item.messageId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/15 bg-amber-500/5 p-2"><div className="text-[10px] text-slate-300">Pending response for task reference from {describeFieldValue('engine_id', item.to_engine)} · round {String(item.round ?? '?')}</div><button onClick={() => void answer(item.messageId)} disabled={!canOperate || !!busyCommand} className="rounded border border-amber-700/50 px-2 py-1 text-[9px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message.answer' ? 'Consulting…' : 'Request response'}</button></div>)}</div>}
             </div>
           )}
 
