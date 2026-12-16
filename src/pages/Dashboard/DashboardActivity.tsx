@@ -11,6 +11,7 @@ export function DashboardActivity() {
   const [filter, setFilter] = useState<'all' | 'guardian' | 'council' | 'switch'>('all');
 
   const filtered = activities.filter(act => filter === 'all' || act.source === filter);
+  const sourceLabel = (source: string) => ({ guardian: 'Security', council: 'Council', switch: 'Command controls', metaengine: 'System intelligence' }[source] || 'KDO system');
 
   const getSourceIcon = (source: string) => {
     switch (source) {
@@ -29,7 +30,7 @@ export function DashboardActivity() {
           <div className="flex items-center gap-2">
             <Radio className="w-4 h-4 text-emerald-400" />
             <h3 className="text-sm font-bold font-mono text-white tracking-wide uppercase">
-              Live Activity Stream
+              Recent system activity
             </h3>
           </div>
           <div className="flex items-center gap-1.5">
@@ -78,7 +79,7 @@ export function DashboardActivity() {
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-300">
                   {getSourceIcon(item.source)}
-                  <span className="text-[11px] uppercase text-sky-400">{describeActivityType(item.type)}</span>
+                  <span className="text-[11px] text-sky-400">{sourceLabel(item.source)} · {describeActivityType(item.type)}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 tabular-nums">
                   {formatTimestamp(item.timestamp)}
@@ -93,8 +94,8 @@ export function DashboardActivity() {
       </div>
 
       <div className="pt-2 border-t border-slate-800/80 text-[10px] font-mono text-slate-500 flex justify-between">
-        <span>EVENTS: {activities.length}</span>
-        <span>AUTO-SCROLL: ON</span>
+        <span>{activities.length} activity records</span>
+        <span>Newest activity first</span>
       </div>
     </Card>
   );
