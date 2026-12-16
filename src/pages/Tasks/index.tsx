@@ -253,7 +253,7 @@ export function TasksPage() {
                 <div key={taskId} className="space-y-2">
                 <OperationalCard
                   title={title}
-                  subtitle={`Task reference · ${taskId}`}
+                  subtitle="Director task · technical reference available below"
                   isHealthy={isHealthy}
                   statusDot={statusPill}
                   statusBadge={
@@ -271,6 +271,10 @@ export function TasksPage() {
                     </>
                   }
                 />
+                <details className="rounded-lg border border-white/5 bg-slate-950/30 px-3 py-2 text-[10px] text-slate-500">
+                  <summary className="cursor-pointer">Technical task reference</summary>
+                  <code className="mt-1 block break-all">{taskId}</code>
+                </details>
                 {['completed', 'verified', 'ineffective'].includes(status) && Array.isArray(task.success_criteria) && task.success_criteria.some((criterion: any) => criterion && typeof criterion === 'object' && typeof criterion.observer === 'string' && typeof criterion.metric_path === 'string') && (
                   <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-cyan-400/15 bg-cyan-400/[.025] px-3 py-2">
                     <span className="mr-auto text-[10px] text-cyan-100/70">Fresh evidence available for outcome reconciliation</span>
