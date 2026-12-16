@@ -633,6 +633,10 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+  grantDirectorPublishHandoffAuthority: (body: { reason: string }) => request(directorUrl('/workload/identities/director/publish-handoff-authority'), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  }),
   provisionDirectorWorkloadIdentity: (body: { reason: string }) => request(directorUrl('/workload/identities/director'), {
     method: 'POST',
     body: JSON.stringify(body),

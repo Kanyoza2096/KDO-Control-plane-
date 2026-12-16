@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Loader2, LockKeyhole, RefreshCw, Save, Shi
 import { api } from '../../lib/apiClient';
 import { deriveDirectorAgentId } from '../../lib/directorWorkloadKeyStore';
 import { useStore } from '../../store/useStore';
+import { DirectorPublishHandoffPanel } from './DirectorPublishHandoffPanel';
 
 type ApprovalMode = 'none' | 'single' | 'dual';
 type Specialist = { engine_id: string; capability: string };
@@ -664,5 +665,7 @@ export function WorkspaceAdmissionPolicyPanel() {
       </div>
       {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
     </div>
+
+    <DirectorPublishHandoffPanel />
   </section>;
 }
