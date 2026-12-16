@@ -1,3 +1,4 @@
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { TableActivity } from './types';
@@ -50,7 +51,7 @@ export function TableActivityTable({ tables }: TableActivityTableProps) {
                     }
                     size="sm"
                   >
-                    {tbl.status.toUpperCase()}
+                    {describeFieldValue('status', tbl.status)}
                   </Badge>
                 </td>
               </tr>
