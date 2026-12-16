@@ -3,6 +3,7 @@ import { Badge } from '../../components/ui/Badge';
 import { ShieldAlert } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 /** Pure projector — timeline from guardian incidents in the store only. */
 export function SecurityTimeline() {
@@ -49,12 +50,12 @@ export function SecurityTimeline() {
                 }
                 size="sm"
               >
-                {evt.severity}
+                {describeFieldValue('severity', evt.severity)}
               </Badge>
             </div>
             <div className="text-slate-200 font-medium leading-snug">{evt.title}</div>
             <div className="text-[10px] text-slate-500 mt-1">
-              {evt.vector} · {evt.status}
+              {describeFieldValue('type', evt.vector)} · {describeFieldValue('status', evt.status)}
             </div>
           </div>
         ))}
