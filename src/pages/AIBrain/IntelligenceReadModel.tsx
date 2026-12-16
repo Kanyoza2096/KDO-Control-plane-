@@ -4,6 +4,7 @@ import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { Button } from '../../components/ui/Button';
 import { AIBrainPanel, EvidenceEmpty, ProvenancePill, SourceRoute } from './AIBrainPrimitives';
+import { describeActivityType, describeFieldValue } from '../../lib/activityLanguage';
 
 type Payload = Record<string, any>;
 
@@ -52,8 +53,8 @@ function RecordList({ rows, emptyTitle, emptyDetail }: { rows: any[]; emptyTitle
     <div className="space-y-2">
       {rows.slice(0, 8).map((row, index) => {
         const id = textOf(row.id ?? row.decision_id ?? row.receipt_id ?? row.event_id, `record-${index + 1}`);
-        const title = textOf(row.title ?? row.topic ?? row.event_type ?? row.kind ?? row.action_name, 'Untitled evidence record');
-        const detail = textOf(row.summary ?? row.detail ?? row.status ?? row.state ?? row.provider, 'No descriptive detail was persisted.');
+        const title = textOf(row.title ?? row.topic, row.event_type || row.kind || row.action_name ? describeActivityType(row.event_type ?? row.kind ?? row.action_name) : 'Untitled evidence record');
+        const detail = textOf(row.summary ?? row.detail, row.status ?? row.state ? describeFieldValue('status', row.status ?? row.state) : row.provider ? `Provider: ${String(row.provider)}` : 'No descriptive detail was persisted.');
         const timestamp = row.occurred_at ?? row.completed_at ?? row.started_at ?? row.created_at;
         return (
           <article key={id} className="rounded-xl border border-white/[.08] bg-black/15 p-3">
@@ -62,10 +63,10 @@ function RecordList({ rows, emptyTitle, emptyDetail }: { rows: any[]; emptyTitle
                 <p className="break-words text-xs font-semibold text-slate-200">{title}</p>
                 <p className="mt-1 break-words text-[11px] leading-5 text-slate-400">{detail}</p>
               </div>
-              <span className="rounded-md border border-white/10 px-2 py-1 font-mono text-[9px] uppercase text-slate-500">{textOf(row.status ?? row.state, 'RECORDED')}</span>
+              <span className="rounded-md border border-white/10 px-2 py-1 text-[9px] text-slate-500">{describeFieldValue('status', row.status ?? row.state ?? 'recorded')}</span>
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[9px] text-slate-600">
-              <span>{formatTime(timestamp)}</span><span className="break-all">{id}</span>
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-600">
+              <span>{formatTime(timestamp)}</span><details><summary className="cursor-pointer">Technical record reference</summary><code className="break-all">{id}</code></details>
               {row.provider && <span>Provider: {String(row.provider)}</span>}
               {row.model && <span>Model: {String(row.model)}</span>}
             </div>
