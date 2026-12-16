@@ -31,6 +31,8 @@ const FIELD_LABELS: Record<string, string> = {
   workspace_id: 'Workspace reference', tenant_id: 'Tenant reference',
   correlation_id: 'Related activity reference', trace_id: 'Trace reference',
   execution_id: 'Execution reference', actor_id: 'Actor reference', agent_id: 'Agent reference',
+  engine_id: 'Engine', principal_type: 'Principal type', platform_role: 'Platform role',
+  source_collaboration_run_id: 'Collaboration run reference', run_id: 'Run reference',
   event_type: 'What happened', status: 'Current status', state: 'Current state',
   created_at: 'Recorded at', updated_at: 'Last updated', error: 'What went wrong',
   error_message: 'What went wrong', objective: 'What needs to be accomplished',
@@ -46,7 +48,13 @@ const STATUS_LABELS: Record<string, string> = {
   verified: 'Verified', rejected: 'Rejected', accepted: 'Accepted', partial: 'Partially completed',
   observed: 'Observed', not_tested: 'Not tested', passed: 'Passed', insufficient_evidence: 'Not enough evidence',
   retry_due: 'Retry due', dead_letter: 'Could not be processed', ineffective: 'Ineffective',
-  normal: 'Normal', low: 'Low', medium: 'Medium', high: 'High',
+  normal: 'Normal', low: 'Low', medium: 'Medium', high: 'High', risk: 'Risk',
+  fresh: 'Fresh', stale: 'Out of date', unavailable: 'Unavailable', idle: 'Idle', stopped: 'Stopped',
+  uncertain: 'Uncertain', verifying: 'Being verified', approval_required: 'Approval required',
+  approved: 'Approved', executing: 'Executing', not_required: 'Not required', not_reported: 'Not reported',
+  no_conclusion: 'No conclusion recorded', not_applicable: 'Not applicable', not_configured: 'Not configured',
+  not_bound: 'Not connected', nominal: 'Normal operation', warning: 'Warning', critical: 'Critical',
+  offline: 'Offline', disconnected: 'Disconnected', recorded: 'Recorded',
 };
 function humanizeField(key: string): string {
   return key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -62,7 +70,7 @@ export function describeFieldValue(key: string, value: unknown): string {
   const text = value.trim();
   if (!text) return 'Not supplied';
   const normalized = text.toLowerCase();
-  if (['status', 'state', 'outcome', 'conclusion', 'health', 'result', 'priority', 'severity', 'classification', 'lifecycle'].includes(key.toLowerCase())) return STATUS_LABELS[normalized] ?? humanizeField(text);
+  if (['status', 'state', 'outcome', 'conclusion', 'health', 'result', 'priority', 'severity', 'classification', 'lifecycle', 'risk'].includes(key.toLowerCase())) return STATUS_LABELS[normalized] ?? humanizeField(text);
   if (['event_type', 'event_name', 'kind', 'type'].includes(key.toLowerCase())) return describeActivityType(text);
   if (/(^|_)(id|uuid)$/.test(key.toLowerCase()) && text.length > 28) return 'Recorded (technical reference available in technical details)';
   return /[_-]/.test(text) ? humanizeField(text) : text;
