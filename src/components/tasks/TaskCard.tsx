@@ -1,6 +1,7 @@
 import { CheckCircle2, CircleDashed, Clock, User } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { OperationalCard, MetricTile, LivePulseDot } from '../ui/OperationalCard';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 export type TaskStatus = {
   task_id: string;
@@ -40,7 +41,7 @@ export function TaskCard({ task }: { task: TaskStatus }) {
   return (
     <OperationalCard
       title={task.title}
-      subtitle={task.task_id}
+      subtitle={`Task reference · ${task.task_id}`}
       statusDot={statusDot}
       statusBadge={statusBadge}
       isHealthy={isHealthy}
@@ -54,7 +55,7 @@ export function TaskCard({ task }: { task: TaskStatus }) {
           <MetricTile
             icon={<Clock className="h-3.5 w-3.5 text-slate-400" />}
             label="Status"
-            value={task.status.toUpperCase().replace('_', ' ')}
+            value={describeFieldValue('status', task.status)}
           />
         </>
       }
