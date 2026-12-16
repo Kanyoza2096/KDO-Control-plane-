@@ -2,6 +2,7 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { ServiceHeartbeat } from './types';
 import { Server, CheckCircle2 } from 'lucide-react';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 interface ServicesRespondingTableProps {
   services: ServiceHeartbeat[];
@@ -13,10 +14,10 @@ export function ServicesRespondingTable({ services }: ServicesRespondingTablePro
       <div className="flex items-center justify-between pb-2 border-b border-white/5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
           <Server className="w-4 h-4 text-cyan-400" />
-          Active Microservices Responding to Heartbeat
+          Service availability
         </h2>
         <Badge variant="cyan" size="sm">
-          {services.filter((s) => s.status === 'responding').length}/{services.length} ONLINE
+          {services.filter((s) => s.status === 'responding').length} of {services.length} services responding
         </Badge>
       </div>
 
@@ -24,11 +25,11 @@ export function ServicesRespondingTable({ services }: ServicesRespondingTablePro
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-white/10 text-slate-400 text-[11px]">
-              <th className="pb-2 font-medium">SERVICE NAME</th>
-              <th className="pb-2 font-medium">RPC ENDPOINT</th>
-              <th className="pb-2 font-medium">LATENCY</th>
-              <th className="pb-2 font-medium">VERSION</th>
-              <th className="pb-2 font-medium text-right">STATUS</th>
+              <th className="pb-2 font-medium">Service</th>
+              <th className="pb-2 font-medium">Service endpoint</th>
+              <th className="pb-2 font-medium">Response time</th>
+              <th className="pb-2 font-medium">Version</th>
+              <th className="pb-2 font-medium text-right">Current status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -46,7 +47,7 @@ export function ServicesRespondingTable({ services }: ServicesRespondingTablePro
                     variant={svc.status === 'responding' ? 'success' : svc.status === 'slow' ? 'warning' : 'rose'}
                     size="sm"
                   >
-                    {svc.status.toUpperCase()}
+                    {describeFieldValue('status', svc.status)}
                   </Badge>
                 </td>
               </tr>
