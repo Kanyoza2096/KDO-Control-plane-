@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
+import { describeActivityType, describeActor } from '../../lib/activityLanguage';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { DynamicSwarmPanel } from './DynamicSwarmPanel';
 import { useStore } from '../../store/useStore';
@@ -449,14 +450,18 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
                 const occurredAt = event.occurred_at ?? event.published_at ?? event.created_at ?? event.timestamp;
                 const parsedAt = occurredAt ? new Date(occurredAt) : null;
                 const timeLabel = parsedAt && !Number.isNaN(parsedAt.getTime()) ? parsedAt.toLocaleString() : 'Timestamp not supplied';
-                const eventType = String(event.event_type ?? 'event').replace(/[._-]+/g, ' ');
-                const actor = String(event.actor_id ?? event.actor_type ?? 'Director');
+                const eventCode = String(event.event_type ?? 'event');
+                const eventType = describeActivityType(eventCode);
+                const actor = describeActor(event.actor_type, 'KDO system');
+                const summary = String(event?.payload?.summary ?? event?.payload?.description ?? '').trim();
                 return <li key={String(event.id ?? event.sequence_number ?? index)} className="relative border-b border-white/5 py-3 last:border-b-0">
                   <span className="absolute -left-[21px] top-4 h-2 w-2 rounded-full border border-cyan-300/60 bg-slate-950"/>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-medium capitalize text-cyan-100">{eventType}</div>
-                      <div className="mt-1 break-all text-[9px] text-slate-500">Actor: {actor}</div>
+                      <div className="text-[11px] font-medium text-cyan-100">{eventType}</div>
+                      {summary && <div className="mt-1 break-words text-[10px] leading-relaxed text-slate-300">{summary}</div>}
+                      <div className="mt-1 text-[9px] text-slate-500">Recorded by: {actor}</div>
+                      <details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-600">Technical event code</summary><code className="mt-1 block break-all text-[9px] text-slate-500">{eventCode}</code></details>
                     </div>
                     <div className="shrink-0 text-right">
                       <div className="font-mono text-[9px] text-slate-400">#{String(event.sequence_number ?? '?')}</div>
