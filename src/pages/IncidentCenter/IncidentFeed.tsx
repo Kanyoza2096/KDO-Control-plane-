@@ -17,6 +17,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import type { SecurityIncident } from '../../types';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 /**
  * Incident triage with explicit remediation lifecycle:
@@ -294,12 +295,12 @@ export function IncidentFeed() {
                     }
                     size="sm"
                   >
-                    {String(incident.severity).toUpperCase()}
+                    {describeFieldValue('severity', incident.severity)}
                   </Badge>
                 </div>
 
                 <div className="text-[11px] text-slate-400 space-y-1 mb-2 bg-[#080c16] p-2 rounded-lg">
-                  <div>Status: {incident.status}</div>
+                  <div>Status: {describeFieldValue('status', incident.status)}</div>
                   <div>Vector: {incident.vector || '—'}</div>
                   {incident.aiSuggestedAction && (
                     <div className="text-cyan-300/80">Suggested: {incident.aiSuggestedAction}</div>
