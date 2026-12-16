@@ -2,6 +2,7 @@ import { Activity, AlertTriangle, Clock, Cpu, Zap, Send, Loader2 } from 'lucide-
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { SchedulerTimeline } from './SchedulerTimeline';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 export type BrandSchedulerStatus = {
   brand_id: string;
@@ -62,11 +63,11 @@ export function BrandSchedulerCard({ sched, currentHourUtc, firedHoursToday, onT
               : sched.running === false ? <span className="flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium text-rose-300 shrink-0"><span className="h-1.5 w-1.5 rounded-full bg-rose-400" /> Stopped</span>
               : <Badge variant="secondary">State unknown</Badge>}
           </div>
-          <div className="mt-0.5 font-mono text-[10px] text-slate-500 break-words">{sched.brand_id} · {sched.timezone || 'Timezone unknown'}</div>
+          <div className="mt-0.5 font-mono text-[10px] text-slate-500 break-words">{sched.timezone || 'Timezone unknown'} <details className="mt-1 inline-block"><summary className="cursor-pointer text-[9px] text-slate-600">Technical reference</summary><code className="block break-all text-[9px]">{sched.brand_id}</code></details></div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           {postsOver ? <Badge variant="warning">Daily cap reached</Badge> : sched.publish_busy === true ? <Badge variant="cyan">Publishing</Badge> : sched.publish_busy === false ? <Badge variant="secondary">Idle</Badge> : <Badge variant="secondary">Queue state unknown</Badge>}
-          {circuit !== 'CLOSED' && <Badge variant={circuit === 'UNKNOWN' ? 'secondary' : 'warning'}><AlertTriangle className="mr-1 h-3 w-3" /> Circuit {circuit}</Badge>}
+          {circuit !== 'CLOSED' && <Badge variant={circuit === 'UNKNOWN' ? 'secondary' : 'warning'}><AlertTriangle className="mr-1 h-3 w-3" /> Publishing protection: {describeFieldValue('status', circuit.toLowerCase())}</Badge>}
         </div>
       </div>
 
@@ -83,7 +84,7 @@ export function BrandSchedulerCard({ sched, currentHourUtc, firedHoursToday, onT
         <div className="mt-3 rounded-xl border border-cyan-500/15 bg-cyan-500/[0.035] p-3" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-[10px] font-semibold uppercase tracking-[.14em] text-cyan-200/80">Reported workflow activity</div>
-            <Badge variant={sched.publish_busy === true ? 'cyan' : 'secondary'}>{sched.status || (sched.publish_busy === true ? 'IN PROGRESS' : 'LATEST REPORTED STATE')}</Badge>
+            <Badge variant={sched.publish_busy === true ? 'cyan' : 'secondary'}>{sched.status ? describeFieldValue('status', sched.status) : (sched.publish_busy === true ? 'Publishing in progress' : 'Latest reported state')}</Badge>
           </div>
           {sched.current_step && <div className="mt-1 text-xs text-slate-300">{sched.current_step}</div>}
           {typeof sched.progress === 'number' && Number.isFinite(sched.progress) && (
@@ -108,7 +109,7 @@ export function BrandSchedulerCard({ sched, currentHourUtc, firedHoursToday, onT
         <span><span className="text-slate-600">Failed:</span> {sched.job_stats?.failed ?? '—'}</span>
         <span><span className="text-slate-600">Retrying:</span> {sched.job_stats?.retrying ?? '—'}</span>
         {sched.success_rate_5m != null && <span><span className="text-slate-600">5m success:</span> {(sched.success_rate_5m * 100).toFixed(1)}%</span>}
-        {sched.status && <span><span className="text-slate-600">Reported state:</span> {sched.status}</span>}
+        {sched.status && <span><span className="text-slate-600">Reported state:</span> {describeFieldValue('status', sched.status)}</span>}
         {sched.topic && <span className="flex min-w-0 items-center gap-1"><Zap className="h-3 w-3 shrink-0" /><span className="truncate">Current: {sched.topic}</span></span>}
       </div>
     </div>
