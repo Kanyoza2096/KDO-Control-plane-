@@ -41,7 +41,7 @@ export function TaskCard({ task }: { task: TaskStatus }) {
   return (
     <OperationalCard
       title={task.title}
-      subtitle={`Task reference · ${task.task_id}`}
+      subtitle="Task reference recorded"
       statusDot={statusDot}
       statusBadge={statusBadge}
       isHealthy={isHealthy}
@@ -60,10 +60,10 @@ export function TaskCard({ task }: { task: TaskStatus }) {
         </>
       }
       footer={
-        <span>
-          <span className="text-slate-600">Created:</span>{' '}
-          {task.created_at ? new Date(task.created_at).toLocaleString() : '—'}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span><span className="text-slate-600">Created:</span>{' '}{task.created_at ? new Date(task.created_at).toLocaleString() : '—'}</span>
+          <details><summary className="cursor-pointer text-[9px] text-slate-500">Technical task reference</summary><code className="break-all text-[9px] text-slate-400">{task.task_id}</code></details>
+        </div>
       }
     />
   );
