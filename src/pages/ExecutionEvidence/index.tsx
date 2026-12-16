@@ -4,9 +4,10 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
 import { OperatorStatePanel, OperatorStatus, type OperatorStateTone } from '../../components/ui/OperatorState';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 function v(value: unknown) {
-  return value === null || value === undefined || value === '' ? 'UNKNOWN' : String(value);
+  return value === null || value === undefined || value === '' ? 'Not supplied' : String(value);
 }
 
 function statusTone(value: unknown): OperatorStateTone {
@@ -27,16 +28,19 @@ function evidenceItems(row: any): unknown[] {
 }
 
 function Cell({ label, value }: { label: string; value: unknown }) {
-  return <div className="rounded-xl border border-white/[.06] bg-black/15 p-3"><div className="text-[9px] font-mono uppercase tracking-[.15em] text-slate-600">{label}</div><div className="mt-1 break-all text-xs text-slate-200">{v(value)}</div></div>;
+  const key = label.toLowerCase();
+  const isReference = typeof value === 'string' && (value.length > 28 || /(?:^|_)id$/.test(key));
+  const humanValue = /status|outcome|verification|state/.test(key) ? describeFieldValue(key, value) : isReference ? 'Reference recorded' : v(value);
+  return <div className="rounded-xl border border-white/[.06] bg-black/15 p-3"><div className="text-[9px] font-mono uppercase tracking-[.15em] text-slate-600">{label}</div><div className="mt-1 break-all text-xs text-slate-200">{humanValue}</div>{isReference && <details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">Technical reference</summary><code className="block break-all text-[9px] text-slate-400">{String(value)}</code></details>}</div>;
 }
 
 function StatusCell({ label, value }: { label: string; value: unknown }) {
-  return <div className="rounded-xl border border-white/[.06] bg-black/15 p-3"><div className="text-[9px] font-mono uppercase tracking-[.15em] text-slate-600">{label}</div><div className="mt-2"><OperatorStatus state={statusTone(value)} label={v(value)} /></div></div>;
+  return <div className="rounded-xl border border-white/[.06] bg-black/15 p-3"><div className="text-[9px] font-mono uppercase tracking-[.15em] text-slate-600">{label}</div><div className="mt-2"><OperatorStatus state={statusTone(value)} label={describeFieldValue('status', value)} /></div></div>;
 }
 
 function EvidenceList({ items, label }: { items: unknown[]; label: string }) {
   if (!items.length) return null;
-  return <div className="mt-4 rounded-xl border border-white/5 bg-black/20 p-3"><div className="font-mono text-[8px] tracking-[.12em] text-slate-600">{label} · {items.length}</div><ul className="mt-2 space-y-1.5">{items.slice(0, 8).map((item, index) => <li key={index} className="break-all rounded-lg border border-white/5 bg-black/20 px-2 py-1.5 font-mono text-[9px] text-slate-400">{typeof item === 'string' ? item : JSON.stringify(item)}</li>)}</ul></div>;
+  return <div className="mt-4 rounded-xl border border-white/5 bg-black/20 p-3"><div className="font-mono text-[8px] tracking-[.12em] text-slate-600">{label} · {items.length}</div><ul className="mt-2 space-y-1.5">{items.slice(0, 8).map((item, index) => <li key={index} className="rounded-lg border border-white/5 bg-black/20 px-2 py-1.5 text-[9px] text-slate-400">{typeof item === 'string' ? <><span>Evidence reference recorded</span><details className="mt-1"><summary className="cursor-pointer">Technical reference</summary><code className="block break-all">{item}</code></details></> : <StructuredRecord value={item}/>}</li>)}</ul></div>;
 }
 
 export function ExecutionEvidencePage() {
@@ -126,7 +130,7 @@ export function ExecutionEvidencePage() {
       {intent && <article className="rounded-3xl border border-emerald-300/15 bg-emerald-300/[.02] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-emerald-300"><CheckCircle2 className="h-4 w-4"/> ActionIntent evidence</div>
-          <OperatorStatus state={statusTone(intent.intent?.status)} label={v(intent.intent?.status)} />
+          <OperatorStatus state={statusTone(intent.intent?.status)} label={describeFieldValue('status', intent.intent?.status)} />
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <Cell label="Intent" value={intent.intent?.intent_id ?? intent.intent?.id}/>
@@ -145,7 +149,7 @@ export function ExecutionEvidencePage() {
       {decision && <article className="rounded-3xl border border-cyan-300/15 bg-cyan-300/[.02] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-cyan-300"><ShieldCheck className="h-4 w-4"/> Decision → execution evidence</div>
-          <OperatorStatus state={statusTone(decision.evidence_state)} label={v(decision.evidence_state)} />
+          <OperatorStatus state={statusTone(decision.evidence_state)} label={describeFieldValue('status', decision.evidence_state)} />
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <Cell label="Decision" value={decision.decision?.decision_id ?? decision.decision?.id}/>

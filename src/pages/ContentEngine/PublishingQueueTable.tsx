@@ -3,6 +3,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { PublishingQueueItem } from './types';
 import { Clock, ShieldAlert } from 'lucide-react';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 interface PublishingQueueTableProps {
   queue: PublishingQueueItem[];
@@ -17,7 +18,7 @@ export function PublishingQueueTable({ queue }: PublishingQueueTableProps) {
           Publishing Queue & Scheduled Broadcasts
         </h2>
         <Badge variant="warning" size="sm">
-          {queue.length} QUEUED
+          {queue.length} items in queue
         </Badge>
       </div>
 
@@ -25,10 +26,10 @@ export function PublishingQueueTable({ queue }: PublishingQueueTableProps) {
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-white/10 text-slate-400 text-[11px]">
-              <th className="pb-2 font-medium">CONTENT TITLE</th>
-              <th className="pb-2 font-medium">TARGET CHANNEL</th>
-              <th className="pb-2 font-medium">SCHEDULED</th>
-              <th className="pb-2 font-medium">QUALITY SCORE</th>
+              <th className="pb-2 font-medium">Content</th>
+              <th className="pb-2 font-medium">Publishing destination</th>
+              <th className="pb-2 font-medium">Scheduled for</th>
+              <th className="pb-2 font-medium">Content quality</th>
               <th className="pb-2 font-medium text-right">ACTION</th>
             </tr>
           </thead>
@@ -42,13 +43,13 @@ export function PublishingQueueTable({ queue }: PublishingQueueTableProps) {
                 <td className="py-2.5 text-right">
                   {item.status === 'published' ? (
                     <Badge variant="success" size="sm">
-                      PUBLISHED
+                      Published
                     </Badge>
                   ) : item.status === 'unknown' ? (
-                    <Badge variant="secondary" size="sm">STATUS UNKNOWN</Badge>
+                    <Badge variant="secondary" size="sm">Status not confirmed</Badge>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/20 px-2 py-1 text-[10px] text-amber-300" title="Direct dispatch is not implemented on this surface">
-                      <ShieldAlert className="h-3 w-3" /> GOVERNED DISPATCH REQUIRED
+                      <ShieldAlert className="h-3 w-3" /> Director approval required
                     </span>
                   )}
                 </td>

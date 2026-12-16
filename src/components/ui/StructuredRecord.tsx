@@ -1,3 +1,5 @@
+import { describeFieldLabel, describeFieldValue } from '../../lib/activityLanguage';
+
 type StructuredRecordProps = {
   value: unknown;
   emptyLabel?: string;
@@ -6,10 +8,6 @@ type StructuredRecordProps = {
 };
 
 const OMIT_KEYS = new Set(['raw', 'raw_payload', 'debug', 'stack', '__proto__']);
-
-function humanize(key: string): string {
-  return key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
 
 function display(value: unknown): string {
   if (value === null || value === undefined || value === '') return 'Not supplied';
@@ -30,7 +28,7 @@ function fieldsOf(value: unknown): Array<{ key: string; label: string; value: un
   return Object.entries(value as Record<string, unknown>)
     .filter(([key]) => !OMIT_KEYS.has(key.toLowerCase()))
     .filter(([, item]) => item === null || ['string', 'number', 'boolean'].includes(typeof item) || Array.isArray(item) || (item && typeof item === 'object'))
-    .map(([key, item]) => ({ key, label: humanize(key), value: item }));
+    .map(([key, item]) => ({ key, label: describeFieldLabel(key), value: item }));
 }
 
 export function StructuredRecord({ value, emptyLabel = 'No structured evidence was supplied.', className = '', depth = 0 }: StructuredRecordProps) {
@@ -43,9 +41,9 @@ export function StructuredRecord({ value, emptyLabel = 'No structured evidence w
       return <article key={key} className="min-w-0 rounded-xl border border-white/[.07] bg-black/15 p-3">
         <div className="text-[9px] font-mono uppercase tracking-[.12em] text-slate-500">{label}</div>
         {expandable ? <details className="mt-1">
-          <summary className="cursor-pointer break-words text-xs leading-5 text-cyan-200">{display(fieldValue)} · view {nestedCount} fields</summary>
+          <summary className="cursor-pointer break-words text-xs leading-5 text-cyan-200">{display(fieldValue)} · view {nestedCount} details</summary>
           <StructuredRecord value={fieldValue} depth={depth + 1} className="mt-2"/>
-        </details> : <div className="mt-1 break-words text-xs leading-5 text-slate-200">{display(fieldValue)}</div>}
+        </details> : <div className="mt-1 break-words text-xs leading-5 text-slate-200">{/(^|_)(id|uuid)$/.test(key.toLowerCase()) && typeof fieldValue === 'string' && fieldValue.length > 28 ? <details><summary className="cursor-pointer">{describeFieldValue(key, fieldValue)}</summary><code className="mt-2 block break-all text-[10px] text-slate-500">{fieldValue}</code></details> : describeFieldValue(key, fieldValue)}</div>}
       </article>;
     })}
   </div>;

@@ -1,7 +1,8 @@
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { EmailLog } from './types';
-import { Mail, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 interface EmailDeliveryLogsProps {
   logs: EmailLog[];
@@ -14,11 +15,11 @@ export function EmailDeliveryLogs({ logs }: EmailDeliveryLogsProps) {
         <div className="flex items-center gap-2">
           <Mail className="w-4 h-4 text-cyan-400" />
           <span className="font-bold text-slate-200 uppercase tracking-wider">
-            Live SMTP Dispatch Queue & Delivery Ledger
+            Email delivery activity
           </span>
         </div>
         <Badge variant="cyan" size="sm">
-          {logs.length} DELIVERIES
+          {logs.length} delivery records
         </Badge>
       </div>
 
@@ -45,7 +46,7 @@ export function EmailDeliveryLogs({ logs }: EmailDeliveryLogsProps) {
                   log.status === 'delivered' ? 'success' : log.status === 'queued' ? 'warning' : 'error'
                 }
               >
-                {log.status.toUpperCase()}
+                {describeFieldValue('status', log.status)}
               </Badge>
             </div>
           </div>

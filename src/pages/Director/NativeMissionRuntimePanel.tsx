@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/apiClient';
+import { describeActivityType, describeActor, describeFieldValue } from '../../lib/activityLanguage';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
 import { DynamicSwarmPanel } from './DynamicSwarmPanel';
 import { useStore } from '../../store/useStore';
@@ -320,7 +321,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
       ) : missionTasks.length === 0 ? (
         <div className="space-y-3">
           <label className="block space-y-1"><span className="text-[10px] uppercase tracking-wider text-slate-500">Mission</span><select value={missionId} onChange={(event) => { setSelectedMissionId(event.target.value); setSelectedTaskId(''); }} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">{missionRows.map((mission) => <option key={String(mission.mission_id)} value={String(mission.mission_id)}>{String(mission.mission_id)} · {String(mission.status ?? 'unknown')}</option>)}</select></label>
-          <div className="grid grid-cols-2 gap-2"><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? selectedMission?.status ?? 'UNKNOWN').toUpperCase()}</div></div><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? selectedMission?.version ?? 'UNKNOWN'}</div></div></div>
+          <div className="grid grid-cols-2 gap-2"><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{describeFieldValue('status', timeline?.mission_status ?? selectedMission?.status ?? 'unknown')}</div></div><div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? selectedMission?.version ?? 'UNKNOWN'}</div></div></div>
           {timelineError && <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">{timelineError}</div>}
           <div className="rounded-xl border border-black/15 p-3"><div className="text-xs font-medium text-slate-100">Mission collaboration timeline</div><div className="mt-1 text-[9px] text-slate-500">{timeline?.events?.length ?? 0} recorded events · newest first</div>{(timeline?.events ?? []).length ? <ol className="mt-2 space-y-2">{[...(timeline?.events ?? [])].reverse().slice(0, 12).map((event: any, index: number) => <li key={String(event.event_id ?? event.sequence_number ?? index)} className="border-l border-cyan-500/30 pl-3"><div className="text-[10px] text-cyan-100">{String(event.event_type ?? 'event')}</div><div className="text-[9px] text-slate-500">#{String(event.sequence_number ?? '?')} · {String(event.actor_id ?? event.actor_type ?? 'Director')}</div></li>)}</ol> : <div className="mt-2 text-[10px] text-slate-500">No events were returned for this mission.</div>}</div>
           <DynamicSwarmPanel missionId={missionId} taskId="" taskLabel="Mission-level specialist activity" agents={timeline?.agents ?? {}} events={timeline?.events ?? []} missionBudget={timeline?.budget ?? {}} canOperate={false} onRefresh={refreshTimeline} />
@@ -344,9 +345,9 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
           {journalCollaborationRunId && <div className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-3 py-2 text-[10px] text-cyan-100/80">Origin collaboration run: <span className="font-mono">{journalCollaborationRunId}</span>{admissionEvent?.payload?.source_collaboration_run_id ? <span className="ml-2 text-emerald-300">· mission journal</span> : <span className="ml-2 text-slate-500">· task metadata fallback</span>}{journalCollaborationDigest && <div className="mt-1 text-slate-400">Source fingerprint: <span className="font-mono text-cyan-200">{journalCollaborationDigest.slice(0, 20)}…</span><span className="ml-1 text-slate-500">· SHA-256 reference</span></div>}</div>}
 
           <div className="dx-mission-runtime__metrics grid grid-cols-2 gap-2 md:grid-cols-4">
-            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{String(timeline?.mission_status ?? 'UNKNOWN').toUpperCase()}</div></div>
+            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission state</div><div className="mt-1 text-xs font-semibold text-slate-100">{describeFieldValue('status', timeline?.mission_status ?? 'unknown')}</div></div>
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Mission version</div><div className="mt-1 text-xs font-semibold text-slate-100">{timeline?.mission_version ?? 'UNKNOWN'}</div></div>
-            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Task state</div><div className="mt-1 text-xs font-semibold text-slate-100">{taskStatus.toUpperCase() || 'UNKNOWN'}</div></div>
+            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Task state</div><div className="mt-1 text-xs font-semibold text-slate-100">{describeFieldValue('status', taskStatus || 'unknown')}</div></div>
             <div className="rounded-lg border border-white/10 bg-slate-900/60 p-3"><div className="text-[9px] uppercase text-slate-500">Reasoning rounds</div><div className="mt-1 text-xs font-semibold text-slate-100">{budget.rounds_used ?? 0} / {budget.max_rounds ?? 3}</div></div>
           </div>
 
@@ -415,8 +416,8 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
                 <div className="font-medium text-slate-300">Latest journalled reconciliation</div>
                 {reconciliation ? (
                   <>
-                    <div className="mt-1 text-amber-100">{String(reconciliation.status ?? 'unknown').toUpperCase()} · {reconciliation.authoritative === true ? 'authoritative' : 'not authoritative'}</div>
-                    <div className="mt-1 break-all text-slate-500">Attempt: {String(reconciliation.attempt_id ?? 'not supplied')} · Engine: {String(reconciliation.engine_id ?? 'not supplied')}</div>
+                    <div className="mt-1 text-amber-100">{describeFieldValue('status', reconciliation.status ?? 'unknown')} · {reconciliation.authoritative === true ? 'authoritative' : 'not authoritative'}</div>
+                    <div className="mt-1 break-all text-slate-500">Attempt reference: {reconciliation.attempt_id ? 'recorded' : 'not supplied'} · Engine: {describeFieldValue('engine_id', reconciliation.engine_id ?? 'not supplied')}</div>
                     {reconciliation.evidence_ref && <div className="mt-1 break-all text-slate-500">Evidence: {String(reconciliation.evidence_ref)}</div>}
                     {reconciliation.summary && <div className="mt-1 text-slate-400">{String(reconciliation.summary)}</div>}
                   </>
@@ -435,7 +436,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
                 <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} placeholder="Ask the peer engine to challenge or clarify evidence…" className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200"/>
                 <button onClick={() => void ask()} disabled={!timeline || !question.trim() || !canOperate || pendingQuestions.length > 0 || Number(budget.rounds_used ?? 0) >= Number(budget.max_rounds ?? 3) || !!busyCommand} className="rounded-lg border border-cyan-700/50 bg-cyan-950/30 px-3 py-2 text-[10px] text-cyan-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message' ? 'Sending…' : 'Ask engine'}</button>
               </div>
-              {pendingQuestions.length > 0 && <div className="space-y-2">{pendingQuestions.map((item) => <div key={item.messageId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/15 bg-amber-500/5 p-2"><div className="text-[10px] text-slate-300">Pending response for task {String(item.task_id)} from {String(item.to_engine)} · round {String(item.round ?? '?')}</div><button onClick={() => void answer(item.messageId)} disabled={!canOperate || !!busyCommand} className="rounded border border-amber-700/50 px-2 py-1 text-[9px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message.answer' ? 'Consulting…' : 'Request response'}</button></div>)}</div>}
+              {pendingQuestions.length > 0 && <div className="space-y-2">{pendingQuestions.map((item) => <div key={item.messageId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/15 bg-amber-500/5 p-2"><div className="text-[10px] text-slate-300">Pending response for task reference from {describeFieldValue('engine_id', item.to_engine)} · round {String(item.round ?? '?')}</div><button onClick={() => void answer(item.messageId)} disabled={!canOperate || !!busyCommand} className="rounded border border-amber-700/50 px-2 py-1 text-[9px] text-amber-100 disabled:opacity-40">{busyCommand === 'director.mission.runtime.engine.message.answer' ? 'Consulting…' : 'Request response'}</button></div>)}</div>}
             </div>
           )}
 
@@ -449,14 +450,18 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
                 const occurredAt = event.occurred_at ?? event.published_at ?? event.created_at ?? event.timestamp;
                 const parsedAt = occurredAt ? new Date(occurredAt) : null;
                 const timeLabel = parsedAt && !Number.isNaN(parsedAt.getTime()) ? parsedAt.toLocaleString() : 'Timestamp not supplied';
-                const eventType = String(event.event_type ?? 'event').replace(/[._-]+/g, ' ');
-                const actor = String(event.actor_id ?? event.actor_type ?? 'Director');
+                const eventCode = String(event.event_type ?? 'event');
+                const eventType = describeActivityType(eventCode);
+                const actor = describeActor(event.actor_type, 'KDO system');
+                const summary = String(event?.payload?.summary ?? event?.payload?.description ?? '').trim();
                 return <li key={String(event.id ?? event.sequence_number ?? index)} className="relative border-b border-white/5 py-3 last:border-b-0">
                   <span className="absolute -left-[21px] top-4 h-2 w-2 rounded-full border border-cyan-300/60 bg-slate-950"/>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-medium capitalize text-cyan-100">{eventType}</div>
-                      <div className="mt-1 break-all text-[9px] text-slate-500">Actor: {actor}</div>
+                      <div className="text-[11px] font-medium text-cyan-100">{eventType}</div>
+                      {summary && <div className="mt-1 break-words text-[10px] leading-relaxed text-slate-300">{summary}</div>}
+                      <div className="mt-1 text-[9px] text-slate-500">Recorded by: {actor}</div>
+                      <details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-600">Technical event code</summary><code className="mt-1 block break-all text-[9px] text-slate-500">{eventCode}</code></details>
                     </div>
                     <div className="shrink-0 text-right">
                       <div className="font-mono text-[9px] text-slate-400">#{String(event.sequence_number ?? '?')}</div>
@@ -470,7 +475,7 @@ export function NativeMissionRuntimePanel({ tasks, tasksObserved, tasksError = n
         </>
       )}
 
-      {commandResult && <div className={`rounded-lg border p-3 text-[10px] ${commandResult.ok ? 'border-emerald-700/40 bg-emerald-950/20 text-emerald-100' : 'border-rose-700/40 bg-rose-950/20 text-rose-100'}`}>{commandResult.lifecycle.toUpperCase()} · {commandResult.message}</div>}
+      {commandResult && <div className={`rounded-lg border p-3 text-[10px] ${commandResult.ok ? 'border-emerald-700/40 bg-emerald-950/20 text-emerald-100' : 'border-rose-700/40 bg-rose-950/20 text-rose-100'}`}>{describeFieldValue('status', commandResult.lifecycle)} · {commandResult.message}</div>}
       <div className="text-[9px] leading-relaxed text-slate-500">Mission collaboration is advisory. Only separately approved tasks can be executed. Publishing, financial, credential, destructive, and other external actions remain outside this runtime and require their own Action Kernel governance.</div>
     </section>
   );

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, CircleGauge, Command, Crosshair, Database, Eye, Gauge, GitBranch, KeyRound, Radio, Server, Shield, Sparkles, Terminal, Workflow, XCircle, Zap } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../lib/utils';
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { deriveTelemetryLink, formatAge, normalizeHealth } from '../../lib/observability';
 import { formatTimestamp } from '../../utils/formatters';
 import { useInvestigationWorkspaceStore } from '../../store/useInvestigationWorkspaceStore';
@@ -39,19 +40,19 @@ export function CommandDeck() {
   const recent = useMemo(() => [...activities].sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0,5), [activities]);
   const attention = useMemo(() => [
     ...incidents.filter(i => i.status !== 'resolved').map(i => ({
-      id: i.id, label: i.title, detail: `${i.severity.toUpperCase()} · ${i.status.toUpperCase()}`, kind: 'incident' as const,
+      id: i.id, label: i.title, detail: `${describeFieldValue('severity', i.severity)} · ${describeFieldValue('status', i.status)}`, kind: 'incident' as const,
       tone: i.severity === 'critical' ? 'danger' as const : 'warn' as const,
       correlationId: i.correlationId,
     })),
     ...workflows.filter(w => w.status === 'failed' || w.status === 'paused').map(w => ({
-      id: w.id, label: w.name, detail: `${w.status.toUpperCase()} · ${w.category}`, kind: 'workflow' as const,
+      id: w.id, label: w.name, detail: `${describeFieldValue('status', w.status)} · ${w.category}`, kind: 'workflow' as const,
       tone: w.status === 'failed' ? 'danger' as const : 'warn' as const,
     })),
   ].slice(0, 6), [incidents, workflows]);
   const activeOps = useMemo(() => workflows.filter(w => ['running', 'queued'].includes(w.status)).sort((a,b) => (b.activeExecutions ?? 0) - (a.activeExecutions ?? 0)).slice(0, 6), [workflows]);
   const observedSubsystems = useMemo(() => healthMatrix.slice(0, 4).map((item) => ({ ...item, normalizedStatus: normalizeHealth(item.status) })), [healthMatrix]);
   const openInvestigation = useInvestigationWorkspaceStore(s => s.openInvestigation);
-  const posture = health === 'healthy' ? 'NOMINAL' : health === 'unknown' ? 'UNKNOWN' : String(health).toUpperCase();
+  const posture = describeFieldValue('health', health);
   const situationLine = !live ? 'Awaiting authoritative backend telemetry.' : critical > 0 ? `${critical} critical incident${critical === 1 ? '' : 's'} require operator attention.` : active > 0 ? `${active} workflow${active === 1 ? '' : 's'} currently executing.` : 'No critical incidents reported; execution is currently quiet.';
 
   return <section className="cd-shell" aria-label="KDO elite command deck">
@@ -75,7 +76,7 @@ export function CommandDeck() {
       <div className="cd-operator-cell">
         <span className="cd-label">LAST COMMAND</span>
         <b>{lastCommand?.id || 'NONE'}</b>
-        <small>{lastCommand ? `${lastCommand.lifecycle.toUpperCase()} · ${formatAge(lastCommand.at)}` : 'No command dispatched in this session'}</small>
+        <small>{lastCommand ? `${describeFieldValue('status', lastCommand.lifecycle)} · ${formatAge(lastCommand.at)}` : 'No command dispatched in this session'}</small>
       </div>
       <div className="cd-operator-cell">
         <span className="cd-label">EVIDENCE POSTURE</span>
@@ -99,14 +100,14 @@ export function CommandDeck() {
       </div>
       <div className="cd-readiness-grid">
         <div className="cd-readiness-item"><div className="cd-readiness-icon"><KeyRound /></div><div><b>AUTHORITY</b><small>{authority.commandAuthority}</small></div><span className={authority.authorized ? 'ok' : 'bad'}>{authority.authorized ? 'VALID' : 'DENIED'}</span></div>
-        <div className="cd-readiness-item"><div className="cd-readiness-icon"><Database /></div><div><b>KCPG REST</b><small>{authority.rest.toUpperCase()}</small></div><span className={authority.rest === 'healthy' ? 'ok' : 'bad'}>{authority.rest === 'healthy' ? 'REACHABLE' : 'BLOCKED'}</span></div>
-        <div className="cd-readiness-item"><div className="cd-readiness-icon"><Eye /></div><div><b>TELEMETRY</b><small>{authority.telemetry.toUpperCase()}</small></div><span className={authority.telemetry === 'fresh' ? 'ok' : 'warn'}>{authority.telemetry === 'fresh' ? 'FRESH' : authority.telemetry.toUpperCase()}</span></div>
-        <div className="cd-readiness-item"><div className="cd-readiness-icon"><CircleGauge /></div><div><b>ORGANISM</b><small>{authority.organism.toUpperCase()}</small></div><span className={authority.organism === 'healthy' ? 'ok' : authority.organism === 'unreachable' ? 'bad' : 'warn'}>{authority.organism === 'healthy' ? 'HEALTHY' : authority.organism.toUpperCase()}</span></div>
+        <div className="cd-readiness-item"><div className="cd-readiness-icon"><Database /></div><div><b>KCPG REST</b><small>{describeFieldValue('status', authority.rest)}</small></div><span className={authority.rest === 'healthy' ? 'ok' : 'bad'}>{authority.rest === 'healthy' ? 'REACHABLE' : 'BLOCKED'}</span></div>
+        <div className="cd-readiness-item"><div className="cd-readiness-icon"><Eye /></div><div><b>TELEMETRY</b><small>{describeFieldValue('status', authority.telemetry)}</small></div><span className={authority.telemetry === 'fresh' ? 'ok' : 'warn'}>{describeFieldValue('status', authority.telemetry)}</span></div>
+        <div className="cd-readiness-item"><div className="cd-readiness-icon"><CircleGauge /></div><div><b>ORGANISM</b><small>{describeFieldValue('status', authority.organism)}</small></div><span className={authority.organism === 'healthy' ? 'ok' : authority.organism === 'unreachable' ? 'bad' : 'warn'}>{describeFieldValue('status', authority.organism)}</span></div>
       </div>
     </section>
 
     <div className="cd-statusbar">
-      <div><span>FEED</span><b>{link === 'live' ? 'AUTHORITATIVE' : link.toUpperCase()}</b></div>
+      <div><span>FEED</span><b>{link === 'live' ? 'Authoritative' : describeFieldValue('status', link)}</b></div>
       <div><span>LAST SYNC</span><b>{lastSyncAt ? formatAge(lastSyncAt) : '—'}</b></div>
       <div><span>REALTIME</span><b className={ws ? 'ok' : ''}>{ws ? 'CONNECTED' : 'DISCONNECTED'}</b></div>
       <div><span>CRITICAL</span><b className={critical ? 'danger' : ''}>{live || critical ? critical : '—'}</b></div>
@@ -124,7 +125,7 @@ export function CommandDeck() {
 
       <div className="cd-card cd-active">
         <div className="cd-card-head"><div><span className="cd-label">ACTIVE OPERATIONS</span><h3>Execution now</h3></div><Workflow className="w-4 h-4 text-cyan-400"/></div>
-        {activeOps.length ? <div className="cd-active-list">{activeOps.map(w => <div className="cd-active-row" key={w.id}><span className="cd-active-dot"/><div><b>{w.name}</b><small>{w.status.toUpperCase()} · {w.runtime} · {w.activeExecutions ?? 0} execution{(w.activeExecutions ?? 0) === 1 ? '' : 's'}</small></div><span className="cd-active-throughput">{w.throughput || '—'}</span></div>)}</div> : <div className="cd-clear-state"><Radio/><div><b>NO ACTIVE FLOWS</b><span>{live ? 'The backend reports no running or queued workflows.' : 'Authoritative execution state is not available.'}</span></div></div>}
+        {activeOps.length ? <div className="cd-active-list">{activeOps.map(w => <div className="cd-active-row" key={w.id}><span className="cd-active-dot"/><div><b>{w.name}</b><small>{describeFieldValue('status', w.status)} · {w.runtime} · {w.activeExecutions ?? 0} execution{(w.activeExecutions ?? 0) === 1 ? '' : 's'}</small></div><span className="cd-active-throughput">{w.throughput || '—'}</span></div>)}</div> : <div className="cd-clear-state"><Radio/><div><b>NO ACTIVE FLOWS</b><span>{live ? 'The backend reports no running or queued workflows.' : 'Authoritative execution state is not available.'}</span></div></div>}
       </div>
     </div>
 
@@ -143,7 +144,7 @@ export function CommandDeck() {
             const tone = item.normalizedStatus === 'healthy' ? 'emerald' : ['critical', 'unhealthy', 'offline'].includes(item.normalizedStatus) ? 'rose' : ['warning', 'degraded', 'stale'].includes(item.normalizedStatus) ? 'amber' : 'cyan';
             const label = String(item.service || 'Unknown service');
             const Icon = /director|brain|intelligence/i.test(label) ? BrainCircuit : /guardian|security|policy/i.test(label) ? Shield : /council|governance|branch/i.test(label) ? GitBranch : /workflow|circulation|dfmo|worker/i.test(label) ? Workflow : /gateway|realtime|socket/i.test(label) ? Radio : /database|storage|postgres|supabase/i.test(label) ? Database : Gauge;
-            return <div className={cn('cd-node', `n${index + 1}`)} key={label} title={`${label}: ${String(item.status || 'UNKNOWN').toUpperCase()}`}><Icon/><span className="cd-node-name">{label}</span><span className={cn('cd-node-state', tone === 'emerald' ? 'text-emerald-300' : tone === 'amber' ? 'text-amber-200' : tone === 'rose' ? 'text-rose-300' : 'text-cyan-200')}>{String(item.status || 'UNKNOWN').toUpperCase()}</span></div>;
+            return <div className={cn('cd-node', `n${index + 1}`)} key={label} title={`${label}: ${describeFieldValue('status', item.status || 'unknown')}`}><Icon/><span className="cd-node-name">{label}</span><span className={cn('cd-node-state', tone === 'emerald' ? 'text-emerald-300' : tone === 'amber' ? 'text-amber-200' : tone === 'rose' ? 'text-rose-300' : 'text-cyan-200')}>{describeFieldValue('status', item.status || 'unknown')}</span></div>;
           })}
           {!observedSubsystems.length && <div className="cd-orbit-unknown" role="status">No backend service inventory reported · UNKNOWN</div>}
         </div>
@@ -151,7 +152,7 @@ export function CommandDeck() {
           {observedSubsystems.map((item) => {
             const tone = item.normalizedStatus === 'healthy' ? 'emerald' : ['critical', 'unhealthy', 'offline'].includes(item.normalizedStatus) ? 'rose' : ['warning', 'degraded', 'stale'].includes(item.normalizedStatus) ? 'amber' : 'cyan';
             const latency = Number.isFinite(item.latency_ms) ? `${item.latency_ms} ms observed latency` : 'latency not reported';
-            return <Module key={item.service} name={item.service || 'Unknown service'} meta={latency} icon={<Server/>} state={String(item.status || 'UNKNOWN').toUpperCase()} tone={tone}/>;
+            return <Module key={item.service} name={item.service || 'Unknown service'} meta={latency} icon={<Server/>} state={describeFieldValue('status', item.status || 'unknown')} tone={tone}/>;
           })}
           {!observedSubsystems.length && <div className="cd-empty"><Radio/><span>Subsystem health is UNKNOWN until the backend supplies a service inventory.</span></div>}
         </div>

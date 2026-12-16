@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api } from '../../lib/apiClient';
 import { buildMissionContext } from '../../lib/missionContext';
+import { describeActivityType, describeFieldValue } from '../../lib/activityLanguage';
 import { DirectorMissionContextView } from '../../components/mission/DirectorMissionContextView';
 import { useStore } from '../../store/useStore';
 import { runGovernedCommand, type CommandRunResult } from '../../lib/controlPlaneCommands';
@@ -208,7 +209,7 @@ function posture(value: any): string {
   if (['healthy', 'nominal', 'ok', 'running', 'ready'].includes(raw)) return 'HEALTHY';
   if (['degraded', 'warning', 'partial'].includes(raw)) return 'DEGRADED';
   if (['critical', 'failed', 'down', 'blocked', 'offline'].includes(raw)) return 'CRITICAL';
-  if (['idle', 'stopped'].includes(raw)) return raw.toUpperCase();
+  if (['idle', 'stopped'].includes(raw)) return describeFieldValue('status', raw);
   return 'UNKNOWN';
 }
 function tone(status: string): string {
@@ -227,8 +228,8 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
   const observations = Array.isArray(evidence?.observations) ? evidence.observations : [];
   const rejected = Array.isArray(evidence?.rejected) ? evidence.rejected : [];
   const comparisons = Array.isArray(reconciliation?.comparisons) ? reconciliation.comparisons : [];
-  const evidenceStatus = String(evidence?.status ?? 'unavailable').toUpperCase();
-  const reconciliationStatus = String(reconciliation?.status ?? 'unavailable').toUpperCase();
+  const evidenceStatus = describeFieldValue('status', evidence?.status ?? 'unavailable');
+  const reconciliationStatus = describeFieldValue('status', reconciliation?.status ?? 'unavailable');
   const counts = reconciliation?.counts ?? {};
   const coverage = reconciliation?.coverage ?? {};
   const discoveryEntries = discovery?.entries ?? {};
@@ -238,7 +239,7 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
     <div className="grid min-w-0 grid-cols-1 min-[420px]:grid-cols-2 gap-2 xl:grid-cols-4">
       <Metric title="Contract" value={String(evidence?.contract ?? 'UNKNOWN').replace('meta_engine.', '')} detail="Versioned observation schema"/>
       <Metric title="Evidence status" value={evidenceStatus} detail={String(evidence?.integrity_status ?? 'integrity unknown').replace(/_/g, ' ')} status={statusTone}/>
-      <Metric title="Reported system state" value={String(evidence?.reported_system_status ?? 'UNKNOWN').toUpperCase()} detail="Meta Engine's own summary"/>
+      <Metric title="Reported system state" value={describeFieldValue('status', evidence?.reported_system_status ?? 'unknown')} detail="Meta Engine's own summary"/>
       <Metric title="Accepted / rejected" value={`${evidence?.accepted_count ?? 'UNKNOWN'} / ${evidence?.rejected_count ?? 'UNKNOWN'}`} detail={`${evidence?.source_count ?? 'UNKNOWN'} source observations`}/>
     </div>
     <div className="mt-3 flex flex-wrap gap-2 text-[9px] text-slate-500">
@@ -271,7 +272,7 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
         {comparisons.length > 0 && <div className="space-y-1">
           <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Per-engine reconciliation</div>
           {comparisons.map((item: any, index: number) => {
-            const result = String(item.result ?? 'unknown').toUpperCase();
+            const result = describeFieldValue('outcome', item.result ?? 'unknown');
             const resultTone = result === 'AGREEMENT' ? 'HEALTHY' : result === 'DISAGREEMENT' ? 'CRITICAL' : 'UNKNOWN';
             return <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/15 px-3 py-2 text-[10px]">
               <span className="text-slate-200">{String(item.service_id ?? 'Unknown source')}</span>
@@ -284,7 +285,7 @@ function SupervisorEvidencePanel({ evidence, reconciliation, discovery }: { evid
           <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Meta Engine observations</div>
           {observations.map((item: any, index: number) => <div key={String(item.service_id ?? index)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-slate-900/55 px-3 py-2">
             <div className="min-w-0"><div className="text-xs font-medium text-slate-100">{String(item.service_id ?? 'Unknown service')}</div><div className="mt-1 text-[9px] text-slate-500">Observed {item.observed_at ? new Date(item.observed_at).toLocaleString() : 'time unavailable'} · age {typeof item.age_seconds === 'number' ? `${Math.round(item.age_seconds)}s` : 'unknown'} · version {String(item.source_version ?? 'not supplied')}</div></div>
-            <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(item.status))}`}>{String(item.status ?? 'unknown').toUpperCase()}</span>
+            <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(item.status))}`}>{describeFieldValue('status', item.status ?? 'unknown')}</span>
           </div>)}
         </div> : <Empty title="No accepted observations" detail="The contract did not supply accepted engine observations. Missing evidence is not interpreted as healthy."/>}
         {rejected.length > 0 && <div className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-3">
@@ -331,7 +332,7 @@ function CollaborationExchangeTopology({ consultations }: { consultations: any[]
       {exchanges.map((exchange) => <details key={exchange.id} className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
         <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
           <span className="min-w-0 text-xs font-semibold text-slate-100">{exchange.from.replace(/_/g, ' ')} <span className="px-1 text-cyan-300">→</span> {exchange.to.replace(/_/g, ' ')}</span>
-          <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(exchange.status.toUpperCase() === 'COMPLETED' ? 'HEALTHY' : exchange.status.toUpperCase() === 'FAILED' || exchange.status.toUpperCase() === 'UNAVAILABLE' ? 'DEGRADED' : 'UNKNOWN')}`}>{exchange.status.toUpperCase()}</span>
+          <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(exchange.status.toUpperCase() === 'COMPLETED' ? 'HEALTHY' : exchange.status.toUpperCase() === 'FAILED' || exchange.status.toUpperCase() === 'UNAVAILABLE' ? 'DEGRADED' : 'UNKNOWN')}`}>{describeFieldValue('status', exchange.status)}</span>
         </summary>
         <div className="mt-2 text-[9px] uppercase tracking-wider text-slate-500">{exchange.direction}</div>
         <div className="mt-2 text-[10px] leading-relaxed text-slate-200">{label(exchange.question, 'Question text not supplied')}</div>
@@ -1161,7 +1162,7 @@ export function DirectorWorkspace() {
           {latestCollaborationRun ? <div className="mt-3 rounded-lg border border-cyan-500/15 bg-cyan-500/[.035] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0"><div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-200/80">Latest advisory collaboration</div><div className="mt-1 line-clamp-2 text-xs text-slate-200">{label(latestCollaborationRun?.objective, 'Objective not supplied')}</div></div>
-              <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase() === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN')}`}>{String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase()}</span>
+              <span className={`rounded-full border px-2 py-1 text-[9px] ${tone(String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase() === 'COMPLETED' ? 'HEALTHY' : String(latestCollaborationRun?.status ?? 'UNKNOWN').toUpperCase() === 'PARTIAL' ? 'DEGRADED' : 'UNKNOWN')}`}>{describeFieldValue('status', latestCollaborationRun?.status ?? 'unknown')}</span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[9px] text-slate-500">
               <span>{Array.isArray(latestCollaborationRun?.consultations) ? latestCollaborationRun.consultations.length : 'UNKNOWN'} consultations</span>
@@ -1190,7 +1191,7 @@ export function DirectorWorkspace() {
               <button disabled={commandBusy} onClick={() => void run('director.stop')} className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-left text-xs text-rose-100 hover:bg-rose-500/15 disabled:opacity-50"><Square className="mb-2 h-4 w-4"/>Stop Director<span className="mt-1 block text-[10px] text-rose-100/60">Owner-authorised command</span></button>
             </div>
             {commandBusy && <div className="mt-3 flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin"/>Command lifecycle in progress…</div>}
-            {command && <div role="status" className={`mt-3 rounded-xl border p-3 text-xs ${tone(command.lifecycle === 'completed' && command.verification === 'verified' ? 'VERIFIED' : command.lifecycle.toUpperCase())}`}><div className="font-semibold uppercase">{command.lifecycle} · verification {command.verification ?? 'not reported'}</div><div className="mt-1 break-words">{command.message}</div>{command.transactionId && <div className="mt-1 font-mono text-[10px] opacity-70">Transaction {command.transactionId}</div>}</div>}
+            {command && <div role="status" className={`mt-3 rounded-xl border p-3 text-xs ${tone(command.lifecycle === 'completed' && command.verification === 'verified' ? 'VERIFIED' : command.lifecycle.toUpperCase())}`}><div className="font-semibold uppercase">{describeFieldValue('status', command.lifecycle)} · verification {describeFieldValue('status', command.verification ?? 'not reported')}</div><div className="mt-1 break-words">{command.message}</div>{command.transactionId && <details className="mt-1"><summary className="cursor-pointer text-[9px] opacity-70">Technical transaction reference</summary><code className="break-all text-[10px] opacity-70">{command.transactionId}</code></details>}</div>}
             <div className="mt-3 text-[10px] leading-relaxed text-slate-500">Commands require a live KCPG registration, active workspace session, matching role and scopes, and confirmation for consequential actions. Acknowledgement is not completion.</div>
           </Panel>
         </div>
@@ -1199,8 +1200,8 @@ export function DirectorWorkspace() {
             {feeds.platformAuthority.error ? <FeedError name="Platform authority" error={feeds.platformAuthority.error}/> : platformAuthority == null ? <Empty title="Authority not observed" detail="The authenticated KCPG session has not returned a platform authority result."/> : <div className="space-y-3">
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <Metric title="Authorization" value={platformAuthority.authorized === true ? 'VERIFIED' : platformAuthority.authorized === false ? 'NOT GRANTED' : 'UNKNOWN'} detail="Current authenticated Gateway session" status={platformAuthority.authorized === true ? 'VERIFIED' : platformAuthority.authorized === false ? 'BLOCKED' : 'UNKNOWN'}/>
-                <Metric title="Principal" value={String(platformAuthority.principal_type ?? 'UNKNOWN').toUpperCase()} detail="Canonical identity class"/>
-                <Metric title="Platform role" value={String(platformAuthority.platform_role ?? 'NONE').toUpperCase()} detail="Server-resolved platform grant"/>
+                <Metric title="Principal" value={describeFieldValue('principal_type', platformAuthority.principal_type ?? 'unknown')} detail="Canonical identity class"/>
+                <Metric title="Platform role" value={describeFieldValue('platform_role', platformAuthority.platform_role ?? 'none')} detail="Server-resolved platform grant"/>
               </div>
               <div className="rounded-lg border border-white/5 bg-black/15 p-3 text-[10px] text-slate-400">Grant source: {platformAuthority.grant_source ?? 'UNKNOWN'} · Authority type: {platformAuthority.authority_type ?? 'NONE'} · Read-only: {platformAuthority.read_only === true ? 'YES' : 'UNKNOWN'}</div>
             </div>}
@@ -1261,7 +1262,7 @@ export function DirectorWorkspace() {
             const dependents = missionEdges.filter((edge: any) => edge.prerequisite === node.task_id);
             return <div key={String(node.task_id ?? index)} className="rounded-xl border border-white/10 bg-slate-900/55 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-xs font-semibold text-slate-100">{label(node.description ?? node.capability, 'Task ' + (index + 1))}</div><span className={`rounded-full border px-2 py-1 text-[9px] ${tone(posture(node.status))}`}>{posture(node.status)}</span></div>
-              <div className="mt-1 font-mono text-[9px] text-slate-500">{node.task_id ?? 'Task ID unavailable'} · {node.capability ?? 'Capability not supplied'}</div>
+              <div className="mt-1 text-[9px] text-slate-500">{node.capability ?? 'Capability not supplied'}</div>{node.task_id && <details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">Technical task reference</summary><code className="break-all text-[9px] text-slate-500">{node.task_id}</code></details>}
               <div className="mt-3 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2"><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Prerequisites</div><div className="mt-1 text-xs text-slate-200">{prerequisites.length}</div></div><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-slate-500">Downstream tasks</div><div className="mt-1 text-xs text-slate-200">{dependents.length}</div></div></div>
               {prerequisites.length > 0 && <div className="mt-2"><div className="text-[9px] uppercase tracking-wider text-slate-500">Depends on</div><div className="mt-1 flex flex-wrap gap-1">{prerequisites.map((edge: any, edgeIndex: number) => <span key={String(edge.prerequisite ?? edgeIndex)} className={`rounded-md border px-2 py-1 text-[9px] ${edge.resolved === true ? 'border-emerald-500/20 text-emerald-200' : edge.resolved === false ? 'border-rose-500/20 text-rose-200' : 'border-slate-700 text-slate-300'}`}>{edge.prerequisite ?? 'Unknown prerequisite'} · {edge.resolved === true ? 'resolved' : edge.resolved === false ? 'missing' : 'unknown'}</span>)}</div></div>}
               <div className="mt-2 text-[9px] text-slate-500">Priority {typeof node.mission_priority === 'number' ? node.mission_priority : 'UNKNOWN'} · Impact {typeof node.impact_score === 'number' ? node.impact_score : 'UNKNOWN'} · Recovery policy {node.recovery_policy ?? 'UNKNOWN'}</div>
@@ -1389,7 +1390,7 @@ export function DirectorWorkspace() {
             const criteria = Array.isArray(objective?.success_criteria) ? objective.success_criteria : [];
             const constraints = Array.isArray(objective?.constraints) ? objective.constraints : [];
             const provenance = objective?.source_collaboration_provenance ?? {};
-            const planStatus = String(plan?.status ?? 'unknown').toUpperCase();
+            const planStatus = describeFieldValue('status', plan?.status ?? 'unknown');
             const planId = String(plan?.plan_id ?? '');
             const planFingerprint = String(plan?.source_context_fingerprint ?? '');
             const revisable = plan?.status === 'proposed'
@@ -1442,15 +1443,15 @@ export function DirectorWorkspace() {
                     </div>
                     <div className="mt-3 border-t border-white/5 pt-3 text-[9px] leading-relaxed text-slate-500">This is the bounded input snapshot used for the proposal. It is not a live cognition-authority readout and does not prove the source state remains current. Use fresh verification below before considering admission.</div>
                     <div className="mt-3 text-[8px] font-semibold uppercase tracking-wider text-cyan-200/70">Authority and side effects</div>
-                    <div className="mt-1 flex flex-wrap gap-1"><span className="rounded-md border border-amber-400/20 px-2 py-1 text-[8px] text-amber-100">Authority · {String(plan?.authority ?? 'none').toUpperCase()}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Execution started · {String(plan?.execution_started ?? 'UNKNOWN')}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Tasks created · {String(plan?.tasks_created ?? 'UNKNOWN')}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Governance required · {String(plan?.governance_required_before_execution ?? 'UNKNOWN')}</span></div>
+                    <div className="mt-1 flex flex-wrap gap-1"><span className="rounded-md border border-amber-400/20 px-2 py-1 text-[8px] text-amber-100">Authority · {describeFieldValue('authority', plan?.authority ?? 'none')}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Execution started · {describeFieldValue('execution_started', plan?.execution_started ?? 'unknown')}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Tasks created · {describeFieldValue('tasks_created', plan?.tasks_created ?? 'unknown')}</span><span className="rounded-md border border-white/10 px-2 py-1 text-[8px] text-slate-400">Governance required · {describeFieldValue('governance_required_before_execution', plan?.governance_required_before_execution ?? 'unknown')}</span></div>
                   </div>
                 </div>
                 {(objective?.source_collaboration_run_id || provenance?.run_id) && <div className="rounded-xl border border-cyan-400/15 bg-cyan-400/[.035] p-3">
                   <div className="text-[9px] font-semibold uppercase tracking-wider text-cyan-100/80">Collaboration provenance</div>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    <div><div className="text-[8px] text-slate-500">Run identity</div><div className="mt-1 break-all font-mono text-[9px] text-slate-200">{objective?.source_collaboration_run_id ?? provenance?.run_id ?? 'UNKNOWN'}</div></div>
-                    <div><div className="text-[8px] text-slate-500">Workspace identity</div><div className="mt-1 break-all font-mono text-[9px] text-slate-200">{provenance?.workspace_id ?? 'Not supplied'}</div></div>
-                    <div><div className="text-[8px] text-slate-500">Evidence digest</div><div className="mt-1 break-all font-mono text-[9px] text-slate-200">{provenance?.sha256 ?? 'Not supplied'}</div></div>
+                    <div><div className="text-[8px] text-slate-500">Run identity</div><div className="mt-1 text-[9px] text-slate-200">Run reference recorded</div><details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">Technical run reference</summary><code className="block break-all text-[9px] text-slate-400">{objective?.source_collaboration_run_id ?? provenance?.run_id ?? 'Not supplied'}</code></details></div>
+                    <div><div className="text-[8px] text-slate-500">Workspace identity</div><div className="mt-1 text-[9px] text-slate-200">{provenance?.workspace_id ? 'Workspace reference recorded' : 'Not supplied'}</div>{provenance?.workspace_id && <details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">Technical workspace reference</summary><code className="break-all text-[9px] text-slate-400">{provenance.workspace_id}</code></details>}</div>
+                    <div><div className="text-[8px] text-slate-500">Evidence digest</div><div className="mt-1 text-[9px] text-slate-200">{provenance?.sha256 ? 'Digest recorded' : 'Not supplied'}</div>{provenance?.sha256 && <details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">View digest</summary><code className="block break-all text-[9px] text-slate-400">{provenance.sha256}</code></details>}</div>
                   </div>
                   <div className="mt-2 text-[8px] text-slate-500">Provenance is shown as persisted; the backend validates the source against the active workspace.</div>
                 </div>}
@@ -1617,9 +1618,9 @@ export function DirectorWorkspace() {
             {engineeringAwareness.ledger.events.map((event: any) => {
               const payload = event.payload ?? {};
               const title = payload.title ?? payload.migration_path ?? payload.name ?? payload.service_name ?? event.source_id ?? 'Engineering event';
-              const state = event.event_type === 'database_migration_merged' ? 'MERGED · NOT APPLIED' : event.event_type === 'deployment' ? String(payload.status ?? 'UNKNOWN').toUpperCase() : event.event_type === 'workflow_run' ? `${String(payload.status ?? 'UNKNOWN').toUpperCase()} · ${String(payload.conclusion ?? 'NO CONCLUSION').toUpperCase()}` : 'MERGED';
+              const state = event.event_type === 'database_migration_merged' ? 'Merged · not applied' : event.event_type === 'deployment' ? describeFieldValue('status', payload.status ?? 'unknown') : event.event_type === 'workflow_run' ? `${describeFieldValue('status', payload.status ?? 'unknown')} · ${describeFieldValue('conclusion', payload.conclusion ?? 'no conclusion')}` : 'Merged';
               return <div key={String(event.event_key ?? event.id)} className="rounded-lg border border-white/10 bg-slate-900/55 p-3">
-                <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><div className="text-[9px] uppercase tracking-[.14em] text-cyan-300/70">{String(event.event_type ?? 'event').replace(/_/g, ' ')}</div><div className="mt-1 break-words text-xs font-medium text-slate-100">{String(title)}</div></div><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-300">{state}</span></div>
+                <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><div className="text-[9px] uppercase tracking-[.14em] text-cyan-300/70">{describeActivityType(event.event_type ?? 'event')}</div><div className="mt-1 break-words text-xs font-medium text-slate-100">{String(title)}</div></div><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-300">{state}</span></div>
                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>{String(event.repository ?? 'Platform')}</span><span>{event.event_at ? new Date(event.event_at).toLocaleString() : 'Event time unavailable'}</span>{event.commit_sha && <span>SHA {String(event.commit_sha).slice(0, 12)}</span>}</div>
                 {payload.url && <a href={String(payload.url)} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[9px] text-cyan-200 hover:underline">Open source evidence ↗</a>}
               </div>;

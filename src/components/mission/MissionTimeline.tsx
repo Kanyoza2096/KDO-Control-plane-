@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { StatusPill } from '../ui/StatusPill';
 import { formatAge } from '../../lib/observability';
 import { cn } from '../../lib/utils';
+import { describeActivityType } from '../../lib/activityLanguage';
 import {
   missionSourceLabel,
   missionSourceTone,
@@ -54,12 +55,12 @@ function TimelineEvent({ event, onInspect }: { event: MissionTimelineEvent; onIn
           <Clock3 className="h-3 w-3" aria-hidden="true" /> {event.atMs !== null ? formatAge(event.at) : 'TIME UNKNOWN'}
         </span>
         <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em] text-slate-400">{event.origin}</span>
-        <span className="order-last w-full break-words pl-5 text-[11px] font-medium leading-5 text-slate-200 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 sm:truncate sm:pl-0">{event.title}</span>
+        <span className="order-last w-full break-words pl-5 text-[11px] font-medium leading-5 text-slate-200 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 sm:truncate sm:pl-0">{event.title === event.kind ? describeActivityType(event.kind) : event.title}</span>
         <StatusPill status={event.status} />
       </summary>
       <div className="ml-5 mt-2 rounded-xl border border-white/8 bg-black/20 p-3">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] text-slate-500">
-          <span className="text-cyan-300">{event.kind}</span>
+          <span className="text-cyan-300">Technical event code: {event.kind}</span>
           {event.sourcePath && <span>source {event.sourcePath}</span>}
           {event.lifecycle && <span>lifecycle {event.lifecycle}</span>}
           {event.commandId && <span>command {event.commandId}</span>}

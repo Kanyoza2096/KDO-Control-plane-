@@ -1,3 +1,4 @@
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -49,13 +50,13 @@ export function IncidentCards() {
                     }
                     size="sm"
                   >
-                    {incident.severity.toUpperCase()}
+                    {describeFieldValue('severity', incident.severity)}
                   </Badge>
                   <Badge
                     variant={incident.status === 'resolved' ? 'success' : 'outline'}
                     size="sm"
                   >
-                    {incident.status.toUpperCase()}
+                    {describeFieldValue('status', incident.status)}
                   </Badge>
                 </div>
               </div>

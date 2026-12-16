@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { describeActor, describeFieldValue } from '../../lib/activityLanguage';
 import {
   selectFilteredEvidence,
   useEvidenceTimelineStore,
@@ -20,21 +21,21 @@ import {
 } from '../../store/useEvidenceTimelineStore';
 
 const KIND_META: Record<EvidenceKind, { label: string; icon: typeof Activity }> = {
-  event: { label: 'EVENT', icon: Activity },
-  telemetry: { label: 'TELEMETRY', icon: Activity },
-  command: { label: 'COMMAND', icon: Command },
-  decision: { label: 'DECISION', icon: GitBranch },
-  evidence: { label: 'EVIDENCE', icon: ShieldCheck },
-  trace: { label: 'TRACE', icon: GitBranch },
-  actor: { label: 'ACTOR', icon: Bot },
+  event: { label: 'Event', icon: Activity },
+  telemetry: { label: 'System signal', icon: Activity },
+  command: { label: 'Command', icon: Command },
+  decision: { label: 'Decision', icon: GitBranch },
+  evidence: { label: 'Evidence', icon: ShieldCheck },
+  trace: { label: 'Execution trace', icon: GitBranch },
+  actor: { label: 'Participant', icon: Bot },
 };
 
 const STATE_META: Record<EvidenceState, { label: string; className: string }> = {
-  verified: { label: 'VERIFIED', className: 'text-emerald-300 border-emerald-400/20 bg-emerald-400/[0.06]' },
-  observed: { label: 'OBSERVED', className: 'text-cyan-300 border-cyan-400/20 bg-cyan-400/[0.06]' },
-  pending: { label: 'PENDING', className: 'text-amber-300 border-amber-400/20 bg-amber-400/[0.06]' },
-  unknown: { label: 'UNKNOWN', className: 'text-slate-400 border-white/10 bg-white/[0.02]' },
-  failed: { label: 'FAILED', className: 'text-rose-300 border-rose-400/20 bg-rose-400/[0.06]' },
+  verified: { label: 'Verified', className: 'text-emerald-300 border-emerald-400/20 bg-emerald-400/[0.06]' },
+  observed: { label: 'Observed', className: 'text-cyan-300 border-cyan-400/20 bg-cyan-400/[0.06]' },
+  pending: { label: 'Pending', className: 'text-amber-300 border-amber-400/20 bg-amber-400/[0.06]' },
+  unknown: { label: 'Not confirmed', className: 'text-slate-400 border-white/10 bg-white/[0.02]' },
+  failed: { label: 'Failed', className: 'text-rose-300 border-rose-400/20 bg-rose-400/[0.06]' },
 };
 
 function relativeTime(value: string) {
@@ -79,7 +80,7 @@ export function EvidenceTimeline() {
             </p>
           </div>
           <div className="font-mono text-[9px] tracking-[0.12em] text-slate-600">
-            {items.length} VISIBLE / {activeKinds.length} FILTERS
+            {items.length} records shown · {activeKinds.length} record types selected
           </div>
         </div>
 
@@ -170,13 +171,13 @@ export function EvidenceTimeline() {
                             <span className={cn('rounded-md border px-1.5 py-0.5 font-mono text-[8px] font-bold tracking-[0.08em]', state.className)}>
                               {state.label}
                             </span>
-                            <span className="ml-auto font-mono text-[9px] text-slate-600">{relativeTime(item.occurredAt)}</span>
+                            <span className="ml-auto text-[9px] text-slate-500">{relativeTime(item.occurredAt)}</span>
                           </div>
                           <h3 className="mt-1 text-sm font-semibold text-slate-200">{item.title}</h3>
                           <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{item.summary}</p>
                           <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[8px] text-slate-700">
-                            {item.actor && <span>ACTOR:{item.actor}</span>}
-                            {item.target && <span>TARGET:{item.target}</span>}
+                            {item.actor && <span>By {describeActor(item.actor)}</span>}
+                            {item.target && <span>Affects: {item.target}</span>}
                             {item.correlationId && <span>CORR:{item.correlationId}</span>}
                           </div>
                         </div>
@@ -199,13 +200,12 @@ export function EvidenceTimeline() {
               <h3 className="mt-3 text-sm font-semibold text-white">{selected.title}</h3>
               <p className="mt-2 text-xs leading-5 text-slate-500">{selected.summary}</p>
               <div className="mt-4 space-y-2">
-                <Detail label="State" value={STATE_META[selected.state].label} />
+                <Detail label="Record status" value={describeFieldValue('status', selected.state)} />
                 <Detail label="Occurred" value={new Date(selected.occurredAt).toISOString()} />
                 <Detail label="Source" value={selected.source ?? 'UNKNOWN'} />
-                <Detail label="Actor" value={selected.actor ?? 'UNKNOWN'} />
-                <Detail label="Target" value={selected.target ?? 'UNKNOWN'} />
-                <Detail label="Correlation" value={selected.correlationId ?? 'UNKNOWN'} />
-                <Detail label="Transaction" value={selected.transactionId ?? 'UNKNOWN'} />
+                <Detail label="Recorded by" value={describeActor(selected.actor)} />
+                <Detail label="Related item" value={selected.target ?? 'Not supplied'} />
+                <details className="rounded-xl border border-white/5 bg-black/20 p-3"><summary className="cursor-pointer text-[9px] text-slate-400">Technical references</summary><div className="mt-2 space-y-2"><Detail label="Correlation reference" value={selected.correlationId ?? 'Not supplied'} /><Detail label="Transaction reference" value={selected.transactionId ?? 'Not supplied'} /></div></details>
               </div>
             </>
           ) : (

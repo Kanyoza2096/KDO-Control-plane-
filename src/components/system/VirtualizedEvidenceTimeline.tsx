@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { Activity, CircleDot, Search } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { calculateVirtualWindow } from '../../lib/virtualWindow';
 import {
   selectFilteredEvidence,
@@ -63,7 +64,7 @@ const Row = memo(function Row({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="font-mono text-[8px] font-bold tracking-[0.12em] text-cyan-300">
-            {kind.toUpperCase()}
+            {describeFieldValue('type', kind)}
           </span>
           <span className="ml-auto shrink-0 font-mono text-[8px] text-slate-700">
             {occurredAt}
@@ -123,7 +124,7 @@ export function VirtualizedEvidenceTimeline() {
       <header className="border-b border-white/10 p-4">
         <div className="flex items-center gap-2 font-mono text-[9px] font-bold tracking-[0.18em] text-cyan-300">
           <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-          HIGH-VOLUME EVIDENCE STREAM
+          Evidence activity
         </div>
 
         <label className="relative mt-3 block">
@@ -167,7 +168,7 @@ export function VirtualizedEvidenceTimeline() {
             <div>
               <CircleDot className="mx-auto h-6 w-6 text-slate-700" aria-hidden="true" />
               <p className="mt-2 font-mono text-[9px] tracking-[0.12em] text-slate-600">
-                NO MATCHING RECORDS
+                No matching records
               </p>
             </div>
           </div>
@@ -198,7 +199,7 @@ export function VirtualizedEvidenceTimeline() {
       </div>
 
       <footer className="border-t border-white/10 px-4 py-3 font-mono text-[8px] text-slate-700">
-        {items.length.toLocaleString()} records · rendering {visible.length.toLocaleString()} rows · overscan {OVERSCAN}
+        {items.length.toLocaleString()} records available · showing {visible.length.toLocaleString()} on screen
       </footer>
     </section>
   );

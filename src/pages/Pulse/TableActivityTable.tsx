@@ -1,3 +1,4 @@
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { TableActivity } from './types';
@@ -13,10 +14,10 @@ export function TableActivityTable({ tables }: TableActivityTableProps) {
       <div className="flex items-center justify-between pb-2 border-b border-white/5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
           <Database className="w-4 h-4 text-cyan-400" />
-          Table Activity Timeline & Write Cadence
+          Database activity
         </h2>
         <Badge variant="cyan" size="sm">
-          {tables.length} MONITORED SCHEMAS
+          {tables.length} monitored tables
         </Badge>
       </div>
 
@@ -24,12 +25,12 @@ export function TableActivityTable({ tables }: TableActivityTableProps) {
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-white/10 text-slate-400 text-[11px]">
-              <th className="pb-2 font-medium">TABLE NAME</th>
-              <th className="pb-2 font-medium">READS/SEC</th>
-              <th className="pb-2 font-medium">WRITES/SEC</th>
-              <th className="pb-2 font-medium">DELETES/SEC</th>
-              <th className="pb-2 font-medium">LAST ACTIVITY</th>
-              <th className="pb-2 font-medium text-right">STATUS</th>
+              <th className="pb-2 font-medium">Table</th>
+              <th className="pb-2 font-medium">Reads per second</th>
+              <th className="pb-2 font-medium">Writes per second</th>
+              <th className="pb-2 font-medium">Deletes per second</th>
+              <th className="pb-2 font-medium">Most recent activity</th>
+              <th className="pb-2 font-medium text-right">Current status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -50,7 +51,7 @@ export function TableActivityTable({ tables }: TableActivityTableProps) {
                     }
                     size="sm"
                   >
-                    {tbl.status.toUpperCase()}
+                    {describeFieldValue('status', tbl.status)}
                   </Badge>
                 </td>
               </tr>

@@ -1,3 +1,4 @@
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -11,7 +12,7 @@ export function SubsystemStatusGrid({ filterQuery = '' }: { filterQuery?: string
   const statusTone = (status: unknown) => {
     const normalized = String(status ?? 'unknown').toLowerCase();
     if (['nominal', 'healthy', 'operational'].includes(normalized)) return { dot: 'bg-emerald-400', badge: 'success' as const, label: 'HEALTHY' };
-    if (['warning', 'degraded'].includes(normalized)) return { dot: 'bg-amber-400', badge: 'warning' as const, label: normalized.toUpperCase() };
+    if (['warning', 'degraded'].includes(normalized)) return { dot: 'bg-amber-400', badge: 'warning' as const, label: describeFieldValue('status', normalized) };
     if (['critical', 'failed', 'unhealthy', 'error'].includes(normalized)) return { dot: 'bg-rose-400', badge: 'danger' as const, label: normalized.toUpperCase() };
     if (['offline', 'disconnected'].includes(normalized)) return { dot: 'bg-slate-500', badge: 'default' as const, label: normalized.toUpperCase() };
     return { dot: 'bg-slate-500', badge: 'default' as const, label: 'UNKNOWN' };

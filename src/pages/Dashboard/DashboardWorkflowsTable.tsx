@@ -4,6 +4,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { useStore } from '../../store/useStore';
 import { Play, Pause, Workflow, Activity } from 'lucide-react';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 export function DashboardWorkflowsTable() {
   const { workflows, toggleWorkflowStatus, showToast } = useStore();
@@ -24,7 +25,7 @@ export function DashboardWorkflowsTable() {
         <div className="flex items-center gap-2">
           <Workflow className="w-4 h-4 text-sky-400" />
           <h3 className="text-sm font-bold font-mono text-white tracking-wide uppercase">
-            Autonomous Pipeline Executions
+            Workflow activity
           </h3>
         </div>
         <Badge variant="cyan" size="sm">
@@ -37,7 +38,7 @@ export function DashboardWorkflowsTable() {
           <thead>
             <tr className="border-b border-slate-800 text-slate-500 text-[11px] uppercase tracking-wider">
               <th className="pb-2.5 font-medium">Pipeline Name</th>
-              <th className="pb-2.5 font-medium hidden md:table-cell">Runtime Kernel</th>
+              <th className="pb-2.5 font-medium hidden md:table-cell">Execution engine</th>
               <th className="pb-2.5 font-medium">Health</th>
               <th className="pb-2.5 font-medium hidden sm:table-cell">Throughput</th>
               <th className="pb-2.5 font-medium hidden sm:table-cell">Latency</th>
@@ -65,7 +66,7 @@ export function DashboardWorkflowsTable() {
                     variant={wf.status === 'running' ? 'success' : wf.status === 'failed' ? 'error' : 'warning'}
                     size="sm"
                   >
-                    {wf.status.toUpperCase()}
+                    {describeFieldValue('status', wf.status)}
                   </Badge>
                 </td>
                 <td className="py-2.5 text-right">

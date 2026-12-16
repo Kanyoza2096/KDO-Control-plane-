@@ -17,6 +17,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { BentoGrid, BentoItem } from '../../components/layout/BentoGrid';
 import { OperatorStatePanel, OperatorStatus, type OperatorStateTone } from '../../components/ui/OperatorState';
 import { StructuredRecord } from '../../components/ui/StructuredRecord';
+import { describeFieldValue } from '../../lib/activityLanguage';
 import { api } from '../../lib/apiClient';
 import { cn } from '../../lib/utils';
 
@@ -449,14 +450,11 @@ export function ApprovalWorkbenchPage() {
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="break-all font-mono text-[10px] text-slate-500">
-                          {field(row, 'task_id', 'id', 'approval_id') ||
-                            'ID UNKNOWN'}
-                        </span>
-                        <OperatorStatus state={statusTone(status)} label={status} />
+                        <details className="text-[10px] text-slate-500"><summary className="cursor-pointer">Approval reference recorded</summary><code className="block break-all">{field(row, 'task_id', 'id', 'approval_id') || 'Not supplied'}</code></details>
+                        <OperatorStatus state={statusTone(status)} label={describeFieldValue('status', status)} />
                         {field(row, 'risk_level', 'risk') && (
                           <span className="rounded-full border border-violet-300/20 px-2 py-1 text-[9px] text-violet-100">
-                            Risk: {field(row, 'risk_level', 'risk')}
+                            Risk: {describeFieldValue('risk', field(row, 'risk_level', 'risk'))}
                           </span>
                         )}
                       </div>
@@ -470,7 +468,7 @@ export function ApprovalWorkbenchPage() {
                       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500">
                         {field(row, 'workspace_id', 'tenant_id') && (
                           <span>
-                            Scope: {field(row, 'workspace_id', 'tenant_id')}
+                            Workspace reference recorded
                           </span>
                         )}
                         {field(row, 'created_at', 'createdAt', 'requested_at') && (

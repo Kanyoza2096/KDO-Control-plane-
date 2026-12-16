@@ -7,6 +7,7 @@ import { OperationalCard, MetricTile, LivePulseDot } from '../../components/ui/O
 import { CheckSquare, ShieldAlert, Activity, User, Clock, AlertTriangle, Search, X, RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 type DirectorTask = {
   id?: string;
@@ -126,7 +127,7 @@ export function TasksPage() {
         setActionNotice('The governed verification command returned a response, but the task queue refresh failed. The latest outcome remains unverified in this view.');
       } else {
         const outcome = response?.data?.outcome ?? response?.outcome ?? response?.data?.result?.outcome;
-        setActionNotice(`Outcome verification request returned${outcome ? ` · reported outcome: ${String(outcome).toUpperCase()}` : ''}. The task queue was refreshed; inspect the task status and evidence before treating it as verified.`);
+        setActionNotice(`Outcome verification request returned${outcome ? ` · reported outcome: ${describeFieldValue('outcome', outcome)}` : ''}. The task queue was refreshed; inspect the task status and evidence before treating it as verified.`);
       }
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : 'Director outcome verification failed.');
@@ -211,7 +212,7 @@ export function TasksPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by task ID, status, or content…"
+              placeholder="Search task references, status, or content…"
               className="flex-1 bg-transparent text-xs text-slate-200 outline-none placeholder:text-slate-600"
             />
             {search && (
@@ -244,7 +245,7 @@ export function TasksPage() {
                 </span>
               ) : (
                 <span className="flex items-center gap-1.5 rounded-full bg-slate-500/10 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400" /> {status.toUpperCase()}
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400" /> {describeFieldValue('status', status)}
                 </span>
               );
 
@@ -252,7 +253,7 @@ export function TasksPage() {
                 <div key={taskId} className="space-y-2">
                 <OperationalCard
                   title={title}
-                  subtitle={taskId}
+                  subtitle="Director task · technical reference available below"
                   isHealthy={isHealthy}
                   statusDot={statusPill}
                   statusBadge={
@@ -263,13 +264,17 @@ export function TasksPage() {
                   metrics={
                     <>
                       <MetricTile icon={<User className="h-3.5 w-3.5 text-slate-400" />} label="Assignee" value={assignee} />
-                      <MetricTile icon={<Activity className="h-3.5 w-3.5 text-slate-400" />} label="Status" value={status.replace('_', ' ').toUpperCase()} />
+                      <MetricTile icon={<Activity className="h-3.5 w-3.5 text-slate-400" />} label="Status" value={describeFieldValue('status', status)} />
                       <MetricTile icon={<Clock className="h-3.5 w-3.5 text-slate-400" />} label="Created" value={task.created_at ? new Date(task.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'} />
-                      <MetricTile icon={<AlertTriangle className="h-3.5 w-3.5 text-slate-400" />} label="Priority" value={(task.priority || 'normal').toUpperCase()} warn={task.priority === 'high'} />
-                      <MetricTile icon={<CheckCircle2 className="h-3.5 w-3.5 text-slate-400" />} label="Outcome verification" value={task.result?.outcome_verification?.outcome ? String(task.result.outcome_verification.outcome).toUpperCase() : (Array.isArray(task.success_criteria) && task.success_criteria.length ? 'READY TO CHECK' : 'NOT CONFIGURED')} />
+                      <MetricTile icon={<AlertTriangle className="h-3.5 w-3.5 text-slate-400" />} label="Priority" value={describeFieldValue('priority', task.priority || 'normal')} warn={task.priority === 'high'} />
+                      <MetricTile icon={<CheckCircle2 className="h-3.5 w-3.5 text-slate-400" />} label="Outcome verification" value={task.result?.outcome_verification?.outcome ? describeFieldValue('outcome', task.result.outcome_verification.outcome) : (Array.isArray(task.success_criteria) && task.success_criteria.length ? 'Ready to check' : 'Not configured')} />
                     </>
                   }
                 />
+                <details className="rounded-lg border border-white/5 bg-slate-950/30 px-3 py-2 text-[10px] text-slate-500">
+                  <summary className="cursor-pointer">Technical task reference</summary>
+                  <code className="mt-1 block break-all">{taskId}</code>
+                </details>
                 {['completed', 'verified', 'ineffective'].includes(status) && Array.isArray(task.success_criteria) && task.success_criteria.some((criterion: any) => criterion && typeof criterion === 'object' && typeof criterion.observer === 'string' && typeof criterion.metric_path === 'string') && (
                   <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-cyan-400/15 bg-cyan-400/[.025] px-3 py-2">
                     <span className="mr-auto text-[10px] text-cyan-100/70">Fresh evidence available for outcome reconciliation</span>

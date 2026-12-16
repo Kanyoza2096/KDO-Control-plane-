@@ -17,6 +17,7 @@ import { MissionControlRefreshNotice } from '../../components/mission/MissionCon
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { describeActivityType, describeFieldValue } from '../../lib/activityLanguage';
 
 type AnyRecord = Record<string, any>;
 
@@ -237,10 +238,10 @@ export function MissionControlProjectionPanel() {
         <span className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Workspace mission</span>
         <select value={selectedMissionId} onChange={(event) => setSelectedMissionId(event.target.value)} disabled={!rows.length} className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-200 disabled:opacity-50">
           {!rows.length && <option value="">No missions returned</option>}
-          {rows.map((mission) => <option key={String(mission.mission_id)} value={String(mission.mission_id)}>{String(mission.mission_id)} · {String(mission.status ?? 'unknown')} · v{String(mission.version ?? '—')}</option>)}
+          {rows.map((mission) => <option key={String(mission.mission_id)} value={String(mission.mission_id)}>Mission · {describeFieldValue('status', mission.status ?? 'unknown')} · v{String(mission.version ?? '—')}</option>)}
         </select>
       </label>
-      <Metric label="Mission status" value={asText(projection.mission_status, asText(selectedMission?.status, 'UNKNOWN')).toUpperCase()} detail={missionStatusDetail} />
+      <Metric label="Mission status" value={describeFieldValue('status', asText(projection.mission_status, asText(selectedMission?.status, 'unknown')))} detail={missionStatusDetail} />
       <Metric label="Plan" value={planValue} detail={objectiveDetail} />
     </div>
 
@@ -248,7 +249,7 @@ export function MissionControlProjectionPanel() {
 
     {missions.isError && !rows.length ? <AwaitingTelemetry error={missions.error} label="Mission index unavailable"/> : missions.isLoading && !rows.length ? <AwaitingTelemetry label="Loading workspace missions"/> : !rows.length ? <AwaitingTelemetry label="No workspace missions returned" detail="The mission index responded without any workspace-scoped missions. This is not treated as an empty successful mission."/> : !selectedMissionId ? <AwaitingTelemetry label="No mission selected"/> : control.isError && !hasProjection ? <AwaitingTelemetry error={control.error} label="Mission Control projection unavailable"/> : !hasProjection ? <AwaitingTelemetry label="Loading Mission Control projection"/> : <>
       <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
-        <ProjectionCard title="Mission objective" subtitle="Approved strategic-plan context for this mission" icon={ListChecks} badge={<Badge variant={statusTone(objective.status)}>{asText(objective.status, 'UNKNOWN').toUpperCase()}</Badge>}>
+        <ProjectionCard title="Mission objective" subtitle="Approved strategic-plan context for this mission" icon={ListChecks} badge={<Badge variant={statusTone(objective.status)}>{describeFieldValue('status', asText(objective.status, 'unknown'))}</Badge>}>
           {objective.status === 'available' ? <>
             <p className="text-xs leading-relaxed text-slate-300">{asText(objective.description, 'No objective description supplied.')}</p>
             {objective.summary && <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{String(objective.summary)}</p>}
@@ -272,12 +273,12 @@ export function MissionControlProjectionPanel() {
         </ProjectionCard>
       </div>
 
-      <ProjectionCard title="Mission health" subtitle="Health, lifecycle and recovery state projected from persisted mission events" icon={Activity} badge={<Badge variant={statusTone(health.classification)}>{asText(health.classification, 'UNKNOWN').toUpperCase()}</Badge>}>
+      <ProjectionCard title="Mission health" subtitle="Health, lifecycle and recovery state projected from persisted mission events" icon={Activity} badge={<Badge variant={statusTone(health.classification)}>{describeFieldValue('status', asText(health.classification, 'unknown'))}</Badge>}>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          <Metric label="Status" value={asText(projection.mission_status, 'UNKNOWN').toUpperCase()} />
+          <Metric label="Status" value={describeFieldValue('status', asText(projection.mission_status, 'unknown'))} />
           <Metric label="Phase" value={asText(projection.mission_phase, 'unknown')} />
           <Metric label="Version" value={asNumber(projection.mission_version) ?? '—'} />
-          <Metric label="Recovery" value={asText(asRecord(projection.recovery).partial_result?.classification, 'UNKNOWN').toUpperCase()} />
+          <Metric label="Recovery" value={describeFieldValue('status', asText(asRecord(projection.recovery).partial_result?.classification, 'unknown'))} />
         </div>
         {asList(health.reason_codes).length > 0 && <TextList title="Health reason codes" items={asList(health.reason_codes)}/>}
       </ProjectionCard>
@@ -285,12 +286,12 @@ export function MissionControlProjectionPanel() {
       <ProjectionCard title="Task graph" subtitle={`${asNumber(taskGraph.node_count) ?? nodes.length} nodes · ${asNumber(taskGraph.edge_count) ?? edges.length} dependencies`} icon={GitBranch} badge={<Badge variant={taskGraph.dependencies_available ? 'success' : 'warning'}>{taskGraph.dependencies_available ? 'DEPENDENCIES OBSERVED' : 'STATE ONLY'}</Badge>}>
         {nodes.length ? <div className="space-y-2">{nodes.slice(0, 8).map((node) => <div key={String(node.task_id)} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{String(node.task_id)}</span>
-            <Badge variant={statusTone(node.status)}>{asText(node.status, 'UNKNOWN').toUpperCase()}</Badge>
+            <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">Task reference recorded</span><details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">Technical task reference</summary><code className="break-all text-[9px] text-slate-500">{String(node.task_id)}</code></details>
+            <Badge variant={statusTone(node.status)}>{describeFieldValue('status', asText(node.status, 'unknown'))}</Badge>
           </div>
           {node.description && <p className="mt-1 text-[10px] leading-relaxed text-slate-500">{String(node.description)}</p>}
           <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
-            <Metric label="Engine" value={asText(node.engine_id)} />
+            <Metric label="Engine" value={describeFieldValue('engine_id', node.engine_id)} />
             <Metric label="Capability" value={asText(node.capability)} />
             <Metric label="Progress" value={`${asNumber(asRecord(node.progress).percent) ?? 0}%`} />
             <Metric label="Agents" value={asNumber(node.agent_count) ?? 0} />
@@ -301,8 +302,8 @@ export function MissionControlProjectionPanel() {
 
       <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
         <ProjectionCard title="Consultations" subtitle={`${asNumber(consultations.engine_count) ?? engines.length} engines · ${asNumber(consultations.pending_handoff_count) ?? 0} pending handoffs`} icon={Workflow} badge={<Badge variant="cyan">ADVISORY</Badge>}>
-          {engines.length ? <div className="space-y-2">{engines.slice(0, 8).map((engine) => <div key={String(engine.engine_id)} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3">
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{String(engine.engine_id)}</span><Badge variant={statusTone(engine.status)}>{asText(engine.status, 'UNKNOWN').toUpperCase()}</Badge></div>
+          {engines.length ? <div className="space-y-2">{engines.slice(0, 8).map((engine) => <div key={String(engine.engine_id).replace(/[_-]+/g, ' ')} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{describeFieldValue('engine_id', engine.engine_id)}</span><Badge variant={statusTone(engine.status)}>{describeFieldValue('status', asText(engine.status, 'unknown'))}</Badge></div>
             <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
               <Metric label="Tasks" value={asNumber(engine.task_count) ?? 0} />
               <Metric label="Agents" value={asNumber(engine.agent_count) ?? 0} />
@@ -315,8 +316,8 @@ export function MissionControlProjectionPanel() {
           </div>)}</div> : <p className="text-xs text-slate-500">No engine consultation activity was reported.</p>}
         </ProjectionCard>
 
-        <ProjectionCard title="Advisory recommendation" subtitle={`${asNumber(recommendation.count) ?? recommendationItems.length} consolidated items`} icon={Sparkles} badge={<Badge variant={statusTone(recommendation.status)}>{asText(recommendation.status, 'UNKNOWN').toUpperCase()}</Badge>}>
-          {recommendationItems.length ? <div className="space-y-2">{recommendationItems.slice(0, 6).map((item, index) => <div key={index} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3"><p className="text-[11px] leading-relaxed text-slate-200">{String(item.recommendation)}</p><div className="mt-1.5 flex flex-wrap gap-2 text-[9px] uppercase tracking-wider text-slate-500">{item.task_id && <span>Task {String(item.task_id)}</span>}{item.engine_id && <span>Engine {String(item.engine_id)}</span>}{item.confidence != null && <span>Confidence {String(item.confidence)}</span>}</div></div>)}</div> : <p className="text-xs text-slate-500">No advisory recommendation has been recorded from agent contributions.</p>}
+        <ProjectionCard title="Advisory recommendation" subtitle={`${asNumber(recommendation.count) ?? recommendationItems.length} consolidated items`} icon={Sparkles} badge={<Badge variant={statusTone(recommendation.status)}>{describeFieldValue('status', asText(recommendation.status, 'unknown'))}</Badge>}>
+          {recommendationItems.length ? <div className="space-y-2">{recommendationItems.slice(0, 6).map((item, index) => <div key={index} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3"><p className="text-[11px] leading-relaxed text-slate-200">{String(item.recommendation)}</p><div className="mt-1.5 flex flex-wrap gap-2 text-[9px] uppercase tracking-wider text-slate-500">{item.task_id && <details><summary className="cursor-pointer">Task reference</summary><code>{String(item.task_id)}</code></details>}{item.engine_id && <span>Engine {describeFieldValue('engine_id', item.engine_id)}</span>}{item.confidence != null && <span>Confidence {String(item.confidence)}</span>}</div></div>)}</div> : <p className="text-xs text-slate-500">No advisory recommendation has been recorded from agent contributions.</p>}
           <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/[.06] px-3 py-2 text-[10px] leading-relaxed text-amber-100/80">Admission required: {recommendation.admission_required === true ? 'yes' : 'unknown'}. Recommendation → strategic plan → mission admission are separate governed transitions.</div>
         </ProjectionCard>
       </div>
@@ -335,8 +336,8 @@ export function MissionControlProjectionPanel() {
           <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Specialist findings</div>
           {specialistContributions.slice(0, 8).map(({ agentId, agent, contribution }) => <div key={agentId} className="rounded-lg border border-white/[.07] bg-slate-900/55 p-3">
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{asText(agent.role, asText(agent.engine_id, agentId))}</span>
-              <Badge variant={statusTone(contribution.status ?? agent.status)}>{asText(contribution.status, asText(agent.status, 'UNKNOWN')).toUpperCase()}</Badge>
+              <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{asText(agent.role, describeFieldValue('engine_id', asText(agent.engine_id, agentId)))}</span>
+              <Badge variant={statusTone(contribution.status ?? agent.status)}>{describeFieldValue('status', asText(contribution.status, asText(agent.status, 'unknown')))}</Badge>
             </div>
             {contribution.summary && <p className="mt-2 text-[11px] leading-relaxed text-slate-300">{String(contribution.summary)}</p>}
             <TextList title="Findings" items={asList(contribution.findings)}/>
@@ -345,7 +346,7 @@ export function MissionControlProjectionPanel() {
             <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500">
               {contribution.confidence != null && <span>Confidence · {String(contribution.confidence)}</span>}
               {contribution.recorded_at && <span>Recorded · {String(contribution.recorded_at)}</span>}
-              {agent.engine_id && <span>Engine · {String(agent.engine_id)}</span>}
+              {agent.engine_id && <span>Engine · {describeFieldValue('engine_id', agent.engine_id)}</span>}
             </div>
             {asList(contribution.evidence).length > 0 && <div className="mt-3">
               <div className="text-[9px] font-semibold uppercase tracking-[.13em] text-slate-500">Evidence</div>
@@ -376,9 +377,9 @@ export function MissionControlProjectionPanel() {
 
       <ProjectionCard title="Recovery history" subtitle={`${asNumber(recoveryHistory.count) ?? recoveryEvents.length} recovery-related timeline events`} icon={AlertTriangle} badge={<Badge variant={recoveryHistory.automatic_retry_permitted === false ? 'success' : 'warning'}>{recoveryHistory.automatic_retry_permitted === false ? 'NO AUTOMATIC RETRY' : 'RETRY UNKNOWN'}</Badge>}>
         {recoveryEvents.length ? <div className="space-y-2">{recoveryEvents.slice(-8).reverse().map((event, index) => <div key={String(event.event_id ?? index)} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3">
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{String(event.event_type)}</span><Badge variant={statusTone(event.status)}>{asText(event.status, 'OBSERVED').toUpperCase()}</Badge></div>
-          <div className="mt-1 flex flex-wrap gap-2 text-[10px] text-slate-500">{event.task_id && <span>Task {String(event.task_id)}</span>}{event.classification && <span>Class {String(event.classification)}</span>}{event.occurred_at && <span>{String(event.occurred_at)}</span>}</div>
-          {asList(event.reason_codes).length > 0 && <div className="mt-1.5 flex flex-wrap gap-1.5">{asList(event.reason_codes).map((reason, reasonIndex) => <span key={reasonIndex} className="rounded border border-amber-500/20 bg-amber-500/[.06] px-1.5 py-0.5 text-[9px] text-amber-100/80">{String(reason)}</span>)}</div>}
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{describeActivityType(event.event_type)}</span><Badge variant={statusTone(event.status)}>{describeFieldValue('status', asText(event.status, 'observed'))}</Badge></div>
+          <div className="mt-1 flex flex-wrap gap-2 text-[10px] text-slate-500">{event.task_id && <details><summary className="cursor-pointer">Task reference</summary><code>{String(event.task_id)}</code></details>}{event.classification && <span>Class {String(event.classification)}</span>}{event.occurred_at && <span>{String(event.occurred_at)}</span>}</div>
+          {asList(event.reason_codes).length > 0 && <div className="mt-1.5 flex flex-wrap gap-1.5">{asList(event.reason_codes).map((reason, reasonIndex) => <span key={reasonIndex} className="rounded border border-amber-500/20 bg-amber-500/[.06] px-1.5 py-0.5 text-[9px] text-amber-100/80">{String(reason).replace(/[_-]+/g, ' ')}</span>)}</div>}
         </div>)}</div> : <p className="text-xs text-slate-500">No recovery-related events were returned in the mission timeline.</p>}
       </ProjectionCard>
     </>}

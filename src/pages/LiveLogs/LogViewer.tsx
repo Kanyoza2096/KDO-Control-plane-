@@ -6,6 +6,7 @@ import { LogEntry } from './types';
 import { Terminal, Copy, Check, ArrowDown } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
+import { describeActivityType } from '../../lib/activityLanguage';
 
 interface LogViewerProps {
   logs: LogEntry[];
@@ -107,7 +108,8 @@ export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogV
             const id = String(log.id ?? idx);
             const ts = log.timestamp || log.time || '';
             const level = String(log.level || 'INFO').toUpperCase();
-            const msg = String(log.message || log.msg || log.line || log.event_name || log.action || ('Structured log record · ' + Object.keys(log ?? {}).length + ' fields'));
+            const rawMessage = String(log.message || log.msg || log.line || log.event_name || log.action || ('Structured log record · ' + Object.keys(log ?? {}).length + ' fields'));
+            const msg = /^[a-z][a-z0-9]*(?:[._][a-z0-9_-]+)+$/.test(rawMessage) ? describeActivityType(rawMessage) : rawMessage;
             const line = `${ts} [${level}] ${msg}`;
             return (
               <div
@@ -120,7 +122,7 @@ export function LogViewer({ logs, filter, isPolling = false, sourceLabel }: LogV
                 <Badge size="sm" variant={levelTone(level)} className="shrink-0">
                   {level}
                 </Badge>
-                <span className="text-slate-300 break-all flex-1">{msg}</span>
+                <span className="text-slate-300 break-words flex-1">{msg}</span>
                 <button
                   type="button"
                   className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-slate-300"
