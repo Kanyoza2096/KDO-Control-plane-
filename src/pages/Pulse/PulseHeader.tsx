@@ -7,6 +7,7 @@ import {
   telemetryLabel,
 } from '../../lib/observability';
 import { useStore } from '../../store/useStore';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 interface PulseHeaderProps {
   overallStatus: 'nominal' | 'stagnated' | 'warning' | 'unknown';
@@ -53,7 +54,7 @@ export function PulseHeader({ overallStatus, onRefresh }: PulseHeaderProps) {
             {link === 'live' ? `LIVE · ${formatAge(lastSyncAt)}` : telemetryLabel(link)}
           </Badge>
           <Badge variant={pulseVariant} size="sm">
-            PULSE: {overallStatus.toUpperCase()}
+            PULSE: {describeFieldValue('status', overallStatus)}
           </Badge>
         </div>
         <p className="text-xs text-slate-400 font-mono mt-0.5">
