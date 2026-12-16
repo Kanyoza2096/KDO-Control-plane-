@@ -303,7 +303,7 @@ export function MissionControlProjectionPanel() {
       <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
         <ProjectionCard title="Consultations" subtitle={`${asNumber(consultations.engine_count) ?? engines.length} engines · ${asNumber(consultations.pending_handoff_count) ?? 0} pending handoffs`} icon={Workflow} badge={<Badge variant="cyan">ADVISORY</Badge>}>
           {engines.length ? <div className="space-y-2">{engines.slice(0, 8).map((engine) => <div key={String(engine.engine_id).replace(/[_-]+/g, ' ')} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3">
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{String(engine.engine_id)}</span><Badge variant={statusTone(engine.status)}>{describeFieldValue('status', asText(engine.status, 'unknown'))}</Badge></div>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">{describeFieldValue('engine_id', engine.engine_id)}</span><Badge variant={statusTone(engine.status)}>{describeFieldValue('status', asText(engine.status, 'unknown'))}</Badge></div>
             <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
               <Metric label="Tasks" value={asNumber(engine.task_count) ?? 0} />
               <Metric label="Agents" value={asNumber(engine.agent_count) ?? 0} />
