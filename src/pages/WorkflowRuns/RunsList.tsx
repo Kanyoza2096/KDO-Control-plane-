@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { RunItem } from './types';
 import { PlayCircle, Clock, RotateCcw, ArrowRight } from 'lucide-react';
 import { useStore } from '../../store/useStore';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 interface RunsListProps {
   runs: RunItem[];
@@ -49,7 +50,7 @@ export function RunsList({ runs, onReplay }: RunsListProps) {
 
             <div className="flex items-center gap-2">
               <Badge variant={run.status === 'completed' ? 'success' : run.status === 'running' ? 'warning' : 'error'}>
-                {run.status.toUpperCase()}
+                {describeFieldValue('status', run.status)}
               </Badge>
               <Button size="sm" variant="secondary" onClick={() => onReplay(run.id)} icon={<RotateCcw className="w-3 h-3" />}>
                 Re-Run
