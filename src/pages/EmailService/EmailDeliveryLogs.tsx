@@ -1,7 +1,8 @@
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { EmailLog } from './types';
-import { Mail, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import { describeFieldValue } from '../../lib/activityLanguage';
 
 interface EmailDeliveryLogsProps {
   logs: EmailLog[];
@@ -45,7 +46,7 @@ export function EmailDeliveryLogs({ logs }: EmailDeliveryLogsProps) {
                   log.status === 'delivered' ? 'success' : log.status === 'queued' ? 'warning' : 'error'
                 }
               >
-                {log.status.toUpperCase()}
+                {describeFieldValue('status', log.status)}
               </Badge>
             </div>
           </div>
