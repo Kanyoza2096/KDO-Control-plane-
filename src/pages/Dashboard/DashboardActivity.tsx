@@ -4,6 +4,7 @@ import { Badge } from '../../components/ui/Badge';
 import { useStore } from '../../store/useStore';
 import { Radio, ShieldAlert, Zap, Terminal, Sparkles, Trash2 } from 'lucide-react';
 import { formatTimestamp } from '../../utils/formatters';
+import { describeActivityType } from '../../lib/activityLanguage';
 
 export function DashboardActivity() {
   const { activities, clearActivities } = useStore();
@@ -77,7 +78,7 @@ export function DashboardActivity() {
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-300">
                   {getSourceIcon(item.source)}
-                  <span className="text-[11px] uppercase text-sky-400">{item.type}</span>
+                  <span className="text-[11px] uppercase text-sky-400">{describeActivityType(item.type)}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 tabular-nums">
                   {formatTimestamp(item.timestamp)}
