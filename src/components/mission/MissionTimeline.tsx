@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { StatusPill } from '../ui/StatusPill';
 import { formatAge } from '../../lib/observability';
 import { cn } from '../../lib/utils';
+import { describeActivityType } from '../../lib/activityLanguage';
 import {
   missionSourceLabel,
   missionSourceTone,
@@ -59,7 +60,7 @@ function TimelineEvent({ event, onInspect }: { event: MissionTimelineEvent; onIn
       </summary>
       <div className="ml-5 mt-2 rounded-xl border border-white/8 bg-black/20 p-3">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] text-slate-500">
-          <span className="text-cyan-300">{event.kind}</span>
+          <span className="text-cyan-300">Technical event code: {event.kind}</span>
           {event.sourcePath && <span>source {event.sourcePath}</span>}
           {event.lifecycle && <span>lifecycle {event.lifecycle}</span>}
           {event.commandId && <span>command {event.commandId}</span>}
