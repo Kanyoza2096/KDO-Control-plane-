@@ -282,7 +282,7 @@ export function IncidentFeed() {
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-bold text-slate-100 shrink-0">{incident.id}</span>
+                    <span className="font-bold text-slate-100 shrink-0">Incident</span>
                     <span className="text-slate-300 font-semibold truncate">{incident.title}</span>
                   </div>
                   <Badge
@@ -299,9 +299,10 @@ export function IncidentFeed() {
                   </Badge>
                 </div>
 
+                <details className="mb-2 text-[10px] text-slate-500"><summary className="cursor-pointer">Technical incident reference</summary><code className="mt-1 block break-all">{incident.id}</code></details>
                 <div className="text-[11px] text-slate-400 space-y-1 mb-2 bg-[#080c16] p-2 rounded-lg">
-                  <div>Status: {describeFieldValue('status', incident.status)}</div>
-                  <div>Vector: {incident.vector || '—'}</div>
+                  <div>Current status: {describeFieldValue('status', incident.status)}</div>
+                  <div>Source: {describeFieldValue('type', incident.vector || 'Not supplied')}</div>
                   {incident.aiSuggestedAction && (
                     <div className="text-cyan-300/80">Suggested: {incident.aiSuggestedAction}</div>
                   )}
@@ -309,7 +310,7 @@ export function IncidentFeed() {
                     <div className="text-amber-200/90">Diagnosis: {diagnosis[incident.id]}</div>
                   )}
                   {step !== 'idle' && (
-                    <div className="text-slate-500">Lifecycle: {step}</div>
+                    <div className="text-slate-500">Response progress: {describeFieldValue('status', step)}</div>
                   )}
                 </div>
 
