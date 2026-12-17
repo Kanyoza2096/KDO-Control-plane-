@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
   Workflow,
+  Users,
 } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
@@ -106,6 +107,10 @@ export function MissionControlProjectionPanel() {
   const [stagingDraft, setStagingDraft] = useState(false);
   const [draftHandoffError, setDraftHandoffError] = useState('');
   const [draftHandoffReceipt, setDraftHandoffReceipt] = useState<AnyRecord | null>(null);
+  const [workforceDesign, setWorkforceDesign] = useState<AnyRecord | null>(null);
+  const [workforcePreview, setWorkforcePreview] = useState<AnyRecord | null>(null);
+  const [workforceBusy, setWorkforceBusy] = useState<'design' | 'preview' | null>(null);
+  const [workforceError, setWorkforceError] = useState('');
 
   useEffect(() => {
     if (!rows.length) {
@@ -120,6 +125,9 @@ export function MissionControlProjectionPanel() {
   useEffect(() => {
     setDraftHandoffError('');
     setDraftHandoffReceipt(null);
+    setWorkforceDesign(null);
+    setWorkforcePreview(null);
+    setWorkforceError('');
   }, [selectedMissionId]);
 
   const control = useBackendQuery(
@@ -215,6 +223,52 @@ export function MissionControlProjectionPanel() {
     }
   };
 
+  const workforceBody = () => ({
+    task_ids: nodes.map((node) => String(node.task_id ?? '')).filter(Boolean),
+    objective: asText(objective.description, ''),
+    success_criteria: asList(objective.success_criteria).map(String),
+    constraints: asList(objective.constraints).map(String),
+  });
+
+  const runWorkforceAssessment = async (kind: 'design' | 'preview') => {
+    if (!selectedMissionId || workforceBusy) return;
+    setWorkforceBusy(kind);
+    setWorkforceError('');
+    try {
+      const result = kind === 'design'
+        ? await api.designDirectorMissionWorkforce(selectedMissionId, workforceBody())
+        : await api.previewDirectorMissionWorkforce(selectedMissionId, workforceBody());
+      const value = asRecord(unwrap(result));
+      if (kind === 'design') {
+        setWorkforceDesign(value);
+        setWorkforcePreview(null);
+      } else {
+        setWorkforcePreview(value);
+      }
+    } catch (error: any) {
+      setWorkforceError(error?.message || `Workforce ${kind} could not be completed. No agents were spawned.`);
+    } finally {
+      setWorkforceBusy(null);
+    }
+  };
+
+  const workforceRoles = (value: AnyRecord | null) => {
+    if (!value) return [];
+    for (const key of ['roles', 'role_designs', 'assignments', 'proposed_roles', 'workforce']) {
+      if (Array.isArray(value[key])) return value[key];
+    }
+    return [];
+  };
+  const workforceGaps = (value: AnyRecord | null) => {
+    if (!value) return [];
+    for (const key of ['proposed_gaps', 'capability_gaps', 'deferred_roles', 'gaps']) {
+      if (Array.isArray(value[key])) return value[key];
+    }
+    return [];
+  };
+  const workforceStatus = (value: AnyRecord | null) =>
+    value ? asText(value.status, asText(value.decision, asText(value.classification, value.accepted === true ? 'ASSESSMENT RECORDED' : 'RESULT RETURNED'))) : '';
+
   const refresh = () => {
     void missions.refetch();
     if (selectedMissionId) void control.refetch();
@@ -281,19 +335,39 @@ export function MissionControlProjectionPanel() {
           <Metric label="Recovery" value={describeFieldValue('status', asText(asRecord(projection.recovery).partial_result?.classification, 'unknown'))} />
         </div>
         {asList(health.reason_codes).length > 0 && <TextList title="Health reason codes" items={asList(health.reason_codes)}/>}
+        {asList(health.reason_codes).includes('canonical_task_status_unrecognized') && <p className="mt-3 rounded-md border border-amber-500/15 bg-amber-500/[.04] px-3 py-2 text-[10px] leading-relaxed text-amber-100/75">The backend could not classify one or more persisted canonical task statuses. Task progress is therefore shown as not reported; this view will not infer completion from specialist contributions alone.</p>}
+      </ProjectionCard>
+
+      <ProjectionCard title="Adaptive workforce" subtitle="Read-only capability design and bounded runtime preview. No agent dispatch or authority change." icon={Users} badge={<Badge variant="cyan">ADVISORY ONLY</Badge>}>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => void runWorkforceAssessment('design')} disabled={Boolean(workforceBusy) || !nodes.length} className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:opacity-50">{workforceBusy === 'design' ? 'Designing…' : 'Design workforce'}</button>
+          <button type="button" onClick={() => void runWorkforceAssessment('preview')} disabled={Boolean(workforceBusy) || !nodes.length} className="rounded-lg border border-violet-400/30 bg-violet-400/10 px-3 py-2 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/15 disabled:opacity-50">{workforceBusy === 'preview' ? 'Previewing…' : 'Preview runtime'}</button>
+        </div>
+        <p className="mt-2 text-[10px] leading-relaxed text-slate-500">Design identifies required expertise from this mission. Preview checks registered workforce capacity and constraints. Neither action spawns agents.</p>
+        {workforceError && <p role="alert" className="mt-2 text-[10px] text-rose-200">{workforceError}</p>}
+        {[['Design result', workforceDesign], ['Runtime preview', workforcePreview]].map(([label, result]: any) => result && <div key={label} className="mt-3 rounded-lg border border-white/[.07] bg-slate-900/55 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] font-semibold text-slate-200">{label}</span><Badge variant="cyan">{workforceStatus(result)}</Badge></div>
+          {asText(result.objective, '') && <p className="mt-2 text-[10px] text-slate-400">{String(result.objective)}</p>}
+          {workforceRoles(result).length > 0 && <div className="mt-2"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Proposed specialist roles</div><ul className="mt-1 space-y-1">{workforceRoles(result).slice(0, 12).map((role: any, index: number) => <li key={index} className="text-[10px] text-slate-300">{asText(asRecord(role).role_name, asText(asRecord(role).name, asText(asRecord(role).role_id, asText(asRecord(role).capability, 'Specialist role'))))}{asText(asRecord(role).capability, '') ? ` · ${String(asRecord(role).capability)}` : ''}</li>)}</ul></div>}
+          {workforceGaps(result).length > 0 && <div className="mt-2"><div className="text-[9px] font-semibold uppercase tracking-wider text-amber-200/70">Capability gaps / deferred roles</div><ul className="mt-1 space-y-1">{workforceGaps(result).slice(0, 12).map((gap: any, index: number) => <li key={index} className="text-[10px] text-amber-100/80">{asText(asRecord(gap).capability, asText(asRecord(gap).capability_label, asText(asRecord(gap).role_name, asText(asRecord(gap).reason, 'Capability unavailable'))))}</li>)}</ul></div>}
+          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
+            {['confidence', 'inference_provider', 'inference_model', 'advisory_only', 'execution_authority_granted'].filter((key) => result[key] !== undefined).map((key) => <Metric key={key} label={key.replace(/_/g, ' ')} value={String(result[key])}/>)}
+          </div>
+        </div>)}
+        <div className="mt-3 rounded-md border border-amber-500/15 bg-amber-500/[.04] px-3 py-2 text-[10px] leading-relaxed text-amber-100/75">Spawn remains a separate human-authorised action and is intentionally not available in this read-only assessment panel.</div>
       </ProjectionCard>
 
       <ProjectionCard title="Task graph" subtitle={`${asNumber(taskGraph.node_count) ?? nodes.length} nodes · ${asNumber(taskGraph.edge_count) ?? edges.length} dependencies`} icon={GitBranch} badge={<Badge variant={taskGraph.dependencies_available ? 'success' : 'warning'}>{taskGraph.dependencies_available ? 'DEPENDENCIES OBSERVED' : 'STATE ONLY'}</Badge>}>
         {nodes.length ? <div className="space-y-2">{nodes.slice(0, 8).map((node) => <div key={String(node.task_id)} className="rounded-lg border border-white/[0.07] bg-slate-900/55 p-3">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <span className="min-w-0 break-words text-[11px] font-semibold text-slate-200">Task reference recorded</span><details className="mt-1"><summary className="cursor-pointer text-[9px] text-slate-500">Technical task reference</summary><code className="break-all text-[9px] text-slate-500">{String(node.task_id)}</code></details>
-            <Badge variant={statusTone(node.status)}>{describeFieldValue('status', asText(node.status, 'unknown'))}</Badge>
+            <Badge variant={statusTone(node.status)}>{describeFieldValue('status', asText(node.status, 'NOT REPORTED'))}</Badge>
           </div>
           {node.description && <p className="mt-1 text-[10px] leading-relaxed text-slate-500">{String(node.description)}</p>}
           <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
             <Metric label="Engine" value={describeFieldValue('engine_id', node.engine_id)} />
             <Metric label="Capability" value={asText(node.capability)} />
-            <Metric label="Progress" value={`${asNumber(asRecord(node.progress).percent) ?? 0}%`} />
+            <Metric label="Progress" value={`${asNumber(asRecord(node.progress).percent) === null ? 'NOT REPORTED' : `${asNumber(asRecord(node.progress).percent)}%`}`} />
             <Metric label="Agents" value={asNumber(node.agent_count) ?? 0} />
           </div>
         </div>)}</div> : <p className="text-xs text-slate-500">No task nodes were reported for this mission.</p>}
