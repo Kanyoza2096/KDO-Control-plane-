@@ -254,20 +254,29 @@ export function MissionControlProjectionPanel() {
 
   const workforceRoles = (value: AnyRecord | null) => {
     if (!value) return [];
-    for (const key of ['roles', 'role_designs', 'assignments', 'proposed_roles', 'workforce']) {
+    for (const key of ['roles', 'role_designs', 'assignments', 'proposed_roles', 'workforce', 'validated_roles']) {
       if (Array.isArray(value[key])) return value[key];
     }
     return [];
   };
   const workforceGaps = (value: AnyRecord | null) => {
     if (!value) return [];
-    for (const key of ['proposed_gaps', 'capability_gaps', 'deferred_roles', 'gaps']) {
+    for (const key of ['proposed_gaps', 'capability_gaps', 'deferred_roles', 'gaps', 'blocked_roles']) {
       if (Array.isArray(value[key])) return value[key];
     }
     return [];
   };
   const workforceStatus = (value: AnyRecord | null) =>
     value ? asText(value.status, asText(value.decision, asText(value.classification, value.accepted === true ? 'ASSESSMENT RECORDED' : 'RESULT RETURNED'))) : '';
+  const workforceList = (value: AnyRecord | null, keys: string[]) => {
+    if (!value) return [];
+    for (const key of keys) if (Array.isArray(value[key])) return value[key];
+    return [];
+  };
+  const workforceLabel = (item: any) => {
+    const record = asRecord(item);
+    return asText(record.name, asText(record.capability, asText(record.role_name, asText(record.role_id, asText(record.reason, 'Requirement')))));
+  };
 
   const refresh = () => {
     void missions.refetch();
@@ -346,13 +355,32 @@ export function MissionControlProjectionPanel() {
         <p className="mt-2 text-[10px] leading-relaxed text-slate-500">Design identifies required expertise from this mission. Preview checks registered workforce capacity and constraints. Neither action spawns agents.</p>
         {workforceError && <p role="alert" className="mt-2 text-[10px] text-rose-200">{workforceError}</p>}
         {[['Design result', workforceDesign], ['Runtime preview', workforcePreview]].map(([label, result]: any) => result && <div key={label} className="mt-3 rounded-lg border border-white/[.07] bg-slate-900/55 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] font-semibold text-slate-200">{label}</span><Badge variant="cyan">{workforceStatus(result)}</Badge></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] font-semibold text-slate-200">{label}</span><Badge variant={statusTone(workforceStatus(result))}>{workforceStatus(result)}</Badge></div>
+          {asText(result.headline, '') && <p className="mt-2 text-[11px] leading-relaxed text-slate-200">{String(result.headline)}</p>}
           {asText(result.objective, '') && <p className="mt-2 text-[10px] text-slate-400">{String(result.objective)}</p>}
-          {workforceRoles(result).length > 0 && <div className="mt-2"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Proposed specialist roles</div><ul className="mt-1 space-y-1">{workforceRoles(result).slice(0, 12).map((role: any, index: number) => <li key={index} className="text-[10px] text-slate-300">{asText(asRecord(role).role_name, asText(asRecord(role).name, asText(asRecord(role).role_id, asText(asRecord(role).capability, 'Specialist role'))))}{asText(asRecord(role).capability, '') ? ` · ${String(asRecord(role).capability)}` : ''}</li>)}</ul></div>}
-          {workforceGaps(result).length > 0 && <div className="mt-2"><div className="text-[9px] font-semibold uppercase tracking-wider text-amber-200/70">Capability gaps / deferred roles</div><ul className="mt-1 space-y-1">{workforceGaps(result).slice(0, 12).map((gap: any, index: number) => <li key={index} className="text-[10px] text-amber-100/80">{asText(asRecord(gap).capability, asText(asRecord(gap).capability_label, asText(asRecord(gap).role_name, asText(asRecord(gap).reason, 'Capability unavailable'))))}</li>)}</ul></div>}
           <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
-            {['confidence', 'inference_provider', 'inference_model', 'advisory_only', 'execution_authority_granted'].filter((key) => result[key] !== undefined).map((key) => <Metric key={key} label={key.replace(/_/g, ' ')} value={String(result[key])}/>)}
+            {[
+              ['required capabilities', result.required_capabilities?.length],
+              ['proposed roles', result.role_count ?? workforceRoles(result).length],
+              ['deferred roles', result.deferred_role_count],
+              ['validated roles', result.validated_role_count],
+              ['blocked roles', result.blocked_role_count ?? (Array.isArray(result.blocked_roles) ? result.blocked_roles.length : undefined)],
+              ['remaining budget · tokens', result.budget_remaining_tokens],
+              ['estimated budget · tokens', result.estimated_tokens],
+              ['runtime allowed', result.allowed],
+              ['confidence', result.confidence],
+              ['advisory only', result.advisory_only ?? (result.authority === 'advisory_only' ? true : undefined)],
+              ['execution authority granted', result.execution_authority_granted],
+            ].filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => <Metric key={String(key)} label={String(key)} value={String(value)}/>)}
           </div>
+          {workforceList(result, ['required_capabilities']).length > 0 && <div className="mt-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Required capabilities</div><ul className="mt-1 space-y-1">{workforceList(result, ['required_capabilities']).slice(0, 16).map((item: any, index: number) => <li key={index} className="text-[10px] text-slate-300">{workforceLabel(item)}</li>)}</ul></div>}
+          {workforceRoles(result).length > 0 && <div className="mt-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">{label === 'Runtime preview' ? 'Validated specialist roles' : 'Proposed specialist roles'}</div><ul className="mt-1 space-y-2">{workforceRoles(result).slice(0, 12).map((role: any, index: number) => <li key={index} className="rounded-md border border-white/[.06] bg-slate-950/40 px-2 py-2 text-[10px] text-slate-300"><div className="font-semibold text-slate-200">{workforceLabel(role)}</div>{asText(asRecord(role).engine_id, '') && <div className="mt-0.5 text-slate-500">Engine · {String(asRecord(role).engine_id)}</div>}{asText(asRecord(role).capability, '') && <div className="mt-0.5 text-slate-400">Capability · {String(asRecord(role).capability)}</div>}{asList(asRecord(role).responsibilities).length > 0 && <div className="mt-1 text-slate-500">{asList(asRecord(role).responsibilities).slice(0, 3).join(' · ')}</div>}</li>)}</ul></div>}
+          {workforceGaps(result).length > 0 && <div className="mt-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-amber-200/70">{label === 'Runtime preview' ? 'Blocked roles / validation failures' : 'Capability gaps / deferred roles'}</div><ul className="mt-1 space-y-2">{workforceGaps(result).slice(0, 12).map((gap: any, index: number) => <li key={index} className="rounded-md border border-amber-500/10 bg-amber-500/[.035] px-2 py-2 text-[10px] text-amber-100/80"><div>{workforceLabel(gap)}</div>{asList(asRecord(gap).reason_codes).length > 0 && <div className="mt-0.5 text-amber-200/60">{asList(asRecord(gap).reason_codes).join(' · ')}</div>}{asList(asRecord(gap).failed_checks).length > 0 && <div className="mt-0.5 text-amber-200/60">Failed checks · {asList(asRecord(gap).failed_checks).join(', ')}</div>}</li>)}</ul></div>}
+          {workforceList(result, ['reason_codes']).length > 0 && <div className="mt-3"><div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Assessment reasons</div><div className="mt-1 flex flex-wrap gap-1.5">{workforceList(result, ['reason_codes']).map((reason: any, index: number) => <span key={index} className="rounded border border-white/10 px-2 py-1 text-[9px] text-slate-400">{String(reason)}</span>)}</div></div>}
+          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
+            {['inference_provider', 'inference_model', 'inference', 'catalogue_fingerprint', 'design_id', 'authority', 'execution_authority_granted', 'execution_started'].filter((key) => result[key] !== undefined && result[key] !== null).map((key) => <Metric key={key} label={key.replace(/_/g, ' ')} value={typeof result[key] === 'object' ? JSON.stringify(result[key]) : String(result[key])}/>)}
+          </div>
+          {workforceRoles(result).length === 0 && workforceGaps(result).length === 0 && !result.headline && !result.reason_codes?.length && <p className="mt-2 text-[10px] text-amber-100/70">The service returned an assessment envelope but no role or gap detail. This is displayed as incomplete evidence, not as a successful workforce match.</p>}
         </div>)}
         <div className="mt-3 rounded-md border border-amber-500/15 bg-amber-500/[.04] px-3 py-2 text-[10px] leading-relaxed text-amber-100/75">Spawn remains a separate human-authorised action and is intentionally not available in this read-only assessment panel.</div>
       </ProjectionCard>
