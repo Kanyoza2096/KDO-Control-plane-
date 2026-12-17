@@ -39,8 +39,16 @@ ok(!socket.includes("event.type === 'subscribed' ? true"), 'Subscription is stil
 // Realtime domain events must contain recognized telemetry before refreshing global freshness.
 ok(socket.includes("import { hasDashboardEvidence } from '../lib/observability'"), 'Realtime freshness does not use the shared dashboard evidence validator');
 ok(socket.includes('const hasAuthoritativeEvidence = authoritativeEvent && hasDashboardEvidence(payload)'), 'Realtime freshness is not gated by both authoritative event type and payload evidence');
-ok(socket.includes('if (hasAuthoritativeEvidence) {\n          const eventTime'), 'Authoritative freshness timestamp is not evidence-gated');
+ok(socket.includes('markAuthoritative(Date.now())'), 'Authoritative freshness is not stamped from receipt time');
+ok(!socket.includes('Date.parse(event.ts)'), 'Authoritative freshness is still derived from the server clock');
 ok(socket.includes('if (hasAuthoritativeEvidence) {\n            useStore.getState().updateLiveStats?.(payload)'), 'Dashboard metrics are still updated from non-authoritative realtime events');
+
+// Realtime delivery hardening: workspace switches must re-subscribe, reconnects
+// must reconcile against REST, and duplicate deliveries must be dropped.
+ok(socket.includes('[isAuthenticated, isPaused, workspaceId'), 'Socket lifecycle does not re-subscribe when the workspace changes');
+ok(transport.includes('const workspaceId = useStore.getState().workspaceId'), 'Transport does not read the live workspace at delivery time');
+ok(transport.includes('isDuplicate(') && transport.includes('normalized.workspaceId !== workspaceId'), 'Transport does not dedupe or scope events to the live workspace');
+ok(socket.includes('queryClient.invalidateQueries()'), 'Reconnect does not reconcile against REST');
 
 // Behavioral URL assertions independent of browser/runtime dependencies.
 const cases = [

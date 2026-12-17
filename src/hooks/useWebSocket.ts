@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { createKCPGSocket } from '../lib/kcpgTransport';
 import { hasDashboardEvidence } from '../lib/observability';
 import { useStore } from '../store/useStore';
@@ -10,27 +11,28 @@ export interface WebSocketStatus {
   latencyMs: number;
   packetsReceived: number;
   lastHeartbeat: string;
-  lastSequence: number | null;
   authenticated: boolean;
   subscribed: boolean;
 }
 
 export function useWebSocket() {
   const isAuthenticated = useStore((state) => state.isAuthenticated);
+  const workspaceId = useStore((state) => state.workspaceId);
   const credentialPaused = useStore((state) => state.credentialStatus !== 'active');
   const [manualPaused, setManualPaused] = useState(false);
   const isPaused = credentialPaused || manualPaused;
+  const queryClient = useQueryClient();
   const [status, setStatus] = useState<WebSocketStatus>({
     isConnected: false,
     latencyMs: 0,
     packetsReceived: 0,
     lastHeartbeat: '',
-    lastSequence: null,
     authenticated: false,
     subscribed: false,
   });
   const cleanupRef = useRef<(() => void) | null>(null);
   const connectedAtRef = useRef<number | null>(null);
+  const disconnectedSinceRef = useRef(false);
 
   useEffect(() => {
     let disposed = false;
@@ -64,10 +66,10 @@ export function useWebSocket() {
         // unrecognized event payloads must not advance global freshness.
         const hasAuthoritativeEvidence = authoritativeEvent && hasDashboardEvidence(payload);
         if (hasAuthoritativeEvidence) {
-          const eventTime = event.ts ? Date.parse(event.ts) : Date.now();
-          useFrontendResilienceStore.getState().markAuthoritative(
-            Number.isFinite(eventTime) ? eventTime : Date.now()
-          );
+          // Freshness is measured from receipt, not the server timestamp: a
+          // skewed gateway clock must not make a live feed read stale, or mask a
+          // dead one.
+          useFrontendResilienceStore.getState().markAuthoritative(Date.now());
         }
 
         if (event.type === 'command.result') observeCommandResult(event);
@@ -110,7 +112,17 @@ export function useWebSocket() {
       },
       (connected, transport, workspaceSubscribed) => {
         if (disposed) return;
-        if (connected) connectedAtRef.current = Date.now();
+        if (connected) {
+          connectedAtRef.current = Date.now();
+          // Socket.IO resumes the connection but does not replay events missed
+          // while it was down. Reconcile against REST once the transport returns.
+          if (disconnectedSinceRef.current) {
+            disconnectedSinceRef.current = false;
+            void queryClient.invalidateQueries();
+          }
+        } else {
+          disconnectedSinceRef.current = true;
+        }
         setStatus((prev) => ({
           ...prev,
           isConnected: connected,
@@ -159,7 +171,7 @@ export function useWebSocket() {
       cleanupRef.current?.();
       cleanupRef.current = null;
     };
-  }, [isAuthenticated, isPaused]);
+  }, [isAuthenticated, isPaused, workspaceId, queryClient]);
 
   const togglePause = () => setManualPaused((paused) => !paused);
 

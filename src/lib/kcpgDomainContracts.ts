@@ -98,6 +98,7 @@ export interface KCPGCommandDispatch {
 }
 
 export interface KCPGEventEnvelope<T = unknown> {
+  id?: string;
   type: string;
   ts?: string;
   workspaceId?: string;
@@ -263,9 +264,10 @@ export function normalizeEvent<T = unknown>(type: string, payload: unknown): KCP
   if (!outer || !type) return null;
   const nested = record(outer.data);
   const source = nested || outer;
+  const id = text(outer.event_id) || text(outer.eventId) || text(outer.id) || text(source.event_id) || text(source.eventId);
   const correlationId = text(outer.correlation_id) || text(outer.correlationId) || text(source.correlation_id) || text(source.correlationId) || text(outer.request_id) || text(source.request_id);
   const transactionId = text(outer.transaction_id) || text(outer.transactionId) || text(source.transaction_id) || text(source.transactionId) || text(source.command_id) || text(source.commandId);
   const workspaceId = text(outer.workspace_id) || text(outer.workspaceId) || text(source.workspace_id) || text(source.workspaceId);
   const ts = text(outer.ts) || text(outer.timestamp) || text(source.ts) || new Date().toISOString();
-  return { type, ts, workspaceId, correlationId, transactionId, data: (outer.data !== undefined ? outer.data : outer) as T, raw: payload };
+  return { id, type, ts, workspaceId, correlationId, transactionId, data: (outer.data !== undefined ? outer.data : outer) as T, raw: payload };
 }
