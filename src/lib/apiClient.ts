@@ -583,6 +583,8 @@ export const api = {
   getDirectorMissionGraph: (missionId?: string) => request(directorUrl(`/missions/graph${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ''}`)),
   getDirectorMissionControl: (missionId: string, limit = 100, staleAfterSeconds = 300) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/control?limit=${Math.min(Math.max(limit, 1), 200)}&stale_after_seconds=${Math.min(Math.max(staleAfterSeconds, 1), 86400)}`)),
   getDirectorMissionTimeline: (missionId: string, limit = 100) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/timeline?limit=${limit}`)),
+  designDirectorMissionWorkforce: (missionId: string, body: { task_ids: string[]; objective?: string; success_criteria?: string[]; constraints?: string[] }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/workforce/design`), { method: 'POST', body: JSON.stringify(body) }),
+  previewDirectorMissionWorkforce: (missionId: string, body: { task_ids: string[]; objective?: string; success_criteria?: string[]; constraints?: string[] }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/workforce/preview`), { method: 'POST', body: JSON.stringify(body) }),
   finalizeDirectorAdvisoryMission: (missionId: string) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/advisory/finalize`), { method: 'POST', body: JSON.stringify({}) }),
   stageDirectorMissionEditorialDraft: (missionId: string, taskId?: string) => {
     const query = taskId ? `?task_id=${encodeURIComponent(taskId)}` : '';
