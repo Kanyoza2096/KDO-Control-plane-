@@ -15,6 +15,8 @@ export interface GatewaySession {
   role?: GatewayRole;
   workspaceId?: string;
   userId?: string;
+  /** Verified KCPG JWT subject from GET /auth/session; identity metadata only, never authority. */
+  principalId?: string;
   observedAt?: string;
   evidenceFingerprint?: string;
 }
@@ -35,10 +37,11 @@ export function normalizeGatewaySession(raw: unknown): GatewaySession {
     ? source.workspaceId.trim()
     : undefined;
   const userId = typeof source.userId === 'string' && source.userId.trim() ? source.userId.trim() : undefined;
+  const principalId = typeof source.principalId === 'string' && source.principalId.trim() ? source.principalId.trim() : undefined;
   const observedAt = typeof source.observedAt === 'string' ? source.observedAt : undefined;
   const evidenceFingerprint = typeof source.evidenceFingerprint === 'string' ? source.evidenceFingerprint : undefined;
 
-  return { status, scopes, role, workspaceId, userId, observedAt, evidenceFingerprint };
+  return { status, scopes, role, workspaceId, userId, principalId, observedAt, evidenceFingerprint };
 }
 
 export function isActiveGatewaySession(session: GatewaySession): boolean {
