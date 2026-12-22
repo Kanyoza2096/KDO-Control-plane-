@@ -212,11 +212,11 @@ export function SystemTestingEnginePage() {
       // bridge receives only the browser's existing secure session cookie.
       const session = normalizeGatewaySession(await api.getSession());
       const state = useStore.getState();
-      const allowedRole = session.role === 'owner' || session.role === 'admin';
+      const allowedRole = session.role === 'owner';
       if (session.status !== 'active' || !allowedRole || !session.scopes.includes('control.read')
         || !session.workspaceId || session.workspaceId !== state.workspaceId
         || session.workspaceId === 'platform') {
-        throw new Error('An active owner/admin session with control.read in the selected workspace is required.');
+        throw new Error('An active owner session with control.read in the selected workspace is required.');
       }
 
       const endpoint = getKCPGRestBase().replace(/\/+$/, '') + '/system-testing/mcp';
@@ -342,7 +342,7 @@ export function SystemTestingEnginePage() {
           <div className="min-w-0">
             <div className="text-sm font-semibold text-white">Authenticated MCP bridge verification</div>
             <p className="mt-1 text-xs leading-5 text-slate-400">Uses this Command Center session to verify the KCPG-to-KDO bridge. The check is restricted to initialize, tools/list and the read-only KDO health tool. No credentials are displayed or stored, and no test is enqueued.</p>
-            <div className="mt-2 text-[10px] font-mono text-slate-500">Requires an active owner/admin session, control.read and the selected workspace.</div>
+            <div className="mt-2 text-[10px] font-mono text-slate-500">Requires an active owner session, control.read and the selected workspace.</div>
           </div>
           <button type="button" onClick={() => void verifyMcpBridge()} disabled={bridgeBusy} className="shrink-0 rounded-xl border border-violet-300/25 bg-violet-300/10 px-4 py-2.5 text-xs font-semibold text-violet-100 disabled:cursor-not-allowed disabled:opacity-50">{bridgeBusy ? 'Verifying…' : 'Verify MCP connection'}</button>
         </div>
