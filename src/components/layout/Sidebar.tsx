@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Activity,
   AlertOctagon,
@@ -279,10 +280,17 @@ export function Sidebar() {
               <span className="text-[9px] font-bold uppercase tracking-[.16em] text-slate-500">Operator workspace</span>
               <span className="text-[8px] font-mono uppercase tracking-wider text-cyan-300/70">Internal</span>
             </div>
-            <div className="grid grid-cols-3 gap-1" role="group" aria-label="Choose operator workspace mode">
+            <div className="grid grid-cols-3 gap-1 relative" role="group" aria-label="Choose operator workspace mode">
               {([['command', 'Command'], ['product', 'Test'], ['unified', 'All']] as const).map(([mode, label]) => (
-                <button key={mode} type="button" aria-pressed={workspaceMode === mode} onClick={() => setWorkspaceMode(mode as OwnerWorkspaceMode)} className={cn('rounded-lg border px-1 py-2 text-[9px] font-bold transition', workspaceMode === mode ? 'border-cyan-300/30 bg-cyan-300/[.09] text-cyan-100' : 'border-transparent text-slate-500 hover:border-white/10 hover:text-slate-200')}>
-                  {label}
+                <button key={mode} type="button" aria-pressed={workspaceMode === mode} onClick={() => setWorkspaceMode(mode as OwnerWorkspaceMode)} className={cn('relative rounded-lg border px-1 py-2 text-[9px] font-bold transition', workspaceMode === mode ? 'border-cyan-300/30 text-cyan-100' : 'border-transparent text-slate-500 hover:border-white/10 hover:text-slate-200')}>
+                  {workspaceMode === mode && (
+                    <motion.span
+                      layoutId="kdo-workspace-mode-pill"
+                      className="absolute inset-0 rounded-lg bg-cyan-300/[.09]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
                 </button>
               ))}
             </div>
@@ -300,7 +308,7 @@ export function Sidebar() {
               autoComplete="off"
             />
             {navQuery && <button type="button" onClick={() => setNavQuery('')} aria-label="Clear page search"><ClearSearch aria-hidden="true" /></button>}
-            <kbd>{pages.filter((p) => p.tier !== 'experimental').length}</kbd>
+            <kbd>{navQuery ? visibleMatchCount : pages.filter((p) => p.tier !== 'experimental').length}</kbd>
           </div>
 
           <div className="kdo-nav-scroll">
@@ -331,9 +339,10 @@ export function Sidebar() {
                     {corePages.map((item) => {
                       const active = currentPage === item.id;
                       return (
-                        <button key={`core-${item.id}`} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
-                          <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
-                          <span>{item.label}</span>
+                        <button key={`core-${item.id}`} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item relative', active && 'is-active')} aria-current={active ? 'page' : undefined}>
+                          {active && <motion.span layoutId="kdo-nav-core-pill" className="kdo-nav-motion-bg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                          <span className="kdo-nav-icon relative z-10">{PAGE_ICONS[item.id] || <Layers />}</span>
+                          <span className="relative z-10">{item.label}</span>
                           <ContractDot pageId={item.id} />
                           {active && <i className="kdo-nav-active-line" />}
                         </button>
@@ -343,7 +352,7 @@ export function Sidebar() {
                 </section>
               ) : null;
             })()}
-            {!navQuery && <button type="button" className={cn('kdo-nav-item kdo-nav-home', currentPage === 'dashboard' && 'is-active')} aria-current={currentPage === 'dashboard' ? 'page' : undefined} onClick={() => navigate('dashboard')}>
+            {!navQuery && <button type="button" className={cn('kdo-nav-item kdo-nav-home relative', currentPage === 'dashboard' && 'is-active')} aria-current={currentPage === 'dashboard' ? 'page' : undefined} onClick={() => navigate('dashboard')}>
               <span className="kdo-nav-icon"><LayoutDashboard /></span><span>Mission Overview</span><em>↵</em>
             </button>}
 
@@ -360,9 +369,10 @@ export function Sidebar() {
                     {section.items.map((item: PageDef) => {
                       const active = currentPage === item.id;
                       return (
-                        <button key={item.id} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
-                          <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
-                          <span>{item.label}</span>
+                        <button key={item.id} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item relative', active && 'is-active')} aria-current={active ? 'page' : undefined}>
+                          {active && <motion.span layoutId="kdo-nav-section-pill" className="kdo-nav-motion-bg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                          <span className="kdo-nav-icon relative z-10">{PAGE_ICONS[item.id] || <Layers />}</span>
+                          <span className="relative z-10">{item.label}</span>
                           <ContractDot pageId={item.id} />
                           {active && <i className="kdo-nav-active-line" />}
                         </button>
@@ -389,7 +399,7 @@ export function Sidebar() {
                     {testPages.map((item) => {
                       const active = currentPage === item.id;
                       return (
-                        <button key={item.id} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item', active && 'is-active')} aria-current={active ? 'page' : undefined}>
+                        <button key={item.id} type="button" onClick={() => navigate(item.id)} className={cn('kdo-nav-item relative', active && 'is-active')} aria-current={active ? 'page' : undefined}>
                           <span className="kdo-nav-icon">{PAGE_ICONS[item.id] || <Layers />}</span>
                           <span>{item.label}</span>
                           <ContractDot pageId={item.id} />

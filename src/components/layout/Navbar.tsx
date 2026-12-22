@@ -5,7 +5,8 @@ import { PAGE_BY_ID, resolvePageId } from '../../pages/registry';
 import { useWebSocket } from '../../hooks/useWebSocket';
 import { requestAuthoritativeSessionRefresh } from '../../lib/sessionAuthoritySync';
 import { useOperatorWorkspaceStore } from '../../store/useOperatorWorkspaceStore';
-import { Command, Menu, BriefcaseBusiness, LogOut, Search, ShieldCheck, ChevronRight, Server, Sun, Moon } from 'lucide-react';
+import { MissionClock, TelemetryWaveform } from '../ui/CommandPrimitives';
+import { Command, Menu, BriefcaseBusiness, LogOut, Search, ShieldCheck, ChevronRight, Server, Sun, Moon, Keyboard } from 'lucide-react';
 
 export function Navbar() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -20,6 +21,7 @@ export function Navbar() {
   const setIsAuthenticated = useStore((s) => s.setIsAuthenticated);
   const setCredentialSession = useStore((s) => s.setCredentialSession);
   const setMissionCenterOpen = useOperatorWorkspaceStore((s) => s.setMissionCenterOpen);
+  const setShortcutsOpen = useOperatorWorkspaceStore((s) => s.setShortcutsOpen);
   const currentPage = useStore((s) => s.currentPage);
   const mobileNavOpen = useStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useStore((s) => s.setMobileNavOpen);
@@ -63,12 +65,14 @@ export function Navbar() {
       </div>
 
       <div className="kdo-topbar-right">
+        <MissionClock className="hidden xl:inline-flex" />
+        <button type="button" className="kdo-icon-button hidden sm:inline-flex" onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcut matrix (?)"><Keyboard aria-hidden="true" /></button>
         <button type="button" className="kdo-icon-button kdo-theme-toggle" onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>{theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</button>
         <div className={`kdo-environment-chip ${environmentTone}`} aria-label={`Deployment environment: ${environmentLabel}`} title={configuredEnvironment ? `Configured environment: ${environmentLabel}` : 'Set VITE_KDO_ENVIRONMENT to identify this deployment explicitly'}>
           <Server aria-hidden="true" /><span>{environmentLabel}</span>
         </div>
         <div className="kdo-connection-pill" data-live={isConnected} role="status" aria-label={isConnected ? 'Realtime transport connected; this indicator does not verify backend health' : 'Realtime transport disconnected'} title={isConnected ? 'Realtime transport connected. This does not by itself verify backend health or command readiness.' : 'Realtime transport is disconnected. Backend state may be unknown.'}>
-          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${isConnected ? 'bg-cyan-400 motion-safe:animate-ping' : 'bg-slate-500'}`} />
+          <TelemetryWaveform live={isConnected} />
           <span>{isConnected ? 'TRANSPORT' : 'DISCONNECTED'}</span>
         </div>
         <button type="button" onClick={() => setMissionCenterOpen(true)} className="kdo-top-action kdo-desktop-action" aria-label="Open mission center"><BriefcaseBusiness /><span>Mission</span></button>

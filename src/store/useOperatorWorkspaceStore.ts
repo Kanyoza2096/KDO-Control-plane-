@@ -14,9 +14,13 @@ interface OperatorWorkspaceState {
   commandConsoleCommandId: string | null;
   missionCenterOpen: boolean;
   commandDraftObjective: string | null;
+  telemetryHudOpen: boolean;
+  shortcutsOpen: boolean;
   setDensity: (density: DensityMode) => void;
   setWorkspaceMode: (mode: OwnerWorkspaceMode) => void;
   toggleFocusMode: () => void;
+  toggleTelemetryHud: () => void;
+  setShortcutsOpen: (open: boolean) => void;
   setInspectorOpen: (open: boolean) => void;
   toggleInspector: () => void;
   openCommandConsole: (commandId?: string) => void;
@@ -37,9 +41,13 @@ export const useOperatorWorkspaceStore = create<OperatorWorkspaceState>()(
       commandConsoleCommandId: null,
       missionCenterOpen: false,
       commandDraftObjective: null,
+      telemetryHudOpen: false,
+      shortcutsOpen: false,
       setDensity: (density) => set({ density }),
       setWorkspaceMode: (workspaceMode) => set({ workspaceMode }),
       toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
+      toggleTelemetryHud: () => set((state) => ({ telemetryHudOpen: !state.telemetryHudOpen })),
+      setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
       setInspectorOpen: (open) => set({ inspectorOpen: open }),
       toggleInspector: () => set((state) => ({ inspectorOpen: !state.inspectorOpen })),
       openCommandConsole: (commandId) => { recordFrontendMetric({ kind: 'command', name: 'command-console-open', value: 1, unit: 'count', detail: commandId ?? 'unknown' }); set({ commandConsoleOpen: true, commandConsoleCommandId: commandId ?? null }); },
@@ -54,7 +62,7 @@ export const useOperatorWorkspaceStore = create<OperatorWorkspaceState>()(
     }),
     {
       name: 'kdo-operator-workspace',
-      partialize: (state) => ({ density: state.density, focusMode: state.focusMode, workspaceMode: state.workspaceMode }),
+      partialize: (state) => ({ density: state.density, focusMode: state.focusMode, workspaceMode: state.workspaceMode, telemetryHudOpen: state.telemetryHudOpen }),
     },
   ),
 );

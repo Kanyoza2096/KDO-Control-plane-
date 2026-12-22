@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Activity, Command, Maximize2, Minimize2, Monitor, Rows3, ScanLine, PanelRight } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Activity, ChevronDown, Command, Maximize2, Minimize2, Monitor, Rows3, ScanLine, PanelRight } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useOperatorWorkspaceStore, type DensityMode } from '../../store/useOperatorWorkspaceStore';
 import { PAGE_BY_ID, resolvePageId, type PageLevel } from '../../pages/registry';
@@ -28,7 +29,15 @@ export function OperatorContextBar() {
   const live = useStore((s) => s.isUsingLiveBackendData);
   const wsConnected = useStore((s) => s.wsConnected);
   const setCommandPaletteOpen = useStore((s) => s.setCommandPaletteOpen);
-  const { density, focusMode, setDensity, toggleFocusMode, toggleInspector } = useOperatorWorkspaceStore();
+  const {
+    density,
+    focusMode,
+    telemetryHudOpen,
+    setDensity,
+    toggleFocusMode,
+    toggleTelemetryHud,
+    toggleInspector,
+  } = useOperatorWorkspaceStore();
 
   const page = PAGE_BY_ID[resolvePageId(currentPage)];
   const truth = getRouteTruth(currentPage);
@@ -70,6 +79,18 @@ export function OperatorContextBar() {
       <div className="operator-context-actions">
         <button
           type="button"
+          className={cn('operator-context-hud-toggle', telemetryHudOpen && 'is-open')}
+          onClick={toggleTelemetryHud}
+          aria-expanded={telemetryHudOpen}
+          aria-label={telemetryHudOpen ? 'Collapse telemetry HUD strips' : 'Expand telemetry HUD strips'}
+          title="Toggle System Pulse & Authority Matrix strips"
+        >
+          <span>HUD</span>
+          <ChevronDown className={cn('h-3 w-3 transition-transform', telemetryHudOpen && 'rotate-180')} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
           className="operator-context-command"
           onClick={() => setCommandPaletteOpen(true)}
           aria-label="Open operator command palette"
@@ -84,13 +105,20 @@ export function OperatorContextBar() {
             <button
               key={value}
               type="button"
-              className={cn('operator-density-button', density === value && 'is-active')}
+              className={cn('operator-density-button relative', density === value && 'is-active')}
               onClick={() => setDensity(value)}
               aria-label={`${label} density`}
               aria-pressed={density === value}
-              title={label}
+              title={`${label} density`}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {density === value && (
+                <motion.span
+                  layoutId="kdo-density-pill"
+                  className="kdo-density-pill"
+                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                />
+              )}
+              <Icon className="h-3.5 w-3.5 relative z-10" aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -111,7 +139,7 @@ export function OperatorContextBar() {
           onClick={toggleFocusMode}
           aria-label={focusMode ? 'Exit focus mode' : 'Enter focus mode'}
           aria-pressed={focusMode}
-          title={focusMode ? 'Exit focus mode' : 'Focus mode'}
+          title={focusMode ? 'Exit focus mode (Ctrl+\\)' : 'Focus mode (Ctrl+\\)'}
         >
           {focusMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
         </button>
