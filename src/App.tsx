@@ -108,6 +108,7 @@ export default function App() {
             scopes: gateway.scopes || [],
             role: gateway.role as any,
             workspaceId: gateway.workspaceId,
+            principalId: gateway.principalId,
           });
         } else {
           // An inactive gateway session is authoritative. Clear the local
@@ -159,6 +160,7 @@ export default function App() {
           scopes: active ? (session.scopes || []) : [],
           role: active ? session.role : 'viewer',
           workspaceId: active ? session.workspaceId : undefined,
+          principalId: active ? session.principalId : undefined,
         });
         setIsAuthenticated(active);
       } catch (error) {
@@ -476,6 +478,7 @@ export default function App() {
               scopes: session.scopes || [],
               role: session.role,
               workspaceId: session.workspaceId,
+              principalId: session.principalId,
             });
             setIsAuthenticated(session.status === 'active');
           } catch {
