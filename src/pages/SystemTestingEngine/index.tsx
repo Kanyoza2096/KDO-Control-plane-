@@ -213,10 +213,16 @@ export function SystemTestingEnginePage() {
       const session = normalizeGatewaySession(await api.getSession());
       const state = useStore.getState();
       const allowedRole = session.role === 'owner';
-      if (session.status !== 'active' || !allowedRole || !(session.scopes.includes('*') || session.scopes.includes('control.read'))
-        || !session.workspaceId || session.workspaceId !== state.workspaceId
-        || session.workspaceId === 'platform') {
-        throw new Error('An active owner session with control.read in the selected workspace is required.');
+      const hasControlRead = session.scopes.includes('*') || session.scopes.includes('control.read');
+      const precheckFailures: string[] = [];
+      if (session.status !== 'active') precheckFailures.push(`session_not_active:${session.status}`);
+      if (!allowedRole) precheckFailures.push(`owner_role_required:${session.role || 'missing'}`);
+      if (!hasControlRead) precheckFailures.push('control_read_scope_missing');
+      if (!session.workspaceId) precheckFailures.push('session_workspace_missing');
+      else if (session.workspaceId !== state.workspaceId) precheckFailures.push('selected_workspace_mismatch');
+      if (session.workspaceId === 'platform') precheckFailures.push('platform_workspace_not_allowed');
+      if (precheckFailures.length) {
+        throw new Error(`MCP verification blocked before Gateway request: ${precheckFailures.join(', ')}`);
       }
 
       const endpoint = getKCPGRestBase().replace(/\/+$/, '') + '/system-testing/mcp';
