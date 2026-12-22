@@ -213,7 +213,7 @@ export function SystemTestingEnginePage() {
       const session = normalizeGatewaySession(await api.getSession());
       const state = useStore.getState();
       const allowedRole = session.role === 'owner';
-      if (session.status !== 'active' || !allowedRole || !session.scopes.includes('control.read')
+      if (session.status !== 'active' || !allowedRole || !(session.scopes.includes('*') || session.scopes.includes('control.read'))
         || !session.workspaceId || session.workspaceId !== state.workspaceId
         || session.workspaceId === 'platform') {
         throw new Error('An active owner session with control.read in the selected workspace is required.');
