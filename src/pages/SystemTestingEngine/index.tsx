@@ -239,7 +239,7 @@ export function SystemTestingEnginePage() {
       };
 
       const initialized = await call(1, 'initialize', {
-        protocolVersion: '2025-03-26',
+        protocolVersion: '2024-11-05',
         capabilities: {},
         clientInfo: { name: 'kdo-command-center-verifier', version: '1.0.0' },
       });
