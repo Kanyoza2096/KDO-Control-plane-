@@ -472,6 +472,7 @@ export default function App() {
               scopes?: string[];
               role?: any;
               workspaceId?: string;
+              principalId?: string;
                 }>('/auth/session');
             setCredentialSession({
               status: session.status as any,
