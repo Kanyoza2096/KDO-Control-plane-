@@ -3,6 +3,9 @@ import { Activity, AlertTriangle, CheckCircle2, CircleAlert, FlaskConical, Refre
 import { PageContainer } from '../../components/layout/PageContainer';
 import { api } from '../../lib/apiClient';
 import { SystemTestingAdvisoryPanel } from '../../components/system/SystemTestingAdvisoryPanel';
+import { useStore } from '../../store/useStore';
+import { normalizeGatewaySession } from '../../lib/sessionContract';
+import { getKCPGRestBase } from '../../lib/kcpgEndpoint';
 
 type Snapshot = {
   health?: any;
@@ -92,6 +95,8 @@ export function SystemTestingEnginePage() {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [selectedRunEvidence, setSelectedRunEvidence] = useState<any[]>([]);
   const [evidenceError, setEvidenceError] = useState<string | null>(null);
+  const [bridgeBusy, setBridgeBusy] = useState(false);
+  const [bridgeResult, setBridgeResult] = useState<{ status: 'passed' | 'failed'; checkedAt: string; protocol?: string; toolCount?: number; detail: string } | null>(null);
 
   const load = useCallback(async () => {
     const resources = [
@@ -199,6 +204,66 @@ export function SystemTestingEnginePage() {
     }
   };
 
+  const verifyMcpBridge = async () => {
+    setBridgeBusy(true);
+    setBridgeResult(null);
+    try {
+      // Refresh the authoritative session immediately before the check. The
+      // bridge receives only the browser's existing secure session cookie.
+      const session = normalizeGatewaySession(await api.getSession());
+      const state = useStore.getState();
+      const allowedRole = session.role === 'owner' || session.role === 'admin';
+      if (session.status !== 'active' || !allowedRole || !session.scopes.includes('control.read')
+        || !session.workspaceId || session.workspaceId !== state.workspaceId
+        || session.workspaceId === 'platform') {
+        throw new Error('An active owner/admin session with control.read in the selected workspace is required.');
+      }
+
+      const endpoint = getKCPGRestBase().replace(/\/+$/, '') + '/system-testing/mcp';
+      const call = async (id: number, method: string, params?: Record<string, unknown>) => {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) }),
+        });
+        let payload: any = null;
+        try { payload = await response.json(); } catch { /* contract error below */ }
+        if (!response.ok || !payload || payload.jsonrpc !== '2.0' || payload.error) {
+          const code = payload?.error?.code;
+          const message = typeof payload?.error?.message === 'string' ? payload.error.message : '';
+          throw new Error(message || (code ? 'MCP request rejected (' + code + ')' : 'Gateway returned HTTP ' + response.status));
+        }
+        return payload.result;
+      };
+
+      const initialized = await call(1, 'initialize', {
+        protocolVersion: '2025-03-26',
+        capabilities: {},
+        clientInfo: { name: 'kdo-command-center-verifier', version: '1.0.0' },
+      });
+      const listed = await call(2, 'tools/list');
+      const tools = Array.isArray(listed?.tools) ? listed.tools : [];
+      if (!tools.some((tool: any) => tool?.name === 'kdo_testing_health')) {
+        throw new Error('The bridge responded, but the read-only KDO health tool was not advertised.');
+      }
+      const health = await call(3, 'tools/call', { name: 'kdo_testing_health', arguments: {} });
+      if (health?.isError === true) throw new Error('The bridge connected, but the KDO health tool returned an error.');
+      setBridgeResult({
+        status: 'passed',
+        checkedAt: new Date().toISOString(),
+        protocol: String(initialized?.protocolVersion || 'negotiated'),
+        toolCount: tools.length,
+        detail: 'Initialize, read-only tool discovery and the KDO health tool all returned successfully.',
+      });
+    } catch (error) {
+      setBridgeResult({ status: 'failed', checkedAt: new Date().toISOString(), detail: error instanceof Error ? error.message.slice(0, 240) : 'The read-only MCP verification failed.' });
+    } finally {
+      setBridgeBusy(false);
+    }
+  };
+
   const enqueueWholeKdoRun = async () => {
     setBusy('run');
     setErrors((current) => { const next = { ...current }; delete next.run; return next; });
@@ -271,6 +336,22 @@ export function SystemTestingEnginePage() {
       </section>
 
       <SystemTestingAdvisoryPanel />
+
+      <section className="rounded-2xl border border-violet-400/20 bg-violet-400/[0.035] p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-white">Authenticated MCP bridge verification</div>
+            <p className="mt-1 text-xs leading-5 text-slate-400">Uses this Command Center session to verify the KCPG-to-KDO bridge. The check is restricted to initialize, tools/list and the read-only KDO health tool. No credentials are displayed or stored, and no test is enqueued.</p>
+            <div className="mt-2 text-[10px] font-mono text-slate-500">Requires an active owner/admin session, control.read and the selected workspace.</div>
+          </div>
+          <button type="button" onClick={() => void verifyMcpBridge()} disabled={bridgeBusy} className="shrink-0 rounded-xl border border-violet-300/25 bg-violet-300/10 px-4 py-2.5 text-xs font-semibold text-violet-100 disabled:cursor-not-allowed disabled:opacity-50">{bridgeBusy ? 'Verifying…' : 'Verify MCP connection'}</button>
+        </div>
+        {bridgeResult && <div className={'mt-3 rounded-xl border p-3 ' + (bridgeResult.status === 'passed' ? 'border-emerald-400/20 bg-emerald-400/[0.04]' : 'border-amber-400/20 bg-amber-400/[0.04]')}>
+          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-200">Verification {bridgeResult.status === 'passed' ? 'passed' : 'not passed'}</span><span className="text-[10px] text-slate-500">{formatTimestamp(bridgeResult.checkedAt)}</span></div>
+          <p className="mt-2 text-xs leading-5 text-slate-300">{bridgeResult.detail}</p>
+          {bridgeResult.status === 'passed' && <div className="mt-2 flex flex-wrap gap-3 text-[10px] font-mono text-slate-400"><span>Protocol: {bridgeResult.protocol}</span><span>Read-only tools exposed: {bridgeResult.toolCount}</span></div>}
+        </div>}
+      </section>
 
       <section className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.035] p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
