@@ -5,11 +5,12 @@ import { ResilienceBanner } from './components/system/ResilienceBanner';
 import { installFrontendPerformanceObservers } from './lib/frontendObservability';
 import { subscribeToAuthoritativeSessionRefresh } from './lib/sessionAuthoritySync';
 import { useEffect, useState, useCallback, Suspense } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { useStore, apiClient } from './store/useStore';
 import { parseLiveDashboard } from './lib/contracts';
 import { hasDashboardEvidence } from './lib/observability';
+import { cn } from './lib/utils';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { CommandBar } from './components/layout/CommandBar';
@@ -31,6 +32,7 @@ import { CommandConsole } from './components/system/CommandConsole';
 import { OperatorMissionCenter } from './components/system/OperatorMissionCenter';
 import { SkipNavigation } from './components/system/SkipNavigation';
 import { FrontendErrorBoundary } from './components/system/FrontendErrorBoundary';
+import { ShortcutMatrixModal } from './components/system/ShortcutMatrixModal';
 import { useOperatorWorkspaceStore } from './store/useOperatorWorkspaceStore';
 
 export default function App() {
@@ -74,8 +76,17 @@ export default function App() {
   }, []);
   const focusMode = useOperatorWorkspaceStore((s) => s.focusMode);
   const density = useOperatorWorkspaceStore((s) => s.density);
+  const telemetryHudOpen = useOperatorWorkspaceStore((s) => s.telemetryHudOpen);
+  const shortcutsOpen = useOperatorWorkspaceStore((s) => s.shortcutsOpen);
+  const setShortcutsOpen = useOperatorWorkspaceStore((s) => s.setShortcutsOpen);
 
   useEffect(() => installFrontendPerformanceObservers(), []);
+
+  useEffect(() => {
+    const onToggleShortcuts = () => setShortcutsOpen(true);
+    window.addEventListener('kdo:toggle-shortcuts', onToggleShortcuts);
+    return () => window.removeEventListener('kdo:toggle-shortcuts', onToggleShortcuts);
+  }, [setShortcutsOpen]);
 
   // ─── Auth via Gateway ONLY ───
   useEffect(() => {
@@ -480,17 +491,34 @@ export default function App() {
   const pageDef = PAGE_BY_ID[pageId] || PAGE_BY_ID.dashboard;
   const PageComponent = pageDef.component;
 
+  const showHudDrawer = !focusMode && (telemetryHudOpen || telemetryError || density === 'wallboard');
+
   return (
-    <div className="kdo-app-shell min-h-screen md:h-dvh md:min-h-dvh md:max-h-dvh overflow-visible md:overflow-hidden text-slate-100 flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100">
+    <MotionConfig reducedMotion="user">
+    <div className={cn('kdo-app-shell min-h-screen md:h-dvh md:min-h-dvh md:max-h-dvh overflow-visible md:overflow-hidden text-slate-100 flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100', focusMode && 'is-focus-mode', `is-density-${density}`)}>
       <SkipNavigation targetId="main-content" />
       <PWAController />
       <GlobalConfirmHost />
       <CommandBar />
-      <Navbar />
-      <SyncHealthStrip />
-      <SystemPulse />
-      {/* Global floating diagnostics/payload launchers intentionally omitted: they obscured mobile page content. */}
-      <AuthorityStateBar />
+      <ShortcutMatrixModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      {!focusMode && <Navbar />}
+      {!focusMode && <SyncHealthStrip />}
+      <AnimatePresence initial={false}>
+        {showHudDrawer && (
+          <motion.div
+            key="kdo-hud-drawer"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden shrink-0"
+          >
+            <SystemPulse />
+            {/* Global floating diagnostics/payload launchers intentionally omitted: they obscured mobile page content. */}
+            <AuthorityStateBar />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <CommandAuthorityStatus />
       <OperatorContextBar />
       <OperatorInspector />
@@ -575,5 +603,6 @@ export default function App() {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

@@ -1,0 +1,698 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   KDO Next-Gen Command Center Layer
+   - Precision pointer-tracking tactile surfaces (zero-rerender CSS vars)
+   - True multi-mode density engine (comfortable | compact | wallboard)
+   - Focus Mode desktop sidebar collapse & compact HUD framing
+   - Interactive topology, sparklines, circular gauges, split-pane command deck
+   - Full light-theme parity & prefers-reduced-motion compliance
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Pointer-Tracking Tactile Surface ──────────────────────────────────── */
+.kdo-tactile-surface {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+}
+.kdo-tactile-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(34, 211, 238, 0.085),
+    transparent 62%
+  );
+}
+.kdo-tactile-surface:hover::after {
+  opacity: 1;
+}
+
+/* ── Telemetry Gauge Ring & Waveform & Mission Clock ───────────────────── */
+.kdo-gauge-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.kdo-gauge-ring__value {
+  position: absolute;
+  font-family: var(--kdo-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kdo-waveform {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+.kdo-waveform i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 999px;
+  background: #64748b;
+  transform-origin: center;
+  transition: background-color 180ms ease;
+}
+.kdo-waveform.is-live i {
+  background: #22d3ee;
+  animation: kdo-wave 1.15s ease-in-out infinite;
+}
+.kdo-waveform.is-live i:nth-child(2) { animation-delay: 140ms; }
+.kdo-waveform.is-live i:nth-child(3) { animation-delay: 280ms; }
+.kdo-waveform.is-live i:nth-child(4) { animation-delay: 420ms; }
+.kdo-waveform.is-live i:nth-child(5) { animation-delay: 560ms; }
+
+@keyframes kdo-wave {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.65; }
+  50% { transform: scaleY(1.85); opacity: 1; }
+}
+
+.kdo-mission-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.52);
+  font-family: var(--kdo-font-mono);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.kdo-mission-clock__label {
+  color: #67e8f9;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.kdo-mission-clock__time {
+  color: #e2e8f0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.kdo-mission-clock__fps {
+  border-left: 1px solid rgba(148, 163, 184, 0.18);
+  padding-left: 6px;
+  color: #94a3b8;
+  font-size: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Precision Interactive Sparkline ───────────────────────────────────── */
+.kdo-sparkline-wrap {
+  position: relative;
+  padding-top: 18px;
+  cursor: crosshair;
+}
+.kdo-sparkline-meta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--kdo-font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+.kdo-sparkline-meta strong {
+  margin-left: auto;
+  font-weight: 700;
+}
+.kdo-sparkline-svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+.kdo-sparkline-beacon {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px currentColor;
+  pointer-events: none;
+}
+
+/* ── HUD Drawer Toggle & Animated Density Pills ────────────────────────── */
+.operator-context-hud-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.55);
+  color: #94a3b8;
+  font-family: var(--kdo-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+.operator-context-hud-toggle:hover,
+.operator-context-hud-toggle.is-open {
+  border-color: rgba(34, 211, 238, 0.35);
+  color: #cffafe;
+  background: rgba(34, 211, 238, 0.09);
+}
+.kdo-density-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+}
+
+/* ── Sidebar Motion Highlight ──────────────────────────────────────────── */
+.kdo-nav-motion-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.13), rgba(56, 189, 248, 0.04));
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  pointer-events: none;
+}
+
+/* ── Focus Mode (Desktop collapses left nav for maximum cockpit width) ──── */
+@media (min-width: 768px) {
+  .kdo-focus-mode .kdo-sidebar {
+    display: none !important;
+  }
+  .kdo-focus-mode .kdo-page-host {
+    max-width: 100%;
+  }
+}
+
+/* ── Density Engine: Comfortable / Compact / Wallboard ─────────────────── */
+.is-density-compact .kdo-topbar {
+  min-height: 52px;
+  height: 52px;
+}
+.is-density-compact .operator-context-bar {
+  min-height: 36px;
+  padding-block: 4px;
+}
+.is-density-compact .mc-page {
+  padding: 8px;
+  gap: 10px;
+}
+.is-density-compact .mc-hero {
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+.is-density-compact .mc-title {
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+}
+.is-density-compact .mc-evidence {
+  min-height: 94px;
+  padding: 11px 13px;
+}
+.is-density-compact .mc-panel {
+  padding: 12px 14px;
+}
+.is-density-compact .kdo-priority-card {
+  padding: 0.55rem 0.7rem;
+}
+
+.is-density-wallboard .mc-page {
+  width: 100%;
+  max-width: none;
+  gap: 20px;
+  padding: 16px 22px;
+}
+.is-density-wallboard .mc-value {
+  font-size: clamp(26px, 2.5vw, 34px);
+}
+
+/* ── Cockpit Lens Switcher ─────────────────────────────────────────────── */
+.kdo-lens-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 11px;
+  background: rgba(3, 8, 17, 0.55);
+}
+.kdo-lens-tab {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #94a3b8;
+  font-family: var(--kdo-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.kdo-lens-tab:hover {
+  color: #e2e8f0;
+}
+.kdo-lens-tab.is-active {
+  color: #cffafe;
+}
+.kdo-lens-tab__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(34, 211, 238, 0.34);
+  background: rgba(34, 211, 238, 0.11);
+}
+
+/* ── Priority Card Beacon & Evidence Latency Track ─────────────────────── */
+.kdo-priority-card-wrap {
+  border-radius: 0.9rem;
+}
+.kdo-priority-card__icon {
+  position: relative;
+}
+.kdo-priority-beacon {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+}
+
+.kdo-latency-track {
+  margin-top: 4px;
+  height: 2px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+}
+.kdo-latency-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #22d3ee;
+}
+.kdo-latency-track span.is-warn {
+  background: #fbbf24;
+}
+
+/* ── Interactive Topology Explorer ─────────────────────────────────────── */
+.kdo-topology {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.kdo-topology__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kdo-topology__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.kdo-topology__search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  background: rgba(2, 6, 14, 0.55);
+  padding: 4px 8px;
+}
+.kdo-topology__search input {
+  width: 120px;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: var(--kdo-font-mono);
+  font-size: 10px;
+  outline: none;
+}
+.kdo-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  background: rgba(2, 6, 14, 0.6);
+}
+.kdo-segmented__btn {
+  position: relative;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-family: var(--kdo-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  cursor: pointer;
+}
+.kdo-segmented__btn.is-active {
+  color: #cffafe;
+}
+.kdo-segmented__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+}
+.kdo-topology__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.kdo-filter-chip {
+  padding: 3px 8px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.45);
+  color: #94a3b8;
+  font-family: var(--kdo-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.kdo-filter-chip:hover {
+  border-color: rgba(34, 211, 238, 0.3);
+  color: #e2e8f0;
+}
+.kdo-filter-chip.is-active {
+  border-color: rgba(34, 211, 238, 0.42);
+  background: rgba(34, 211, 238, 0.12);
+  color: #cffafe;
+}
+.kdo-mini-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.55);
+  color: #94a3b8;
+  cursor: pointer;
+}
+.kdo-mini-icon-btn:hover {
+  border-color: rgba(34, 211, 238, 0.35);
+  color: #e2e8f0;
+}
+.kdo-topology__stage {
+  position: relative;
+  height: 290px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(14, 116, 144, 0.08), transparent 65%),
+    rgba(2, 7, 15, 0.72);
+  transition: height 220ms ease;
+}
+.kdo-topology__stage.is-expanded {
+  height: 440px;
+}
+.kdo-topology__svg {
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+.kdo-topology__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  font-family: var(--kdo-font-mono);
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* ── Split-Pane Command Deck (⌘K) ──────────────────────────────────────── */
+.kdo-command-deck {
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 16px;
+  background: rgba(6, 12, 22, 0.96);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(22px);
+}
+.kdo-command-deck__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  background: rgba(2, 6, 14, 0.45);
+}
+.kdo-command-deck__tab {
+  position: relative;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-family: var(--kdo-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  cursor: pointer;
+}
+.kdo-command-deck__tab.is-active {
+  color: #cffafe;
+}
+.kdo-command-deck__tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(34, 211, 238, 0.34);
+  background: rgba(34, 211, 238, 0.12);
+}
+.kdo-command-deck__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  min-height: 300px;
+  max-height: 430px;
+}
+.kdo-command-deck__list {
+  overflow-y: auto;
+  padding-block: 8px;
+}
+.kdo-command-deck__preview {
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid rgba(148, 163, 184, 0.1);
+  background: rgba(3, 8, 17, 0.65);
+  padding: 16px;
+  overflow-y: auto;
+}
+.kdo-command-deck__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+  padding: 10px;
+  font-family: var(--kdo-font-mono);
+  font-size: 10px;
+  color: #94a3b8;
+}
+.kdo-command-deck__meta > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kdo-command-deck__meta b {
+  color: #e2e8f0;
+}
+
+/* ── Keyboard Shortcut Matrix Modal ────────────────────────────────────── */
+.kdo-shortcut-modal {
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 18px;
+  background: rgba(6, 12, 22, 0.97);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(22px);
+}
+.kdo-shortcut-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+.kdo-shortcut-modal__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(34, 211, 238, 0.26);
+  background: rgba(34, 211, 238, 0.1);
+}
+.kdo-shortcut-modal__eyebrow {
+  display: block;
+  font-family: var(--kdo-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #67e8f9;
+}
+.kdo-shortcut-modal__head h2 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.kdo-shortcut-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+}
+.kdo-shortcut-group h3 {
+  margin: 0 0 10px;
+  font-family: var(--kdo-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.kdo-shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kdo-shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+  padding: 9px 10px;
+}
+.kdo-shortcut-row strong {
+  display: block;
+  font-size: 11px;
+  color: #e2e8f0;
+}
+.kdo-shortcut-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #64748b;
+}
+.kdo-shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.kdo-shortcut-keys kbd,
+.kdo-shortcut-modal__foot kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 2px 6px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 6px;
+  background: rgba(2, 6, 14, 0.8);
+  font-family: var(--kdo-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.kdo-shortcut-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  font-family: var(--kdo-font-mono);
+  font-size: 10px;
+  color: #64748b;
+}
+
+/* ── Responsive Adjustments ────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .kdo-command-deck__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kdo-shortcut-modal__grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 62dvh;
+    overflow-y: auto;
+  }
+}
+
+/* ── Light Theme Parity ────────────────────────────────────────────────── */
+:root[data-kdo-theme="light"] .kdo-mission-clock {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+:root[data-kdo-theme="light"] .kdo-mission-clock__label { color: #0e7490; }
+:root[data-kdo-theme="light"] .kdo-mission-clock__time { color: #0f172a; }
+:root[data-kdo-theme="light"] .kdo-gauge-ring__value { color: #0f172a; }
+:root[data-kdo-theme="light"] .kdo-lens-bar {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+:root[data-kdo-theme="light"] .kdo-lens-tab { color: #475569; }
+:root[data-kdo-theme="light"] .kdo-lens-tab.is-active { color: #0e7490; }
+:root[data-kdo-theme="light"] .kdo-topology__stage {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+:root[data-kdo-theme="light"] .operator-context-hud-toggle {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+:root[data-kdo-theme="light"] .kdo-command-deck,
+:root[data-kdo-theme="light"] .kdo-shortcut-modal {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: #cbd5e1;
+}
+:root[data-kdo-theme="light"] .kdo-shortcut-modal__head h2 { color: #0f172a; }
+:root[data-kdo-theme="light"] .kdo-shortcut-row { background: #f8fafc; border-color: #e2e8f0; }
+:root[data-kdo-theme="light"] .kdo-shortcut-row strong { color: #0f172a; }
+
+/* ── Reduced Motion Safety Net ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .kdo-waveform.is-live i,
+  .kdo-tactile-surface::after,
+  .kdo-topology__svg {
+    animation: none !important;
+    transition: none !important;
+  }
+}

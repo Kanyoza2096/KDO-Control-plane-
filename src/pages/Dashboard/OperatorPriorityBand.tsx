@@ -5,6 +5,7 @@ import type { CommandCenterSituation } from '../../lib/commandCenter';
 import { normalizeGovernedActionTransaction } from '../../lib/kcpgDomainContracts';
 import { useStore } from '../../store/useStore';
 import { OperatorStatus, type OperatorStateTone } from '../../components/ui/OperatorState';
+import { AnimatedReadout, TactileSurface } from '../../components/ui/CommandPrimitives';
 import { cn } from '../../lib/utils';
 
 function rowsFrom(payload: unknown, keys: string[]): unknown[] | null {
@@ -50,16 +51,24 @@ function PriorityCard({
   tone: 'attention' | 'clear' | 'unknown';
   onClick: () => void;
 }) {
+  const showBeacon = tone === 'attention' && value !== null && value > 0;
   return (
-    <button type="button" className={cn('kdo-priority-card', `is-${tone}`)} onClick={onClick}>
-      <span className="kdo-priority-card__icon" aria-hidden="true"><Icon /></span>
-      <span className="kdo-priority-card__body">
-        <span className="kdo-priority-card__label">{label}</span>
-        <strong className="kdo-priority-card__value">{value === null ? '—' : value.toLocaleString()}</strong>
-        <span className="kdo-priority-card__detail">{detail}</span>
-      </span>
-      <ArrowUpRight className="kdo-priority-card__arrow" aria-hidden="true" />
-    </button>
+    <TactileSurface className={cn('kdo-priority-card-wrap')}>
+      <button type="button" className={cn('kdo-priority-card w-full', `is-${tone}`)} onClick={onClick}>
+        <span className="kdo-priority-card__icon" aria-hidden="true">
+          <Icon />
+          {showBeacon && <span className="kdo-priority-beacon" />}
+        </span>
+        <span className="kdo-priority-card__body">
+          <span className="kdo-priority-card__label">{label}</span>
+          <strong className="kdo-priority-card__value">
+            <AnimatedReadout value={value} />
+          </strong>
+          <span className="kdo-priority-card__detail">{detail}</span>
+        </span>
+        <ArrowUpRight className="kdo-priority-card__arrow" aria-hidden="true" />
+      </button>
+    </TactileSurface>
   );
 }
 
