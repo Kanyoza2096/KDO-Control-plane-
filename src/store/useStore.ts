@@ -596,9 +596,12 @@ interface ControlCenterState {
 
   credentialStatus: 'active' | 'expired' | 'revoked' | 'disconnected' | 'unknown';
   credentialScopes: string[];
+  /** Verified KCPG subject; memory-only identity metadata, never an authority grant. */
+  principalId?: string;
   setCredentialSession: (session: { status: 'active' | 'expired' | 'revoked' | 'disconnected' | 'unknown'; scopes?: string[];
   role?: 'viewer' | 'operator' | 'owner' | 'admin';
   workspaceId?: string;
+  principalId?: string;
   }) => void;
   socketConnected: boolean;
   setSocketConnected: (connected: boolean) => void;
@@ -827,6 +830,7 @@ export const useStore = create<ControlCenterState>()(
 
       credentialStatus: 'disconnected',
       credentialScopes: [],
+      principalId: undefined,
       setCredentialSession: (session) => {
         clearLegacyAuthStorage();
 
@@ -851,6 +855,11 @@ export const useStore = create<ControlCenterState>()(
           isAuthenticated: authenticated,
           credentialStatus: session.status,
           credentialScopes: authorized ? scopes : [],
+          // This comes only from the authoritative GET /auth/session response.
+          // It is intentionally memory-only and is cleared on disconnect.
+          principalId: authenticated && typeof session.principalId === 'string' && session.principalId.trim()
+            ? session.principalId.trim()
+            : undefined,
           operatorRole: role || 'viewer',
           workspaceId,
           authorityState: deriveAuthorityState({

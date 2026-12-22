@@ -190,7 +190,8 @@
     "test:p169": "node --import tsx scripts/phase169-operational-attention-certify.mjs",
     "test:p170": "node --import tsx scripts/phase170-ai-brain-ui-certify.mjs",
     "test:p171": "node scripts/phase171-director-publish-handoff-certify.mjs",
-    "test:engineering-conversation-first": "node scripts/engineering-conversation-first-certify.mjs"
+    "test:engineering-conversation-first": "node scripts/engineering-conversation-first-certify.mjs",
+    "test:principal-session": "node --import tsx scripts/kcpg-principal-session-certify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
