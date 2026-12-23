@@ -103,6 +103,7 @@ export const PAGE_REGISTRY: PageDef[] = [
 
 
   { id: 'metaengine', label: 'Meta Engine', tier: 'critical', level: 'intelligence', component: L(() => import('./MetaEngine'), 'MetaEnginePage') , contractStatus: getPageContractAlignment('metaengine').status },
+  { id: 'orchestration-graph', label: 'Orchestration Graph', tier: 'critical', level: 'intelligence', component: L(() => import('./OrchestrationGraph'), 'OrchestrationGraphPage'), contractStatus: 'backend-bound' },
   { id: 'condition', label: 'Condition Engine', tier: 'secondary', level: 'intelligence', component: L(() => import('./ConditionEngine'), 'ConditionEnginePage') , contractStatus: getPageContractAlignment('condition').status },
   { id: 'aiengine', legacy: true, label: 'AI Center', tier: 'secondary', level: 'intelligence', component: L(() => import('./AIEngine'), 'AIEnginePage') , contractStatus: getPageContractAlignment('aiengine').status },
   { id: 'aichat', label: 'Intelligence Nexus', tier: 'critical', level: 'intelligence', component: L(() => import('./AIChat'), 'AIChatPage') , contractStatus: getPageContractAlignment('aichat').status },
