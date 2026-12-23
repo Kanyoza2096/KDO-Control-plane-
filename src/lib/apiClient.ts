@@ -578,6 +578,9 @@ export const api = {
   getDirectorImpact: () => request(directorUrl('/diagnostics/impact')),
   getDirectorRecoveryPlans: () => request(directorUrl('/diagnostics/recovery-plans')),
   getDirectorMissions: (limit = 100, offset = 0) => request(directorUrl(`/missions?limit=${Math.min(100, Math.max(1, limit))}&offset=${Math.max(0, offset)}`)),
+  // Skill Ecosystem inspection is workspace-scoped and read-only. The route parameter is an envelope key, not a mission launch.
+  getDirectorSkillCatalog: () => request(directorUrl('/missions/workspace/orchestration/skills/catalog?probe_persistence=true')),
+  getDirectorSkillOutcomes: (limit = 100) => request(directorUrl(`/missions/workspace/orchestration/skills/outcomes?limit=${Math.min(200, Math.max(1, limit))}`)),
   getDirectorPlatformIncidents: (limit = 25, offset = 0) => request(directorUrl(`/platform/incidents?limit=${Math.min(100, Math.max(1, limit))}&offset=${Math.max(0, offset)}`)),
   getDirectorPlatformIncidentControl: (missionId: string, limit = 100) => request(directorUrl(`/platform/incidents/${encodeURIComponent(missionId)}/control?limit=${Math.min(200, Math.max(1, limit))}`)),
   getDirectorMissionGraph: (missionId?: string) => request(directorUrl(`/missions/graph${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ''}`)),
