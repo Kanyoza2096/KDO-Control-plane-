@@ -68,6 +68,7 @@ const PAGE_ICONS: Record<string, ReactNode> = {
   switch: <Zap />,
   council: <Users />,
   director: <Radio />,
+  'skill-ecosystem': <Layers />,
   workforce: <Bot />,
   metaengine: <Cpu />,
   condition: <Activity />,
