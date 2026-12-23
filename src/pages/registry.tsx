@@ -86,6 +86,7 @@ export const PAGE_REGISTRY: PageDef[] = [
   { id: 'brain', label: 'AI Brain', tier: 'critical', level: 'intelligence', component: L(() => import('./AIBrain'), 'AIBrainPage') , contractStatus: getPageContractAlignment('brain').status },
   { id: 'council', label: 'Council', tier: 'critical', level: 'intelligence', component: L(() => import('./Council'), 'CouncilDecisionCenterPage') , contractStatus: getPageContractAlignment('council').status },
   { id: 'director', label: 'Director', tier: 'critical', level: 'intelligence', component: L(() => import('./Director'), 'DirectorPage') , contractStatus: getPageContractAlignment('director').status },
+  { id: 'skill-ecosystem', label: 'Skill Ecosystem', tier: 'critical', level: 'intelligence', component: L(() => import('./SkillEcosystem'), 'SkillEcosystemPage'), contractStatus: 'backend-bound' },
   { id: 'workforce', legacy: true, label: 'AI Workforce', tier: 'critical', level: 'intelligence', component: L(() => import('./AIWorkforce'), 'AIWorkforcePage') , contractStatus: getPageContractAlignment('workforce').status },
   { id: 'workforce-operations', label: 'Workforce Operations', tier: 'critical', level: 'intelligence', component: L(() => import('./WorkforceOperations'), 'WorkforceOperationsPage') , contractStatus: 'backend-bound' },
   { id: 'governance-operations', label: 'Governance Operations', legacy: true, tier: 'critical', level: 'governance', component: L(() => import('./GovernanceOperations'), 'GovernanceOperationsPage') , contractStatus: 'backend-bound' },
