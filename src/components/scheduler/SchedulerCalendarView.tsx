@@ -562,6 +562,7 @@ export function SchedulerCalendarView({
         <div
           role="grid"
           aria-label={`${monthGrid.monthLabel} schedule calendar`}
+          tabIndex={0}
           className="kdo-calendar-grid"
           onKeyDown={handleGridKeyDown}
         >
@@ -1144,6 +1145,7 @@ export function ScheduleDetailDrawer({
   return createPortal(
     <div
       className="kdo-calendar-drawer-backdrop"
+      role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

@@ -228,7 +228,7 @@ export function normalizeCommandDispatch(value: unknown): KCPGCommandDispatch | 
     status: typeof r?.status === 'number' ? r.status : undefined,
     command,
     data: r?.data,
-    transaction,
+    transaction: transaction ?? undefined,
     replay: r?.replay === true,
     verification: record(r?.verification) ? {
       required: (r!.verification as Record<string, unknown>).required === true,
@@ -255,7 +255,7 @@ export function normalizeJob(value: unknown): KCPGJobSummary | null {
     brandId: text(r?.brand_id) || text(r?.brandId),
     createdAt: text(r?.created_at) || text(r?.createdAt),
     updatedAt: text(r?.updated_at) || text(r?.updatedAt),
-    raw: r,
+    raw: r ?? {},
   };
 }
 

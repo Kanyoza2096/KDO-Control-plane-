@@ -41,8 +41,9 @@ export function InferenceOutput({
       </div>
 
       <div className="space-y-2">
-        <label className="text-slate-400 block text-[11px]">System Reasoning Prompt</label>
+        <label htmlFor="inference-prompt" className="text-slate-400 block text-[11px]">System Reasoning Prompt</label>
         <textarea
+          id="inference-prompt"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           className="w-full h-24 p-3 rounded-xl bg-slate-950/80 border border-white/10 text-slate-200 text-xs font-mono focus:outline-none focus:border-cyan-400 resize-none"
@@ -61,7 +62,7 @@ export function InferenceOutput({
 
       {output && (
         <div className="pt-2">
-          <label className="text-slate-400 block text-[11px] mb-1">Generated Output Stream</label>
+          <span className="text-slate-400 block text-[11px] mb-1">Generated Output Stream</span>
           {parseStructuredOutput(output) ? <div className="rounded-xl border border-cyan-500/20 bg-slate-950/70 p-3"><StructuredRecord value={parseStructuredOutput(output)} /></div> : <pre className="overflow-x-auto p-3.5 rounded-xl bg-slate-950/90 border border-cyan-500/30 text-cyan-300 text-xs font-mono whitespace-pre-wrap break-words leading-relaxed">{output}</pre>}
         </div>
       )}

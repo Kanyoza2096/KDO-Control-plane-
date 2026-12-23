@@ -12,7 +12,7 @@ import {
 
 export async function listKCPGCommands(): Promise<KCPGCommandDescriptor[]> {
   const raw = await api.getControlCommands();
-  const rows = Array.isArray(raw) ? raw : (raw?.commands ?? []);
+  const rows: unknown[] = Array.isArray(raw) ? raw : (raw?.commands ?? []);
   return rows.map(normalizeCommandDescriptor).filter((v): v is KCPGCommandDescriptor => v !== null);
 }
 
@@ -29,7 +29,7 @@ export async function getKCPGJob(jobId: string): Promise<KCPGJobSummary | null> 
 
 export async function getKCPGJobs(): Promise<KCPGJobSummary[]> {
   const raw = await api.getJobs();
-  const rows = Array.isArray(raw) ? raw : (raw?.jobs ?? raw?.items ?? raw?.data ?? []);
+  const rows: unknown[] = Array.isArray(raw) ? raw : (raw?.jobs ?? raw?.items ?? raw?.data ?? []);
   return rows.map(normalizeJob).filter((v): v is KCPGJobSummary => v !== null);
 }
 

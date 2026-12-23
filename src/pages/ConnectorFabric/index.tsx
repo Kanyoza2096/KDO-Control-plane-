@@ -224,11 +224,15 @@ function ConnectorDrawer({ connectorKey, health, onClose }: {
   const cfg = STATUS_CONFIG[status];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button
+        type="button"
+        aria-label="Close connector details"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      />
       <div
         className="relative w-full max-w-lg bg-[#0a0e17] border-l border-white/5 overflow-y-auto animate-fade-in-up"
-        onClick={e => e.stopPropagation()}
       >
         <div className="p-6 space-y-5">
           <div className="flex items-center justify-between">

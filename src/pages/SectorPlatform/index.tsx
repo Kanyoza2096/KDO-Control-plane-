@@ -58,7 +58,7 @@ export function SectorPlatformPage() {
     if (version !== requestVersion.current || useStore.getState().workspaceId !== requestedWorkspace) return;
 
     const errors: string[] = [];
-    const valid = (value: any) => value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string';
+    const valid = (value: any): value is Record<string, any> => Boolean(value && typeof value === 'object' && value.ok !== false && typeof value.error !== 'string');
     const capabilityPayload = capabilityResult.status === 'fulfilled' ? capabilityResult.value : null;
     if (capabilityResult.status === 'fulfilled' && valid(capabilityPayload)) {
       if (Array.isArray(capabilityPayload.capabilities) || Array.isArray((capabilityPayload as any).items) || Array.isArray((capabilityPayload as any).data)) {

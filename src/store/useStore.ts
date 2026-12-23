@@ -5,6 +5,10 @@ import { INITIAL_AUTHORITY_SNAPSHOT, deriveAuthorityState, type AuthoritySnapsho
 import { INITIAL_GUARDIAN, type GuardianSnapshot } from '../lib/commandGuardian';
 import type { AutonomyLevel } from '../lib/autonomyPolicy';
 import { runGovernedCommand, type CommandRunResult } from '../lib/controlPlaneCommands';
+import { normalizeRestEndpoint, safeStorage, sanitizeHttpDiagnosticText, type HttpLog } from './storeInternals';
+
+// Preserve the historical public surface: these helpers used to live here.
+export { normalizeRestEndpoint, safeStorage, sanitizeHttpDiagnosticText, type HttpLog } from './storeInternals';
 
 // ─── TYPES ──────────────────────────────────────────────────────
 
@@ -152,16 +156,6 @@ export interface MetricsHistoryPoint {
   cpu: number;
 }
 
-// ─── URL HELPERS ────────────────────────────────────────────────
-
-function normalizeRestEndpoint(raw: string): string {
-  let url = (raw || '').trim().replace(/\/+$/, '');
-  if (!url) return '';
-  url = url.replace(/^ws:\/\//i, 'http://').replace(/^wss:\/\//i, 'https://');
-  if (!/\/api\/v1$/i.test(url)) url = `${url}/api/v1`;
-  return url;
-}
-
 // ─── CONFIGURATION ─────────────────────────────────────────────
 
 const DEFAULT_GATEWAY = typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:3100';
@@ -187,63 +181,7 @@ export const API_CONFIG = {
   RETRY_DELAY: 1000,
 };
 
-// ─── SAFE STORAGE ──────────────────────────────────────────────
-
-export const safeStorage = {
-  getItem<T>(key: string, fallback: T): T {
-    if (typeof window === 'undefined') return fallback;
-    try {
-      const item = localStorage.getItem(key);
-      if (!item) return fallback;
-      return JSON.parse(item) as T;
-    } catch {
-      return fallback;
-    }
-  },
-  setItem<T>(key: string, value: T): boolean {
-    if (typeof window === 'undefined') return false;
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  removeItem(key: string): boolean {
-    if (typeof window === 'undefined') return false;
-    try {
-      localStorage.removeItem(key);
-      return true;
-    } catch {
-      return false;
-    }
-  },
-};
-
 // ─── API CLIENT ─────────────────────────────────────────────────
-
-export interface HttpLog {
-  id: string;
-  method: string;
-  url: string;
-  status: number | null;
-  error: string;
-  page: string;
-  timestamp: string;
-  durationMs?: number | null;
-  contentType?: string | null;
-  correlationId?: string | null;
-}
-
-function sanitizeHttpDiagnosticText(value: unknown): string {
-  let text = typeof value === 'string' ? value : String(value ?? '');
-  text = text
-    .replace(/\bBearer\s+[^\s,;]+/gi, 'Bearer [REDACTED]')
-    .replace(/(authorization|cookie|set-cookie|x-api-key|access[_-]?token|refresh[_-]?token|master[_-]?token)(\s*[:=]\s*)[^\s,;]+/gi, '$1$2[REDACTED]')
-    .replace(/\beyJ[a-zA-Z0-9_-]{8,}\.[a-zA-Z0-9_-]{8,}\.[a-zA-Z0-9_-]{8,}\b/g, '[REDACTED_JWT]')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ');
-  return text.slice(0, 1000);
-}
 
 export class APIError extends Error {
   constructor(

@@ -54,6 +54,10 @@ export default function App() {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [telemetryError, setTelemetryError] = useState(false);
+  // Bounded, candid boot: staged status text + a retry escape hatch so a slow
+  // or unreachable gateway never traps the operator on a frozen spinner.
+  const [bootStage, setBootStage] = useState<'contacting' | 'session' | 'slow'>('contacting');
+  const [bootNonce, setBootNonce] = useState(0);
 
   const applyOrganismEvidence = useCallback((payload: any) => {
     const organism = payload?.organism || payload?.vitals?.organism || payload?.metrics?.organism;
@@ -91,13 +95,31 @@ export default function App() {
   // ─── Auth via Gateway ONLY ───
   useEffect(() => {
     let mounted = true;
+    let slowTimer: number | undefined;
 
     const initAuth = async () => {
+      setBootStage('contacting');
+
+      // If the gateway takes unusually long, say so instead of leaving the
+      // operator staring at an unchanging spinner.
+      slowTimer = window.setTimeout(() => {
+        if (mounted) setBootStage('slow');
+      }, 9000);
+
       try {
         console.log('🔐 Initializing auth via Gateway...');
+        setBootStage('session');
 
-        // ✅ Check session via Gateway
-        const gateway = normalizeGatewaySession(await apiClient.get('/auth/session'));
+        // Bound the boot: a hung gateway must not trap the operator on the
+        // initializing screen for the client's full 30s default.
+        const gateway = normalizeGatewaySession(
+          await Promise.race([
+            apiClient.get('/auth/session'),
+            new Promise((_, reject) =>
+              window.setTimeout(() => reject(new Error('Gateway did not respond within 15s')), 15000)
+            ),
+          ])
+        );
 
         const isActive = gateway.status === 'active';
         console.log('🔐 Gateway session status:', gateway?.status);
@@ -124,9 +146,14 @@ export default function App() {
       } catch (err) {
         console.warn('[Auth] Gateway session failed:', err);
         if (mounted) {
+          // Be candid: a gateway we could not reach is an error with a retry,
+          // not a silent drop to the login screen.
           setIsAuthenticated(false);
+          setAuthError(err instanceof Error ? err.message : 'Unable to reach the gateway');
           setIsAuthLoading(false);
         }
+      } finally {
+        if (slowTimer) window.clearTimeout(slowTimer);
       }
     };
 
@@ -134,8 +161,9 @@ export default function App() {
 
     return () => {
       mounted = false;
+      if (slowTimer) window.clearTimeout(slowTimer);
     };
-  }, [setIsAuthenticated, setCredentialSession]);
+  }, [setIsAuthenticated, setCredentialSession, bootNonce]);
 
   // ─── Authoritative session freshness ───
   // Keep an open Command Center synchronized with gateway role/scope/workspace
@@ -298,9 +326,31 @@ export default function App() {
 
   useEffect(() => {
     if (!isAuthenticated) return;
+    let timer: number | undefined;
+
+    // Self-scheduling loop instead of a fixed interval: skip reads while the
+    // tab is backgrounded (no redundant gateway load) and add jitter so many
+    // open tabs do not synchronize into a burst. Returning to the tab triggers
+    // an immediate refresh, so the operator never sees stale telemetry.
+    const schedule = (delay: number) => {
+      timer = window.setTimeout(async () => {
+        if (document.visibilityState === 'visible') await syncLiveStats();
+        schedule(5000 + Math.random() * 1500);
+      }, delay);
+    };
+
     syncLiveStats();
-    const interval = setInterval(syncLiveStats, 5000);
-    return () => clearInterval(interval);
+    schedule(5000);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void syncLiveStats();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [isAuthenticated, syncLiveStats]);
 
   // Establish organism-link evidence separately from generic dashboard telemetry.
@@ -427,9 +477,30 @@ export default function App() {
           <div className="relative">
             <div className="animate-spin w-12 h-12 border-2 border-cyan-400 border-t-transparent rounded-full" />
           </div>
-          <span className="font-mono text-xs text-slate-400 tracking-wider">
-            INITIALIZING CONTROL PLANE...
+          <span
+            role="status"
+            aria-live="polite"
+            className="font-mono text-xs text-slate-400 tracking-wider"
+          >
+            {bootStage === 'contacting'
+              ? 'INITIALIZING CONTROL PLANE...'
+              : bootStage === 'session'
+                ? 'AWAITING AUTHORITATIVE SESSION...'
+                : 'GATEWAY IS TAKING LONGER THAN EXPECTED...'}
           </span>
+          {bootStage === 'slow' && (
+            <button
+              onClick={() => {
+                setAuthError(null);
+                setBootStage('contacting');
+                setIsAuthLoading(true);
+                setBootNonce((n) => n + 1);
+              }}
+              className="px-4 py-2 text-xs font-mono text-cyan-300 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/10 cursor-pointer"
+            >
+              RETRY NOW
+            </button>
+          )}
         </div>
       </div>
     );

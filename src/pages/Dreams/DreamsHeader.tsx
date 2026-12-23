@@ -2,8 +2,8 @@ import { Badge } from '../../components/ui/Badge';
 import { Sparkles } from 'lucide-react';
 
 interface DreamsHeaderProps {
-  dreamCount: number;
-  lastDreamTime: string;
+  dreamCount: number | null;
+  lastDreamTime: string | null;
 }
 
 export function DreamsHeader({ dreamCount, lastDreamTime }: DreamsHeaderProps) {
@@ -21,10 +21,10 @@ export function DreamsHeader({ dreamCount, lastDreamTime }: DreamsHeaderProps) {
 
       <div className="flex items-center gap-3">
         <Badge variant="purple" size="md">
-          LAST CYCLE: {lastDreamTime}
+          LAST CYCLE: {lastDreamTime ?? 'not observed'}
         </Badge>
         <Badge variant="cyan" size="md">
-          {dreamCount} DREAM CYCLES
+          {dreamCount ?? '—'} DREAM CYCLES
         </Badge>
       </div>
     </div>

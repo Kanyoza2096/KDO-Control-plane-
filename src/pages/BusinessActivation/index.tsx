@@ -381,7 +381,7 @@ export function BusinessActivationPage() {
           <div className="cc-micro-label">ACTIVATION CONTROL PLANE</div>
           <h2>Make the business <span>understandable.</span><br />Then make it operational.</h2>
           <p>{summary}</p>
-          {error && <CanonicalReadModelError error={error} onRetry={() => void refresh()} />}
+          {error ? <CanonicalReadModelError error={error} onRetry={() => void refresh()} /> : null}
         </div>
         <div className="cc-readiness-orbit" aria-label={"Readiness " + (readinessPct == null ? 'unknown' : readinessPct + '%')}>
           <div className="cc-orbit-ring ring-one" />

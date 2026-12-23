@@ -220,10 +220,11 @@ export function SecurityConnectionPanel() {
 
         <Card variant="glass" className="p-4 sm:p-5 space-y-4">
           <div>
-            <label className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
+            <label htmlFor="sec-rest-endpoint" className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
               REST API Base URL
             </label>
             <input
+              id="sec-rest-endpoint"
               type="url"
               value={restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || ''}
               readOnly
@@ -234,10 +235,11 @@ export function SecurityConnectionPanel() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
+            <label htmlFor="sec-ws-endpoint" className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
               WebSocket Endpoint
             </label>
             <input
+              id="sec-ws-endpoint"
               type="url"
               value={wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || ''}
               readOnly
@@ -248,10 +250,11 @@ export function SecurityConnectionPanel() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
+            <label htmlFor="sec-workspace-id" className="block text-[11px] font-mono font-bold uppercase text-slate-400 mb-1.5">
               Workspace ID
             </label>
             <input
+              id="sec-workspace-id"
               type="text"
               value={localWorkspace}
               onChange={(e) => setLocalWorkspace(e.target.value)}

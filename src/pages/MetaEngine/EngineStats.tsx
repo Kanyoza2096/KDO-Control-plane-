@@ -65,7 +65,7 @@ export function EngineStats() {
         delta={openIncidents == null ? 'incident feed unavailable' : openIncidents > 0 ? 'needs review' : 'no open incidents reported'}
         deltaType={openIncidents == null ? 'neutral' : openIncidents > 0 ? 'negative' : 'positive'}
         icon={<AlertTriangle className="w-5 h-5" />}
-        glow={openIncidents > 0 ? 'rose' : 'none'}
+        glow={openIncidents != null && openIncidents > 0 ? 'rose' : 'none'}
       />
 
       <StatCard

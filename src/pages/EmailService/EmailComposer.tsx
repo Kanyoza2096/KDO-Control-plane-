@@ -37,8 +37,9 @@ export function EmailComposer({ onSend }: EmailComposerProps) {
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="space-y-1">
-          <label className="text-[11px] text-slate-400">Recipient Email Address</label>
+          <label htmlFor="email-recipient" className="text-[11px] text-slate-400">Recipient Email Address</label>
           <Input
+            id="email-recipient"
             type="email"
             placeholder="security-ops@enterprise.io"
             value={recipient}
@@ -47,8 +48,9 @@ export function EmailComposer({ onSend }: EmailComposerProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] text-slate-400">Subject Line</label>
+          <label htmlFor="email-subject" className="text-[11px] text-slate-400">Subject Line</label>
           <Input
+            id="email-subject"
             placeholder="[CRITICAL] P1 Security Anomaly Triggered..."
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
@@ -56,8 +58,9 @@ export function EmailComposer({ onSend }: EmailComposerProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] text-slate-400">Template Identifier</label>
+          <label htmlFor="email-template" className="text-[11px] text-slate-400">Template Identifier</label>
           <select
+            id="email-template"
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
             className="w-full px-3 py-2 bg-slate-950/80 border border-white/10 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-cyan-500/50"

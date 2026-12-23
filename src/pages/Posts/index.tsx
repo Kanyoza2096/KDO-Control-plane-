@@ -57,7 +57,7 @@ export function PostsPage() {
       const res = await api.getPosts();
       if (!isCurrent()) return;
       const payload = res?.data ?? res;
-      const list = Array.isArray(payload) ? payload
+      const list: any[] | null = Array.isArray(payload) ? payload
         : Array.isArray(payload?.posts) ? payload.posts
         : Array.isArray(payload?.items) ? payload.items
         : null;

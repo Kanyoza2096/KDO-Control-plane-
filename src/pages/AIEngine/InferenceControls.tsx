@@ -35,8 +35,9 @@ export function InferenceControls({
 
       <div className="space-y-3">
         <div>
-          <label className="text-slate-400 block mb-1">Target Neural Architecture</label>
+          <label htmlFor="inference-model" className="text-slate-400 block mb-1">Target Neural Architecture</label>
           <select
+            id="inference-model"
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
             disabled={modelConfigLoading || !modelOptions.length}

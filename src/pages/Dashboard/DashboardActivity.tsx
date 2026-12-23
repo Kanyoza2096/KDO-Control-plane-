@@ -78,8 +78,8 @@ export function DashboardActivity() {
             >
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-300">
-                  {getSourceIcon(item.source)}
-                  <span className="text-[11px] text-sky-400">{sourceLabel(item.source)} · {describeActivityType(item.type)}</span>
+                  {getSourceIcon(item.source ?? 'system')}
+                  <span className="text-[11px] text-sky-400">{sourceLabel(item.source ?? 'system')} · {describeActivityType(item.type)}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 tabular-nums">
                   {formatTimestamp(item.timestamp)}

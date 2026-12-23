@@ -10,7 +10,10 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "lint:eslint": "eslint src",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "perf:budget": "node scripts/performance-budget.mjs",
     "test:chaos": "node scripts/chaos-e2e.mjs",
     "release:certify": "node scripts/release-certification.mjs",
@@ -194,7 +197,6 @@
     "test:principal-session": "node --import tsx scripts/kcpg-principal-session-certify.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.112.3",
     "@tanstack/react-query": "^5.101.4",
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
@@ -203,24 +205,30 @@
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
+    "react-router-dom": "^6.30.1",
     "recharts": "^3.10.1",
+    "socket.io-client": "^4.8.1",
     "tailwind-merge": "^3.6.0",
     "vite": "^6.2.3",
-    "zustand": "^5.0.15",
-    "socket.io-client": "^4.8.1",
-    "react-router-dom": "^6.30.1"
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "@types/node": "^22.14.0",
+    "@tailwindcss/vite": "^4.1.14",
     "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^5.0.4",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
-    "@vitejs/plugin-react": "^5.0.4",
-    "@tailwindcss/vite": "^4.1.14",
-    "@types/react": "^19.1.10",
-    "@types/react-dom": "^19.1.7"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^3.2.7"
   }
 }

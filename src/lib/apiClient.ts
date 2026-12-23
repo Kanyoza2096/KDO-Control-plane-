@@ -987,7 +987,7 @@ export const api = {
   getProviderCatalog: async () => {
     try {
       const payload: any = await request('/integrations');
-      const integrations = Array.isArray(payload?.integrations) ? payload.integrations : [];
+      const integrations: any[] = Array.isArray(payload?.integrations) ? payload.integrations : [];
       const providers = integrations.map((entry: any) => {
         const connected = entry?.connected === true;
         return {
@@ -1012,7 +1012,7 @@ export const api = {
   getTwitterProviderStatus: async () => {
     try {
       const payload: any = await request('/integrations');
-      const integrations = Array.isArray(payload?.integrations) ? payload.integrations : [];
+      const integrations: any[] = Array.isArray(payload?.integrations) ? payload.integrations : [];
       const twitter = integrations.find(
         (entry: any) => String(entry?.id ?? entry?.provider ?? '').toLowerCase() === 'twitter' || String(entry?.id ?? entry?.provider ?? '').toLowerCase() === 'x'
       );

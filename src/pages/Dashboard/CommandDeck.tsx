@@ -118,7 +118,7 @@ export function CommandDeck() {
     <div className="cd-ops-grid">
       <div className="cd-card cd-attention">
         <div className="cd-card-head"><div><span className="cd-label">ATTENTION REQUIRED</span><h3>Operator queue</h3></div><AlertTriangle className="w-4 h-4 text-amber-300"/></div>
-        {attention.length ? <div className="cd-attention-list">{attention.map(item => <button key={`${item.kind}-${item.id}`} className={cn('cd-attention-row', item.tone)} onClick={() => item.kind === 'incident' && openInvestigation({ kind: 'incident', id: item.id, label: item.label, correlationId: item.correlationId })}>
+        {attention.length ? <div className="cd-attention-list">{attention.map(item => <button key={`${item.kind}-${item.id}`} className={cn('cd-attention-row', item.tone)} onClick={() => item.kind === 'incident' && openInvestigation({ kind: 'incident', id: item.id, label: item.label ?? item.id, correlationId: item.correlationId })}>
           {item.tone === 'danger' ? <XCircle/> : <AlertTriangle/>}<span><b>{item.label}</b><small>{item.detail}</small></span><ArrowUpRight/>
         </button>)}</div> : <div className="cd-clear-state"><CheckCircle2/><div><b>NO ATTENTION ITEMS</b><span>No unresolved incidents or paused/failed workflows are reported.</span></div></div>}
       </div>

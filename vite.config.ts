@@ -20,7 +20,10 @@ export default defineConfig(() => {
             if (id.includes('/motion/') || id.includes('/framer-motion/')) return 'vendor-motion';
             if (id.includes('/@tanstack/')) return 'vendor-query';
             if (id.includes('/lucide-react/')) return 'vendor-icons';
-            if (id.includes('/recharts/') || id.includes('/d3-')) return 'vendor-charts';
+            // NOTE: recharts/d3 are intentionally NOT force-chunked here.
+            // Every importer is a lazy route, so letting Rollup co-locate them
+            // with those async chunks keeps the charting library out of the
+            // initial (preloaded) bundle.
           },
         },
       },

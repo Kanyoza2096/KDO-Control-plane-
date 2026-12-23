@@ -21,8 +21,9 @@ export function AITopicGeneratorCard({ onGenerate, isGenerating, initialPrompt =
       </h2>
 
       <div className="space-y-2">
-        <label className="text-slate-400 block text-[11px]">Domain Context / Seed Prompt</label>
+        <label htmlFor="topic-seed-prompt" className="text-slate-400 block text-[11px]">Domain Context / Seed Prompt</label>
         <textarea
+          id="topic-seed-prompt"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           className="w-full h-20 p-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-slate-200 text-xs font-mono focus:outline-none focus:border-cyan-400 resize-none"

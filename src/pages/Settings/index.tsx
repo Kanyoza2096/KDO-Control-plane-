@@ -190,20 +190,20 @@ export function SettingsPage() {
 
                 <div className="space-y-4 font-mono">
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">WebSocket Endpoint</label>
+                    <label htmlFor="settings-ws-endpoint" className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">WebSocket Endpoint</label>
                     <div className="relative">
                       <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                      <input type="text" value={wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || ''} readOnly
+                      <input id="settings-ws-endpoint" type="text" value={wsEndpoint || import.meta.env.VITE_KCPG_WS_BASE || ''} readOnly
                         className="w-full bg-slate-950/80 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-xs text-cyan-300 focus:outline-none focus:border-cyan-400 transition-all"
                         placeholder="Deployment-configured KCPG WebSocket endpoint" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">REST API Base URL</label>
+                    <label htmlFor="settings-rest-endpoint" className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">REST API Base URL</label>
                     <div className="relative">
                       <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                      <input type="text" value={restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || ''} readOnly
+                      <input id="settings-rest-endpoint" type="text" value={restEndpoint || import.meta.env.VITE_KCPG_REST_BASE || ''} readOnly
                         className="w-full bg-slate-950/80 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-xs text-cyan-300 focus:outline-none focus:border-cyan-400 transition-all"
                         placeholder="Deployment-configured KCPG REST endpoint" />
                     </div>

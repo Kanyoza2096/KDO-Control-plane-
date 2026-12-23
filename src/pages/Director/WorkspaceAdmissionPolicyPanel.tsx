@@ -474,8 +474,8 @@ export function WorkspaceAdmissionPolicyPanel() {
 
     {loading ? <div className="mt-4 flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-4 w-4 animate-spin"/>Loading authoritative workspace policy…</div> : <form onSubmit={(event) => void save(event)} className="mt-4 space-y-4">
       <div className="rounded-xl border border-white/10 bg-black/15 p-3">
-        <label className="flex cursor-pointer items-start gap-3">
-          <input type="checkbox" checked={policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research')} onChange={(event) => setAutoAdmission(event.target.checked)} disabled={!canEdit} className="mt-0.5 h-4 w-4 accent-cyan-400"/>
+        <label htmlFor="auto-admit-scheduled-content" className="flex cursor-pointer items-start gap-3">
+          <input id="auto-admit-scheduled-content" type="checkbox" checked={policy.enabled && policy.auto_admit_actions.includes('scheduled_content_research')} onChange={(event) => setAutoAdmission(event.target.checked)} disabled={!canEdit} className="mt-0.5 h-4 w-4 accent-cyan-400"/>
           <span><span className="block text-xs font-semibold text-slate-100">Automatically admit scheduled brand-content missions</span><span className="mt-1 block text-[10px] leading-relaxed text-slate-400">Only the scheduled brand-content mission type. Topics and source material come from the workspace-scoped KDO Knowledge Base; no internet research is used. Publishing and other external actions are not auto-admitted.</span></span>
         </label>
       </div>
@@ -487,8 +487,8 @@ export function WorkspaceAdmissionPolicyPanel() {
           <div className="mt-3 space-y-3">
             {SPECIALISTS.map((item) => {
               const key = item.engine_id + ':' + item.capability;
-              return <label key={key} className="flex cursor-pointer items-start gap-2">
-                <input type="checkbox" checked={allowed.has(key)} onChange={(event) => toggleSpecialist(item, event.target.checked)} disabled={!canEdit} className="mt-0.5 h-4 w-4 accent-cyan-400"/>
+              return <label key={key} htmlFor={`specialist-${key}`} className="flex cursor-pointer items-start gap-2">
+                <input id={`specialist-${key}`} type="checkbox" checked={allowed.has(key)} onChange={(event) => toggleSpecialist(item, event.target.checked)} disabled={!canEdit} className="mt-0.5 h-4 w-4 accent-cyan-400"/>
                 <span><span className="block text-[10px] font-medium text-slate-200">{item.engine_id}</span><code className="text-[9px] text-slate-500">{item.capability}</code></span>
               </label>;
             })}

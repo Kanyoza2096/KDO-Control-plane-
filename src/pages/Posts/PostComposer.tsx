@@ -33,8 +33,9 @@ export function PostComposer({ onAddPost }: PostComposerProps) {
 
       <div className="space-y-3">
         <div>
-          <label className="text-slate-400 block mb-1">Target Channel</label>
+          <label htmlFor="post-channel" className="text-slate-400 block mb-1">Target Channel</label>
           <select
+            id="post-channel"
             value={newChannel}
             onChange={(e) => setNewChannel(e.target.value as any)}
             className="w-full min-h-11 px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-slate-200 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
@@ -47,8 +48,9 @@ export function PostComposer({ onAddPost }: PostComposerProps) {
         </div>
 
         <div>
-          <label className="text-slate-400 block mb-1">Draft Content / Headline *</label>
+          <label htmlFor="post-content" className="text-slate-400 block mb-1">Draft Content / Headline *</label>
           <textarea
+            id="post-content"
             placeholder="Write the content for your draft…"
             required
             maxLength={5000}
