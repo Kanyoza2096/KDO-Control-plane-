@@ -30,6 +30,12 @@
       "pr": "https://github.com/Kanyoza2096/KDO-Control-plane-/pull/228",
       "branch": "feat/system-testing-engine-console",
       "rationale": "Dedicated read-only operations console for the independent KDO System Testing Engine; no execution or certification authority is exposed in the browser."
+    },
+    {
+      "route": "skill-ecosystem",
+      "pr": 252,
+      "branch": "feat/skill-ecosystem-command-center",
+      "reason": "Read-only workspace-scoped Director Skill Ecosystem operator page"
     }
   ],
   "source": {
