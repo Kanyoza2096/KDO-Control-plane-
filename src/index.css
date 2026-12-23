@@ -41,6 +41,8 @@
 @import "./styles/scheduler-calendar.css";
 @import "./styles/schedule-composer.css";
 @import "./styles/command-center-nextgen.css";
+@import "./styles/command-center-flagship.css";
+@import "./styles/command-center-flagship-pages.css";
 
 
 /* P87: mobile navigation is a viewport-anchored drawer, not an in-flow page section.

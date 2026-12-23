@@ -1,0 +1,431 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   KDO Flagship Command Center Layer
+   Presentation-only elevation on the existing midnight/cyan identity.
+
+   Intent: take the established system from "clean dark enterprise" to a
+   flagship, cutting-edge command center — a precision command rail (topbar),
+   a navigation spine (sidebar), a calm workbench (content), and a heavyweight
+   command palette — using depth, hairlines and restrained glow rather than
+   louder color.
+
+   Contains no data, route, authority, identity, or workflow behavior changes.
+   Palette is unchanged (cyan / turquoise / emerald / amber / rose on midnight).
+   Full light-theme parity and prefers-reduced-motion compliance.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Atmosphere & depth (additive; existing tokens untouched) ─────────── */
+  --flag-hairline: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, 0) 0%,
+    rgba(34, 211, 238, 0.55) 30%,
+    rgba(45, 212, 191, 0.42) 56%,
+    rgba(115, 132, 255, 0.24) 78%,
+    rgba(34, 211, 238, 0) 100%
+  );
+  --flag-glass: linear-gradient(152deg, rgba(16, 28, 46, 0.72) 0%, rgba(7, 12, 22, 0.82) 100%);
+  --flag-glass-strong: linear-gradient(152deg, rgba(19, 33, 53, 0.9) 0%, rgba(8, 14, 25, 0.95) 100%);
+  --flag-sheen: linear-gradient(118deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 46%);
+  --flag-edge-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --flag-key-light: radial-gradient(120% 150% at 50% -40%, rgba(19, 112, 151, 0.24), transparent 62%);
+  --flag-shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.04), 0 14px 34px -16px rgba(0, 0, 0, 0.62);
+  --flag-shadow-deep: 0 1px 0 rgba(255, 255, 255, 0.05), 0 34px 80px -26px rgba(0, 0, 0, 0.72);
+  --flag-glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.2), 0 24px 60px -28px rgba(34, 211, 238, 0.6);
+  --flag-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── App shell: richer ambient key-light over the existing gradient ──────── */
+.kdo-app-shell {
+  background:
+    radial-gradient(ellipse 90% 55% at 74% -12%, rgba(19, 112, 151, 0.16), transparent 46%),
+    radial-gradient(ellipse 70% 50% at 10% 26%, rgba(42, 72, 126, 0.1), transparent 44%),
+    radial-gradient(ellipse 60% 40% at 50% 108%, rgba(45, 212, 191, 0.05), transparent 60%),
+    linear-gradient(180deg, #08111d 0%, #070d17 55%, #080e18 100%);
+}
+
+/* ── Command rail (topbar) ──────────────────────────────────────────────── */
+.kdo-topbar {
+  background: var(--flag-key-light), linear-gradient(100deg, rgba(9, 18, 31, 0.98), rgba(11, 23, 38, 0.95));
+  border-bottom: 1px solid rgba(125, 170, 202, 0.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 44px -20px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+}
+.kdo-topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(60% 130% at 50% 0%, rgba(34, 211, 238, 0.08), transparent 72%);
+}
+.kdo-topbar::after {
+  height: 1px;
+  background: var(--flag-hairline);
+  opacity: 0.9;
+}
+.kdo-topbar-brand strong {
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-shadow: 0 0 18px rgba(65, 214, 236, 0.28);
+}
+.kdo-brand-mark {
+  filter: drop-shadow(0 0 14px rgba(65, 214, 236, 0.28));
+}
+.kdo-breadcrumb {
+  color: #8da4ba;
+  letter-spacing: 0.11em;
+}
+.kdo-breadcrumb strong {
+  color: #f0fbff;
+  letter-spacing: 0.015em;
+}
+
+/* Flagship search / command trigger */
+.kdo-command-trigger {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(130, 169, 199, 0.24);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(24, 45, 68, 0.72), rgba(11, 23, 39, 0.86));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05), 0 6px 20px -8px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.22s var(--flag-ease), box-shadow 0.22s var(--flag-ease), background 0.22s var(--flag-ease);
+}
+.kdo-command-trigger::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--flag-sheen);
+  transform: translateX(-130%);
+  transition: transform 0.65s var(--flag-ease);
+}
+.kdo-command-trigger:hover {
+  border-color: rgba(103, 220, 239, 0.5);
+  background: linear-gradient(135deg, rgba(20, 49, 70, 0.9), rgba(11, 27, 46, 0.92));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07), var(--flag-glow-cyan);
+}
+.kdo-command-trigger:hover::after {
+  transform: translateX(130%);
+}
+
+/* Topbar icon actions, chips */
+.kdo-icon-button,
+.kdo-top-action {
+  border: 1px solid rgba(132, 165, 192, 0.18);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.18s var(--flag-ease), background 0.18s var(--flag-ease), transform 0.18s var(--flag-ease), box-shadow 0.18s var(--flag-ease);
+}
+.kdo-icon-button:hover,
+.kdo-top-action:hover {
+  border-color: rgba(103, 220, 239, 0.38);
+  background: rgba(40, 132, 159, 0.14);
+  box-shadow: 0 8px 20px -12px rgba(34, 211, 238, 0.7);
+  transform: translateY(-1px);
+}
+.kdo-connection-pill {
+  border: 1px solid rgba(103, 220, 239, 0.2);
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgba(12, 50, 65, 0.34), rgba(9, 26, 40, 0.34));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
+}
+.kdo-environment-chip {
+  border-radius: 9px;
+  letter-spacing: 0.09em;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* ── Navigation spine (sidebar) ─────────────────────────────────────────── */
+.kdo-sidebar {
+  background: linear-gradient(180deg, rgba(10, 19, 33, 0.98), rgba(7, 13, 24, 0.97));
+  border-right: 1px solid rgba(125, 170, 202, 0.18);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.02), 22px 0 70px -34px rgba(0, 0, 0, 0.82);
+}
+.kdo-sidebar-inner {
+  gap: 14px;
+}
+.kdo-nav-brand {
+  border-bottom: 1px solid rgba(130, 168, 196, 0.15);
+}
+.kdo-nav-brand strong {
+  color: #f3f9ff;
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  text-shadow: 0 0 18px rgba(65, 214, 236, 0.22);
+}
+.kdo-nav-brand span:not(.kdo-brand-live) {
+  color: #7f9ab2;
+  letter-spacing: 0.14em;
+}
+.kdo-brand-live {
+  border: 1px solid rgba(77, 211, 232, 0.26);
+  border-radius: 6px;
+  background: rgba(21, 131, 157, 0.14);
+  color: #8be9f5;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
+}
+.kdo-quick-command {
+  border: 1px solid rgba(95, 190, 214, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(110deg, rgba(17, 69, 89, 0.3), rgba(31, 47, 77, 0.32));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s var(--flag-ease), background 0.2s var(--flag-ease);
+}
+.kdo-quick-command:hover {
+  border-color: rgba(103, 220, 239, 0.48);
+  background: linear-gradient(110deg, rgba(20, 83, 103, 0.36), rgba(31, 49, 84, 0.36));
+}
+.kdo-nav-search {
+  border-radius: 12px;
+  background: rgba(2, 10, 20, 0.5);
+  border-color: rgba(130, 166, 193, 0.2);
+}
+.kdo-nav-search:focus-within {
+  border-color: rgba(103, 232, 249, 0.55);
+  background: rgba(34, 211, 238, 0.05);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+}
+
+.kdo-nav-section-head {
+  color: #7c94ac;
+  letter-spacing: 0.15em;
+}
+.kdo-nav-item {
+  position: relative;
+  border-radius: 11px;
+  color: #9eb0c3;
+  transition: color 0.16s var(--flag-ease), background 0.16s var(--flag-ease), border-color 0.16s var(--flag-ease), transform 0.16s var(--flag-ease);
+}
+.kdo-nav-item:hover {
+  color: #e6f4fc;
+  border-color: rgba(128, 176, 205, 0.18);
+  background: linear-gradient(90deg, rgba(63, 125, 153, 0.14), rgba(255, 255, 255, 0.018));
+  transform: translateX(2px);
+}
+.kdo-nav-item.is-active {
+  color: #eafcff;
+  border-color: rgba(85, 213, 235, 0.3);
+  background: linear-gradient(100deg, rgba(13, 117, 143, 0.28), rgba(48, 76, 125, 0.16) 68%, rgba(34, 211, 238, 0.06));
+  box-shadow:
+    inset 2px 0 0 0 #67e8f9,
+    0 10px 26px -18px rgba(34, 211, 238, 0.85),
+    inset 0 1px rgba(255, 255, 255, 0.05);
+}
+.kdo-nav-item.is-active .kdo-nav-icon {
+  color: #8ceaf4;
+  filter: drop-shadow(0 0 7px rgba(34, 211, 238, 0.5));
+}
+.kdo-nav-icon {
+  color: #7f9bb4;
+}
+.kdo-nav-core {
+  border: 1px solid rgba(102, 176, 205, 0.14);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0.006));
+}
+.kdo-sidebar-dock {
+  border: 1px solid rgba(129, 166, 194, 0.18);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(19, 34, 53, 0.76), rgba(9, 18, 30, 0.84));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.045);
+}
+
+/* ── Workbench (content) surfaces ───────────────────────────────────────── */
+.kdo-page-stage :where(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl)[class*='border'] {
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.028), 0 16px 44px -30px rgba(0, 0, 0, 0.72);
+}
+.kdo-page-stage :where(input, select, textarea) {
+  border-color: rgba(137, 169, 196, 0.24);
+  background-color: rgba(3, 11, 21, 0.5);
+  transition: border-color 0.16s var(--flag-ease), box-shadow 0.16s var(--flag-ease), background 0.16s var(--flag-ease);
+}
+.kdo-page-stage :where(input, select, textarea):focus-visible {
+  border-color: rgba(103, 232, 249, 0.5);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+.kdo-page-stage :where(thead th) {
+  color: #93abcd;
+  letter-spacing: 0.13em;
+  border-bottom: 1px solid rgba(130, 169, 196, 0.16);
+}
+.kdo-page-stage :where(tbody tr) {
+  transition: background 0.14s ease;
+}
+.kdo-page-stage :where(tbody tr:hover) {
+  background: rgba(72, 157, 185, 0.06);
+}
+
+/* ── Shared glass surfaces (used by Card / StatCard) ────────────────────── */
+.glass {
+  background: var(--flag-glass);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: var(--flag-edge-top), 0 18px 50px -32px rgba(0, 0, 0, 0.78);
+  transition: background 0.35s var(--flag-ease), border-color 0.35s var(--flag-ease), box-shadow 0.35s var(--flag-ease), transform 0.35s var(--flag-ease);
+}
+.glass:hover {
+  background: linear-gradient(152deg, rgba(22, 36, 56, 0.74) 0%, rgba(10, 16, 28, 0.84) 100%);
+  border-color: rgba(34, 211, 238, 0.22);
+  box-shadow: var(--flag-edge-top), 0 28px 64px -34px rgba(0, 0, 0, 0.82), 0 0 40px -22px rgba(34, 211, 238, 0.4);
+  transform: translateY(-2px);
+}
+.glass-elevated {
+  background: var(--flag-glass-strong);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(34px) saturate(180%);
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  box-shadow: var(--flag-edge-top), var(--flag-shadow-deep);
+}
+
+/* ── Command palette / deck ─────────────────────────────────────────────── */
+.kdo-command-palette,
+.kdo-command-deck {
+  border: 1px solid rgba(103, 232, 249, 0.26);
+  background: linear-gradient(150deg, rgba(12, 23, 39, 0.97), rgba(6, 11, 21, 0.98));
+  box-shadow:
+    0 44px 96px -34px rgba(0, 0, 0, 0.86),
+    0 0 0 1px rgba(34, 211, 238, 0.07),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+}
+.kdo-command-deck__tab-pill {
+  border-color: rgba(34, 211, 238, 0.4);
+  background: rgba(34, 211, 238, 0.13);
+  box-shadow: 0 6px 18px -10px rgba(34, 211, 238, 0.8), inset 0 1px rgba(255, 255, 255, 0.06);
+}
+.kdo-command-deck__preview {
+  background: linear-gradient(160deg, rgba(9, 18, 31, 0.7), rgba(4, 9, 17, 0.72));
+}
+
+/* ── Focus: a single, refined dual-ring across the shell ────────────────── */
+:where(button, a, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid rgba(103, 232, 249, 0.92);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14);
+}
+
+/* ── Scrollbars: thin, cyan-tinted, unobtrusive ─────────────────────────── */
+.kdo-page-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.28) transparent;
+}
+.kdo-page-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.kdo-page-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: rgba(34, 211, 238, 0.26);
+}
+.kdo-page-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(34, 211, 238, 0.42);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Light theme parity — depth becomes shadow-on-paper, not glow.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-kdo-theme='light'] {
+  --flag-glass: linear-gradient(152deg, rgba(255, 255, 255, 0.92) 0%, rgba(238, 244, 250, 0.92) 100%);
+  --flag-glass-strong: linear-gradient(152deg, #ffffff 0%, #f2f7fb 100%);
+  --flag-edge-top: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --flag-shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 28px -18px rgba(31, 58, 82, 0.28);
+  --flag-shadow-deep: 0 1px 0 rgba(255, 255, 255, 0.9), 0 26px 60px -30px rgba(31, 58, 82, 0.32);
+  --flag-glow-cyan: 0 0 0 1px rgba(8, 145, 178, 0.22), 0 20px 50px -28px rgba(8, 145, 178, 0.4);
+}
+:root[data-kdo-theme='light'] .kdo-app-shell {
+  background:
+    radial-gradient(ellipse 90% 55% at 74% -12%, rgba(18, 153, 177, 0.08), transparent 46%),
+    linear-gradient(180deg, #eef3f8, #e8eff6);
+}
+:root[data-kdo-theme='light'] .kdo-topbar {
+  background: linear-gradient(100deg, rgba(252, 254, 255, 0.98), rgba(244, 249, 252, 0.96));
+  border-color: #d7e2ec;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 30px -22px rgba(31, 58, 82, 0.3);
+}
+:root[data-kdo-theme='light'] .kdo-topbar::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+}
+:root[data-kdo-theme='light'] .kdo-topbar::after {
+  opacity: 0.55;
+}
+:root[data-kdo-theme='light'] .kdo-topbar-brand strong {
+  color: #14304a;
+  text-shadow: none;
+}
+:root[data-kdo-theme='light'] .kdo-breadcrumb strong {
+  color: #14304a;
+}
+:root[data-kdo-theme='light'] .kdo-command-trigger {
+  background: linear-gradient(135deg, #f4f9fc, #e9f2f8);
+  border-color: #d3e0ea;
+}
+:root[data-kdo-theme='light'] .kdo-command-trigger:hover {
+  border-color: #0891b2;
+  background: #ffffff;
+}
+:root[data-kdo-theme='light'] .kdo-sidebar {
+  background: linear-gradient(180deg, #f8fbfe, #eff4f9);
+  border-color: #d6e1eb;
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.6), 14px 0 44px -34px rgba(31, 58, 82, 0.3);
+}
+:root[data-kdo-theme='light'] .kdo-nav-brand strong {
+  color: #14304a;
+  text-shadow: none;
+}
+:root[data-kdo-theme='light'] .kdo-nav-item {
+  color: #536a80;
+}
+:root[data-kdo-theme='light'] .kdo-nav-item:hover {
+  color: #173b54;
+  background: #e9f3f8;
+}
+:root[data-kdo-theme='light'] .kdo-nav-item.is-active {
+  color: #07566e;
+  background: linear-gradient(100deg, #e1f3f7, #e8f1fb);
+  border-color: #b7dfe8;
+  box-shadow: inset 2px 0 0 0 #0891b2, 0 8px 20px -16px rgba(8, 145, 178, 0.5);
+}
+:root[data-kdo-theme='light'] .kdo-nav-item.is-active .kdo-nav-icon {
+  color: #0891b2;
+  filter: none;
+}
+:root[data-kdo-theme='light'] .kdo-nav-core,
+:root[data-kdo-theme='light'] .kdo-sidebar-dock {
+  background: linear-gradient(160deg, #ffffff, #f4f8fb);
+  border-color: #dbe5ee;
+}
+:root[data-kdo-theme='light'] .kdo-page-stage :where(input, select, textarea) {
+  border-color: #d3dfe9;
+  background-color: #ffffff;
+}
+:root[data-kdo-theme='light'] .kdo-page-stage :where(thead th) {
+  color: #5c7488;
+}
+:root[data-kdo-theme='light'] .kdo-page-stage :where(tbody tr:hover) {
+  background: #eef5fa;
+}
+:root[data-kdo-theme='light'] .kdo-command-palette,
+:root[data-kdo-theme='light'] .kdo-command-deck {
+  background: linear-gradient(150deg, #ffffff, #f4f8fb);
+  border-color: #cbdde8;
+  box-shadow: 0 30px 70px -30px rgba(31, 58, 82, 0.36), inset 0 1px rgba(255, 255, 255, 0.9);
+}
+
+/* ── Reduced motion safety net ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .kdo-command-trigger::after,
+  .kdo-command-trigger:hover::after,
+  .glass,
+  .glass:hover,
+  .kdo-nav-item,
+  .kdo-nav-item:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}

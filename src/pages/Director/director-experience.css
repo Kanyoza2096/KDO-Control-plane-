@@ -450,3 +450,147 @@
 .dx-cognition-disclosure .dx-cognition-map{border:0;border-radius:0;box-shadow:none;background:transparent}
 @media(max-width:900px){.dx-director-live-pulse__grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;flex-basis:100%}}
 @media(max-width:560px){.dx-director-live-pulse{align-items:flex-start}.dx-director-live-pulse__grid{grid-template-columns:1fr}.dx-cognition-disclosure>summary{align-items:flex-start}.dx-cognition-disclosure__meta{display:none}}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Flagship elevation — same midnight/cyan/violet identity, taken up a grade.
+   Depth, hairlines and restrained glow. Presentation-only; appended last so
+   it wins the cascade within this stylesheet.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.director-experience.dx-director{
+  --dx-hairline:linear-gradient(90deg,rgba(105,228,243,0),rgba(105,228,243,.55) 30%,rgba(166,140,255,.42) 62%,rgba(105,228,243,0));
+  --dx-glow:0 0 0 1px rgba(105,228,243,.16),0 30px 70px -34px rgba(105,228,243,.5);
+  border-color:rgba(117,163,203,.16);
+  background:
+    radial-gradient(ellipse at 86% -4%,rgba(38,124,157,.2),transparent 36%),
+    radial-gradient(ellipse at 6% 18%,rgba(103,76,177,.14),transparent 34%),
+    radial-gradient(ellipse at 50% 108%,rgba(45,212,191,.05),transparent 60%),
+    linear-gradient(180deg,#080f1c 0%,#070b14 62%,#080d17 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 40px 96px -40px rgba(0,0,0,.8);
+}
+.director-experience__masthead{border-bottom-color:rgba(148,181,218,.16)}
+.director-experience__title{text-shadow:0 0 20px rgba(105,228,243,.18)}
+.director-experience__mark{box-shadow:inset 0 1px rgba(255,255,255,.09),0 10px 30px -12px rgba(30,160,185,.6)}
+
+/* Live pulse rail. */
+.director-experience .dx-director-live-pulse{
+  border-color:rgba(103,216,232,.22);
+  background:linear-gradient(105deg,rgba(21,52,72,.56),rgba(12,22,39,.78));
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 22px 52px -34px rgba(0,0,0,.7);
+}
+.director-experience .dx-director-live-pulse__grid>div{
+  border-color:rgba(132,174,210,.13);
+  background:rgba(4,10,21,.38);
+  transition:border-color .2s var(--kdo-ease,ease),background .2s ease;
+}
+.director-experience .dx-director-live-pulse__grid>div:hover{
+  border-color:rgba(103,216,232,.32);
+  background:rgba(9,26,40,.55);
+}
+
+/* Executive hero. */
+.director-experience .dx-director-hero h1{text-shadow:0 10px 40px rgba(90,210,233,.12)}
+.director-experience .dx-director-hero__governance{
+  border-color:rgba(170,151,255,.26);
+  background:linear-gradient(110deg,rgba(112,89,176,.18),rgba(13,23,40,.54));
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 18px 44px -34px rgba(0,0,0,.6);
+}
+.director-experience .dx-director-hero__signals span{
+  border-color:rgba(139,174,207,.16);
+  background:rgba(14,27,44,.66);
+  transition:border-color .18s ease,background .18s ease;
+}
+.director-experience .dx-director-hero__signals span:hover{
+  border-color:rgba(105,228,243,.3);
+  background:rgba(18,38,58,.72);
+}
+
+/* Command / collaboration / governance / runtime decks. */
+.director-experience .dx-command-deck{
+  border-color:rgba(105,228,243,.24);
+  box-shadow:0 1px 0 rgba(255,255,255,.04),0 30px 72px -38px rgba(0,0,0,.78);
+}
+.director-experience .dx-command-metric{
+  border-color:rgba(145,178,211,.15);
+  transition:border-color .2s ease,transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.director-experience .dx-command-metric:hover{
+  border-color:rgba(105,228,243,.4);
+  background:rgba(25,52,72,.78);
+  box-shadow:0 14px 32px -22px rgba(105,228,243,.5);
+}
+.director-experience .dx-collaboration-deck{
+  border-color:rgba(174,153,255,.26);
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 28px 70px -40px rgba(0,0,0,.76);
+}
+.director-experience .dx-governance-rail{
+  border-color:rgba(105,228,243,.2);
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 26px 62px -40px rgba(0,0,0,.72);
+}
+.director-experience .dx-governance-rail__steps>div{
+  border-color:rgba(140,178,211,.15);
+  transition:border-color .18s ease,background .18s ease;
+}
+.director-experience .dx-governance-rail__steps>div:hover{
+  border-color:rgba(105,228,243,.3);
+  background:rgba(9,20,35,.62);
+}
+.director-experience .dx-runtime-deck{
+  border-color:rgba(105,228,243,.22);
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 26px 62px -40px rgba(0,0,0,.72);
+}
+
+/* Cognition workspace (OODA + learning). */
+.director-experience .dx-ooda-hero,
+.director-experience .dx-ooda-learning{border-color:rgba(112,197,215,.22);box-shadow:0 1px 0 rgba(255,255,255,.03),0 26px 62px -40px rgba(0,0,0,.72)}
+.director-experience .dx-ooda-card,
+.director-experience .dx-ooda-metric{
+  border-color:rgba(134,169,205,.16);
+  box-shadow:0 1px 0 rgba(255,255,255,.025),0 16px 40px -34px rgba(0,0,0,.6);
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.director-experience .dx-ooda-card:hover,
+.director-experience .dx-ooda-metric:hover{
+  border-color:rgba(105,228,243,.32);
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 22px 50px -34px rgba(105,228,243,.4);
+}
+
+/* Situation board + cognition architecture map. */
+.director-experience .dx-situation-board{
+  border-color:rgba(105,185,211,.22);
+  box-shadow:0 1px 0 rgba(255,255,255,.03),0 26px 62px -40px rgba(0,0,0,.72);
+}
+.director-experience .dx-situation-board:before{opacity:.85}
+.director-experience .dx-situation-card{
+  border-color:rgba(132,170,206,.15);
+  transition:border-color .18s ease,transform .18s ease;
+}
+.director-experience .dx-situation-card:hover{border-color:rgba(105,228,243,.3);transform:translateY(-2px)}
+.director-experience .dx-cognition-map{
+  border-color:rgba(128,160,213,.24);
+  box-shadow:0 1px 0 rgba(255,255,255,.04),0 30px 72px -38px rgba(0,0,0,.8);
+}
+.director-experience .dx-cognition-node{
+  border-color:rgba(133,166,203,.15);
+  transition:border-color .18s ease,background .18s ease;
+}
+.director-experience .dx-cognition-node:hover{border-color:rgba(105,228,243,.32);background:linear-gradient(135deg,rgba(25,45,70,.82),rgba(10,20,36,.76))}
+
+/* Workspace section surfaces + governed lifecycle rail. */
+.director-experience section.rounded-2xl.border{
+  border-color:rgba(143,176,211,.16)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.025),0 22px 54px -38px rgba(0,0,0,.7);
+}
+.director-experience nav[aria-label="Director v2 lifecycle"] button:not([aria-current="page"]):hover{
+  border-color:rgba(105,228,243,.24)!important;
+  background:rgba(20,44,64,.4)!important;
+}
+.director-experience nav[aria-label="Director v2 lifecycle"] button[aria-current="page"]{
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 8px 22px -12px rgba(105,228,243,.5);
+}
+
+/* Focus stays a single refined dual-ring across the Director surface. */
+.director-experience :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+  outline:2px solid rgba(105,228,243,.9);
+  outline-offset:2px;
+  box-shadow:0 0 0 4px rgba(105,228,243,.14);
+}

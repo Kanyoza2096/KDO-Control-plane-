@@ -1,0 +1,379 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   KDO Flagship — Page Surfaces
+   The shell layer (command-center-flagship.css) owns the chrome. This layer
+   elevates the page-level surfaces it does not own, on the SAME midnight/cyan
+   identity:
+
+     · Mission Control dashboard deck            (.mc-*)
+     · Shared "elite" important-page frames      (.elite-page-heading, …)
+     · Resource shell · AI Control Plane · Governance cockpit
+     · Mission Control cockpit chrome            (lens bar, filters, topology)
+
+   Presentation-only: no data, route, authority, identity or workflow change.
+   Where glassmorphism.css sets `!important` on the dashboard primitives, this
+   later layer intentionally re-declares the same properties with `!important`
+   so the flagship treatment is actually applied (existing project convention).
+   Full light-theme parity and prefers-reduced-motion compliance.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --flagp-line: rgba(132, 174, 202, .17);
+  --flagp-line-hot: rgba(96, 219, 238, .44);
+  --flagp-hairline: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, 0) 0%,
+    rgba(34, 211, 238, .5) 32%,
+    rgba(45, 212, 191, .4) 58%,
+    rgba(115, 132, 255, .22) 82%,
+    rgba(34, 211, 238, 0) 100%
+  );
+  --flagp-surface: linear-gradient(150deg, rgba(16, 29, 47, .92), rgba(7, 13, 23, .95));
+  --flagp-surface-raised: linear-gradient(150deg, rgba(20, 36, 56, .95), rgba(8, 15, 26, .97));
+  --flagp-edge: inset 0 1px 0 rgba(255, 255, 255, .05);
+  --flagp-shadow-soft: 0 1px 0 rgba(255, 255, 255, .03), 0 20px 48px -30px rgba(0, 0, 0, .72);
+  --flagp-shadow-deep: 0 1px 0 rgba(255, 255, 255, .045), 0 38px 90px -32px rgba(0, 0, 0, .76);
+  --flagp-glow: 0 0 0 1px rgba(34, 211, 238, .16), 0 26px 64px -30px rgba(34, 211, 238, .5);
+  --flagp-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   1 · Mission Control dashboard deck
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Ambient stage: keep the elite grid mesh, add a cooler key-light. */
+.mc-page::before {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(24, 143, 175, .2), transparent 36%),
+    radial-gradient(ellipse at 6% 40%, rgba(66, 94, 172, .1), transparent 34%),
+    linear-gradient(rgba(120, 172, 201, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 172, 201, .035) 1px, transparent 1px);
+  background-size: auto, auto, 38px 38px, 38px 38px;
+  opacity: .5;
+}
+
+/* Command hero: deeper key-light, precision hairline, balanced type. */
+.mc-hero {
+  border-color: rgba(122, 186, 212, .24);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 88% 3%, rgba(31, 163, 189, .22), transparent 40%),
+    radial-gradient(ellipse at 4% 98%, rgba(70, 96, 178, .1), transparent 44%),
+    linear-gradient(118deg, rgba(18, 42, 64, .98), rgba(8, 19, 33, .99) 62%, rgba(10, 30, 47, .97));
+  box-shadow: var(--flagp-shadow-deep), inset 0 1px rgba(255, 255, 255, .06);
+}
+.mc-hero::before {
+  height: 1px;
+  background: var(--flagp-hairline);
+  opacity: .92;
+}
+.mc-hero::after {
+  opacity: .8;
+  border-color: rgba(112, 221, 239, .1);
+}
+.mc-eyebrow { color: #92e4f1; }
+.mc-title {
+  color: #f3f9fe;
+  text-shadow: 0 10px 38px rgba(90, 210, 233, .12);
+}
+.mc-subtitle { color: #a9becf; }
+
+/* The four command truths remain one instrument rail — now with hairlines. */
+.mc-authority {
+  border-color: var(--flagp-line);
+  background: rgba(126, 168, 195, .14);
+  box-shadow: var(--flagp-shadow-soft), inset 0 1px rgba(255, 255, 255, .04);
+}
+.mc-authority > div {
+  background: linear-gradient(145deg, rgba(15, 32, 51, .99), rgba(8, 19, 32, .99));
+  transition: background .28s var(--flagp-ease), box-shadow .28s var(--flagp-ease);
+}
+.mc-authority > div:hover {
+  background: linear-gradient(145deg, rgba(18, 40, 61, .99), rgba(9, 22, 37, .99));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .05);
+}
+.mc-authority strong { font-variant-numeric: tabular-nums; }
+
+/* Metric cards: luminous edge + restrained hover glow. */
+.mc-evidence {
+  border-color: rgba(134, 176, 203, .18) !important;
+  border-radius: 16px !important;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(45, 153, 178, .12), transparent 50%),
+    linear-gradient(145deg, rgba(17, 36, 55, .95), rgba(8, 19, 32, .98)) !important;
+  box-shadow: var(--flagp-shadow-soft), inset 0 1px rgba(255, 255, 255, .04) !important;
+}
+.mc-evidence[role="button"]:hover {
+  border-color: var(--flagp-line-hot) !important;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(45, 165, 190, .18), transparent 52%),
+    linear-gradient(145deg, rgba(19, 42, 63, .97), rgba(9, 22, 37, .99)) !important;
+  box-shadow: var(--flagp-glow), inset 0 1px rgba(255, 255, 255, .05) !important;
+}
+
+/* Observability panels. */
+.mc-panel {
+  border-color: var(--flagp-line) !important;
+  border-radius: 18px !important;
+  background:
+    radial-gradient(ellipse at 92% 0, rgba(27, 122, 148, .09), transparent 38%),
+    linear-gradient(145deg, rgba(14, 30, 48, .97), rgba(7, 17, 29, .985)) !important;
+  box-shadow: var(--flagp-shadow-soft), inset 0 1px rgba(255, 255, 255, .04) !important;
+}
+.mc-panel-head { border-bottom-color: rgba(133, 174, 200, .13); }
+.mc-panel-head h2 { color: #ecf5fb; }
+
+/* Evidence matrix + source rows. */
+.mc-source-grid {
+  border-color: rgba(128, 168, 195, .15);
+  background: rgba(2, 9, 18, .44);
+}
+.mc-source-grid > div[role="button"]:hover {
+  border-color: var(--flagp-line-hot);
+  background: rgba(24, 84, 104, .18);
+}
+.mc-source-row {
+  border-color: rgba(126, 163, 190, .1) !important;
+  background: rgba(13, 27, 43, .66) !important;
+}
+.mc-source-row:hover {
+  background: rgba(17, 38, 56, .78) !important;
+}
+.mc-history-card {
+  border-color: rgba(127, 166, 194, .15);
+  background: linear-gradient(145deg, rgba(18, 39, 59, .78), rgba(6, 17, 29, .8));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .025);
+}
+.mc-event[role="button"]:hover {
+  border-color: rgba(109, 203, 225, .2);
+  background: rgba(43, 128, 151, .1);
+}
+.mc-mini-note {
+  border-color: rgba(132, 174, 202, .13);
+  background: rgba(3, 12, 22, .38);
+}
+.mc-alert { box-shadow: var(--flagp-shadow-soft); }
+.mc-node {
+  background: rgba(16, 30, 48, .7) !important;
+  border-color: rgba(128, 173, 200, .15) !important;
+}
+.mc-node-live:hover {
+  border-color: var(--flagp-line-hot) !important;
+  box-shadow: 0 0 18px -4px rgba(34, 211, 238, .36) !important;
+}
+
+/* Mission Control cockpit chrome (global kdo-* controls). */
+.kdo-lens-bar {
+  border-color: rgba(148, 163, 184, .16);
+  background: rgba(3, 8, 17, .6);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .03);
+}
+.kdo-lens-tab:hover { color: #e6f4fc; }
+.kdo-lens-tab__pill {
+  border-color: rgba(34, 211, 238, .38);
+  background: rgba(34, 211, 238, .12);
+  box-shadow: 0 6px 18px -10px rgba(34, 211, 238, .8), inset 0 1px rgba(255, 255, 255, .05);
+}
+.kdo-filter-chip.is-active {
+  border-color: rgba(34, 211, 238, .46);
+  background: rgba(34, 211, 238, .13);
+  box-shadow: 0 6px 16px -10px rgba(34, 211, 238, .8);
+}
+.kdo-latency-track span { box-shadow: 0 0 8px -1px rgba(34, 211, 238, .5); }
+.kdo-topology__stage {
+  border-color: rgba(148, 163, 184, .16);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .02), 0 22px 50px -34px rgba(0, 0, 0, .7);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   2 · Shared "elite" important-page frames
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.elite-page-heading {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--flagp-line);
+  background:
+    radial-gradient(ellipse at 90% 0, rgba(27, 145, 172, .16), transparent 40%),
+    linear-gradient(120deg, rgba(14, 33, 51, .97), rgba(6, 17, 29, .96));
+  box-shadow: var(--flagp-shadow-deep), inset 0 1px rgba(255, 255, 255, .05);
+}
+.elite-page-heading::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--flagp-hairline);
+  opacity: .85;
+  pointer-events: none;
+}
+.elite-page-heading h1,
+.elite-page-heading h2 {
+  color: #f1f8fd;
+  text-shadow: 0 8px 30px rgba(90, 210, 233, .1);
+}
+.elite-page-heading p { color: #9cb2c4; }
+
+.elite-page-filter-row {
+  border-color: var(--flagp-line);
+  background: rgba(7, 19, 31, .8);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .03);
+}
+.elite-page-filter-row input,
+.elite-page-filter-row select {
+  border-color: rgba(130, 177, 204, .16);
+  background: rgba(2, 11, 20, .6);
+  transition: border-color .18s var(--flagp-ease), box-shadow .18s var(--flagp-ease);
+}
+.elite-page-filter-row input:focus,
+.elite-page-filter-row select:focus {
+  border-color: rgba(103, 232, 249, .5);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .1);
+}
+
+/* Resource shell — Agents, Teams, Tools, Governance and other resource pages. */
+.kdo-resource-shell:not(.ai-cp-shell) > .kdo-resource-header {
+  border-color: var(--flagp-line);
+  background:
+    radial-gradient(ellipse at 88% 0, rgba(27, 145, 172, .16), transparent 40%),
+    linear-gradient(120deg, rgba(15, 34, 53, .98), rgba(6, 17, 29, .99));
+  box-shadow: var(--flagp-shadow-deep), inset 0 1px rgba(255, 255, 255, .045);
+}
+.kdo-resource-shell:not(.ai-cp-shell) > .kdo-resource-header::before {
+  height: 1px;
+  background: var(--flagp-hairline);
+  opacity: .85;
+}
+.kdo-resource-shell:not(.ai-cp-shell) .kdo-resource-identity h1 {
+  color: #f1f8fd;
+  text-shadow: 0 8px 30px rgba(90, 210, 233, .1);
+}
+.kdo-resource-shell:not(.ai-cp-shell) .kdo-resource-tabs button[aria-current="page"] {
+  text-shadow: 0 0 20px rgba(120, 221, 236, .18);
+}
+
+/* AI Control Plane. */
+.ai-cp-shell > header {
+  border-color: var(--flagp-line);
+  background:
+    radial-gradient(ellipse at 88% 0, rgba(27, 145, 172, .18), transparent 40%),
+    linear-gradient(120deg, rgba(15, 34, 53, .98), rgba(6, 17, 29, .99));
+  box-shadow: var(--flagp-shadow-deep), inset 0 1px rgba(255, 255, 255, .05);
+}
+.ai-cp-shell > header::before {
+  height: 1px;
+  background: var(--flagp-hairline);
+  opacity: .85;
+}
+.ai-cp-shell .ai-cp-resource-card {
+  border-color: rgba(134, 176, 203, .17);
+  box-shadow: var(--flagp-shadow-soft), inset 0 1px rgba(255, 255, 255, .035);
+}
+.ai-cp-shell .ai-cp-resource-card:hover {
+  border-color: var(--flagp-line-hot);
+  box-shadow: var(--flagp-glow), inset 0 1px rgba(255, 255, 255, .045);
+}
+
+/* Governance cockpit + contract assurance. */
+.gc-cockpit {
+  border-color: var(--flagp-line);
+  background:
+    radial-gradient(ellipse at 88% 0, rgba(30, 138, 163, .13), transparent 40%),
+    linear-gradient(145deg, rgba(13, 29, 46, .97), rgba(5, 15, 27, .99));
+  box-shadow: var(--flagp-shadow-deep), inset 0 1px rgba(255, 255, 255, .04);
+}
+.gc-posture {
+  border-color: rgba(129, 177, 204, .18);
+  background: rgba(2, 11, 20, .54);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .03);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   3 · Light theme parity — depth becomes shadow-on-paper, not glow.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-kdo-theme='light'] {
+  --flagp-line: rgba(45, 72, 98, .15);
+  --flagp-line-hot: rgba(8, 125, 151, .4);
+  --flagp-surface: linear-gradient(150deg, #ffffff, #f3f8fb);
+  --flagp-surface-raised: linear-gradient(150deg, #ffffff, #eef5f9);
+  --flagp-edge: inset 0 1px 0 rgba(255, 255, 255, .9);
+  --flagp-shadow-soft: 0 1px 0 rgba(255, 255, 255, .9), 0 16px 34px -22px rgba(31, 58, 82, .3);
+  --flagp-shadow-deep: 0 1px 0 rgba(255, 255, 255, .9), 0 28px 64px -30px rgba(31, 58, 82, .34);
+  --flagp-glow: 0 0 0 1px rgba(8, 145, 178, .2), 0 22px 52px -30px rgba(8, 145, 178, .4);
+}
+
+:root[data-kdo-theme='light'] .mc-page::before { opacity: .1; }
+:root[data-kdo-theme='light'] .mc-hero {
+  border-color: #d5e2ec;
+  background: radial-gradient(ellipse at 90% 0, rgba(28, 157, 177, .1), transparent 40%), linear-gradient(120deg, #fff, #f2f7fb);
+  box-shadow: 0 20px 46px rgba(31, 58, 82, .08), inset 0 1px rgba(255, 255, 255, .9);
+}
+:root[data-kdo-theme='light'] .mc-hero::after { border-color: rgba(28, 157, 177, .1); }
+:root[data-kdo-theme='light'] .mc-title { color: #16334c; text-shadow: none; }
+:root[data-kdo-theme='light'] .mc-eyebrow { color: #16748a; }
+:root[data-kdo-theme='light'] .mc-subtitle { color: #5e7489; }
+:root[data-kdo-theme='light'] .mc-authority { background: #dce6ee; }
+:root[data-kdo-theme='light'] .mc-authority > div {
+  background: linear-gradient(145deg, #fff, #f5f9fc);
+}
+:root[data-kdo-theme='light'] .mc-authority > div:hover { background: #f3f8fc; }
+:root[data-kdo-theme='light'] .mc-evidence {
+  border-color: #d8e3eb !important;
+  background: linear-gradient(145deg, #fff, #f5f9fc) !important;
+  box-shadow: 0 12px 30px rgba(31, 58, 82, .06), inset 0 1px rgba(255, 255, 255, .9) !important;
+}
+:root[data-kdo-theme='light'] .mc-evidence[role="button"]:hover {
+  border-color: #b6dbe6 !important;
+  background: #fff !important;
+  box-shadow: 0 16px 36px rgba(31, 58, 82, .09) !important;
+}
+:root[data-kdo-theme='light'] .mc-panel {
+  border-color: #d8e3eb !important;
+  background: linear-gradient(145deg, #fff, #f5f9fc) !important;
+  box-shadow: 0 14px 34px rgba(31, 58, 82, .06), inset 0 1px rgba(255, 255, 255, .9) !important;
+}
+:root[data-kdo-theme='light'] .mc-panel-head h2 { color: #1c3b53; }
+:root[data-kdo-theme='light'] .mc-source-grid { border-color: #d9e5ec; background: #f5f9fc; }
+:root[data-kdo-theme='light'] .mc-source-row {
+  border-color: #e1ebf1 !important;
+  background: #fbfdff !important;
+}
+:root[data-kdo-theme='light'] .mc-source-row:hover { background: #f1f7fb !important; }
+:root[data-kdo-theme='light'] .mc-history-card {
+  border-color: #dce7ee;
+  background: linear-gradient(145deg, #fff, #f5f9fc);
+}
+:root[data-kdo-theme='light'] .mc-mini-note { border-color: #dce7ee; background: #f7fafc; }
+:root[data-kdo-theme='light'] .mc-node { background: #f7fafc !important; border-color: #dce7ee !important; }
+:root[data-kdo-theme='light'] .kdo-lens-bar { border-color: #cbd5e1; background: #f1f5f9; }
+:root[data-kdo-theme='light'] .kdo-topology__stage { border-color: #cbd5e1; }
+
+:root[data-kdo-theme='light'] .elite-page-heading {
+  border-color: #d6e3eb;
+  background: radial-gradient(ellipse at 90% 0, rgba(26, 153, 174, .09), transparent 40%), linear-gradient(120deg, #fff, #f2f7fb);
+  box-shadow: 0 16px 38px rgba(31, 58, 82, .07), inset 0 1px rgba(255, 255, 255, .9);
+}
+:root[data-kdo-theme='light'] .elite-page-heading h1,
+:root[data-kdo-theme='light'] .elite-page-heading h2 { color: #19374f; text-shadow: none; }
+:root[data-kdo-theme='light'] .kdo-resource-shell:not(.ai-cp-shell) > .kdo-resource-header,
+:root[data-kdo-theme='light'] .ai-cp-shell > header {
+  border-color: #d6e3eb;
+  background: radial-gradient(ellipse at 90% 0, rgba(26, 153, 174, .09), transparent 40%), linear-gradient(120deg, #fff, #f2f7fb);
+  box-shadow: 0 16px 38px rgba(31, 58, 82, .07), inset 0 1px rgba(255, 255, 255, .9);
+}
+:root[data-kdo-theme='light'] .kdo-resource-shell:not(.ai-cp-shell) .kdo-resource-identity h1 { color: #19374f; text-shadow: none; }
+:root[data-kdo-theme='light'] .gc-cockpit {
+  border-color: #d6e3eb;
+  background: radial-gradient(ellipse at 90% 0, rgba(26, 153, 174, .08), transparent 40%), linear-gradient(145deg, #fff, #f3f8fb);
+  box-shadow: 0 16px 38px rgba(31, 58, 82, .07), inset 0 1px rgba(255, 255, 255, .9);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   4 · Reduced motion safety net
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .mc-authority > div,
+  .elite-page-filter-row input,
+  .elite-page-filter-row select {
+    transition: none !important;
+  }
+}
