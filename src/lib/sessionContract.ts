@@ -24,6 +24,10 @@ export interface GatewaySession {
 const ROLES = new Set<GatewayRole>(['viewer', 'operator', 'owner', 'admin']);
 const STATUSES = new Set<GatewaySessionStatus>(['active', 'expired', 'revoked', 'disconnected', 'unknown']);
 
+export function isGatewaySessionStatus(value: unknown): value is GatewaySessionStatus {
+  return STATUSES.has(value as GatewaySessionStatus);
+}
+
 export function normalizeGatewaySession(raw: unknown): GatewaySession {
   const source = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   const status = STATUSES.has(source.status as GatewaySessionStatus)
