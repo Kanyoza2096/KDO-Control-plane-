@@ -62,7 +62,7 @@ if (existsSync(inventoryPath)) {
   for (const change of postAudit) {
     check(Boolean(PAGE_BY_ID[change.route]), `post-audit change ${change.route} is not registered`);
     check(!inventory.routes.some((route) => route.id === change.route), `post-audit change ${change.route} must not be folded into the baseline list`);
-    check(Boolean(change.pr) && Boolean(change.branch), `post-audit change ${change.route} must record its PR and branch`);
+    check(Boolean(change.pr || change.commit) && Boolean(change.branch), `post-audit change ${change.route} must record its PR or introducing commit and branch`);
   }
   for (const expected of ['command-intake', 'organism-intelligence']) {
     check(postAudit.some((change) => change.route === expected), `post-audit change ${expected} must be documented`);

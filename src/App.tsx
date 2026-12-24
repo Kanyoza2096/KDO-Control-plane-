@@ -1,4 +1,11 @@
 import { normalizeGatewaySession } from './lib/sessionContract';
+import {
+  BootstrapTimeoutError,
+  classifyBootstrapSession,
+  classifyBootstrapSessionFailure,
+  projectBootstrapAuth,
+  type BootstrapAuthOutcome,
+} from './lib/sessionBootstrap';
 import { getCommandCenterSituation } from './lib/commandCenter';
 // App.tsx - Gateway ONLY, NO Supabase
 import { ResilienceBanner } from './components/system/ResilienceBanner';
@@ -97,6 +104,16 @@ export default function App() {
     let mounted = true;
     let slowTimer: number | undefined;
 
+    const applyBootstrap = (outcome: BootstrapAuthOutcome) => {
+      const projection = projectBootstrapAuth(outcome);
+      if (!mounted) return;
+      if (projection.credentialSession) setCredentialSession(projection.credentialSession);
+      setIsAuthenticated(projection.isAuthenticated);
+      setAuthError(projection.authError);
+      setIsAuthLoading(false);
+      console.log('🔐 Auth complete, isAuthenticated:', projection.isAuthenticated);
+    };
+
     const initAuth = async () => {
       setBootStage('contacting');
 
@@ -112,46 +129,24 @@ export default function App() {
 
         // Bound the boot: a hung gateway must not trap the operator on the
         // initializing screen for the client's full 30s default.
-        const gateway = normalizeGatewaySession(
-          await Promise.race([
-            apiClient.get('/auth/session'),
-            new Promise((_, reject) =>
-              window.setTimeout(() => reject(new Error('Gateway did not respond within 15s')), 15000)
-            ),
-          ])
+        const payload = await Promise.race([
+          apiClient.get('/auth/session'),
+          new Promise((_, reject) => window.setTimeout(() => reject(new BootstrapTimeoutError()), 15000)),
+        ]);
+
+        const outcome = classifyBootstrapSession(payload);
+        console.log(
+          '🔐 Gateway session status:',
+          outcome.kind === 'error' ? 'malformed' : outcome.session.status
         );
-
-        const isActive = gateway.status === 'active';
-        console.log('🔐 Gateway session status:', gateway?.status);
-
-        if (isActive) {
-          setCredentialSession({
-            status: 'active',
-            scopes: gateway.scopes || [],
-            role: gateway.role as any,
-            workspaceId: gateway.workspaceId,
-            principalId: gateway.principalId,
-          });
-        } else {
-          // An inactive gateway session is authoritative. Clear the local
-          // projector rather than leaving stale role/workspace state visible.
-          setCredentialSession({ status: gateway.status === 'revoked' ? 'revoked' : 'expired', scopes: [] });
-        }
-
-        if (mounted) {
-          setIsAuthenticated(isActive);
-          setIsAuthLoading(false);
-          console.log('🔐 Auth complete, isAuthenticated:', isActive);
-        }
+        applyBootstrap(outcome);
       } catch (err) {
+        // A 401 means "no live session" (KCPG answers 401 with status
+        // disconnected) and falls through to LoginPage. Only a gateway that
+        // could not give a trustworthy answer (5xx/timeout/network) keeps the
+        // retryable Authentication Error screen.
         console.warn('[Auth] Gateway session failed:', err);
-        if (mounted) {
-          // Be candid: a gateway we could not reach is an error with a retry,
-          // not a silent drop to the login screen.
-          setIsAuthenticated(false);
-          setAuthError(err instanceof Error ? err.message : 'Unable to reach the gateway');
-          setIsAuthLoading(false);
-        }
+        applyBootstrap(classifyBootstrapSessionFailure(err));
       } finally {
         if (slowTimer) window.clearTimeout(slowTimer);
       }
