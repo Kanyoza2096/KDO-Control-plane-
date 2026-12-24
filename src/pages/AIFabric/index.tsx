@@ -55,6 +55,9 @@ export function AIFabricPage() {
   const [profilePrompt, setProfilePrompt] = useState('');
   const [profileBusy, setProfileBusy] = useState(false);
   const [profileOutcome, setProfileOutcome] = useState<string | null>(null);
+  const [providerVerificationBusy, setProviderVerificationBusy] = useState(false);
+  const [providerVerification, setProviderVerification] = useState<any>(null);
+  const [providerVerificationError, setProviderVerificationError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const requestedWorkspace = workspaceId;
@@ -164,6 +167,26 @@ export function AIFabricPage() {
     }
   };
 
+  const runProviderVerification = async () => {
+    if (!workspaceId || providerVerificationBusy) return;
+    setProviderVerificationBusy(true);
+    setProviderVerificationError(null);
+    try {
+      const response: any = await api.runAIProviderVerification();
+      const result = response?.data ?? response;
+      setProviderVerification(result);
+      showToast(result?.status === 'passed'
+        ? 'AI provider verification passed'
+        : `AI provider verification: ${String(result?.status ?? 'unknown')}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'AI provider verification failed';
+      setProviderVerificationError(message);
+      showToast('AI provider verification failed: ' + message);
+    } finally {
+      setProviderVerificationBusy(false);
+    }
+  };
+
   const resourceHealth: EvidenceState = runtimeState === 'degraded' ? 'degraded' : status === 'error' ? 'unknown' : runtimeState;
 
   return (
@@ -223,6 +246,45 @@ export function AIFabricPage() {
               </div>
             </section>
           </div>
+
+          <section className="rounded-2xl border border-cyan-400/15 bg-cyan-400/[.025] p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100"><ShieldCheck className="h-4 w-4 text-cyan-300" />Live AI provider verification</h2>
+                <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-400">Runs two synthetic prompts against the configured routine and Director reasoning routes. This does not read Gmail, create missions or ActionIntents, publish content, or grant execution authority.</p>
+              </div>
+              <Button size="sm" disabled={!workspaceId || providerVerificationBusy} onClick={() => void runProviderVerification()}>
+                {providerVerificationBusy ? 'Verifying…' : 'Verify AI providers'}
+              </Button>
+            </div>
+            {providerVerificationError && <p role="alert" className="mt-3 rounded-lg border border-rose-400/20 bg-rose-400/[.04] p-3 text-xs text-rose-200">{providerVerificationError}</p>}
+            {providerVerification && (
+              <div className="mt-4 space-y-3">
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <span className="font-mono uppercase tracking-wider text-slate-300">Result: {String(providerVerification.status ?? 'unknown')}</span>
+                  <span className="text-slate-500">Authority: {String(providerVerification.execution_authority ?? 'unknown')}</span>
+                  <span className="text-slate-500">Side effects: {String(providerVerification.side_effects ?? 'unknown')}</span>
+                </div>
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  {(['routine_email_classification', 'director_synthesis'] as const).map((key) => {
+                    const check = providerVerification.checks?.[key];
+                    if (!check) return null;
+                    return (
+                      <div key={key} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                        <div className="text-xs font-semibold text-slate-200">{key === 'director_synthesis' ? 'Director reasoning' : 'Routine classification'}</div>
+                        <div className="mt-1 text-[10px] font-mono uppercase text-slate-400">{String(check.status ?? 'unknown')}</div>
+                        <div className="mt-2 text-xs text-slate-300">{check.actual ? `${String(check.actual.provider ?? 'unknown')} · ${String(check.actual.model ?? 'unknown')}` : 'No successful provider response'}</div>
+                        <div className="mt-1 text-[10px] text-slate-500">Expected: {String(check.expected?.model ?? 'unknown')}</div>
+                        {Array.isArray(check.attempted_routes) && check.attempted_routes.length > 0 && <div className="mt-2 break-words text-[10px] leading-4 text-slate-500">Attempted: {check.attempted_routes.join(' → ')}</div>}
+                        {check.error_code && <div className="mt-2 text-[10px] text-amber-300">Reason: {String(check.error_code)}</div>}
+                        {typeof check.latency_ms === 'number' && <div className="mt-1 text-[10px] text-slate-500">Latency: {Math.round(check.latency_ms)} ms</div>}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </section>
 
           <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
             <div className="mb-3 flex items-center gap-2 text-xs font-mono uppercase tracking-[.18em] text-slate-400"><Sparkles className="h-4 w-4 text-violet-300" />Current backend evidence</div>
