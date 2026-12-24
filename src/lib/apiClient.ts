@@ -811,6 +811,10 @@ export const api = {
     if (!workspaceId) return Promise.reject(new Error('Workspace context required for AI profiles'));
     return request(`/workspaces/${encodeURIComponent(workspaceId)}/ai-profiles`);
   },
+  // Runs the backend's synthetic, non-executing provider verification. The
+  // request remains workspace-scoped and uses the authenticated KCPG session.
+  runAIProviderVerification: () =>
+    request('/ai/provider-verification/run', { method: 'POST', body: JSON.stringify({}) }),
   createAIProfile: (body: { name: string; role?: string; system_prompt?: string; base_model?: string; [k: string]: any }) => {
     const workspaceId = useStore.getState().workspaceId;
     if (!workspaceId) return Promise.reject(new Error('Workspace context required to create an AI profile'));
