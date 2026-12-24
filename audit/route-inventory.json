@@ -36,6 +36,12 @@
       "pr": 252,
       "branch": "feat/skill-ecosystem-command-center",
       "reason": "Read-only workspace-scoped Director Skill Ecosystem operator page"
+    },
+    {
+      "route": "orchestration-graph",
+      "commit": "6281d6f5e71df2c34e04a00db7bc6fed582a8dec",
+      "branch": "KDO",
+      "reason": "Added directly to the KDO branch after the 1260b398 audit; provenance is recorded by the introducing commit rather than a pull request."
     }
   ],
   "source": {
