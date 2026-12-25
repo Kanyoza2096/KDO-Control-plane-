@@ -126,6 +126,11 @@ export function WorkspaceAdmissionPolicyPanel() {
   const [swarmAuthorityError, setSwarmAuthorityError] = useState<string | null>(null);
   const [swarmAuthorityMessage, setSwarmAuthorityMessage] = useState<string | null>(null);
   const [swarmAuthorityReason, setSwarmAuthorityReason] = useState('Grant the existing workspace Director identity only bounded Swarm assessment and worker-wave authority; publishing and unrestricted execution remain denied.');
+  const [verificationAuthorityBusy, setVerificationAuthorityBusy] = useState(false);
+  const [verificationAuthorityError, setVerificationAuthorityError] = useState<string | null>(null);
+  const [verificationAuthorityMessage, setVerificationAuthorityMessage] = useState<string | null>(null);
+  const [verificationAuthorityReason, setVerificationAuthorityReason] = useState('Grant the existing workspace Director identity only verification:request and verification:read for the native verifier; no task approval, execution or publishing authority.');
+
 
 
   const load = useCallback(async () => {
@@ -359,6 +364,53 @@ export function WorkspaceAdmissionPolicyPanel() {
       setSwarmAuthorityError(err instanceof Error ? err.message : 'Director Swarm authority upgrade failed.');
     } finally {
       setSwarmAuthorityBusy(false);
+    }
+  };
+
+  const grantDirectorVerificationAuthority = async () => {
+    if (!canRegisterEngineeringIdentity || !workspaceId || verificationAuthorityBusy || verificationAuthorityReason.trim().length < 8) return;
+    setVerificationAuthorityBusy(true);
+    setVerificationAuthorityError(null);
+    setVerificationAuthorityMessage(null);
+    try {
+      const result: any = await api.grantDirectorVerificationAuthority({ reason: verificationAuthorityReason.trim() });
+      const data = result?.data ?? result;
+      const expectedAgentId = await deriveDirectorAgentId(workspaceId);
+      const expectedScopes = [
+        'director:read',
+        'director:dispatch',
+        'director:swarm',
+        'director:publish_handoff',
+        'verification:request',
+        'verification:read',
+      ];
+      if (
+        data?.workspace_id !== workspaceId
+        || data?.agent_id !== expectedAgentId
+        || data?.status !== 'active'
+        || data?.authority_added !== true
+        || data?.verification_request_read_only !== true
+        || data?.execution_authority !== false
+        || data?.publishing_authority !== false
+        || data?.mission_admission_authority !== false
+        || !Array.isArray(data?.new_scopes)
+        || data.new_scopes.length !== 2
+        || !['verification:request', 'verification:read'].every((scope) => data.new_scopes.includes(scope))
+        || !Array.isArray(data?.granted_scopes)
+        || data.granted_scopes.length !== expectedScopes.length
+        || !expectedScopes.every((scope) => data.granted_scopes.includes(scope))
+      ) {
+        throw new Error('The backend did not confirm only the two expected verifier scopes with execution, publishing and mission-admission authority denied.');
+      }
+      setVerificationAuthorityMessage('The backend confirmed an audited grant of verification:request and verification:read to the existing workspace Director identity. No task approval, execution, mission-admission or publishing authority was added.');
+    } catch (err) {
+      const status = (err as any)?.status;
+      const detail = err instanceof Error ? err.message : 'Director verification authority grant failed.';
+      setVerificationAuthorityError(status === 409
+        ? 'The Director identity is not at the expected least-privilege revision or this grant was already applied. No permissions were changed; inspect the Agent Registry.'
+        : detail);
+    } finally {
+      setVerificationAuthorityBusy(false);
     }
   };
 
@@ -662,6 +714,22 @@ export function WorkspaceAdmissionPolicyPanel() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[9px] text-slate-500">Backend-held private key · workspace-bound · no publishing or execution authority</span>
         <button type="button" onClick={() => void enrollDirectorWorkloadKey()} disabled={!canRegisterEngineeringIdentity || !workspaceId || keyEnrollment || keyReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-4 py-2 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40">{keyEnrollment ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{keyEnrollment ? 'Enrolling and verifying…' : 'Enroll runtime key & verify signer'}</button>
+      </div>
+      {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
+    </div>
+
+    <div className="mt-4 rounded-xl border border-sky-400/20 bg-sky-500/[.025] p-3">
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-100/80">Director native-verification authority</div>
+      <div className="mt-1 text-xs font-semibold text-slate-100">Grant the Director its narrow verifier request/read scopes</div>
+      <p className="mt-1 text-[10px] leading-relaxed text-slate-400">Owner/admin-only and audit-recorded. Adds exactly <code>verification:request</code> and <code>verification:read</code> to the existing workspace Director identity. This lets Director request and retrieve independent verifier evidence; it does not approve tasks, dispatch workers, grant execution or permit publishing.</p>
+      <label className="mt-3 block text-[10px] text-slate-300">Verification authority audit reason
+        <input value={verificationAuthorityReason} onChange={(event) => setVerificationAuthorityReason(event.target.value)} minLength={8} maxLength={500} disabled={!canRegisterEngineeringIdentity || verificationAuthorityBusy} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-sky-400/40 disabled:opacity-50"/>
+      </label>
+      {verificationAuthorityError && <div role="alert" className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3 text-[10px] text-rose-200">{verificationAuthorityError}</div>}
+      {verificationAuthorityMessage && <div role="status" className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-100">{verificationAuthorityMessage}</div>}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9px] text-slate-500">Existing Director identity · two verification scopes only · no key/session replacement</span>
+        <button type="button" onClick={() => void grantDirectorVerificationAuthority()} disabled={!canRegisterEngineeringIdentity || !workspaceId || verificationAuthorityBusy || verificationAuthorityReason.trim().length < 8} className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300/25 bg-sky-400/10 px-4 py-2 text-[10px] font-semibold text-sky-100 hover:bg-sky-400/15 disabled:cursor-not-allowed disabled:opacity-40">{verificationAuthorityBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <ShieldCheck className="h-3.5 w-3.5"/>}{verificationAuthorityBusy ? 'Granting audited scopes…' : 'Grant Director Verification Authority'}</button>
       </div>
       {!canRegisterEngineeringIdentity && <div className="mt-2 text-[9px] text-amber-200">A verified workspace owner/admin session is required.</div>}
     </div>
