@@ -384,6 +384,13 @@ export function OrchestrationGraphPage() {
               </div>
             )}
 
+            {topology.issues.length > 0 && (
+              <div className="rounded-lg border border-amber-500/25 bg-amber-500/[0.05] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-200/90">
+                Partial topology payload · {topology.issues.length} malformed graph{' '}
+                {topology.issues.length === 1 ? 'entry was' : 'entries were'} ignored.
+              </div>
+            )}
+
             {topology.telemetry.status === 'unavailable' && (
               <div className="rounded-lg border border-amber-500/25 bg-amber-500/[0.05] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-200/90">
                 Declared topology only · the backend reported no observed engine health, so statuses remain unknown.
