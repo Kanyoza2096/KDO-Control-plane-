@@ -39,6 +39,7 @@ jobs:
       - run: npm run test:p163
       - run: npm run test:p169
       - run: npm run test:principal-session
+      - run: npm test
       - run: npm run typecheck
       - run: npm run build
 

@@ -1,53 +1,149 @@
+import { useMemo } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { AwaitingTelemetry, asList } from '../../components/ui/AwaitingTelemetry';
+import { AwaitingTelemetry } from '../../components/ui/AwaitingTelemetry';
 import { useBackendQuery } from '../../hooks/useBackendQuery';
 import { api } from '../../lib/apiClient';
 import { Network, ArrowRight } from 'lucide-react';
+import {
+  TOPOLOGY_ENDPOINT,
+  deriveGraphViewState,
+  normalizeTopologyPayload,
+  type NormalizedTopology,
+} from '../../lib/orchestrationGraph';
 
 export function OrchestrationTopology() {
-  const { data, isLoading, isError } = useBackendQuery(['meta', 'dependency-graph'], () => api.getMetaDependencyGraph());
-  const payload: any = data?.data ?? data ?? {};
-  const nodes = asList(payload, ['nodes', 'engines', 'services', 'items']).filter((node: any) => node && (node.id != null || node.node_id != null || node.name != null || node.engine != null));
-  const edges = asList(payload, ['edges', 'links', 'dependencies']);
+  const { data, isLoading, isError, error } = useBackendQuery(
+    ['topology', 'meta-engine'],
+    () => api.getSystemTopology()
+  );
+
+  const topology = useMemo<NormalizedTopology>(
+    () => normalizeTopologyPayload(data?.data ?? data),
+    [data]
+  );
+  const viewState = deriveGraphViewState({
+    isLoading,
+    isError,
+    hasSnapshot: data !== undefined,
+    topology,
+  });
+  const nodes = topology.nodes;
+  const edges = topology.edges;
+
+  const badgeVariant: 'cyan' | 'warning' | 'error' | 'secondary' =
+    viewState === 'ready'
+      ? topology.telemetry.status === 'available'
+        ? 'cyan'
+        : 'warning'
+      : viewState === 'stale'
+        ? 'warning'
+        : viewState === 'error' || viewState === 'malformed'
+          ? 'error'
+          : 'secondary';
+
+  const badgeText =
+    viewState === 'loading'
+      ? '…'
+      : viewState === 'error'
+        ? 'UNAVAILABLE'
+        : viewState === 'stale'
+          ? 'STALE SNAPSHOT'
+          : viewState === 'malformed'
+            ? 'MALFORMED'
+            : viewState === 'unavailable'
+              ? 'UNAVAILABLE'
+              : viewState === 'empty'
+                ? 'NO TOPOLOGY'
+                : `${nodes.length} nodes · ${edges.length} links`;
 
   return (
     <Card className="min-h-[280px]" glow={nodes.length ? 'cyan' : 'none'}>
-      <div className="flex items-center justify-between gap-3 mb-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Network className="w-4 h-4 text-cyan-400" />
+          <Network className="h-4 w-4 text-cyan-400" />
           <div>
-            <h2 className="text-sm font-bold font-mono text-white uppercase tracking-wide">Engine dependency topology</h2>
-            <p className="text-[11px] text-slate-500 font-mono">GET /meta/dependency-graph · backend truth only</p>
+            <h2 className="font-mono text-sm font-bold uppercase tracking-wide text-white">
+              Engine dependency topology
+            </h2>
+            <p className="font-mono text-[11px] text-slate-500">
+              {TOPOLOGY_ENDPOINT} · canonical topology + runtime registry
+            </p>
           </div>
         </div>
-        <Badge variant={isError ? (nodes.length ? 'warning' : 'danger') : nodes.length ? 'cyan' : 'secondary'} size="sm">{isLoading && !nodes.length ? '…' : isError ? (nodes.length ? 'STALE SNAPSHOT' : 'UNAVAILABLE') : `${nodes.length} nodes · ${edges.length} links`}</Badge>
+        <Badge variant={badgeVariant} size="sm">
+          {badgeText}
+        </Badge>
       </div>
 
-      {isError && !nodes.length ? <AwaitingTelemetry error="Meta dependency graph is unreachable" /> : isLoading && !nodes.length ? <AwaitingTelemetry label="Loading dependency graph" /> : !nodes.length ? (
-        <AwaitingTelemetry label="No dependency topology reported" detail="The backend did not expose graph rows; no decorative topology is generated." />
+      {viewState === 'error' ? (
+        <AwaitingTelemetry
+          error={error ?? new Error('Meta dependency topology is unreachable')}
+          label="Meta dependency topology is unreachable"
+        />
+      ) : viewState === 'loading' ? (
+        <AwaitingTelemetry label="Loading dependency topology" />
+      ) : viewState === 'malformed' ? (
+        <AwaitingTelemetry
+          label="Dependency topology payload malformed"
+          detail={`The backend response did not match ${TOPOLOGY_ENDPOINT}. Nothing was drawn.`}
+        />
+      ) : viewState === 'unavailable' ? (
+        <AwaitingTelemetry
+          label="Dependency topology unavailable"
+          detail={topology.availabilityReason ?? 'The backend did not report an authoritative topology.'}
+        />
+      ) : viewState === 'empty' ? (
+        <AwaitingTelemetry
+          label="No dependency topology reported"
+          detail="The backend reported an authoritative topology with zero nodes; no decorative topology is generated."
+        />
       ) : (
-        <div>{isError && <div className="mb-2 text-[10px] text-amber-300">Refresh failed · showing the last successful dependency snapshot.</div>}<div className="space-y-2 max-h-[330px] overflow-y-auto pr-1">
-          {nodes.map((node: any) => {
-            const id = String(node.id ?? node.node_id ?? node.name ?? node.engine);
-            const name = String(node.name ?? node.engine ?? node.id ?? node.node_id);
-            const status = String(node.status ?? node.health ?? 'unknown');
-            const deps = node.dependencies ?? node.depends_on ?? node.inputs;
-            return (
-              <div key={id} className="rounded-xl border border-white/5 bg-slate-950/50 p-3">
+        <div>
+          {viewState === 'stale' && (
+            <div className="mb-2 font-mono text-[10px] text-amber-300">
+              Refresh failed · showing the last successful dependency snapshot.
+            </div>
+          )}
+          {topology.telemetry.status === 'unavailable' && (
+            <div className="mb-2 font-mono text-[10px] text-amber-300/80">
+              Declared topology only · no observed engine health was reported.
+            </div>
+          )}
+          <div className="max-h-[330px] space-y-2 overflow-y-auto pr-1">
+            {nodes.map((node) => (
+              <div key={node.id} className="rounded-xl border border-white/5 bg-slate-950/50 p-3">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-sm text-slate-100 truncate">{name}</span>
-                  <Badge variant={/healthy|ok|online|ready/i.test(status) ? 'success' : 'secondary'} size="sm">{status}</Badge>
+                  <span className="truncate font-mono text-sm text-slate-100">{node.label}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Badge variant={node.statusVariant} size="sm">
+                      {node.status}
+                    </Badge>
+                    <Badge variant={node.runtimeRegistered ? 'success' : 'secondary'} size="sm">
+                      {node.runtimeRegistered === true ? 'registered' : node.runtimeRegistered === false ? 'not registered' : 'registration unknown'}
+                    </Badge>
+                  </div>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-mono text-slate-500">
-                  {Array.isArray(deps) && deps.slice(0, 6).map((d: any, j: number) => <span key={j} className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1">{String(d?.name ?? d?.id ?? d)} <ArrowRight className="w-3 h-3" /></span>)}
-                  {!Array.isArray(deps) && <span>dependencies: {String(node.dependency_count ?? node.dependencies_count ?? '—')}</span>}
-                  {node.latency_ms != null && <span>latency {node.latency_ms}ms</span>}
+                <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] text-slate-500">
+                  {node.dependencies.length > 0 ? (
+                    node.dependencies.slice(0, 6).map((dependency) => (
+                      <span
+                        key={dependency}
+                        className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1"
+                      >
+                        {dependency}
+                        <ArrowRight className="h-3 w-3" />
+                      </span>
+                    ))
+                  ) : (
+                    <span>No declared dependencies</span>
+                  )}
+                  {node.dependents.length > 0 && <span>{node.dependents.length} dependent{node.dependents.length === 1 ? '' : 's'}</span>}
                 </div>
               </div>
-            );
-          })}
-        </div></div>
+            ))}
+          </div>
+        </div>
       )}
     </Card>
   );

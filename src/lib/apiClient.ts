@@ -520,6 +520,8 @@ export const api = {
   getMetaStatus: () => request('/meta/status'),
   getMetaEngines: () => request('/meta/engines'),
   getMetaDiagnoses: () => request('/meta/diagnoses'),
+  // Legacy endpoint: nodes are engine-id strings, not graph objects. Orchestration
+  // views consume getSystemTopology() (GET /topology), the authoritative read model.
   getMetaDependencyGraph: () => request('/meta/dependency-graph'),
   runMetaDiagnose: () => dispatchGovernedCommand('meta.diagnose'),
   runMetaHeal: () => dispatchGovernedCommand('meta.heal'),
