@@ -457,7 +457,7 @@ export function OrchestrationGraphPage() {
                         aria-pressed={selectedNode?.id === node.id}
                         onClick={() => selectNode(node.id)}
                         onKeyDown={(event) => onNodeKeyDown(event, node.id)}
-                        className="cursor-pointer focus:outline-none"
+                        className="cursor-pointer outline-none hover:opacity-90 focus-visible:opacity-70"
                       >
                         <title>{nodeTitle(node)}</title>
                         <rect
@@ -512,7 +512,7 @@ export function OrchestrationGraphPage() {
                       aria-pressed={selectedNode?.id === node.id}
                       onClick={() => selectNode(node.id)}
                       onKeyDown={(event) => onNodeKeyDown(event, node.id)}
-                      className="cursor-pointer focus:outline-none"
+                      className="cursor-pointer outline-none hover:opacity-90 focus-visible:opacity-70"
                     >
                       <title>{nodeTitle(node)}</title>
                       <rect
