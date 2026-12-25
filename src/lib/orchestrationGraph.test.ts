@@ -133,6 +133,13 @@ describe('normalizeTopologyPayload', () => {
     expect(deriveGraphViewState({ isLoading: false, isError: false, hasSnapshot: true, topology })).toBe('unavailable');
   });
 
+  it('does not treat an ok:false empty payload as an authoritative empty graph', () => {
+    const topology = normalizeTopologyPayload({ ok: false, nodes: [], edges: [], message: 'provider unavailable' });
+
+    expect(topology.availability).toBe('unavailable');
+    expect(deriveGraphViewState({ isLoading: false, isError: false, hasSnapshot: true, topology })).toBe('unavailable');
+  });
+
   it('flags malformed payloads instead of drawing a partial graph', () => {
     for (const payload of [null, 'not-json', [], { nodes: 'nope' }, { nodes: [1, 2, 3] }]) {
       const topology = normalizeTopologyPayload(payload);

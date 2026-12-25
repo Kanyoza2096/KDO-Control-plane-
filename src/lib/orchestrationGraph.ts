@@ -364,6 +364,11 @@ export function normalizeTopologyPayload(payload: unknown): NormalizedTopology {
       ? { status: 'available' as const, reason: null }
       : { status: 'unavailable' as const, reason: nodes.length === 0 ? 'no_nodes' : 'no_observed_status' });
 
+  const providerUnavailable = payload.ok === false && nodes.length === 0;
+  const availabilityReason = providerUnavailable
+    ? asString(payload.message) ?? asString(payload.detail) ?? asString(payload.reason) ?? 'topology_provider_unavailable'
+    : null;
+
   return {
     contract: TOPOLOGY_CONTRACT,
     source: asString(payload.source),
@@ -372,8 +377,8 @@ export function normalizeTopologyPayload(payload: unknown): NormalizedTopology {
     runtimeNodes: asStringArray(payload.runtime_nodes),
     drift: parseDrift(payload.drift),
     healthy: typeof payload.healthy === 'boolean' ? payload.healthy : null,
-    availability: 'available',
-    availabilityReason: null,
+    availability: providerUnavailable ? 'unavailable' : 'available',
+    availabilityReason,
     telemetry,
     malformed,
     issues,
