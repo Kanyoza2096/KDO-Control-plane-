@@ -30,7 +30,7 @@ export function MetaEnginePage() {
           <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
             <div><span className="text-slate-500">status</span><div className="text-slate-200">/meta/status</div></div>
             <div><span className="text-slate-500">engines</span><div className="text-slate-200">/meta/engines</div></div>
-            <div><span className="text-slate-500">dependencies</span><div className="text-slate-200">/meta/dependency-graph</div></div>
+            <div><span className="text-slate-500">dependencies</span><div className="text-slate-200">/topology</div></div>
             <div><span className="text-slate-500">diagnosis</span><div className="text-slate-200">/meta/diagnoses</div></div>
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-slate-500">Visuals are projections of authoritative responses. Missing telemetry is rendered as an explicit unavailable state.</p>
