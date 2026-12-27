@@ -10,10 +10,10 @@ type Payload = { waves?: Wave[]; data?: { waves?: Wave[] }; detail?: string; mes
 
 const label = (v: unknown) => typeof v === 'string' && v.trim() ? v : 'Unknown';
 const newRequestIdentity = () => {
-  const id = typeof globalThis.crypto?.randomUUID === 'function'
+  const createId = () => typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
     : `kdo-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-  return { idempotency_key: id, correlation_id: id };
+  return { idempotency_key: createId(), correlation_id: createId() };
 };
 const date = (v: unknown) => { if (!v) return 'Time unavailable'; const d = new Date(String(v)); return Number.isNaN(d.getTime()) ? 'Time unavailable' : d.toLocaleString(); };
 
@@ -123,7 +123,12 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
     }
   }
 
-  useEffect(() => { void refresh(); }, [missionId]);
+  useEffect(() => {
+    setReconciliationMessage('');
+    setReconciliationError('');
+    setReconciliationIdentity(newRequestIdentity());
+    void refresh();
+  }, [missionId]);
 
   return <section className="rounded-2xl border border-cyan-400/15 bg-slate-950/80 p-4 text-slate-100">
     <header className="flex flex-wrap items-start justify-between gap-3">
