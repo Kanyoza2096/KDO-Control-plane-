@@ -26,7 +26,7 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
   const [waveDetail, setWaveDetail] = useState<any>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [workspaceScopeVerified, setWorkspaceScopeVerified] = useState(false);
-  const [reconciliationReason, setReconciliationReason] = useState('Reconcile the expired worker wave after the backend restart. Preserve the uncertain dispatch outcome; do not retry or republish.');
+  const [reconciliationReason, setReconciliationReason] = useState('Reconcile eligible stale worker waves for this mission. Preserve uncertain dispatch outcomes; do not retry or republish.');
   const [reconciliationBusy, setReconciliationBusy] = useState(false);
   const [reconciliationMessage, setReconciliationMessage] = useState('');
   const [reconciliationError, setReconciliationError] = useState('');
@@ -133,7 +133,7 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
       </div>
       <button onClick={() => void refresh()} disabled={loading} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200 disabled:opacity-50"><RefreshCw size={13}/>{loading ? 'Refreshing…' : 'Refresh'}</button>
     </header>
-    <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-400/15 bg-emerald-400/[.04] p-2 text-[10px] text-emerald-100/80"><ShieldCheck size={14}/> Advisory only · no execution authority</div>
+    <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-400/15 bg-emerald-400/[.04] p-2 text-[10px] text-emerald-100/80"><ShieldCheck size={14}/> Read-only observations · reconciliation is separately authorised</div>
     {workspaceScopeVerified && <section className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/[.035] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-100">Operator reconciliation</h4>
