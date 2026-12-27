@@ -126,6 +126,7 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
   useEffect(() => {
     setReconciliationMessage('');
     setReconciliationError('');
+    setReconciliationReason('Reconcile eligible stale worker waves for this mission. Preserve uncertain dispatch outcomes; do not retry or republish.');
     setReconciliationIdentity(newRequestIdentity());
     void refresh();
   }, [missionId]);
