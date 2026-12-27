@@ -55,33 +55,48 @@ export function getKCPGOrigin(): string {
   return 'http://127.0.0.1:3100';
 }
 
+/**
+ * HTTP requests must use the REST gateway configuration, never the Socket.IO
+ * endpoint. The WebSocket and REST gateways may intentionally have different
+ * hosts in production.
+ */
+export function getKCPGRestOrigin(): string {
+  const restUrl = parseHttpUrl(import.meta.env.VITE_KCPG_REST_BASE);
+  if (restUrl) return restUrl.origin;
+
+  const configured = typeof import.meta.env.VITE_KCPG_ORIGIN === 'string'
+    ? trimOrigin(import.meta.env.VITE_KCPG_ORIGIN)
+    : '';
+  if (configured && isHttpOrigin(configured)) return new URL(configured).origin;
+
+  if (typeof window !== 'undefined' && isHttpOrigin(window.location.origin)) {
+    return window.location.origin;
+  }
+
+  return 'http://127.0.0.1:3100';
+}
+
 export function getKCPGRestBase(): string {
   const configured = parseHttpUrl(import.meta.env.VITE_KCPG_REST_BASE);
   if (configured) {
     const pathname = configured.pathname.replace(/\/+$/, '') || '/api/v1';
     return `${configured.origin}${pathname}`;
   }
-  return `${getKCPGOrigin()}/api/v1`;
+  return `${getKCPGRestOrigin()}/api/v1`;
 }
-
 
 export function isAllowedKCPGUrl(value: string): boolean {
   try {
     const target = new URL(value, window.location.origin);
-    const origin = new URL(getKCPGOrigin());
-    
-    // Allow gateway origin
-    if (target.origin === origin.origin) return true;
-    
+    const restOrigin = new URL(getKCPGRestOrigin());
+
+    // Browser HTTP traffic is restricted to the configured REST gateway.
+    if (target.origin === restOrigin.origin) return true;
+
     // Never permit the browser to bypass KCPG and call the private backend
     // origin directly. Backend services are reachable through the gateway only.
-
-    // Localhost is a development-only exception. A production build must not
-    // be able to redirect browser traffic to an arbitrary local service.
     if (import.meta.env.DEV && (target.hostname === 'localhost' || target.hostname === '127.0.0.1')) return true;
-    
-    // Do not permit arbitrary third-party hosts. Only the configured gateway (or local dev) is trusted.
-    
+
     return false;
   } catch {
     return false;
