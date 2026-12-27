@@ -9,6 +9,12 @@ type Wave = {
 type Payload = { waves?: Wave[]; data?: { waves?: Wave[] }; detail?: string; message?: string; read_only?: boolean; automatic_retry_permitted?: boolean };
 
 const label = (v: unknown) => typeof v === 'string' && v.trim() ? v : 'Unknown';
+const newRequestIdentity = () => {
+  const createId = () => typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `kdo-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  return { idempotency_key: createId(), correlation_id: createId() };
+};
 const date = (v: unknown) => { if (!v) return 'Time unavailable'; const d = new Date(String(v)); return Number.isNaN(d.getTime()) ? 'Time unavailable' : d.toLocaleString(); };
 
 export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
@@ -19,6 +25,12 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
   const [selectedWaveId, setSelectedWaveId] = useState<string | null>(null);
   const [waveDetail, setWaveDetail] = useState<any>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [workspaceScopeVerified, setWorkspaceScopeVerified] = useState(false);
+  const [reconciliationReason, setReconciliationReason] = useState('Reconcile eligible stale worker waves for this mission. Preserve uncertain dispatch outcomes; do not retry or republish.');
+  const [reconciliationBusy, setReconciliationBusy] = useState(false);
+  const [reconciliationMessage, setReconciliationMessage] = useState('');
+  const [reconciliationError, setReconciliationError] = useState('');
+  const [reconciliationIdentity, setReconciliationIdentity] = useState(newRequestIdentity);
 
   async function inspectWave(waveId: string) {
     if (selectedWaveId === waveId) { setSelectedWaveId(null); setWaveDetail(null); return; }
@@ -36,7 +48,7 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
 
   async function refresh() {
     if (!missionId) return;
-    setLoading(true); setError('');
+    setLoading(true); setError(''); setWorkspaceScopeVerified(false);
     setWaves([]); setObservedAt(null); setSelectedWaveId(null); setWaveDetail(null);
     let workspaceScopeVerified = false;
     try {
@@ -59,6 +71,7 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
         return;
       }
       workspaceScopeVerified = true;
+      setWorkspaceScopeVerified(true);
       const raw: Payload = await api.getDirectorWorkerWaves(missionId, 50);
       const payload = (raw as any)?.data ?? raw;
       const rows = Array.isArray(payload?.waves) ? payload.waves : Array.isArray(payload?.data?.waves) ? payload.data.waves : [];
@@ -71,7 +84,52 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
         : `Workspace scope could not be confirmed; no worker-wave request was made. ${message}`);
     } finally { setLoading(false); }
   }
-  useEffect(() => { void refresh(); }, [missionId]);
+
+  async function reconcileStaleWaves() {
+    if (!workspaceScopeVerified || !missionId || reconciliationBusy || reconciliationReason.trim().length < 8) return;
+    const confirmed = window.confirm(
+      'Submit audited reconciliation for eligible stale worker waves in this workspace mission? Uncertain dispatch outcomes will be held for operator review. This action will not retry or republish work.'
+    );
+    if (!confirmed) return;
+    setReconciliationBusy(true);
+    setReconciliationError('');
+    setReconciliationMessage('');
+    try {
+      const raw: any = await api.reconcileDirectorWorkerWaves(missionId, {
+        reason: reconciliationReason.trim(),
+        idempotency_key: reconciliationIdentity.idempotency_key,
+        correlation_id: reconciliationIdentity.correlation_id,
+        max_waves: 5,
+      });
+      const payload = raw?.data ?? raw;
+      if (payload?.ok === false || payload?.error) {
+        const detail = payload?.message ?? payload?.detail ?? payload?.error;
+        throw new Error(typeof detail === 'string' ? detail : 'Backend rejected worker-wave reconciliation');
+      }
+      const result = payload?.result ?? payload;
+      const counts = ['scanned', 'held', 'closed'].flatMap((key) =>
+        typeof result?.[key] === 'number' ? [`${key}: ${result[key]}`] : []
+      );
+      const status = typeof result?.status === 'string' ? ` Status: ${result.status}.` : '';
+      setReconciliationMessage(`Backend reconciliation request completed.${counts.length ? ` ${counts.join(' · ')}.` : ''}${status} Refreshing wave observations.`);
+      setReconciliationIdentity(newRequestIdentity());
+      await refresh();
+    } catch (e) {
+      setReconciliationError(e instanceof Error ? e.message : 'Worker-wave reconciliation failed');
+      // Keep the same idempotency key after a transport/unknown outcome so a deliberate retry
+      // cannot accidentally become a second independent operator command.
+    } finally {
+      setReconciliationBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    setReconciliationMessage('');
+    setReconciliationError('');
+    setReconciliationReason('Reconcile eligible stale worker waves for this mission. Preserve uncertain dispatch outcomes; do not retry or republish.');
+    setReconciliationIdentity(newRequestIdentity());
+    void refresh();
+  }, [missionId]);
 
   return <section className="rounded-2xl border border-cyan-400/15 bg-slate-950/80 p-4 text-slate-100">
     <header className="flex flex-wrap items-start justify-between gap-3">
@@ -81,7 +139,22 @@ export function SwarmMissionControlPanel({ missionId }: { missionId: string }) {
       </div>
       <button onClick={() => void refresh()} disabled={loading} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200 disabled:opacity-50"><RefreshCw size={13}/>{loading ? 'Refreshing…' : 'Refresh'}</button>
     </header>
-    <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-400/15 bg-emerald-400/[.04] p-2 text-[10px] text-emerald-100/80"><ShieldCheck size={14}/> Advisory only · no execution authority</div>
+    <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-400/15 bg-emerald-400/[.04] p-2 text-[10px] text-emerald-100/80"><ShieldCheck size={14}/> Read-only observations · reconciliation is separately authorised</div>
+    {workspaceScopeVerified && <section className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/[.035] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-100">Operator reconciliation</h4>
+        <span className="rounded-full border border-amber-300/20 px-2 py-1 text-[9px] text-amber-100/80">Audited · workspace-scoped</span>
+      </div>
+      <p className="mt-2 text-[10px] leading-relaxed text-slate-300">Inspect and reconcile eligible stale worker waves for this mission. Expired or uncertain dispatch outcomes are held for operator review; this control never retries or republishes work.</p>
+      <label className="mt-3 block text-[9px] uppercase tracking-wider text-slate-400" htmlFor="worker-wave-reconciliation-reason">Operator reason</label>
+      <textarea id="worker-wave-reconciliation-reason" value={reconciliationReason} onChange={(event) => setReconciliationReason(event.target.value)} rows={3} maxLength={1000} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950/80 p-2 text-[10px] leading-relaxed text-slate-200 outline-none focus:border-amber-300/40" />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9px] text-slate-500">Maximum waves per request: 5 · duplicate-safe request identity</span>
+        <button onClick={() => void reconcileStaleWaves()} disabled={reconciliationBusy || reconciliationReason.trim().length < 8} className="rounded-lg border border-amber-300/25 bg-amber-300/10 px-3 py-2 text-[10px] font-semibold text-amber-100 disabled:cursor-not-allowed disabled:opacity-40">{reconciliationBusy ? 'Submitting…' : 'Reconcile stale waves'}</button>
+      </div>
+      {reconciliationError && <p role="alert" className="mt-2 rounded-lg border border-rose-400/20 bg-rose-400/[.05] p-2 text-[10px] text-rose-100">{reconciliationError}</p>}
+      {reconciliationMessage && <p role="status" className="mt-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[.05] p-2 text-[10px] text-emerald-100">{reconciliationMessage}</p>}
+    </section>}
     {error && <div role="alert" className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/[.04] p-3 text-xs text-amber-100">{error}<p className="mt-1 text-[9px] text-amber-200/60">No synthetic observations are shown. Confirm feature flags and authenticated workspace scope.</p></div>}
     {!error && !loading && waves.length === 0 && <div className="mt-3 rounded-lg border border-dashed border-white/10 p-5 text-center text-xs text-slate-400">No wave observations returned for this mission.</div>}
     {waves.length > 0 && <div className="mt-3 space-y-2">{waves.map((wave, i) => <article key={wave.wave_id ?? wave.id ?? i} className="rounded-xl border border-white/10 bg-slate-900/60 p-3">

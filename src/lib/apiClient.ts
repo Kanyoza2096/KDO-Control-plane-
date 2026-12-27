@@ -620,6 +620,7 @@ export const api = {
     });
   },
   getDirectorWorkerWaves: (missionId: string, limit = 50) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves?limit=${Math.min(Math.max(limit, 1), 100)}`)),
+  reconcileDirectorWorkerWaves: (missionId: string, body: { reason: string; idempotency_key: string; correlation_id: string; max_waves: number }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves/reconcile-stale`), { method: 'POST', body: JSON.stringify(body) }),
   getDirectorWorkerWave: (missionId: string, waveId: string) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/worker-waves/${encodeURIComponent(waveId)}`)),
   assessDirectorSwarm: (missionId: string, body: { task_ids: string[]; idempotency_prefix: string; correlation_id: string }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/swarm/assess`), { method: 'POST', body: JSON.stringify(body) }),
   executeDirectorSwarmAgent: (missionId: string, agentId: string, body: { objective: string; inputs: Record<string, unknown>; idempotency_prefix: string; correlation_id: string; timeout_seconds: number }) => request(directorUrl(`/missions/${encodeURIComponent(missionId)}/orchestration/agents/${encodeURIComponent(agentId)}/execute`), { method: 'POST', body: JSON.stringify(body) }),

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 const source = fs.readFileSync('src/pages/Director/SwarmMissionControlPanel.tsx', 'utf8');
 const start = source.indexOf('async function refresh()');
-const end = source.indexOf('useEffect(() => { void refresh(); }, [missionId]);', start);
+const end = source.indexOf('  useEffect(() => {', start);
 assert.ok(start >= 0 && end > start, 'worker-wave refresh function must be present');
 const refresh = source.slice(start, end);
 const workspaceIndex = refresh.indexOf('api.getDirectorMissions(100, 0)');
@@ -21,3 +21,13 @@ assert.match(workspace, /onMissionChange=\{setSelectedWorkspaceMissionId\}/, 'Di
 assert.match(workspace, /SwarmMissionControlPanel missionId=\{selectedWorkspaceMissionId\}/, 'wave observations must use the native runtime mission selection');
 assert.doesNotMatch(workspace, /SwarmMissionControlPanel missionId=\{String\(taskRows\.find/, 'wave observations must not derive mission scope from the generic task feed');
 console.log('Director workspace mission-source integration checks passed.');
+const apiClient = fs.readFileSync('src/lib/apiClient.ts', 'utf8');
+assert.ok(apiClient.includes('reconcileDirectorWorkerWaves'), 'API client must expose the audited reconciliation action');
+assert.ok(apiClient.includes('/orchestration/worker-waves/reconcile-stale'), 'API client must call the canonical stale-wave reconciliation endpoint');
+assert.ok(apiClient.includes('idempotency_key: string; correlation_id: string; max_waves: number'), 'reconciliation API must require idempotency, correlation and bounded wave count');
+assert.ok(source.includes('workspaceScopeVerified'), 'reconciliation control must be gated by verified workspace mission scope');
+assert.ok(source.includes('window.confirm'), 'operator reconciliation must require an explicit confirmation');
+assert.ok(source.toLowerCase().includes('do not retry or republish'), 'default operator reason must preserve the no-retry/no-republish boundary');
+assert.ok(source.includes('api.reconcileDirectorWorkerWaves(missionId'), 'panel must submit the backend reconciliation request for the selected workspace mission');
+assert.ok(source.includes('Keep the same idempotency key after a transport/unknown outcome'), 'unknown transport outcomes must retain the original idempotency key');
+console.log('Audited worker-wave reconciliation UI contract checks passed.');
