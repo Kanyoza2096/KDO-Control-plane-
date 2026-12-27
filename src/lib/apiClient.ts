@@ -4,7 +4,7 @@
  */
 import { useStore } from '../store/useStore';
 import { parseLiveDashboard, type LiveDashboard } from './contracts';
-import { getKCPGRestBase, getKCPGOrigin, isAllowedKCPGUrl } from './kcpgEndpoint';
+import { getKCPGRestBase, getKCPGRestOrigin, isAllowedKCPGUrl } from './kcpgEndpoint';
 import { unsupportedEndpoint } from './unsupportedEndpoint';
 import { normalizeGatewaySession, workspaceMatches } from './sessionContract';
 import { requireWorkspaceContext } from './workspaceIsolation';
@@ -40,7 +40,7 @@ function correlationId(): string {
  * on the gateway origin (never /api/v1/director via BFF).
  */
 function directorUrl(path: string): string {
-  const origin = getKCPGOrigin().replace(/\/+$/, '');
+  const origin = getKCPGRestOrigin().replace(/\/+$/, '');
   const clean = path.startsWith('/') ? path : `/${path}`;
   return `${origin}/director${clean}`;
 }
@@ -153,11 +153,32 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
     ...(options.headers as Record<string, string> | undefined),
   };
 
-  const response = await fetch(url, {
-    ...options,
-    credentials: 'include',
-    headers: mergedHeaders,
-  });
+  let response: Response;
+  const method = String(options.method || 'GET').toUpperCase();
+  try {
+    response = await fetch(url, {
+      ...options,
+      credentials: 'include',
+      headers: mergedHeaders,
+    });
+  } catch (error) {
+    // A browser fetch rejection has no HTTP response. Keep the message
+    // actionable without echoing the configured host, request headers or body.
+    const safePath = endpoint.startsWith('http')
+      ? (() => { try { return new URL(endpoint).pathname; } catch { return '/director'; } })()
+      : endpoint.split('?')[0];
+    const detail = error instanceof TypeError || (error instanceof Error && /fetch|network|load failed/i.test(error.message))
+      ? 'Network/CORS/transport failure'
+      : 'Request transport failure';
+    throw new ApiError(
+      0,
+      `${detail} contacting KCPG (${method} ${safePath}). Check the configured REST Gateway endpoint and browser network/CORS policy. Correlation ID: ${cid}`,
+      cid,
+      undefined,
+      safePath,
+      method,
+    );
+  }
 
   if (!response.ok) {
     // A gateway 401 is authoritative session expiry/revocation. Clear the
