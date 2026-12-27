@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 const source = fs.readFileSync('src/pages/Director/SwarmMissionControlPanel.tsx', 'utf8');
 const start = source.indexOf('async function refresh()');
-const end = source.indexOf('useEffect(() => { void refresh(); }, [missionId]);', start);
+const end = source.indexOf('  useEffect(() => {', start);
 assert.ok(start >= 0 && end > start, 'worker-wave refresh function must be present');
 const refresh = source.slice(start, end);
 const workspaceIndex = refresh.indexOf('api.getDirectorMissions(100, 0)');
